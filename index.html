@@ -3979,6 +3979,37 @@
            ও "বাজেট থেকে বাঁচেছে" কার্ড যেমন ছিল তেমনই আছে। */
         #app .bazar-spent-value { color: #1D4ED8 !important; }
         #app .bazar-spent-note { color: #2563EB !important; }
+
+        /* — মেম্বার ডিটেইলসের মাসভিত্তিক হিস্ট্রির ৩টি বক্স: ৩ রঙ (2026-12-08) —
+           মিল অন = সবুজ (আগের মতোই), গেস্ট মিল = সোনালি/অ্যাম্বার (আগের
+           মতোই), মোট খরচ = লাল/গোলাপি — আগে এই বক্সটা ধূসর ছিল। থিমের
+           রিম্যাপ যাতে রঙ বদলে না দেয়, তাই নিজস্ব ক্লাসে সরাসরি রঙ দেওয়া। */
+        #app .month-cost-box { background-color: #FFF1F2 !important; border-color: #FDA4AF !important; }
+        #app .month-cost-box .month-cost-label { color: #BE123C !important; }
+        #app .month-cost-box .month-cost-value { color: #881337 !important; }
+
+        /* — মেম্বার ব্যালেন্স হিরো কার্ড: দ্বিতীয় ছবির হুবহু ডিজাইন (2026-12-08) —
+           ছবি থেকে মেপে দেখা গেছে, বর্তমান কার্ডের উজ্জ্বল সবুজ (#10B981 →
+           #059669) থেকে লক্ষ্য ছবির কার্ডটা গাঢ়: উপরে-বামে #059669, নিচে-ডানে
+           #047857-এর দিকে যায়; কোণাগুলোও অনেক বেশি গোল (প্রায় 2rem), আর
+           "মেম্বার প্যানেল" ব্যাজটা গাঢ় সবুজ নয় — হালকা স্বচ্ছ সাদা পিল।
+           তাই শুধু জমা অবস্থার কার্ডে (.member-balance-hero--deposit):
+           গাঢ় সবুজ গ্রেডিয়েন্ট, 2rem গোল কোণা, স্বচ্ছ ব্যাজ, নরম ছায়া।
+           বকেয়া (লাল) অবস্থা, লেখা, প্যাডিং ও সারাংশ পিল যেমন ছিল তেমনই আছে। */
+        #app .member-balance-hero--deposit {
+            background-color: #047857 !important;
+            background-image: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            border-radius: 2rem !important;
+            box-shadow: 0 18px 36px -16px rgba(4, 120, 87, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+        }
+        #app .member-balance-hero--deposit .member-balance-badge {
+            background-color: rgba(255, 255, 255, 0.25) !important;
+            background-image: none !important;
+            border: 1px solid rgba(255, 255, 255, 0.35) !important;
+            color: #FFFFFF !important;
+            box-shadow: none !important;
+        }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -10210,9 +10241,9 @@
                                 <div class="text-[10px] text-amber-800">গেস্ট মিল</div>
                                 <div class="text-sm font-extrabold text-amber-900">${summary.guestMealCount}টি</div>
                             </div>
-                            <div class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
-                                <div class="text-[10px] text-slate-600">মোট খরচ</div>
-                                <div class="text-sm font-extrabold text-slate-900">৳${summary.totalSpent}</div>
+                            <div class="month-cost-box p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-center">
+                                <div class="month-cost-label text-[10px] text-rose-700">মোট খরচ</div>
+                                <div class="month-cost-value text-sm font-extrabold text-rose-900">৳${summary.totalSpent}</div>
                             </div>
                         </div>
 

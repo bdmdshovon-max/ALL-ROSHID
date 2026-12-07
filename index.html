@@ -7022,10 +7022,14 @@
 
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">নতুন পাসওয়ার্ড (বদলাতে না চাইলে খালি রাখুন)</label>
-                            <input type="password" value="${escapeHtml(draft.password)}"
-                                data-fn-input="setProfileEditField" data-args-input="s:password|tv"
-                                placeholder="নতুন পাসওয়ার্ড লিখুন (ঐচ্ছিক)"
-                                class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm">
+                            <div class="relative">
+                                <input id="profile-edit-password" type="password" value="${escapeHtml(draft.password)}"
+                                    data-fn-input="setProfileEditField" data-args-input="s:password|tv"
+                                    placeholder="নতুন পাসওয়ার্ড লিখুন (ঐচ্ছিক)"
+                                    class="w-full px-4 py-2.5 pr-12 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm">
+                                <button type="button" data-fn-click="togglePasswordVisibility" data-args-click="s:profile-edit-password|t" aria-label="পাসওয়ার্ড দেখান বা লুকান"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-xl text-slate-400 hover:text-emerald-600 transition">${ICONS.eye}</button>
+                            </div>
                         </div>
                     </div>
 
@@ -9937,11 +9941,14 @@
         }
 
         // মেম্বারের সিরিয়াল নাম্বার সেভ — অ্যাডমিন প্যানেল থেকেই ম্যানুয়ালি দেওয়া/বদলানো হয়
+        // মেম্বারের সিরিয়াল নাম্বার সেভ — শুধুমাত্র মেইন অ্যাডমিন দিতে/বদলাতে
+        // পারবেন। সাব-অ্যাডমিন সিরিয়াল দেখতে পারবেন, কিন্তু সেভ/বদল/মোছা
+        // করতে পারবেন না (বাটনও দেখবেন না, আর ফাংশন দিয়েও আটকানো আছে)।
         function saveMemberSerial(event, userId) {
             if (event && event.preventDefault) event.preventDefault();
             const viewer = getCurrentUser();
-            if (!isMainAdmin(viewer) && !isSubAdminActive(viewer)) {
-                showToast('দুঃখিত, সিরিয়াল নাম্বার দেওয়ার অনুমতি শুধুমাত্র অ্যাডমিনের আছে।', 'error');
+            if (!isMainAdmin(viewer)) {
+                showToast('দুঃখিত, সিরিয়াল নাম্বার দেওয়ার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
                 return;
             }
             const user = getUserById(userId);
@@ -9975,8 +9982,8 @@
         // মেম্বারের সিরিয়াল নাম্বার মুছে ফেলা (মেম্বার তখন সিরিয়ালবিহীন তালিকার শেষে যাবেন)
         function clearMemberSerial(userId) {
             const viewer = getCurrentUser();
-            if (!isMainAdmin(viewer) && !isSubAdminActive(viewer)) {
-                showToast('দুঃখিত, সিরিয়াল নাম্বার মোছার অনুমতি শুধুমাত্র অ্যাডমিনের আছে।', 'error');
+            if (!isMainAdmin(viewer)) {
+                showToast('দুঃখিত, সিরিয়াল নাম্বার মোছার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
                 return;
             }
             const user = getUserById(userId);
@@ -9996,7 +10003,7 @@
 
             const viewer = getCurrentUser();
             const viewerIsMain = isMainAdmin(viewer);
-            const viewerCanEditSerial = viewerIsMain || isSubAdminActive(viewer);
+            const viewerCanEditSerial = viewerIsMain; // সিরিয়াল কন্ট্রোল শুধু মেইন অ্যাডমিনের — সাব-অ্যাডমিন এই সেকশন দেখতেই পারবেন না
             const targetIsClosed = isClosedMember(user);
             const targetIsSubAdmin = !targetIsClosed && hasCurrentSubAdminGrant(user);
             const subDaysLeft = getSubAdminDaysLeft(user);

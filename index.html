@@ -3937,6 +3937,27 @@
         #app button.admin-menu-card--bazar div.font-bold { color: #059669 !important; }
         #app button.admin-menu-card--other div.font-bold { color: #D97706 !important; }
         #app button.admin-menu-card--gas div.font-bold { color: #EA580C !important; }
+
+        /* — মিল এন্ট্রি পেজের গেস্ট মিল +/− বাটন: সাদা বক্স, রঙিন চিহ্ন (2026-12-08) —
+           মাইনাস বাটন সাদা বক্স + লাল "−" চিহ্ন, প্লাস বাটন সাদা বক্স + সবুজ "+"
+           চিহ্ন। শুধু মিল এন্ট্রি পেজের স্টেপারেই এই নিয়ম (aria-label দিয়ে
+           চিহ্নিত); হিস্ট্রি মডালের +/− বাটন যেমন ছিল তেমনই আছে। */
+        #app button[aria-label="গেস্ট কমান"] {
+            background-color: #FFFFFF !important;
+            background-image: none !important;
+            border: 1px solid #E5E7EB !important;
+            color: #E11D48 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
+        #app button[aria-label="গেস্ট বাড়ান"] {
+            background-color: #FFFFFF !important;
+            background-image: none !important;
+            border: 1px solid #E5E7EB !important;
+            color: #059669 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -10976,13 +10997,13 @@
                                                     <div class="flex items-center gap-1 shrink-0">
                                                         <button type="button" data-fn-click="stepMealDraftGuest" data-args-click="s:${u.id}|n:-1"
                                                             aria-label="গেস্ট কমান"
-                                                            class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center shadow-md shadow-slate-900/40 transition">−</button>
+                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-rose-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition">−</button>
                                                         <input type="number" min="0" max="50" value="${gCount}"
                                                             data-fn-change="setMealDraftGuestInput" data-args-change="s:${u.id}|tv"
                                                             class="w-11 text-center py-1 rounded-lg border ${gCount > 0 ? 'border-amber-400 bg-amber-50 text-amber-950' : 'border-slate-300 bg-white text-slate-800'} text-xs font-extrabold outline-none">
                                                         <button type="button" data-fn-click="stepMealDraftGuest" data-args-click="s:${u.id}|n:1"
                                                             aria-label="গেস্ট বাড়ান"
-                                                            class="w-7 h-7 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center shadow-sm transition">+</button>
+                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-emerald-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition">+</button>
                                                     </div>
                                                 </div>
                                             </div>

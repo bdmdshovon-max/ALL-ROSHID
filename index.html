@@ -3872,6 +3872,60 @@
         #app .member-panel-main .member-stat-card--off .text-rose-600 { color: #BE123C !important; }
         #app .member-panel-main .member-stat-card--guest .text-amber-600 { color: #B45309 !important; }
         #app .member-panel-main .member-stat-card--cost .text-white { color: #4338CA !important; }
+
+        /* =====================================================================
+           অ্যাডমিন হোমের ৪টি স্ট্যাট কার্ড — মেম্বার মিল হিস্ট্রির মতো ডিজাইন
+           (2026-12-07, স্ক্রিনশটের চিহ্নিত ৪টি বক্স):
+           আগের সবুজ গ্রেডিয়েন্ট + সাদা লেখা বাদ দিয়ে, উপরের মেনু বাটন /
+           মেম্বারের ৪টি বক্সের মতো হালকা টিন্টের কার্ড করা হলো — হালকা
+           বর্ডার, গাঢ় লেখা, নরম ছায়া। প্রতিটি কার্ড তার নিজের রঙের
+           হালকা টিন্ট পায় (আগের থিমের রঙই ফিরিয়ে আনা হলো):
+           (১) মোট মেম্বার — হালকা ইন্ডিগো, (২) মেস ব্যালেন্স — হালকা সবুজ,
+           (৩) মিল এন্ট্রি — হালকা সোনালি/অ্যাম্বার, (৪) বকেয়া আছে —
+           হালকা লাল/রোজ। শুধু এই ৪টি কার্ডই বদলেছে — মেম্বারের বক্স,
+           বেগুনি সাব-এডমিন, হিসাবের নিয়ম বা অন্য কিছু বদলায়নি।
+           ===================================================================== */
+        #app .admin-stat-card {
+            color: #1F2937 !important;
+            text-shadow: none !important;
+            border-width: 1px !important;
+            border-style: solid !important;
+            border-radius: 0.875rem !important;
+            box-shadow: 0 1px 2px rgba(31, 41, 55, 0.05), 0 10px 22px -14px rgba(5, 150, 105, 0.20) !important;
+        }
+        #app .admin-stat-card .text-slate-500 { color: #64748B !important; font-weight: 600; }
+        #app .admin-stat-card .text-slate-400 { color: #94A3B8 !important; }
+        #app .bg-white.admin-stat-card--members {
+            background-color: #E0E7FF !important;
+            background-image: none !important;
+            border-color: #818CF8 !important;
+            box-shadow: 0 6px 14px -8px rgba(99, 102, 241, 0.30) !important;
+        }
+        #app .bg-white.admin-stat-card--balance {
+            background-color: #D1FAE5 !important;
+            background-image: none !important;
+            border-color: #10B981 !important;
+            box-shadow: 0 6px 14px -8px rgba(5, 150, 105, 0.35) !important;
+        }
+        #app .bg-white.admin-stat-card--meals {
+            background-color: #FEF3C7 !important;
+            background-image: none !important;
+            border-color: #F59E0B !important;
+            box-shadow: 0 6px 14px -8px rgba(217, 119, 6, 0.30) !important;
+        }
+        #app .bg-white.admin-stat-card--due {
+            background-color: #FFE4E6 !important;
+            background-image: none !important;
+            border-color: #FB7185 !important;
+            box-shadow: 0 6px 14px -8px rgba(225, 29, 72, 0.30) !important;
+        }
+        #app .admin-stat-card--members .text-slate-900 { color: #4338CA !important; }
+        #app .admin-stat-card--members .text-emerald-600 { color: #059669 !important; }
+        #app .admin-stat-card--balance .text-emerald-700 { color: #065F46 !important; }
+        #app .admin-stat-card--balance .text-rose-600 { color: #BE123C !important; }
+        #app .admin-stat-card--meals .text-indigo-700 { color: #B45309 !important; }
+        #app .admin-stat-card--due .text-rose-600 { color: #BE123C !important; }
+        #app .admin-stat-card--due .text-rose-500 { color: #E11D48 !important; }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">

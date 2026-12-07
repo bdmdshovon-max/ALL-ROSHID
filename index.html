@@ -6464,6 +6464,7 @@
            4. TOAST & CUSTOM MODAL SYSTEM (in-page UI only, no native browser dialogs)
            ========================================================================= */
         function showToast(message, type = 'success') {
+            if (getLang() === 'en') message = translateText(String(message));
             const root = document.getElementById('toast-root');
             if (!root) return;
 
@@ -10338,6 +10339,12 @@
 
             return `
                 <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
+                    <div class="w-full max-w-md flex justify-end">
+                        <button data-fn-click="toggleLanguage" title="ভাষা বদলান"
+                            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/25 transition">
+                            ${getLang() === 'en' ? 'বাংলা' : 'English'}
+                        </button>
+                    </div>
                     <div class="w-full max-w-md space-y-5 animate-fade-up">
                         <!-- Brand Header (Hostel Headline) -->
                         <div class="text-center space-y-2">
@@ -10621,6 +10628,10 @@
                             <h1 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(state.messName)}</h1>
                             <div class="text-[11px] text-slate-500 truncate">বড় অ্যাডমিন প্যানেল • ${escapeHtml(state.messSubtitle)}</div>
                         </div>
+                        <button data-fn-click="toggleLanguage" title="ভাষা বদলান"
+                            class="ml-auto px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
+                            ${getLang() === 'en' ? 'বাংলা' : 'English'}
+                        </button>
                     </div>
                 </header>
 
@@ -12178,6 +12189,10 @@
                         </nav>
 
                         <div class="flex items-center gap-2">
+                            <button data-fn-click="toggleLanguage" title="ভাষা বদলান"
+                                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
+                                ${getLang() === 'en' ? 'বাংলা' : 'English'}
+                            </button>
                             ${subAdmin ? `
                             <button data-fn-click="togglePanelMode" title="নিজের মেম্বার প্যানেল দেখুন"
                                 class="px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold flex items-center gap-1.5 transition">
@@ -12672,6 +12687,10 @@
                         </div>
 
                         <div class="flex items-center gap-2 shrink-0">
+                            <button data-fn-click="toggleLanguage" title="ভাষা বদলান"
+                                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
+                                ${getLang() === 'en' ? 'বাংলা' : 'English'}
+                            </button>
                             ${isSubAdminActive(user) ? `
                             <button data-fn-click="togglePanelMode" title="অ্যাডমিন প্যানেলে যান"
                                 class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 subadmin-purple text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0">
@@ -12790,6 +12809,97 @@
         }
 
         /* =========================================================================
+           LANGUAGE (BANGLA / ENGLISH) — ভাষা বদলানোর বাটন (2026-12-08)
+           ========================================================================= */
+        // ভাষার পছন্দ ফোনে সেভ থাকে (localStorage) — পরের বার ঢুকলে সেই
+        // ভাষাতেই খোলে। বাংলা অ্যাপের আসল ভাষা; ইংলিশ শুধু দেখার সময়
+        // বদলে দেওয়া হয় (পেজের লেখা বদলে), ডেটা বা কোডের বাংলা বদলায় না।
+        // মেম্বারদের নাম, রুম, মোবাইল, মেসের নাম — এগুলো ডেটা, অনুবাদ হয় না।
+        const LANG_KEY = 'mess_lang_v1';
+        function getLang() {
+            try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'bn'; } catch (e) { return 'bn'; }
+        }
+        function setLang(lang) {
+            const next = lang === 'en' ? 'en' : 'bn';
+            try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+            document.documentElement.lang = next === 'en' ? 'en' : 'bn';
+            render();
+        }
+        function toggleLanguage() { setLang(getLang() === 'en' ? 'bn' : 'en'); }
+
+        // বাংলা → ইংরেজি অভিধান — মেনু, বাটন, শিরোনাম, ফর্ম, মেসেজের লেখা।
+        const I18N = {
+            'জানুয়ারি': 'January', 'ফেব্রুয়ারি': 'February', 'মার্চ': 'March', 'এপ্রিল': 'April', 'মে': 'May', 'জুন': 'June', 'জুলাই': 'July', 'আগস্ট': 'August', 'সেপ্টেম্বর': 'September', 'অক্টোবর': 'October', 'নভেম্বর': 'November', 'ডিসেম্বর': 'December',
+            'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
+            'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
+            'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
+            'ভাষা বদলান': 'Switch language', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
+            'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
+            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
+            'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
+            'জমা টাকা': 'Deposited Money', 'মোট জমা': 'Total Deposit', 'মোট খরচ': 'Total Expense', 'জমা:': 'Deposit:', 'বাকি:': 'Due:', 'এই মাসে আপনার জমা টাকা': 'Your deposit for this month', 'এই মাসে আপনার বকেয়া (বাকি)': 'Your due for this month', 'এই মাসে আপনার হিসাবে জমা আছে।': 'You have a deposit in your account this month.', 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।': 'Please deposit this month’s due amount to the mess admin.', 'এই মাসে জমা': 'Deposited this month', '(শুধু এই মাসের হিসাব)': '(only this month’s account)', 'এই মাসে': 'This month', 'মোট মেম্বার': 'Total Members', 'মেস ব্যালেন্স': 'Mess Balance', 'মিল এন্ট্রি': 'Meal Entries', 'বকেয়া আছে': 'Due Amount', 'শুধু এই মাসের হিসাব': 'Only this month’s account',
+            'মেম্বার লিংক': 'Member Link', 'অ্যাডমিন লিংক': 'Admin Link', 'মেম্বার সিরিয়াল নাম্বার': 'Member Serial Number', 'সিরিয়াল সেভ করুন': 'Save Serial', 'সিরিয়াল মুছুন': 'Clear Serial', 'রেজিস্ট্রেশনের পূর্ণ তথ্য': 'Full Registration Info', 'রেজিস্ট্রেশনের তারিখ': 'Registration Date', 'প্রোফাইল এডিট করুন': 'Edit Profile', 'প্রোফাইল': 'Profile', 'নতুন পাসওয়ার্ড': 'New Password', 'পাসওয়ার্ড দেখান বা লুকান': 'Show or hide password', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে': 'Password must be at least 4 characters', 'সঠিক মোবাইল নাম্বার লিখুন': 'Enter a valid mobile number', 'সঠিক টাকার পরিমাণ লিখুন': 'Enter a valid amount', 'মেম্বার ডিলিট': 'Delete Member', 'হিসাব বন্ধ': 'Close Account', 'মেম্বার পাওয়া যায়নি': 'No member found', 'কোনো অনুমোদিত মেম্বার নেই': 'No approved members', 'মেস ছেড়ে বাড়ি চলে গেছেন': 'Left the mess', 'মেয়াদ শেষ:': 'Expires:', 'মেয়াদ শুরু:': 'Starts:', 'মেয়াদহীন': 'No expiry', 'মেয়াদ শেষ': 'Expired', 'আর': '', 'অপেক্ষমাণ (পেন্ডিং)': 'Pending', 'অপেক্ষমাণ': 'Pending', 'অ্যাপ্রুভ হয়েছে': 'Approved', 'বাতিল হয়েছে': 'Cancelled', 'অ্যাপ্রুভ হয়েছে — অ্যাকাউন্ট সক্রিয়': 'Approved — account active', 'আপনার রেজিস্ট্রেশন আবেদন': 'Your registration request', 'রেজিস্ট্রেশন বাতিল করুন': 'Cancel registration', 'অ্যাপ্রুভ করেননি': 'Not approved', 'আবেদনের তারিখ:': 'Applied on:', 'লগইন পেজটি দেখুন': 'View login page', 'মেম্বার লিংক — শুধু মেম্বারদের জন্য': 'Member link — for members only', 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য': 'Admin link — for admins only', 'রেজিস্ট্রেশন সম্পন্ন': 'Registration complete', 'মেম্বার খুঁজুন': 'Search members', 'সব মেম্বার': 'All members', 'অনুমোদিত': 'Approved', 'বাতিলকৃত': 'Cancelled', 'সক্রিয়': 'Active', 'নিষ্ক্রিয়': 'Inactive',
+            'বছর ও মাস নির্বাচন করুন (জানুয়ারি – ডিসেম্বর)': 'Select year & month (January – December)', 'থেকে': 'from', 'শুধু': 'only', 'ক্লিক করুন': 'Click here', 'নোটিফিকেশন': 'Notifications', 'তথ্য': 'Info', 'কারণ:': 'Reason:', 'কারণ': 'Reason', 'লাইসেন্স দিন': 'Give Licence', 'লাইসেন্স বাড়ান / বদলান': 'Extend / Change Licence', 'লাইসেন্স নেই': 'No licence', 'লাইসেন্সের মেয়াদ শেষ': 'Licence expired', 'মেসেজ পাঠান': 'Send Message', 'ব্লক': 'Block', 'খুঁজুন': 'Search', 'লোড হচ্ছে': 'Loading', 'প্যানেল খুলছে': 'Opening panel', 'অন্য একটি ছবি চেষ্টা করুন': 'Try another photo', 'নিয়ম:': 'Rules:', 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট': 'School & College Mess Management', 'আদর্শ ছাত্রাবাস': 'Adarsha Chhatrabas', 'যেমন: ১২০০': 'e.g. 1200', 'মেসের নাম ও লোগো': 'Mess name & logo', 'মেসের নাম': 'Mess name', 'লোগো': 'Logo', 'ছবি': 'Photo',
+            'স্বাগতম,': 'Welcome,', 'অভিনন্দন,': 'Congratulations,', 'দুঃখিত, এই কাজটি করার অনুমতি আপনার নেই': 'Sorry, you do not have permission to do this', 'সেভ হয়েছে': 'Saved', 'মুছে ফেলা হয়েছে': 'Deleted', 'এই মাসে এখনো কোনো মিলের হিসাব যুক্ত হয়নি।': 'No meal records added for this month yet.', 'এই মাসে কোনো লেনদেন পাওয়া যায়নি।': 'No transactions found this month.', 'এখনো কারো হিসাব বন্ধ করা হয়নি।': 'No accounts closed yet.', 'আপনার মিল ও গেস্ট তালিকা': 'Your meal & guest list', 'জমা ও খরচের বিস্তারিত': 'Deposit & expense details', 'মাসভিত্তিক মেস ব্যালেন্স': 'Month-wise mess balance', 'ব্লক করা ব্যক্তিদের তালিকা': 'Blocked people list', 'বন্ধ করা হিসাব — মেস ছেড়ে যাওয়া মেম্বার': 'Closed accounts — members who left the mess'
+        };
+        const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+        // লম্বা লেখা আগে (যেমন "মোট মিল খরচ" আগে, "মোট" পরে) — ছোট লেখা
+        // যেন বড় লেখার ভেতর ঢুকে সেটাকে নষ্ট না করে।
+        const I18N_RES = Object.keys(I18N).sort((a, b) => b.length - a.length).map(k => ({
+            key: k,
+            re: new RegExp('(^|[^\u0980-\u09FF])' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\u0980-\u09FF])', 'g'),
+            val: I18N[k]
+        }));
+        // একটা লেখা অনুবাদ করা — প্রথমে হুবহু মিল খোঁজা হয়, তারপর লেখার
+        // ভেতরের পরিচিত অংশগুলো বদলে দেওয়া হয় (শব্দের সীমানা মেনে, যাতে
+        // "অন" বদলাতে গিয়ে "অন্যান্য" নষ্ট না হয়), শেষে বাংলা সংখ্যা
+        // ইংরেজি সংখ্যায় বদলে দেওয়া হয়।
+        function translateText(str) {
+            if (getLang() !== 'en' || !str) return str;
+            const trimmed = str.trim();
+            if (Object.prototype.hasOwnProperty.call(I18N, trimmed)) {
+                return str.replace(trimmed, I18N[trimmed]);
+            }
+            let out = str;
+            if (/[\u0980-\u09FF]/.test(out)) {
+                for (const item of I18N_RES) {
+                    if (!out.includes(item.key)) continue;
+                    out = out.replace(item.re, (m, p1) => p1 + item.val);
+                }
+            }
+            out = out.replace(/[০-৯]/g, d => String(BN_DIGITS.indexOf(d)));
+            return out;
+        }
+        // পুরো পেজের লেখা ইংলিশে বদলে দেওয়া — বাংলা থাকলে কিছুই করা হয়
+        // না (অ্যাপের আসল লেখাই বাংলা)। পেজের প্রত্যেক render()-এর পরে
+        // চলে, আর খোলা মডালের (modal-root) লেখাও বদলে দেয়। aria-label
+        // বদলানো হয় না — গেস্ট স্টেপারের সাদা বক্সের CSS ওই aria-label
+        // দিয়েই চেনে, বদলে গেলে ডিজাইন ভেঙে যেত।
+        function applyLanguage() {
+            const lang = getLang();
+            document.documentElement.lang = lang === 'en' ? 'en' : 'bn';
+            if (lang !== 'en') return;
+            const roots = [document.getElementById('app'), document.getElementById('modal-root')].filter(Boolean);
+            for (const root of roots) {
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                const nodes = [];
+                let node;
+                while ((node = walker.nextNode())) nodes.push(node);
+                for (const textNode of nodes) {
+                    if (!textNode.nodeValue || !textNode.nodeValue.trim()) continue;
+                    if (textNode.parentElement && /^(SCRIPT|STYLE|TEXTAREA)$/.test(textNode.parentElement.tagName)) continue;
+                    const next = translateText(textNode.nodeValue);
+                    if (next !== textNode.nodeValue) textNode.nodeValue = next;
+                }
+                const els = root.querySelectorAll('[placeholder],[title]');
+                for (const el of els) {
+                    if (el.hasAttribute('placeholder')) el.setAttribute('placeholder', translateText(el.getAttribute('placeholder')));
+                    if (el.hasAttribute('title')) el.setAttribute('title', translateText(el.getAttribute('title')));
+                }
+            }
+        }
+
+        /* =========================================================================
            14. MASTER RENDER & INITIALIZATION
            ========================================================================= */
         /* ব্লক স্ক্রিন — ব্লক করা ব্যক্তি যেকোনো লিংকে (মেম্বার লগইন,
@@ -12875,6 +12985,7 @@
             const user = getCurrentUser();
             if (!user) {
                 root.innerHTML = isAdminEntry() ? renderAdminEntryLoading() : renderAuthView();
+                applyLanguage();
                 return;
             }
 
@@ -12886,6 +12997,7 @@
             // থেকেই সরে যাবে।
             if (!isOwnerEntry() && isAccessBlocked(user)) {
                 root.innerHTML = renderBlockedScreen(user);
+                applyLanguage();
                 return;
             }
 
@@ -12900,6 +13012,7 @@
                 const blockedAdmin = getBlockedMainAdminRecord();
                 if (blockedAdmin && blockedAdmin.id !== user.id) {
                     root.innerHTML = renderBlockedScreen(blockedAdmin);
+                    applyLanguage();
                     return;
                 }
             }
@@ -12910,6 +13023,7 @@
             // এই লিংকে কখনোই আসে না
             if (isOwnerEntry()) {
                 root.innerHTML = renderSuperAdminLayout(user);
+                applyLanguage();
                 return;
             }
 
@@ -12933,6 +13047,8 @@
             // মাসের বারের স্ক্রল ঠিক করা — সিলেক্ট করা মাসটি বারের মধ্যে
             // দৃশ্যমান থাকে, ক্লিকের পর বার আর জানুয়ারিতে ফিরে যায় না
             restoreMonthBarScroll();
+            // ভাষা: ইংলিশ সিলেক্ট থাকলে পুরো পেজের লেখা ইংলিশে বদলে দেওয়া হয়
+            applyLanguage();
         }
 
         // Boot the application safely
@@ -13101,6 +13217,7 @@
             toggleAllFineDraftMembers: toggleAllFineDraftMembers,
             toggleAllFineDraft: toggleAllFineDraft,
             toggleHistoryMember: toggleHistoryMember,
+            toggleLanguage: toggleLanguage,
             toggleMealDraftMember: toggleMealDraftMember,
             togglePanelMode: togglePanelMode
         };

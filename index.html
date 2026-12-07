@@ -4054,6 +4054,12 @@
             box-shadow: none !important;
             text-shadow: none !important;
         }
+
+        /* — powered by ফুটার: প্রত্যেক পেজের একদম নিচে (2026-12-08) —
+           #app-কে flex কলাম (min-height 100dvh) করা হলো, যাতে ছোট পেজেও
+           ফুটার ভিউপোর্টের একদম নিচে থাকে; লম্বা পেজে স্ক্রল করে নিচে
+           গেলে সবার শেষে এটাই দেখা যায়। main-এর flex-1 আগেই আছে। */
+        #app { min-height: 100vh !important; min-height: 100dvh !important; display: flex !important; flex-direction: column !important; }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -10514,6 +10520,23 @@
             `;
         }
 
+        // মাসের বারের স্ক্রল ঠিক করা — render() পুরো পেজ নতুন করে বানায়
+        // বলে বারের স্ক্রল (scrollLeft) আবার ০-তে ফিরে যায়, আর সিলেক্ট
+        // করা মাস (যেমন ডিসেম্বর) বারের বাইরে চলে যায় — দেখে মনে হয়
+        // আবার জানুয়ারিতে ফিরে গেছে, যদিও সিলেকশন ঠিকই থাকে। তাই সিলেক্ট
+        // করা মাসের বাটনটি বারের মধ্যে দৃশ্যমান করে দেওয়া হয়। শুধু বারের
+        // নিজের আড়াআড়ি স্ক্রল বদলায়, পেজের স্ক্রল একদম নড়ে না।
+        function restoreMonthBarScroll() {
+            const activeBtn = document.querySelector('.month-bar .month-btn-active');
+            if (!activeBtn) return;
+            const scroller = activeBtn.closest('.overflow-x-auto');
+            if (!scroller) return;
+            const barRect = scroller.getBoundingClientRect();
+            const btnRect = activeBtn.getBoundingClientRect();
+            if (btnRect.left < barRect.left) scroller.scrollLeft -= (barRect.left - btnRect.left);
+            else if (btnRect.right > barRect.right) scroller.scrollLeft += (btnRect.right - barRect.right);
+        }
+
         function renderMonthBar() {
             const years = [INITIAL_YEAR - 1, INITIAL_YEAR, INITIAL_YEAR + 1];
             return `
@@ -10702,6 +10725,7 @@
                         </div>
                     </div>
                 </main>
+                ${renderPoweredByFooter()}
             `;
         }
 
@@ -12210,6 +12234,7 @@
                         `).join('')}
                     </div>
                 </nav>
+                ${renderPoweredByFooter('pb-20 md:pb-4')}
             `;
         }
 
@@ -12582,6 +12607,18 @@
             `;
         }
 
+        // প্রত্যেক পেজের একদম নিচে — powered by ফুটার (2026-12-08)
+        // মেম্বার হোম, মেম্বার ট্যাব পেজ, অ্যাডমিন পেজ, বড় অ্যাডমিন পেজ —
+        // সব লেআউটের একদম শেষে (</main>-এর পরে) বসে। #app flex কলাম
+        // (উপরের CSS) হওয়ায় ছোট পেজেও ফুটার ভিউপোর্টের একদম নিচে থাকে।
+        // অ্যাডমিনে মোবাইলে নিচের ফিক্সড নেভিগেশন বারের জন্য নিচে বাড়তি
+        // ফাঁকা দিতে হয় — তাই সেখানে 'pb-20 md:pb-4' দেওয়া হয়।
+        function renderPoweredByFooter(extraClass = 'pb-4') {
+            return `<footer class="powered-by-footer w-full text-center pt-3 ${extraClass}">
+                <p class="text-[11px] text-slate-400">powered by : <span class="font-bold text-slate-600">MD SHOVON</span></p>
+            </footer>`;
+        }
+
         function renderMemberLayout(user) {
             const navItems = [
                 { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.utensils },
@@ -12655,7 +12692,7 @@
                     </div>
                 </header>
 
-                <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-1.5 pb-24 space-y-5">
+                <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-1.5 pb-6 space-y-5">
                     ${isMemberHome ? `
                     <!-- Member Profile Card — পেজের একদম উপরে তোলা (প্রোফাইল এডিট শুধু উপরের হেডার বাটনে থাকে) -->
                     <div class="member-profile-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3 space-y-1.5">
@@ -12735,12 +12772,6 @@
                         `).join('')}
                     </div>` : ''}
 
-                    ${isMemberHome ? `
-                    <!-- হোমপেজের একদম নিচে — powered by লাইন (2026-12-08) -->
-                    <footer class="text-center pt-1 pb-2">
-                        <p class="text-[11px] text-slate-400">powered by : <span class="font-bold text-slate-600">MD SHOVON</span></p>
-                    </footer>` : ''}
-
                     ${isMemberHome ? '' : `
                     <!-- খোলা হিস্ট্রি পেজ (আলাদা পেজ): মেনুর বাটনে টিপ দিলেই
                          এই পেজ খোলে — হোমে (মেনুতে) নিচে আর দেখায় না;
@@ -12754,6 +12785,7 @@
                         ${content}
                     </section>`}
                 </main>
+                ${renderPoweredByFooter()}
             `;
         }
 
@@ -12898,6 +12930,9 @@
             // এই ব্যবহারকারীর জন্য অপঠিত মেসেজ থাকলে নোটিফিকেশন হিসেবে
             // পপআপে দেখানো হলো (কোথা থেকে এসেছে তা কোথাও লেখা থাকে না)
             maybeShowUserMessages(user);
+            // মাসের বারের স্ক্রল ঠিক করা — সিলেক্ট করা মাসটি বারের মধ্যে
+            // দৃশ্যমান থাকে, ক্লিকের পর বার আর জানুয়ারিতে ফিরে যায় না
+            restoreMonthBarScroll();
         }
 
         // Boot the application safely

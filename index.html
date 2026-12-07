@@ -3988,28 +3988,53 @@
         #app .month-cost-box .month-cost-label { color: #BE123C !important; }
         #app .month-cost-box .month-cost-value { color: #881337 !important; }
 
-        /* — মেম্বার ব্যালেন্স হিরো কার্ড: দ্বিতীয় ছবির হুবহু ডিজাইন (2026-12-08) —
-           ছবি থেকে মেপে দেখা গেছে, বর্তমান কার্ডের উজ্জ্বল সবুজ (#10B981 →
-           #059669) থেকে লক্ষ্য ছবির কার্ডটা গাঢ়: উপরে-বামে #059669, নিচে-ডানে
-           #047857-এর দিকে যায়; কোণাগুলোও অনেক বেশি গোল (প্রায় 2rem), আর
-           "মেম্বার প্যানেল" ব্যাজটা গাঢ় সবুজ নয় — হালকা স্বচ্ছ সাদা পিল।
-           তাই শুধু জমা অবস্থার কার্ডে (.member-balance-hero--deposit):
-           গাঢ় সবুজ গ্রেডিয়েন্ট, 2rem গোল কোণা, স্বচ্ছ ব্যাজ, নরম ছায়া।
+        /* — মেম্বার ব্যালেন্স হিরো কার্ড: শুধু কালার (2026-12-08) —
+           ছবি থেকে মেপে দেখা গেছে, লক্ষ্য কার্ডের সবুজটা গাঢ়: উপরে-বামে
+           #059669, নিচে-ডানে #047857 — তাই শুধু গ্রেডিয়েন্টের রঙ বদলানো
+           হলো, আর "মেম্বার প্যানেল" ব্যাজটা হালকা স্বচ্ছ সাদা পিল (রঙই)।
+           সংশোধন: আগের ধাপে border-radius 2rem দেওয়ায় কার্ডের আকার
+           (কোণার গোলভাব) বদলে গিয়েছিল — সেটা তুলে দেওয়া হলো, কোণা
+           আগের মতোই (rounded-3xl) থাকবে; ছায়া ও বর্ডারও আগের মতোই।
+           অর্থাৎ আকার/ডিজাইন একদম আগের মতো, শুধু রঙ গাঢ় সবুজ।
            বকেয়া (লাল) অবস্থা, লেখা, প্যাডিং ও সারাংশ পিল যেমন ছিল তেমনই আছে। */
         #app .member-balance-hero--deposit {
             background-color: #047857 !important;
             background-image: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.15) !important;
-            border-radius: 2rem !important;
-            box-shadow: 0 18px 36px -16px rgba(4, 120, 87, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+            border: 1px solid rgba(52, 211, 153, 0.60) !important;
+            box-shadow: 0 14px 30px -12px rgba(5, 150, 105, 0.55), 0 0 26px -8px rgba(16, 185, 129, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
         }
         #app .member-balance-hero--deposit .member-balance-badge {
             background-color: rgba(255, 255, 255, 0.25) !important;
             background-image: none !important;
-            border: 1px solid rgba(255, 255, 255, 0.35) !important;
             color: #FFFFFF !important;
             box-shadow: none !important;
         }
+
+        /* — মাসের হিস্ট্রির মাঝের বক্স (গেস্ট মিল): আসল সোনালি/অ্যাম্বার (2026-12-08) —
+           সংশোধন: আগের ধাপে ভেবেছিলাম গেস্ট মিলের বক্সটা অ্যাম্বার ক্লাসে
+           সোনালি দেখাচ্ছে, কিন্তু থিমের লেয়ার amber-50/amber-800-কে সবুজে
+           (#ECFDF5 / #065F46) বদলে দেয় — তাই মাঝের বক্সটাও প্রথম বক্সের
+           মতো সবুজ দেখাচ্ছিল। এবার নিজস্ব ক্লাসে সরাসরি সোনালি রঙ দেওয়া
+           হলো: হালকা সোনালি ব্যাকগ্রাউন্ড #FFFBEB, সোনালি বর্ডার, গাঢ়
+           সোনালি-বাদামি লেখা। এখন তিন বক্স তিন রঙ: মিল অন সবুজ, গেস্ট মিল
+           সোনালি, মোট খরচ লাল/গোলাপি। */
+        #app .month-guest-box { background-color: #FFFBEB !important; border-color: #FCD34D !important; }
+        #app .month-guest-box .month-guest-label { color: #B45309 !important; }
+        #app .month-guest-box .month-guest-value { color: #92400E !important; }
+
+        /* — গ্যাস হিসাবের ৩টি সারাংশ টাকার অঙ্ক: ৩ রঙ (2026-12-08) —
+           স্ক্রিনশটে তিনটি ৳০-ই সবুজ দেখাচ্ছিল — থিমের লেয়ার amber-700 /
+           amber-600 ও orange-700-কে সবুজে বদলে দেয় বলে। তাই নিজস্ব
+           ক্লাসে সরাসরি রঙ দেওয়া হলো: প্রকৃত মূল্য সবুজ (#065F46),
+           যাতায়াত সোনালি/অ্যাম্বার (#92400E), সর্বমোট লাল/গোলাপি
+           (#881337) — নিচের ছোট লেখাটাও একই রঙে। বক্সের সাইজ, ব্যাকগ্রাউন্ড
+           ও লেআউট যেমন ছিল তেমনই আছে, শুধু লেখার রঙ বদলেছে। */
+        #app .gas-price-value { color: #065F46 !important; }
+        #app .gas-price-note { color: #059669 !important; }
+        #app .gas-transport-value { color: #92400E !important; }
+        #app .gas-transport-note { color: #B45309 !important; }
+        #app .gas-total-value { color: #881337 !important; }
+        #app .gas-total-note { color: #BE123C !important; }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -5110,7 +5135,7 @@
            (user.serialNo ফিল্ডে থাকে; অটোমেটিক দেওয়া হয় না)। মিল অন/অফ
            তালিকা, মেম্বার তালিকা প্রভৃতি এই সিরিয়াল অনুযায়ী সাজানো হয়,
            আর প্রতিটি কার্ডের উপরে ডান দিকে রঙিন ব্যাজে সিরিয়ালটি দেখা যায় —
-           তবে সাব-অ্যাডমিন হিসেবে দেখছেন এমন কেউ কোনো সিরিয়াল ব্যাজ দেখতে পান না।
+           মিল তালিকা, মেম্বার তালিকাসহ সব জায়গায়, যে-ই দেখুন না কেন।
            ========================================================================= */
         const BN_DIGIT_MAP = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
 
@@ -5135,15 +5160,12 @@
 
         // সাব-অ্যাডমিন ব্যাজের মতো রঙিন ব্যাজ — "সিরিয়াল 01" আকারে দেখায়; সব কার্ডে উপরে ডান দিকে বসে; সিরিয়াল না থাকলে কিছুই দেখায় না।
         // সক্রিয় সাব-অ্যাডমিন মেম্বারের কার্ডে কোথাও সিরিয়াল ব্যাজ দেখায় না (ডেটায় serialNo থাকলেও রেন্ডার হয় না) —
-        // আর সাব-অ্যাডমিন হিসেবে দেখছেন এমন দর্শকও কারো সিরিয়াল ব্যাজ দেখতে পারবেন না — মেইন অ্যাডমিন ও
-        // সাধারণ মেম্বাররা আগের মতোই দেখতে পারবেন। এই একটাই ফাংশন দিয়ে সব জায়গার ব্যাজ আসে, তাই এখানকার
-        // গার্ডই মেম্বার তালিকা, মিল অন/অফ, হিস্ট্রি, অন্যান্য বিল/জরিমানার টগল তালিকা, সাব-অ্যাডমিন তালিকা,
-        // বন্ধ হিসাব, ডিটেইল পপআপ ও মেম্বারের নিজের প্রোফাইল কার্ড — সব জায়গা কভার করে। সিরিয়ালের ডেটা,
-        // সাজানো (sorting) ও সার্চ আগের মতোই থাকে।
+        // এটা আসল কোডেরই নিয়ম, আগের মতোই আছে। আর দর্শক যেই হোন (মেইন অ্যাডমিন, সাব-অ্যাডমিন বা মেম্বার),
+        // মিল অন/অফ তালিকা, মেম্বার তালিকা, হিস্ট্রি, বিল/জরিমানার তালিকা, ডিটেইল পপআপ ও প্রোফাইল কার্ডে
+        // সিরিয়াল ব্যাজ আগের মতোই দেখা যাবে — সিরিয়াল দেখা নিয়ে কোনো বদল নেই। শুধু সিরিয়াল বদলানো/
+        // মোছার কন্ট্রোল (ডিটেইলসের "মেম্বার সিরিয়াল নাম্বার" সেকশন) শুধুমাত্র মেইন অ্যাডমিনের।
         function renderSerialBadge(user, extraClass = '', warm = false) {
             if (user && isSubAdminActive(user)) return '';
-            const viewer = getCurrentUser();
-            if (viewer && !isMainAdmin(viewer) && isSubAdminActive(viewer)) return '';
             const serial = getMemberSerial(user);
             if (serial === null) return '';
             const colorCls = warm
@@ -9754,18 +9776,18 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} গ্যাসের মোট প্রকৃত মূল্য</div>
-                        <div class="text-2xl font-extrabold text-slate-900 mt-1">৳${stats.totalGasPrice}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">${stats.logs.length} বার গ্যাস কেনা হয়েছে</div>
+                        <div class="gas-price-value text-2xl font-extrabold text-slate-900 mt-1">৳${stats.totalGasPrice}</div>
+                        <div class="gas-price-note text-[11px] text-slate-500 mt-0.5">${stats.logs.length} বার গ্যাস কেনা হয়েছে</div>
                     </div>
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মোট যাতায়াত খরচ</div>
-                        <div class="text-2xl font-extrabold text-amber-700 mt-1">৳${stats.totalTransport}</div>
-                        <div class="text-[11px] text-amber-600 font-semibold mt-0.5">গ্যাস আনতে যাতায়াত বাবদ</div>
+                        <div class="gas-transport-value text-2xl font-extrabold text-amber-700 mt-1">৳${stats.totalTransport}</div>
+                        <div class="gas-transport-note text-[11px] text-amber-600 font-semibold mt-0.5">গ্যাস আনতে যাতায়াত বাবদ</div>
                     </div>
                     <div class="bg-white p-4 rounded-3xl border border-orange-200 bg-orange-50/40 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} সর্বমোট গ্যাস খরচ</div>
-                        <div class="text-2xl font-extrabold text-orange-700 mt-1">৳${stats.grandTotal}</div>
-                        <div class="text-[11px] text-orange-700 font-semibold mt-0.5">গ্যাসের মূল্য + যাতায়াত মিলিয়ে</div>
+                        <div class="gas-total-value text-2xl font-extrabold text-orange-700 mt-1">৳${stats.grandTotal}</div>
+                        <div class="gas-total-note text-[11px] text-orange-700 font-semibold mt-0.5">গ্যাসের মূল্য + যাতায়াত মিলিয়ে</div>
                     </div>
                 </div>
 
@@ -10237,9 +10259,9 @@
                                 <div class="text-[10px] text-emerald-700">মিল অন</div>
                                 <div class="text-sm font-extrabold text-emerald-900">${summary.onCount} বেলা</div>
                             </div>
-                            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
-                                <div class="text-[10px] text-amber-800">গেস্ট মিল</div>
-                                <div class="text-sm font-extrabold text-amber-900">${summary.guestMealCount}টি</div>
+                            <div class="month-guest-box p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
+                                <div class="month-guest-label text-[10px] text-amber-800">গেস্ট মিল</div>
+                                <div class="month-guest-value text-sm font-extrabold text-amber-900">${summary.guestMealCount}টি</div>
                             </div>
                             <div class="month-cost-box p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-center">
                                 <div class="month-cost-label text-[10px] text-rose-700">মোট খরচ</div>

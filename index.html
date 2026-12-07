@@ -4090,6 +4090,10 @@
             #app header.member-header h1 { font-size: 1.125rem !important; }
         }
         #app header.member-header h1 + div { font-size: 13px !important; }
+
+        /* নোটিফিকেশন আইকনের রঙ — মিল খরচ লাল, জমা সবুজ */
+        #modal-root .ntf-icon-meal { background-color: #EF4444 !important; }
+        #modal-root .ntf-icon-deposit { background-color: #10B981 !important; }
 </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -5071,6 +5075,7 @@
             urgentAnnouncement: '', // মেইন অ্যাডমিনের লেখা জরুরি ঘোষণা — মেম্বার হোম পেজের উপরে লাল বক্সে দেখায়
             urgentAnnouncementDraft: '', // জরুরি ঘোষণা এডিটের খসড়া
             emergencyContacts: [], // জরুরি যোগাযোগের তালিকা — নাম, পদবি, মোবাইল (মেইন অ্যাডমিন যোগ করে)
+            dismissedNotifications: [], // মুছে ফেলা নোটিফিকেশনের id — ক্লিয়ার করা আইটেম আর দেখাবে না
             emergencyContactDraft: { name: '', title: '', mobile: '' }, // যোগাযোগ যোগ/এডিটের খসড়া
             emergencyContactEditingId: null, // এডিট চলছে এমন যোগাযোগের id
             messBrandingDraft: null, // { name, subtitle, logo } — নাম ও লোগো এডিট মোডালের খসড়া
@@ -5629,6 +5634,7 @@
                 announcement: state.announcement,
                 urgentAnnouncement: state.urgentAnnouncement,
                 emergencyContacts: state.emergencyContacts,
+                dismissedNotifications: state.dismissedNotifications,
                 users: state.users,
                 meals: state.meals,
                 bazarSchedule: state.bazarSchedule,
@@ -6229,6 +6235,7 @@
             state.announcement = typeof parsed.announcement === 'string' ? parsed.announcement : '';
             state.urgentAnnouncement = typeof parsed.urgentAnnouncement === 'string' ? parsed.urgentAnnouncement : '';
             state.emergencyContacts = Array.isArray(parsed.emergencyContacts) ? parsed.emergencyContacts : [];
+            state.dismissedNotifications = Array.isArray(parsed.dismissedNotifications) ? parsed.dismissedNotifications : [];
             state.users = parsed.users;
             state.meals = (parsed.meals || []).map(m => ({
                 ...m,
@@ -8305,11 +8312,6 @@
         function setMealDraftDate(dateStr) {
             if (!dateStr) return;
             state.mealDraft.date = dateStr;
-            const [y, m] = dateStr.split('-').map(Number);
-            if (y && m) {
-                state.selectedYear = y;
-                state.selectedMonth = m - 1;
-            }
             syncMealDraftWithExisting();
             render();
         }
@@ -8569,8 +8571,6 @@
                 );
             }
 
-            state.selectedYear = year;
-            state.selectedMonth = month;
             return { onCount, totalGuestMeals, adjustedUsers };
         }
 
@@ -9055,8 +9055,6 @@
                 showToast('নতুন বাজারের ডেট যুক্ত করা হয়েছে।', 'success');
             }
 
-            state.selectedYear = year;
-            state.selectedMonth = month;
             state.bazarDraft = {
                 editId: null,
                 date: getDefaultDateForMonth(year, month),
@@ -9178,8 +9176,6 @@
                 showToast(`${formatDateBN(date)}-এর দৈনিক বাজার হিসাব সেভ করা হয়েছে।`, 'success');
             }
 
-            state.selectedYear = year;
-            state.selectedMonth = month;
             state.dailyBazarDraft = {
                 editId: null,
                 date: getDefaultDateForMonth(year, month),
@@ -9444,8 +9440,6 @@
                 amount: numAmt
             });
 
-            state.selectedYear = year;
-            state.selectedMonth = month;
             state.otherDraft.title = '';
             state.otherDraft.amount = '';
             saveData();
@@ -9561,8 +9555,6 @@
                 });
             });
 
-            state.selectedYear = year;
-            state.selectedMonth = month;
             state.billDraft.title = '';
             state.billDraft.amount = '';
             state.billDraft.memberToggles = {};
@@ -9703,8 +9695,6 @@
                 });
             });
 
-            state.selectedYear = year;
-            state.selectedMonth = month;
             state.fineDraft.title = '';
             state.fineDraft.amount = '';
             state.fineDraft.memberToggles = {};
@@ -9804,8 +9794,6 @@
                 showToast(`গ্যাস ক্রয় সেভ হয়েছে — গ্যাস ৳${gasPrice} + যাতায়াত ৳${transport} = মোট ৳${total}। কারো ব্যালেন্স থেকে টাকা কাটা হয়নি।`, 'success');
             }
 
-            state.selectedYear = year;
-            state.selectedMonth = month;
             state.gasDraft = { editId: null, date: getDefaultDateForMonth(year, month), gasPrice: '', transportCost: '', note: '' };
             saveData();
             render();
@@ -11171,7 +11159,7 @@
         function renderUrgentAnnouncementBox() {
             const urgent = (state.urgentAnnouncement || '').trim();
             return `
-                <div class="bg-rose-50 border border-rose-300 rounded-2xl p-3.5 shadow-sm">
+                <div class="mt-3 bg-rose-50 border border-rose-300 rounded-2xl p-3.5 shadow-sm">
                     <div class="flex items-center gap-2">
                         <span class="text-rose-600 shrink-0">${ICONS.fine}</span>
                         <div class="font-extrabold text-rose-700 text-sm">জরুরি ঘোষণা</div>
@@ -11209,6 +11197,80 @@
         }
 
         // জরুরি যোগাযোগ — মেম্বার হোম পেজের নিচে দেখায়; নাম, পদবি, মোবাইল; কল বাটনে সরাসরি কল
+
+        /* নোটিফিকেশন — শুধু নিজের দৈনিক মিল খরচ আর নিজের জমা; নতুনটা উপরে */
+        function getMemberDayMealCost(userId, dateStr) {
+            let cost = 0;
+            state.meals.filter(m => m.date === dateStr).forEach(m => {
+                if (m.records && m.records[userId]) cost += m.rate;
+                const g = m.guestRecords ? sanitizeGuestCount(m.guestRecords[userId]) : 0;
+                if (g > 0) cost += g * m.rate;
+            });
+            cost += getUserGuestFeeCount(dateStr, userId) * GUEST_MEAL_EXTRA_FEE;
+            return cost;
+        }
+
+        function getNotifications() {
+            const items = [];
+            const me = getCurrentUser();
+            if (!me) return [];
+            const userId = me.id;
+            const dates = [...new Set(state.meals.filter(m => m.date).map(m => m.date))];
+            dates.forEach(d => {
+                const cost = getMemberDayMealCost(userId, d);
+                if (cost > 0) items.push({ id: 'ntf:meal:' + d, kind: 'meal', date: d, title: 'মিল খরচ', desc: `মিল খরচ ৳${cost}` });
+            });
+            (state.transactions || []).forEach(t => {
+                if (!t || t.userId !== userId || t.type !== 'deposit' || !(+t.amount > 0)) return;
+                items.push({ id: 'ntf:' + t.id, kind: 'deposit', date: t.date, title: 'জমা', desc: `আপনি ৳${t.amount} জমা দিয়েছেন` });
+            });
+            const dismissed = new Set(state.dismissedNotifications || []);
+            const visible = items.filter(i => !dismissed.has(i.id));
+            visible.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+            return visible.slice(0, 50);
+        }
+
+        function openNotifications() {
+            const items = getNotifications();
+            const iconFor = { meal: ICONS.utensils, deposit: ICONS.wallet };
+            const bgFor = { meal: 'bg-rose-500', deposit: 'bg-emerald-500' };
+            openModal(`
+                <div class="p-5 sm:p-6">
+                    <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2"><span class="text-amber-500">${ICONS.bell}</span> নোটিফিকেশন</h3>
+                        <button data-fn-click="closeModal" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
+                    </div>
+                    <div class="py-4 space-y-3">
+                        ${items.length ? items.map(n => `
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200">
+                            <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || 'bg-slate-500'} w-8 h-8 rounded-full text-white flex items-center justify-center shrink-0">${iconFor[n.kind] || ICONS.bell}</span>
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(n.title)}</div>
+                                <div class="text-sm text-slate-600 mt-0.5">${escapeHtml(n.desc)}</div>
+                                <div class="text-xs text-slate-400 mt-1">${escapeHtml(formatDateBN(n.date))}</div>
+                            </div>
+                        </div>`).join('') : `<div class="py-10 text-center text-slate-500 text-sm font-bold">কোনো নোটিফিকেশন নেই।</div>`}
+                    </div>
+                    ${items.length ? `
+                    <div class="pt-4 border-t border-slate-200">
+                        <button data-fn-click="clearNotifications" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-full bg-white border border-rose-300 text-rose-600 text-sm font-bold shadow-sm hover:bg-rose-50 transition">
+                            ${ICONS.trash} সব নোটিফিকেশন মুছুন
+                        </button>
+                    </div>` : ''}
+                </div>
+            `);
+        }
+
+        function clearNotifications() {
+            const ids = getNotifications().map(n => n.id);
+            const dismissed = new Set(state.dismissedNotifications || []);
+            ids.forEach(id => dismissed.add(id));
+            state.dismissedNotifications = [...dismissed];
+            saveData();
+            showToast('সব নোটিফিকেশন মুছে ফেলা হয়েছে।', 'success');
+            openNotifications();
+        }
+
         function renderEmergencyContactsSection() {
             const contacts = Array.isArray(state.emergencyContacts) ? state.emergencyContacts : [];
             if (!contacts.length) return '';
@@ -12586,6 +12648,10 @@
                                 class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
                                 ${ICONS.refresh}
                             </button>` : ''}
+                            <button data-fn-click="openNotifications" title="নোটিফিকেশন"
+                                class="p-2.5 rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-50 transition shrink-0">
+                                ${ICONS.bell}
+                            </button>
                             <button data-fn-click="openSideMenu" title="মেনু"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-300 text-slate-700 text-xs font-extrabold shadow-sm hover:bg-slate-50 transition shrink-0">
                                 ${ICONS.menu} <span>মেনু</span>
@@ -13109,6 +13175,10 @@
                         </div>
 
                         <div class="flex items-center gap-2 shrink-0">
+                            <button data-fn-click="openNotifications" title="নোটিফিকেশন"
+                                class="p-2.5 rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-50 transition shrink-0">
+                                ${ICONS.bell}
+                            </button>
                             <button data-fn-click="openSideMenu" title="মেনু"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-300 text-slate-700 text-xs font-extrabold shadow-sm hover:bg-slate-50 transition shrink-0">
                                 ${ICONS.menu} <span>মেনু</span>
@@ -13209,7 +13279,7 @@
             'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
-            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
+            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
             'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
@@ -13307,7 +13377,7 @@
                 <div class="fixed inset-0 z-50">
                     <div class="absolute inset-0 bg-black/50 side-menu-backdrop" data-fn-click="closeSideMenu"></div>
                     <aside class="side-menu-panel absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-blue-50 shadow-2xl flex flex-col overflow-y-auto">
-                        <div class="flex items-start gap-3 p-4 border-b border-blue-100">
+                        <div class="flex items-start gap-3 px-4 pt-6 pb-4 border-b border-blue-100">
                             ${renderAvatar(user, 'w-11 h-11', 'text-base')}
                             <div class="min-w-0 flex-1">
                                 <div class="font-extrabold text-slate-900 text-sm truncate">${escapeHtml(user.name)}</div>
@@ -13666,6 +13736,8 @@ ${viewerIsMain ? `
            ========================================================================= */
         const HANDLER_MAP = {
             approveMember: approveMember,
+            openNotifications: openNotifications,
+            clearNotifications: clearNotifications,
             askRemoveSubAdmin: askRemoveSubAdmin,
             askUnblockUser: askUnblockUser,
             openBlockModal: openBlockModal,

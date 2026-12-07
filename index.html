@@ -3927,11 +3927,22 @@
         #app .admin-stat-card--due .text-rose-600 { color: #BE123C !important; }
         #app .admin-stat-card--due .text-rose-500 { color: #E11D48 !important; }
 
-        /* — সব টগল সুইচের মাঝের গোল বোতাম (নব): সাদা → কালো (2026-12-07) —
+        /* — সব টগল সুইচের নব: কালো বল, মাঝখানে সাদা বৃত্ত (2026-12-07) —
            মিল, বিল, জরিমানা ও হিস্ট্রি — অ্যাপের সব টগল সুইচেই একই নিয়ম।
-           অন থাকলে ট্র্যাক সবুজ/ইন্ডিগো/গোলাপি, অফ থাকলে লাল; নব সব
-           অবস্থাতেই কালো থাকে। */
-        #app .toggle-dot { background-color: #111827 !important; }
+           নবের চারপাশ কালো, মাঝখানে সাদা বৃত্ত; অন থাকলে ট্র্যাক
+           সবুজ/ইন্ডিগো/গোলাপি, অফ থাকলে লাল। */
+        #app .toggle-dot { background-color: #111827 !important; position: relative; }
+        #app .toggle-dot::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 45%;
+            height: 45%;
+            transform: translate(-50%, -50%);
+            background-color: #FFFFFF;
+            border-radius: 9999px;
+        }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">

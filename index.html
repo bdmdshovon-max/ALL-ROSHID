@@ -11107,7 +11107,7 @@
             const duration = Math.max(10, Math.round((reps / 2 * ann.length * 8) / 40));
             const spans = Array.from({ length: reps }, () => `<span class="px-4">${escapeHtml(ann)}</span>`).join('');
             return `
-                <div class="announcement-marquee bg-amber-50 border border-amber-200 rounded-2xl px-2 py-2 overflow-hidden">
+                <div class="announcement-marquee bg-amber-50 border-b border-amber-200 px-2 py-2 overflow-hidden">
                     <div class="announcement-track text-sm font-bold text-amber-800" style="animation-duration:${duration}s">${spans}</div>
                 </div>`;
         }
@@ -12809,9 +12809,9 @@
                         </div>
                     </div>
                 </header>
+                ${renderAnnouncementMarquee()}
 
                 <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-1.5 pb-6 space-y-5">
-                    ${renderAnnouncementMarquee()}
                     ${isMemberHome ? `
                     <!-- Balance Hero Card — নির্বাচিত মাসের ব্যালেন্স (প্রতি মাসের হিসাব আলাদা) -->
                     <div class="member-balance-hero ${isPositive ? 'member-balance-hero--deposit' : ''} rounded-3xl p-3.5 sm:p-4 text-white shadow-xl ${

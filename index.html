@@ -8111,6 +8111,17 @@
             render();
         }
 
+        // সবার মিল অন/অফ — একটাই সুইচ (2026-12-07): "সব অন" / "সব অফ"
+        // দুটো আলাদা বাটনের বদলে এখন একটা টগল সুইচ। সুইচ অন করলে সব
+        // মেম্বারের মিল অন হয়, অফ করলে সবার মিল অফ হয়ে যায়। সবাই অন
+        // থাকলে সুইচ অন (সবুজ) দেখায়, নইলে অফ (ধূসর) দেখায়।
+        function toggleAllMealDraft() {
+            const members = getApprovedMembers();
+            const allOn = members.length > 0 && members.every(u => state.mealDraft.toggles[u.id]);
+            members.forEach(u => { state.mealDraft.toggles[u.id] = !allOn; });
+            render();
+        }
+
         function stepMealDraftGuest(userId, delta) {
             const cur = sanitizeGuestCount(state.mealDraft.guests[userId]);
             state.mealDraft.guests[userId] = sanitizeGuestCount(cur + delta);
@@ -10769,6 +10780,7 @@
             const { date, slot, rate, toggles, guests } = state.mealDraft;
             const existing = state.meals.find(m => m.date === date && m.slot === slot);
             const summary = computeMealDraftSummaryStats();
+            const allMealOn = approved.length > 0 && summary.onCount === approved.length;
 
             const monthMeals = state.meals
                 .filter(m => m.year === state.selectedYear && m.month === state.selectedMonth)
@@ -10847,9 +10859,11 @@
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">মেম্বার তালিকা (অন: ${summary.onCount}/${approved.length} • গেস্ট: ${summary.guestCount}টি)</span>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" data-fn-click="toggleAllMealDraftMembers" data-args-click="b:true" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">সব অন</button>
-                                    <button type="button" data-fn-click="toggleAllMealDraftMembers" data-args-click="b:false" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">সব অফ</button>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-bold ${allMealOn ? 'text-emerald-700' : 'text-slate-400'}">${allMealOn ? 'সব অন' : 'সব অফ'}</span>
+                                    <button type="button" role="switch" aria-checked="${allMealOn}" aria-label="সবার মিল অন/অফ করুন" data-fn-click="toggleAllMealDraft" class="w-10 h-5 rounded-full p-0.5 transition-colors ${allMealOn ? 'bg-emerald-600' : 'bg-slate-300'}">
+                                        <div class="w-4 h-4 rounded-full bg-white shadow toggle-dot ${allMealOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+                                    </button>
                                 </div>
                             </div>
 
@@ -12770,6 +12784,7 @@
             toggleAllBillDraftMembers: toggleAllBillDraftMembers,
             toggleAllHistoryMembers: toggleAllHistoryMembers,
             toggleAllMealDraftMembers: toggleAllMealDraftMembers,
+            toggleAllMealDraft: toggleAllMealDraft,
             toggleBillDraftMember: toggleBillDraftMember,
             toggleFineDraftMember: toggleFineDraftMember,
             toggleAllFineDraftMembers: toggleAllFineDraftMembers,

@@ -4035,6 +4035,25 @@
         #app .gas-transport-note { color: #B45309 !important; }
         #app .gas-total-value { color: #881337 !important; }
         #app .gas-total-note { color: #BE123C !important; }
+
+        /* — মেম্বার লিস্টের সিরিয়াল ব্যাজ: অন্য জায়গার মতো ছোট সবুজ (2026-12-08) —
+           আগে এটা বড় হলুদ পিল ছিল — warm গ্রেডিয়েন্ট + ml-serial-badge
+           লেয়ার (12.5px লেখা, 5px 9px প্যাডিং, সোনালি ব্যাকগ্রাউন্ড)।
+           এখন অন্য জায়গার ছোট সবুজ ব্যাজের মতো (teal-600 সবুজ, 10px
+           লেখা, ছোট প্যাডিং)। .member-list-actions > span লেয়ার বড়
+           সাইজ দিত বলে নিজস্ব ক্লাসে সরাসরি সাইজ ও রঙ বসানো হলো।
+           জমা/বাকি ব্যাজ যেমন ছিল তেমনই আছে, শুধু সিরিয়াল ব্যাজ বদলেছে। */
+        #app .member-card .member-list-actions > span.ml-serial-badge-green {
+            background-color: #0D9488 !important;
+            background-image: none !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            padding: 1px 6px !important;
+            font-size: 10px !important;
+            line-height: 1.4 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+        }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -5543,7 +5562,7 @@
                     if (state.currentUserId === u.id) {
                         state.panelMode = 'admin';
                         if (['home', 'meal', 'bazar', 'other', 'users'].includes(state.activeTab)) {
-                            state.activeTab = 'meals';
+                            state.activeTab = 'home';
                         }
                     }
                 }
@@ -6618,7 +6637,7 @@
             // সেখান থেকে "অ্যাডমিন প্যানেল" বাটনে তিনি যেকোনো সময় অ্যাডমিন
             // প্যানেলে যেতে পারবেন
             state.panelMode = isMemberEntry() ? 'member' : 'admin';
-            state.activeTab = (!isMemberEntry() && hasAdminAccess(user)) ? 'home' : 'meals';
+            state.activeTab = 'home'; // ঢোকার সময় হোম — মেম্বারের হোমে শুধু মেনু থাকে, মিল হিস্ট্রি আর নিজে থেকে খোলে না; অ্যাডমিনের হোমও 'home'
             syncMealDraftWithExisting();
             const approved = getApprovedMembers();
             if (!state.bazarDraft.userId && approved.length > 0) {
@@ -8129,9 +8148,10 @@
             if (state.panelMode === 'admin' && ['meals', 'bazar_log', 'ledger', 'gas', 'bill'].includes(state.activeTab)) {
                 state.activeTab = 'home';
             }
-            if (state.panelMode === 'member' && ['home', 'meal', 'users'].includes(state.activeTab)) {
+            if (state.panelMode === 'member' && ['meal', 'users'].includes(state.activeTab)) {
                 state.activeTab = 'meals';
             }
+            // 'home' আর বদলায় না — মেম্বারেরও এখন হোম আছে, অ্যাডমিন হোম থেকে মেম্বার ভিউতে গেলে মেম্বার হোমই খোলে
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -12017,7 +12037,7 @@
                                             </div>
                                             <!-- ডান কলাম: সিরিয়াল ব্যাজ, তার নিচে জমা/বাকি ব্যাজ (শুধু নির্বাচিত মাসের হিসাব) — আলাদা এডিট বাটন নেই; প্রোফাইল/নামে ক্লিক করলেই কার্ডের ক্লিকে প্রোফাইল/এডিট মডাল খোলে। টাইট 4px ফাঁক; হালকা প্যাস্টেল টিন্ট ও গাঢ় লেখা CSS-এর .member-list-actions লেয়ারে -->
                                             <div class="member-list-actions flex flex-col items-end gap-1 shrink-0" style="gap:4px">
-                                                ${!isSubAdminActive(u) ? renderSerialBadge(u, 'ml-serial-badge', true) : ''}
+                                                ${!isSubAdminActive(u) ? renderSerialBadge(u, 'ml-serial-badge-green') : ''}
                                                 ${cardMonthBalance >= 0
                                                     ? `<span class="ml-joma-badge inline-flex items-center px-1 py-px rounded-md bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white text-[10px] font-extrabold shadow-md shadow-orange-600/40">জমা: ৳${cardMonthBalance}</span>`
                                                     : `<span class="inline-flex items-center px-1 py-px rounded-md bg-gradient-to-r from-red-700 via-red-600 to-orange-500 text-white text-[10px] font-extrabold shadow-md shadow-red-600/40">বাকি: ৳${Math.abs(cardMonthBalance)}</span>`}
@@ -12574,22 +12594,26 @@
                 { id: 'fine', label: 'জরিমানা', icon: ICONS.fine }
             ];
 
-            // কোন মেনু বাটনের পেজ খোলা আছে — state.activeTab-এ মেম্বার
-            // ট্যাবের বাইরের মান থাকলে (যেমন প্রথমবার ঢুকলে 'home') মিল
-            // হিস্ট্রিই খোলা ধরা হয়, যাতে খোলা পেজ আর সবুজ বাটন সবসময়
-            // একই থাকে; শেষ টিপ দেওয়া বাটনটাই সবুজ থাকে
-            const activeMemberTab = navItems.some(item => item.id === state.activeTab) ? state.activeTab : 'meals';
+            // মেম্বার হোম (activeTab 'home' — ঢোকার সময় এটাই থাকে): শুধু
+            // মেনু দেখায়, নিচে কোনো হিস্ট্রি/কনটেন্ট দেখায় না — মিল হিস্ট্রি
+            // সবসময় নিচে খোলা থাকত বলে এটাই বদলানো হলো। মেনুর কোনো বাটনে
+            // টিপ দিলে সেই আইটেমের আলাদা পেজ খোলে (মেনু গ্রিড আর থাকে না);
+            // ফিরতে পেজের উপরের "← হোমে ফিরুন" বাটন।
+            const isMemberHome = state.activeTab === 'home' || !navItems.some(item => item.id === state.activeTab);
+            const activeMemberTab = isMemberHome ? null : state.activeTab;
             const activeNavItem = navItems.find(item => item.id === activeMemberTab) || navItems[0];
 
             let content = '';
-            if (activeMemberTab === 'bazar_log') content = renderMemberBazarLog();
-            else if (activeMemberTab === 'bazar') content = renderMemberBazar(user);
-            else if (activeMemberTab === 'ledger') content = renderMemberLedger(user);
-            else if (activeMemberTab === 'other') content = renderMemberOther(user);
-            else if (activeMemberTab === 'bill') content = renderMemberBill(user);
-            else if (activeMemberTab === 'gas') content = renderMemberGas(user);
-            else if (activeMemberTab === 'fine') content = renderMemberFine(user);
-            else content = renderMemberMeals(user);
+            if (!isMemberHome) {
+                if (activeMemberTab === 'bazar_log') content = renderMemberBazarLog();
+                else if (activeMemberTab === 'bazar') content = renderMemberBazar(user);
+                else if (activeMemberTab === 'ledger') content = renderMemberLedger(user);
+                else if (activeMemberTab === 'other') content = renderMemberOther(user);
+                else if (activeMemberTab === 'bill') content = renderMemberBill(user);
+                else if (activeMemberTab === 'gas') content = renderMemberGas(user);
+                else if (activeMemberTab === 'fine') content = renderMemberFine(user);
+                else content = renderMemberMeals(user);
+            }
 
             const heroMonthSummary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
             const heroMonthNet = heroMonthSummary.totalAdded - heroMonthSummary.totalSpent;
@@ -12632,6 +12656,7 @@
                 </header>
 
                 <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-1.5 pb-24 space-y-5">
+                    ${isMemberHome ? `
                     <!-- Member Profile Card — পেজের একদম উপরে তোলা (প্রোফাইল এডিট শুধু উপরের হেডার বাটনে থাকে) -->
                     <div class="member-profile-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3 space-y-1.5">
                         ${getMemberSerial(user) !== null ? `<div class="flex justify-end">${renderSerialBadge(user)}</div>` : ''}
@@ -12650,9 +12675,9 @@
                             </div>
                         </div>
                         </div>
-                    </div>
+                    </div>` : ''}
 
-                    ${isSubAdminActive(user) ? `
+                    ${isMemberHome && isSubAdminActive(user) ? `
                     <!-- সাব-অ্যাডমিন: মেম্বার ভিউ থেকে অ্যাডমিন প্যানেলে যাওয়ার ব্যানার -->
                     <div class="bg-violet-600 subadmin-purple text-white rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-md shadow-violet-600/20">
                         <div class="flex items-center gap-3 min-w-0">
@@ -12665,6 +12690,7 @@
                         <button data-fn-click="togglePanelMode" class="px-3.5 py-2 rounded-xl bg-white text-violet-700 subadmin-purple-text text-xs font-extrabold shadow-sm shrink-0">অ্যাডমিন প্যানেলে যান</button>
                     </div>` : ''}
 
+                    ${isMemberHome ? `
                     <!-- Balance Hero Card — নির্বাচিত মাসের ব্যালেন্স (প্রতি মাসের হিসাব আলাদা) -->
                     <div class="member-balance-hero ${isPositive ? 'member-balance-hero--deposit' : ''} rounded-3xl p-3.5 sm:p-4 text-white shadow-xl ${
                         isPositive
@@ -12686,10 +12712,17 @@
                         <p class="member-balance-summary inline-block text-[11px] font-bold mt-2.5 px-2.5 py-1.5 rounded-lg bg-white/15">
                             এই মাসে জমা ৳${heroMonthSummary.totalAdded} − খরচ ৳${heroMonthSummary.totalSpent} <span class="opacity-80 font-semibold">(শুধু এই মাসের হিসাব)</span>
                         </p>
-                    </div>
+                    </div>` : ''}
+
+                    ${isMemberHome ? '' : `
+                    <!-- ট্যাব পেজে ফেরার বাটন — হোমে (মেনুতে) ফিরে যায় -->
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>`}
 
                     ${renderMonthBar()}
 
+                    ${isMemberHome ? `
                     <!-- Inline Tab Switcher -->
                     <div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
                         ${navItems.map(item => `
@@ -12700,10 +12733,12 @@
                                 ${item.icon} <span>${item.label}</span>
                             </button>
                         `).join('')}
-                    </div>
+                    </div>` : ''}
 
-                    <!-- খোলা হিস্ট্রি পেজ: বাটনে টিপ দিলেই এই সেকশন চোখের
-                         সামনে আসে; বড় শিরোনামে কোন হিস্ট্রি খোলা বোঝা যায় -->
+                    ${isMemberHome ? '' : `
+                    <!-- খোলা হিস্ট্রি পেজ (আলাদা পেজ): মেনুর বাটনে টিপ দিলেই
+                         এই পেজ খোলে — হোমে (মেনুতে) নিচে আর দেখায় না;
+                         বড় শিরোনামে কোন হিস্ট্রি খোলা বোঝা যায় -->
                     <section id="member-tab-content" class="member-tab-content" tabindex="-1">
                         <div class="member-tab-title">
                             ${activeNavItem.icon}
@@ -12711,7 +12746,7 @@
                             <span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
                         </div>
                         ${content}
-                    </section>
+                    </section>`}
                 </main>
             `;
         }

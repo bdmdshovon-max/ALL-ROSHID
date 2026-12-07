@@ -4103,137 +4103,6 @@
         #app button.header-menu-pill svg { width: 14px !important; height: 14px !important; }
         /* নোটিফিকেশন / লেনদেন কার্ডের ছোট আইকন */
         #modal-root .ntf-icon-meal svg, #modal-root .ntf-icon-deposit svg, #app .ntf-icon-meal svg, #app .ntf-icon-deposit svg { width: 14px !important; height: 14px !important; }
-        /* =========================================================================
-           DARK MODE (ডার্ক মোড / লাইট মোড) — 2026-12-08
-           html-এ 'dark-mode' ক্লাস থাকলেই নিচের নিয়মগুলো চলে; লাইট মোডে
-           এগুলোর কোনো প্রভাব নেই। গাঢ় ব্যাকগ্রাউন্ড + হালকা লেখা; যেসব রং
-           কালোর সাথে মানায় না, সেগুলোর উজ্জ্বল রূপ দেওয়া আছে।
-           ========================================================================= */
-        html.dark-mode { color-scheme: dark; }
-        html.dark-mode body, html.dark-mode #app { background-color: #0F172A !important; color: #F1F5F9 !important; }
-        /* --- সাদা ও হালকা সারফেস -> গাঢ় স্লেট --- */
-        html.dark-mode body #app .bg-white, html.dark-mode body #modal-root .bg-white,
-        html.dark-mode body #app .bg-slate-50, html.dark-mode body #modal-root .bg-slate-50 { background-color: #1E293B !important; }
-        html.dark-mode body #app .bg-white\/90, html.dark-mode body #modal-root .bg-white\/90 { background-color: rgba(30, 41, 59, 0.92) !important; }
-        html.dark-mode body #app .bg-slate-100, html.dark-mode body #modal-root .bg-slate-100,
-        html.dark-mode body #app .bg-stone-100, html.dark-mode body #modal-root .bg-stone-100 { background-color: #334155 !important; }
-        html.dark-mode body #app .bg-slate-200, html.dark-mode body #modal-root .bg-slate-200,
-        html.dark-mode body #app .bg-stone-200, html.dark-mode body #modal-root .bg-stone-200 { background-color: #475569 !important; }
-        /* --- হালকা রঙের টিন্ট -> গাঢ় টিন্ট --- */
-        html.dark-mode body #app .bg-blue-50, html.dark-mode body #modal-root .bg-blue-50 { background-color: #172554 !important; }
-        html.dark-mode body #app .bg-blue-100, html.dark-mode body #modal-root .bg-blue-100 { background-color: #1E3A5F !important; }
-        html.dark-mode body #app .bg-emerald-50, html.dark-mode body #modal-root .bg-emerald-50 { background-color: #052E16 !important; }
-        html.dark-mode body #app .bg-emerald-100, html.dark-mode body #modal-root .bg-emerald-100 { background-color: #064E3B !important; }
-        html.dark-mode body #app .bg-emerald-200, html.dark-mode body #modal-root .bg-emerald-200 { background-color: #065F46 !important; }
-        html.dark-mode body #app .bg-teal-50, html.dark-mode body #modal-root .bg-teal-50 { background-color: #042F2E !important; }
-        html.dark-mode body #app .bg-teal-100, html.dark-mode body #modal-root .bg-teal-100 { background-color: #134E4A !important; }
-        html.dark-mode body #app .bg-teal-200, html.dark-mode body #modal-root .bg-teal-200 { background-color: #115E59 !important; }
-        html.dark-mode body #app .bg-rose-50, html.dark-mode body #modal-root .bg-rose-50 { background-color: #4C0519 !important; }
-        html.dark-mode body #app .bg-rose-100, html.dark-mode body #modal-root .bg-rose-100 { background-color: #881337 !important; }
-        html.dark-mode body #app .bg-rose-200, html.dark-mode body #modal-root .bg-rose-200 { background-color: #9F1239 !important; }
-        html.dark-mode body #app .bg-amber-50, html.dark-mode body #modal-root .bg-amber-50 { background-color: #451A03 !important; }
-        html.dark-mode body #app .bg-amber-100, html.dark-mode body #modal-root .bg-amber-100 { background-color: #78350F !important; }
-        html.dark-mode body #app .bg-amber-200, html.dark-mode body #modal-root .bg-amber-200 { background-color: #92400E !important; }
-        html.dark-mode body #app .bg-orange-50, html.dark-mode body #modal-root .bg-orange-50 { background-color: #431407 !important; }
-        html.dark-mode body #app .bg-orange-100, html.dark-mode body #modal-root .bg-orange-100 { background-color: #7C2D12 !important; }
-        html.dark-mode body #app .bg-violet-50, html.dark-mode body #modal-root .bg-violet-50 { background-color: #2E1065 !important; }
-        html.dark-mode body #app .bg-violet-100, html.dark-mode body #modal-root .bg-violet-100 { background-color: #4C1D95 !important; }
-        html.dark-mode body #app .bg-violet-200, html.dark-mode body #modal-root .bg-violet-200 { background-color: #5B21B6 !important; }
-        html.dark-mode body #app .bg-indigo-50, html.dark-mode body #modal-root .bg-indigo-50 { background-color: #1E1B4B !important; }
-        html.dark-mode body #app .bg-indigo-100, html.dark-mode body #modal-root .bg-indigo-100 { background-color: #312E81 !important; }
-        html.dark-mode body #app .bg-yellow-200, html.dark-mode body #modal-root .bg-yellow-200 { background-color: #854D0E !important; }
-        /* --- লেখা: গাঢ় -> হালকা --- */
-        html.dark-mode body #app .text-slate-900, html.dark-mode body #modal-root .text-slate-900,
-        html.dark-mode body #app .text-black, html.dark-mode body #modal-root .text-black { color: #F1F5F9 !important; }
-        html.dark-mode body #app .text-slate-800, html.dark-mode body #modal-root .text-slate-800,
-        html.dark-mode body #app .text-slate-700, html.dark-mode body #modal-root .text-slate-700 { color: #E2E8F0 !important; }
-        html.dark-mode body #app .text-slate-600, html.dark-mode body #modal-root .text-slate-600 { color: #CBD5E1 !important; }
-        html.dark-mode body #app .text-slate-500, html.dark-mode body #modal-root .text-slate-500,
-        html.dark-mode body #app .text-slate-400, html.dark-mode body #modal-root .text-slate-400 { color: #94A3B8 !important; }
-        html.dark-mode body #app .text-slate-300, html.dark-mode body #modal-root .text-slate-300 { color: #CBD5E1 !important; }
-        html.dark-mode body #app .text-emerald-900, html.dark-mode body #app .text-emerald-800 { color: #A7F3D0 !important; }
-        html.dark-mode body #app .text-emerald-700 { color: #6EE7B7 !important; }
-        html.dark-mode body #app .text-emerald-600 { color: #34D399 !important; }
-        html.dark-mode body #app .text-teal-900, html.dark-mode body #app .text-teal-800 { color: #99F6E4 !important; }
-        html.dark-mode body #app .text-teal-700, html.dark-mode body #app .text-teal-600 { color: #2DD4BF !important; }
-        html.dark-mode body #app .text-rose-900, html.dark-mode body #app .text-rose-800 { color: #FDA4AF !important; }
-        html.dark-mode body #app .text-rose-700, html.dark-mode body #app .text-rose-600 { color: #FB7185 !important; }
-        html.dark-mode body #app .text-red-700 { color: #FCA5A5 !important; }
-        html.dark-mode body #app .text-red-600 { color: #F87171 !important; }
-        html.dark-mode body #app .text-amber-900, html.dark-mode body #app .text-amber-800 { color: #FDE68A !important; }
-        html.dark-mode body #app .text-amber-700 { color: #FBBF24 !important; }
-        html.dark-mode body #app .text-amber-600 { color: #FCD34D !important; }
-        html.dark-mode body #app .text-orange-800, html.dark-mode body #app .text-orange-700, html.dark-mode body #app .text-orange-600 { color: #FB923C !important; }
-        html.dark-mode body #app .text-violet-800 { color: #DDD6FE !important; }
-        html.dark-mode body #app .text-violet-700 { color: #C4B5FD !important; }
-        html.dark-mode body #app .text-violet-600 { color: #A78BFA !important; }
-        html.dark-mode body #app .text-indigo-700 { color: #C7D2FE !important; }
-        html.dark-mode body #app .text-indigo-600 { color: #A5B4FC !important; }
-        html.dark-mode body #app .text-blue-700 { color: #93C5FD !important; }
-        html.dark-mode body #app .text-blue-600 { color: #60A5FA !important; }
-        html.dark-mode body #app .text-purple-600 { color: #C084FC !important; }
-        html.dark-mode body #app .text-rose-500 { color: #FB7185 !important; }
-        html.dark-mode body #app .text-emerald-500 { color: #34D399 !important; }
-        html.dark-mode body #app .text-teal-500 { color: #2DD4BF !important; }
-        /* --- বর্ডার: হালকা -> গাঢ় স্লেট --- */
-        html.dark-mode body #app .border-slate-100, html.dark-mode body #app .border-slate-200, html.dark-mode body #app .border-slate-300,
-        html.dark-mode body #app .border-blue-100, html.dark-mode body #app .border-blue-200, html.dark-mode body #app .border-blue-300,
-        html.dark-mode body #app .border-emerald-100, html.dark-mode body #app .border-emerald-200,
-        html.dark-mode body #app .border-teal-100, html.dark-mode body #app .border-teal-200,
-        html.dark-mode body #app .border-rose-100, html.dark-mode body #app .border-rose-200, html.dark-mode body #app .border-rose-300,
-        html.dark-mode body #app .border-amber-100, html.dark-mode body #app .border-amber-200, html.dark-mode body #app .border-amber-300,
-        html.dark-mode body #app .border-orange-100, html.dark-mode body #app .border-orange-200,
-        html.dark-mode body #app .border-violet-100, html.dark-mode body #app .border-violet-200,
-        html.dark-mode body #app .border-indigo-100, html.dark-mode body #app .border-indigo-200,
-        html.dark-mode body #app .border-stone-100, html.dark-mode body #app .border-stone-200,
-        html.dark-mode body #modal-root .border-slate-200, html.dark-mode body #modal-root .border-slate-300,
-        html.dark-mode body #modal-root .border-rose-300, html.dark-mode body #modal-root .border-blue-300 { border-color: #334155 !important; }
-        html.dark-mode body #app .border-slate-200\/80 { border-color: #334155 !important; }
-        /* --- hover-এ হালকা সারফেস -> গাঢ় --- */
-        html.dark-mode body #app .hover\:bg-slate-50:hover { background-color: #1E293B !important; }
-        html.dark-mode body #app .hover\:bg-slate-100:hover { background-color: #334155 !important; }
-        html.dark-mode body #app .hover\:bg-slate-200:hover { background-color: #475569 !important; }
-        html.dark-mode body #app .hover\:bg-blue-50:hover { background-color: #172554 !important; }
-        html.dark-mode body #app .hover\:bg-blue-100:hover { background-color: #1E3A5F !important; }
-        html.dark-mode body #app .hover\:bg-rose-50:hover { background-color: #4C0519 !important; }
-        html.dark-mode body #app .hover\:bg-rose-100:hover { background-color: #881337 !important; }
-        html.dark-mode body #app .hover\:bg-emerald-50:hover { background-color: #052E16 !important; }
-        html.dark-mode body #app .hover\:bg-emerald-100:hover { background-color: #064E3B !important; }
-        html.dark-mode body #app .hover\:text-slate-700:hover { color: #E2E8F0 !important; }
-        html.dark-mode body #app .hover\:text-emerald-700:hover { color: #6EE7B7 !important; }
-        html.dark-mode body #app .hover\:text-emerald-800:hover { color: #A7F3D0 !important; }
-        html.dark-mode body #app .hover\:text-rose-700:hover { color: #FB7185 !important; }
-        /* --- ইনপুটের placeholder --- */
-        html.dark-mode body #app input::placeholder, html.dark-mode body #app textarea::placeholder,
-        html.dark-mode body #modal-root input::placeholder, html.dark-mode body #modal-root textarea::placeholder { color: #64748B !important; }
-        /* --- হালকা ফোকাস রিং -> গাঢ় --- */
-        html.dark-mode body #app .ring-emerald-100, html.dark-mode body #app .ring-emerald-200 { --tw-ring-color: #065F46 !important; }
-        html.dark-mode body #app .ring-gold-200, html.dark-mode body #app .ring-gold-300 { --tw-ring-color: #92400E !important; }
-        /* --- বিশেষ ওভাররাইডগুলোর ডার্ক রূপ (কালোর সাথে মানায় এমন উজ্জ্বল রং) --- */
-        html.dark-mode #app .subadmin-purple-text { color: #A78BFA !important; }
-        html.dark-mode #app .bazar-spent-value { color: #60A5FA !important; }
-        html.dark-mode #app .bazar-spent-note { color: #93C5FD !important; }
-        html.dark-mode #app .month-cost-box { background-color: #4C0519 !important; border-color: #9F1239 !important; }
-        html.dark-mode #app .month-cost-box .month-cost-label { color: #FDA4AF !important; }
-        html.dark-mode #app .month-cost-box .month-cost-value { color: #FECDD3 !important; }
-        html.dark-mode #app .month-guest-box { background-color: #451A03 !important; border-color: #92400E !important; }
-        html.dark-mode #app .month-guest-box .month-guest-label { color: #FCD34D !important; }
-        html.dark-mode #app .month-guest-box .month-guest-value { color: #FDE68A !important; }
-        html.dark-mode #app .gas-price-value { color: #6EE7B7 !important; }
-        html.dark-mode #app .gas-transport-value { color: #FCD34D !important; }
-        html.dark-mode #app .gas-total-value { color: #FDA4AF !important; }
-        html.dark-mode #app button.admin-menu-card--meal div.font-bold { color: #F87171 !important; }
-        html.dark-mode #app button.admin-menu-card--bazar div.font-bold { color: #34D399 !important; }
-        html.dark-mode #app button.admin-menu-card--other div.font-bold { color: #FBBF24 !important; }
-        html.dark-mode #app button.admin-menu-card--gas div.font-bold { color: #FB923C !important; }
-        html.dark-mode #app .member-view-card .mv-icon { color: #A78BFA !important; }
-        html.dark-mode #app .member-view-card .mv-title { color: #A78BFA !important; }
-        html.dark-mode #app button.header-bell-btn { background-color: transparent !important; border-color: #FBBF24 !important; color: #FBBF24 !important; }
-        html.dark-mode #app button.header-bell-btn:hover { border-color: #FDE68A !important; color: #FDE68A !important; }
-        html.dark-mode #app button.header-menu-pill { background-color: transparent !important; border-color: #4ADE80 !important; color: #86EFAC !important; }
-        html.dark-mode #app button.header-menu-pill:hover { border-color: #86EFAC !important; color: #BBF7D0 !important; }
-        html.dark-mode #app .member-back-btn { background-color: transparent !important; border-color: #F87171 !important; color: #FCA5A5 !important; }
-        html.dark-mode #app .member-back-btn:hover { border-color: #FCA5A5 !important; color: #FECACA !important; }
 </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -4798,9 +4667,7 @@
             fine: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`,
             car: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0"/></svg>`,
             menu: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>`,
-            globe: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
-            moon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`,
-            sun: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+            globe: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
         };
 
         /* =========================================================================
@@ -5976,7 +5843,7 @@
 
             if (notify) {
                 const me = getCurrentUser();
-                if (me && hasAdminAccess(me) && !isMemberEntry() && !isOwnerEntry()) {
+                if (me && isMainAdmin(me) && !isMemberEntry() && !isOwnerEntry()) {
                     getPendingMembers().forEach(u => {
                         if (!prevPendingIds[u.id]) {
                             showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
@@ -10994,7 +10861,7 @@
                     </div>
 
                     <!-- Pending Registration Requests Notification -->
-                    ${pending.length > 0 ? `
+                    ${viewerIsMain && pending.length > 0 ? `
                         <div class="bg-amber-50 rounded-3xl border border-amber-200 p-5 space-y-3">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
@@ -11002,7 +10869,6 @@
                                     <span>নতুন রেজিস্ট্রেশন আবেদন (${pending.length} জন অপেক্ষমাণ)</span>
                                 </div>
                             </div>
-                            ${viewerIsMain ? `
                             <div class="space-y-2.5">
                                 ${pending.map(u => `
                                     <div class="bg-white p-3.5 rounded-2xl border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
@@ -11025,22 +10891,7 @@
                                         </div>
                                     </div>
                                 `).join('')}
-                            </div>` : `
-                            <div class="space-y-2.5">
-                                ${pending.map(u => `
-                                    <div class="bg-white p-3.5 rounded-2xl border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
-                                        <div class="flex items-center gap-2.5">
-                                            ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(u.name)}</div>
-                                                <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
-                                            </div>
-                                        </div>
-                                        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">অপেক্ষমাণ</span>
-                                    </div>
-                                `).join('')}
-                                <p class="text-xs text-amber-800">সাব-অ্যাডমিন হিসেবে আপনি নতুন রেজিস্ট্রেশন অ্যাপ্রুভ বা বাতিল করতে পারবেন না — এটি শুধুমাত্র মেইন অ্যাডমিন করতে পারবেন।</p>
-                            </div>`}
+                            </div>
                         </div>
                     ` : ''}
 
@@ -12536,10 +12387,9 @@
 
             return `
                 <div class="space-y-5 animate-fade-up">
-                    ${pending.length > 0 ? `
+                    ${viewerIsMain && pending.length > 0 ? `
                         <div class="bg-amber-50 rounded-3xl border border-amber-200 p-5 space-y-3">
                             <h3 class="font-bold text-amber-900 text-sm flex items-center gap-2">${ICONS.bell} অ্যাপ্রুভালের জন্য অপেক্ষমাণ (${pending.length})</h3>
-                            ${viewerIsMain ? `
                             <div class="space-y-2">
                                 ${pending.map(u => `
                                     <div class="bg-white p-3.5 rounded-2xl border border-amber-200 flex flex-wrap items-center justify-between gap-3">
@@ -12556,22 +12406,7 @@
                                         </div>
                                     </div>
                                 `).join('')}
-                            </div>` : `
-                            <div class="space-y-2">
-                                ${pending.map(u => `
-                                    <div class="bg-white p-3.5 rounded-2xl border border-amber-200 flex flex-wrap items-center justify-between gap-3">
-                                        <div class="flex items-center gap-2.5">
-                                            ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(u.name)}</div>
-                                                <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
-                                            </div>
-                                        </div>
-                                        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-bold">অপেক্ষমাণ</span>
-                                    </div>
-                                `).join('')}
-                                <p class="text-xs text-amber-800">সাব-অ্যাডমিন হিসেবে আপনি নতুন রেজিস্ট্রেশন অ্যাপ্রুভ বা বাতিল করতে পারবেন না — এটি শুধুমাত্র মেইন অ্যাডমিন করতে পারবেন।</p>
-                            </div>`}
+                            </div>
                         </div>
                     ` : ''}
 
@@ -13454,36 +13289,13 @@
         }
         function toggleLanguage() { setLang(getLang() === 'en' ? 'bn' : 'en'); }
 
-        /* =========================================================================
-           THEME (DARK / LIGHT) — ডার্ক মোড / লাইট মোড (2026-12-08)
-           ========================================================================= */
-        // থিমের পছন্দ ফোনে সেভ থাকে (localStorage) — ভাষার মতোই, ডিভাইসের
-        // নিজের পছন্দ; সিঙ্ক হয় না। লাইট মোড আগের মতোই থাকে; ডার্ক মোডে
-        // শুধু html-এ 'dark-mode' ক্লাস বসে, আর স্টাইলের একদম শেষের ডার্ক
-        // নিয়মগুলো রং বদলে দেয়। লগইন পেজ আগে থেকেই গাঢ় (auth-premium-bg),
-        // তাই ওখানে কিছু বদলাতে হয়নি।
-        const THEME_KEY = 'mess_theme_v1';
-        function isDarkMode() {
-            try { return localStorage.getItem(THEME_KEY) === 'dark'; } catch (e) { return false; }
-        }
-        function applyTheme() {
-            try { document.documentElement.classList.toggle('dark-mode', isDarkMode()); } catch (e) {}
-        }
-        function toggleTheme() {
-            try { localStorage.setItem(THEME_KEY, isDarkMode() ? 'light' : 'dark'); } catch (e) {}
-            applyTheme();
-            render();
-        }
-        function menuToggleTheme() { toggleTheme(); }
-        applyTheme();
-
         // বাংলা → ইংরেজি অভিধান — মেনু, বাটন, শিরোনাম, ফর্ম, মেসেজের লেখা।
         const I18N = {
             'জানুয়ারি': 'January', 'ফেব্রুয়ারি': 'February', 'মার্চ': 'March', 'এপ্রিল': 'April', 'মে': 'May', 'জুন': 'June', 'জুলাই': 'July', 'আগস্ট': 'August', 'সেপ্টেম্বর': 'September', 'অক্টোবর': 'October', 'নভেম্বর': 'November', 'ডিসেম্বর': 'December',
             'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
-            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'ডার্ক মোড': 'Dark Mode', 'লাইট মোড': 'Light Mode', 'থিম': 'Theme', 'ডার্ক': 'Dark', 'লাইট': 'Light', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'দৈনিক লেনদেন': 'Daily Transactions', 'এখনো কোনো লেনদেন নেই।': 'No transactions yet.', 'সব লেনদেন মুছুন': 'Clear all transactions', 'সব লেনদেন মুছে ফেলা হয়েছে।': 'All transactions cleared.', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
+            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'দৈনিক লেনদেন': 'Daily Transactions', 'এখনো কোনো লেনদেন নেই।': 'No transactions yet.', 'সব লেনদেন মুছুন': 'Clear all transactions', 'সব লেনদেন মুছে ফেলা হয়েছে।': 'All transactions cleared.', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
             'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
@@ -13622,9 +13434,6 @@
                             <button data-fn-click="menuToggleLanguage" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-2.5 rounded-full bg-white border border-blue-300 text-blue-700 text-sm font-bold shadow-sm hover:bg-blue-50 transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> English / বাংলা
                             </button>
-                            <button data-fn-click="menuToggleTheme" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-2.5 rounded-full bg-white border border-slate-300 text-slate-700 text-sm font-bold shadow-sm hover:bg-slate-50 transition">
-                                <span>${isDarkMode() ? ICONS.sun : ICONS.moon}</span> ${isDarkMode() ? 'লাইট মোড' : 'ডার্ক মোড'}
-                            </button>
                             <button data-fn-click="menuLogout" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-2.5 rounded-full bg-white border border-rose-300 text-rose-600 text-sm font-bold shadow-sm hover:bg-rose-50 transition">
                                 <span>${ICONS.logout}</span> লগআউট
                             </button>
@@ -13736,10 +13545,6 @@ ${viewerIsMain ? `
                             <button data-fn-click="menuToggleLanguage" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> ভাষা
                                 <span class="ml-auto text-xs font-bold text-slate-500">${getLang() === 'en' ? 'বাংলা' : 'English'}</span>
-                            </button>
-                            <button data-fn-click="menuToggleTheme" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="text-blue-600">${isDarkMode() ? ICONS.sun : ICONS.moon}</span> থিম
-                                <span class="ml-auto text-xs font-bold text-slate-500">${isDarkMode() ? 'লাইট' : 'ডার্ক'}</span>
                             </button>
                             ${isAdminEntry() ? '' : `
                             <button data-fn-click="menuLogout" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-rose-50 text-rose-600 text-sm font-bold transition">
@@ -14046,7 +13851,6 @@ ${viewerIsMain ? `
             menuLogout: menuLogout,
             menuOpenProfile: menuOpenProfile,
             menuToggleLanguage: menuToggleLanguage,
-            menuToggleTheme: menuToggleTheme,
             menuGoMemberInfo: menuGoMemberInfo,
             menuGoDailyTransactions: menuGoDailyTransactions,
             onHistoryRateInput: onHistoryRateInput,

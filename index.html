@@ -11147,7 +11147,9 @@
             const saved = (state.announcement || '').trim();
             return `
                 <div class="space-y-5 animate-fade-up">
-                    ${back_btn}
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
                     ${viewerIsMain ? `
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">

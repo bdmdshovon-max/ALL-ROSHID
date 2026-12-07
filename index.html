@@ -4060,6 +4060,12 @@
            ফুটার ভিউপোর্টের একদম নিচে থাকে; লম্বা পেজে স্ক্রল করে নিচে
            গেলে সবার শেষে এটাই দেখা যায়। main-এর flex-1 আগেই আছে। */
         #app { min-height: 100vh !important; min-height: 100dvh !important; display: flex !important; flex-direction: column !important; }
+
+        /* — সাইড মেনু: ডান দিক থেকে স্লাইড করে খোলে (2026-12-08) — */
+        .side-menu-panel { animation: side-menu-in .25s ease-out; }
+        @keyframes side-menu-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        .side-menu-backdrop { animation: side-menu-fade .2s ease-out; }
+        @keyframes side-menu-fade { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -4622,7 +4628,9 @@
             building: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
             flame: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/></svg>`,
             fine: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`,
-            car: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0"/></svg>`
+            car: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0"/></svg>`,
+            menu: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>`,
+            globe: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
         };
 
         /* =========================================================================
@@ -12687,25 +12695,14 @@
                         </div>
 
                         <div class="flex items-center gap-2 shrink-0">
-                            <button data-fn-click="toggleLanguage" title="ভাষা বদলান"
-                                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
-                                ${getLang() === 'en' ? 'বাংলা' : 'English'}
-                            </button>
                             ${isSubAdminActive(user) ? `
                             <button data-fn-click="togglePanelMode" title="অ্যাডমিন প্যানেলে যান"
                                 class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 subadmin-purple text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0">
                                 ${ICONS.shield} <span class="hidden sm:inline">অ্যাডমিন প্যানেল</span>
                             </button>` : ''}
-                            <button data-fn-click="openEditProfileModal" title="প্রোফাইল এডিট করুন"
-                                class="relative group flex items-center gap-1.5 p-1 pr-2.5 rounded-2xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 shadow-sm transition">
-                                ${renderAvatar(user, 'w-8 h-8', 'text-xs')}
-                                <span class="hidden sm:inline text-xs font-bold text-slate-700 max-w-[90px] truncate">${escapeHtml(user.name)}</span>
-                                <span class="text-emerald-600">${ICONS.edit}</span>
-                            </button>
-
-                            <button data-fn-click="logout"
-                                class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
-                                ${ICONS.logout} <span class="hidden sm:inline">লগআউট</span>
+                            <button data-fn-click="openSideMenu" title="মেনু"
+                                class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0">
+                                ${ICONS.menu}
                             </button>
                         </div>
                     </div>
@@ -12805,6 +12802,7 @@
                     </section>`}
                 </main>
                 ${renderPoweredByFooter()}
+                ${sideMenuOpen ? renderSideMenu(user) : ''}
             `;
         }
 
@@ -12833,7 +12831,7 @@
             'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
-            'ভাষা বদলান': 'Switch language', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
+            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
             'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
@@ -12897,6 +12895,48 @@
                     if (el.hasAttribute('title')) el.setAttribute('title', translateText(el.getAttribute('title')));
                 }
             }
+        }
+
+        /* =========================================================================
+           SIDE MENU (DRAWER) — মেম্বার হেডারের মেনু বাটন (2026-12-08)
+           ========================================================================= */
+        // মেম্বার হেডারে শুধু সাব-অ্যাডমিন বাটন আর মেনু বাটন থাকে; প্রোফাইল,
+        // ভাষা, লগআউট মেনু খুললে ডান দিক থেকে স্লাইড করে আসা ড্রয়ারে থাকে।
+        // এটা শুধু দেখার অবস্থা (state-এ নয়, ডেটা নয়) — তাই আলাদা ভেরিয়েবল।
+        let sideMenuOpen = false;
+        function openSideMenu() { sideMenuOpen = true; render(); }
+        function closeSideMenu() { sideMenuOpen = false; render(); }
+        function menuOpenProfile() { sideMenuOpen = false; render(); openEditProfileModal(); }
+        function menuToggleLanguage() { sideMenuOpen = false; toggleLanguage(); }
+        function menuLogout() { sideMenuOpen = false; logout(); }
+        function renderSideMenu(user) {
+            return `
+                <div class="fixed inset-0 z-50">
+                    <div class="absolute inset-0 bg-black/50 side-menu-backdrop" data-fn-click="closeSideMenu"></div>
+                    <aside class="side-menu-panel absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl flex flex-col overflow-y-auto">
+                        <div class="flex items-center gap-3 p-4 border-b border-slate-100">
+                            ${renderAvatar(user, 'w-11 h-11', 'text-base')}
+                            <div class="min-w-0 flex-1">
+                                <div class="font-extrabold text-slate-900 text-sm truncate">${escapeHtml(user.name)}</div>
+                                <div class="text-xs text-slate-500 truncate">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</div>
+                            </div>
+                            <button data-fn-click="closeSideMenu" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
+                        </div>
+                        <nav class="p-3 space-y-1">
+                            <button data-fn-click="menuOpenProfile" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-emerald-50 text-slate-800 text-sm font-bold transition">
+                                <span class="text-emerald-600">${ICONS.edit}</span> প্রোফাইল
+                            </button>
+                            <button data-fn-click="menuToggleLanguage" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-emerald-50 text-slate-800 text-sm font-bold transition">
+                                <span class="text-emerald-600">${ICONS.globe}</span> ভাষা
+                                <span class="ml-auto text-xs font-bold text-slate-500">${getLang() === 'en' ? 'বাংলা' : 'English'}</span>
+                            </button>
+                            <button data-fn-click="menuLogout" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-rose-50 text-rose-600 text-sm font-bold transition">
+                                <span>${ICONS.logout}</span> লগআউট
+                            </button>
+                        </nav>
+                    </aside>
+                </div>
+            `;
         }
 
         /* =========================================================================
@@ -13139,6 +13179,7 @@
             clearProfileEditAvatar: clearProfileEditAvatar,
             clearRegAvatar: clearRegAvatar,
             closeModal: closeModal,
+            closeSideMenu: closeSideMenu,
             confirmGasPurchase: confirmGasPurchase,
             confirmMealSession: confirmMealSession,
             confirmOtherBill: confirmOtherBill,
@@ -13164,6 +13205,9 @@
             onLoginMobileInput: onLoginMobileInput,
             togglePasswordVisibility: togglePasswordVisibility,
             logout: logout,
+            menuLogout: menuLogout,
+            menuOpenProfile: menuOpenProfile,
+            menuToggleLanguage: menuToggleLanguage,
             onHistoryRateInput: onHistoryRateInput,
             onMessLogoChange: onMessLogoChange,
             onProfileEditAvatarChange: onProfileEditAvatarChange,
@@ -13175,6 +13219,7 @@
             openMealDateHistoryModal: openMealDateHistoryModal,
             openMemberDetailModal: openMemberDetailModal,
             openMemberEditFromCard: openMemberEditFromCard,
+            openSideMenu: openSideMenu,
             prefillDailyBazarFromSchedule: prefillDailyBazarFromSchedule,
             rejectMember: rejectMember,
             removeParentEl: removeParentEl,

@@ -4066,6 +4066,12 @@
         @keyframes side-menu-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
         .side-menu-backdrop { animation: side-menu-fade .2s ease-out; }
         @keyframes side-menu-fade { from { opacity: 0; } to { opacity: 1; } }
+            /* ড্রয়ার প্রোফাইলে সাব-অ্যাডমিন ব্যাজ: লেখা ছোট, এক লাইনে */
+        #app .drawer-subadmin-badge span { font-size: 10px !important; white-space: nowrap !important; }
+            /* চলমান ঘোষণা — মেম্বার পেজের উপরে স্ক্রল করা লেখা */
+        .announcement-marquee { overflow: hidden; }
+        .announcement-track { display: inline-flex; white-space: nowrap; will-change: transform; animation: announcement-scroll 20s linear infinite; }
+        @keyframes announcement-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -5042,6 +5048,8 @@
             messName: 'আদর্শ ছাত্রাবাস',
             messSubtitle: 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট',
             messLogo: '', // মেইন অ্যাডমিনের আপলোড করা মেসের লোগো (data URL); খালি থাকলে ডিফল্ট বিল্ডিং আইকন দেখাবে
+            announcement: '', // মেইন অ্যাডমিনের লেখা চলমান ঘোষণা — মেম্বার পেজের উপরে স্ক্রল করে দেখায়
+            announcementDraft: '', // ঘোষণা এডিট পেজের খসড়া
             messBrandingDraft: null, // { name, subtitle, logo } — নাম ও লোগো এডিট মোডালের খসড়া
             regAvatarData: '',
             profileEditDraft: null, // { name, mobile, room, password, avatar }
@@ -5595,6 +5603,7 @@
                 messName: state.messName,
                 messSubtitle: state.messSubtitle,
                 messLogo: state.messLogo,
+                announcement: state.announcement,
                 users: state.users,
                 meals: state.meals,
                 bazarSchedule: state.bazarSchedule,
@@ -6192,6 +6201,7 @@
             state.messName = parsed.messName || 'আদর্শ ছাত্রাবাস';
             state.messSubtitle = parsed.messSubtitle || 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট';
             state.messLogo = typeof parsed.messLogo === 'string' ? parsed.messLogo : '';
+            state.announcement = typeof parsed.announcement === 'string' ? parsed.announcement : '';
             state.users = parsed.users;
             state.meals = (parsed.meals || []).map(m => ({
                 ...m,
@@ -8176,6 +8186,7 @@
            ========================================================================= */
         function setActiveTab(tab) {
             state.activeTab = tab;
+            if (tab === 'announcement') state.announcementDraft = state.announcement || '';
             if (tab === 'meal') syncMealDraftWithExisting();
             if (tab === 'bazar') {
                 const approved = getApprovedMembers();
@@ -10933,6 +10944,234 @@
             `;
         }
 
+        function renderAdminLinks() {
+            const viewer = getCurrentUser();
+            const viewerIsMain = isMainAdmin(viewer);
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
+<!-- দুইটি আলাদা লিংক: মেম্বার লিংক ও অ্যাডমিন লিংক (শুধু মেইন অ্যাডমিন দেখবেন) -->
+                    ${viewerIsMain ? `
+                    <div class="app-links-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের দুইটি লিংক</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বারদের শুধু <strong class="text-slate-700">মেম্বার লিংকটি</strong> পাঠান — ওই লিংকে মেম্বাররা নাম্বার-পাসওয়ার্ড দিয়ে লগইন করবে, নতুন মেম্বার রেজিস্ট্রেশন করবে। <strong class="text-slate-700">অ্যাডমিন লিংকটি</strong> শুধু নিজের কাছে রাখুন — এই লিংক খুললেই কোনো লগইন ছাড়াই সরাসরি মেইন অ্যাডমিন প্যানেল খুলে যায়, তাই লিংকটি যার কাছে থাকবে সে-ই মেইন অ্যাডমিন হিসেবে ঢুকতে পারবে। কারো সাথে এই লিংকটি শেয়ার করবেন না।</p>
+                        <div class="space-y-2">
+                            <div class="link-box link-box--member flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                <span class="text-emerald-700 shrink-0">${ICONS.users}</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-extrabold text-emerald-900">মেম্বার লিংক</div>
+                                    <div class="text-[11px] text-emerald-800/80 truncate" dir="ltr">${escapeHtml(getEntryLink('member'))}</div>
+                                </div>
+                                <button data-fn-click="copyEntryLink" data-args-click="s:member"
+                                    class="link-copy-btn link-copy-btn--member px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
+                                    ${ICONS.copy} কপি
+                                </button>
+                            </div>
+                            <div class="link-box link-box--admin flex items-center gap-2.5 p-3 rounded-2xl bg-slate-100 border border-slate-200">
+                                <span class="text-slate-700 shrink-0">${ICONS.shield}</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-extrabold text-slate-900">অ্যাডমিন লিংক</div>
+                                    <div class="text-[11px] text-slate-500 truncate" dir="ltr">${escapeHtml(getEntryLink('admin'))}</div>
+                                </div>
+                                <button data-fn-click="copyEntryLink" data-args-click="s:admin"
+                                    class="link-copy-btn link-copy-btn--admin px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
+                                    ${ICONS.copy} কপি
+                                </button>
+                            </div>
+                        </div>
+                        <div class="cloud-status-line flex items-center gap-2 pt-1">
+                            <span id="cloud-status-dot" class="w-2 h-2 rounded-full shrink-0 ${cloudStatus === 'online' ? 'bg-emerald-500' : cloudStatus === 'offline' ? 'bg-rose-500' : 'bg-amber-400'}"></span>
+                            <span id="cloud-status-text" class="text-[11px] font-semibold text-slate-500">${escapeHtml(cloudStatusText())}</span>
+                        </div>
+                    </div>` : ''}
+                </div>
+            `;
+        }
+        function renderAdminBranding() {
+            const viewer = getCurrentUser();
+            const viewerIsMain = isMainAdmin(viewer);
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
+<!-- Mess Branding: নাম ও লোগো (শুধুমাত্র মেইন অ্যাডমিন) -->
+                    ${viewerIsMain ? `
+                    <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${renderMessLogo('w-12 h-12', 'rounded-2xl')}
+                                <div class="min-w-0">
+                                    <div class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(state.messName)}</div>
+                                    <div class="text-xs text-slate-500 truncate">${escapeHtml(state.messSubtitle)}</div>
+                                    <div class="text-[11px] mt-0.5 ${state.messLogo ? 'text-emerald-700 font-bold' : 'text-slate-400'}">${state.messLogo ? 'কাস্টম লোগো আপলোড করা আছে' : 'এখনো কোনো লোগো আপলোড করা হয়নি — ডিফল্ট আইকন দেখাচ্ছে'}</div>
+                                </div>
+                            </div>
+                            <button data-fn-click="openEditMessNameModal" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                                ${ICONS.edit} নাম ও লোগো পরিবর্তন করুন
+                            </button>
+                        </div>
+                    </div>` : ''}
+                </div>
+            `;
+        }
+        function renderAdminSubAdmins() {
+            const viewer = getCurrentUser();
+            const viewerIsMain = isMainAdmin(viewer);
+            const activeSubAdmins = getActiveSubAdmins();
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
+<!-- Sub-Admin Overview (শুধুমাত্র মেইন অ্যাডমিনের জন্য) -->
+                    ${viewerIsMain ? `
+                    <div class="bg-white rounded-3xl border border-violet-200 shadow-sm p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-violet-600">${ICONS.shield}</span> সাব-অ্যাডমিন অ্যাক্সেস (${activeSubAdmins.length} জন সক্রিয়)</h3>
+                            <button data-fn-click="setActiveTab" data-args-click="s:users" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">সাব-অ্যাডমিন পরিচালনা করুন →</button>
+                        </div>
+                        ${activeSubAdmins.length === 0 ? `
+                            <p class="text-xs text-slate-500">এখনো কাউকে সাব-অ্যাডমিন অ্যাক্সেস দেওয়া হয়নি। মেম্বার ট্যাব থেকে যেকোনো মেম্বারকে মেয়াদ শুরুর তারিখ থেকে শেষের তারিখ পর্যন্ত সাব-অ্যাডমিন করতে পারবেন, আর যেকোনো সময় রিমুভও করতে পারবেন।</p>
+                        ` : `
+                            <div class="space-y-2">
+                                ${activeSubAdmins.map(u => `
+                                    <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-violet-50/60 border border-violet-100">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            ${renderAvatar(u, 'w-9 h-9', 'text-xs')}
+                                            <div class="min-w-0">
+                                                <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</div>
+                                                <div class="text-[11px] text-slate-500">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
+                                            </div>
+                                        </div>
+                                        ${renderSubAdminBadge(u)}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>` : ''}
+                </div>
+            `;
+        }
+        function renderAdminDeleteHistory() {
+            const viewer = getCurrentUser();
+            const viewerIsMain = isMainAdmin(viewer);
+            const historyStats = getAllHistoryStats();
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
+<!-- সব হিস্ট্রি ডিলিট — শুধুমাত্র মেইন অ্যাডমিন (সাব-অ্যাডমিন/মেম্বার দেখতেই পাবেন না) -->
+                    ${viewerIsMain ? `
+                    <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
+                                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center" style="background-image:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.4)">${ICONS.trash}</span>
+                                সব হিস্ট্রি ডিলিট (সব মাস)
+                            </h3>
+                            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold" style="background-image:linear-gradient(135deg,#f43f5e 0%,#e11d48 55%,#fb7185 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">শুধুমাত্র মেইন অ্যাডমিন</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-snug" style="color:#f8fafc">
+                            চাইলে <strong>সব মাসের পুরো হিস্ট্রি</strong> একবারে ডিলিট করতে পারবেন — মিল অন/অফ ও গেস্ট হিসাব, বাজারের ডেট ও দৈনিক বাজার হিসাব, অন্যান্য খরচ, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয় হিসাব এবং সব জমা-খরচের রেকর্ড (মোট কত টাকা তোলা/জমা হয়েছে তাসহ)। ডিলিট হলে <strong>সবার ব্যালেন্স ৳0</strong> হয়ে হিসাব আবার নতুন করে শুরু হবে। মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই ক্ষমতা <strong>শুধু আপনার (মেইন অ্যাডমিন)</strong> — সাব-অ্যাডমিন বা কোনো মেম্বার এটি করতে পারবেন না।
+                        </p>
+                        ${historyStats.totalEntries > 0 ? `
+                        <div class="flex flex-wrap gap-1 text-[10px] font-bold">
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">${historyStats.monthCount} মাসের হিস্ট্রি</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(244,63,94,.20);border-color:rgba(251,113,133,.55);color:#fff">মোট ${historyStats.totalEntries}টি রেকর্ড</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(245,158,11,.20);border-color:rgba(251,191,36,.55);color:#fff">মিল ${historyStats.mealCount}টি</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(99,102,241,.24);border-color:rgba(129,140,248,.60);color:#fff">জমা-খরচ ${historyStats.txCount}টি</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(244,63,94,.20);border-color:rgba(251,113,133,.55);color:#fff">মোট জমা ৳${historyStats.totalDeposits}</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">মোট কাটা/খরচ ৳${historyStats.totalCharges}</span>
+                        </div>
+                        <button data-fn-click="askDeleteAllHistory" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition" style="background-image:linear-gradient(135deg,#fb7185 0%,#e11d48 55%,#be123c 100%);box-shadow:0 5px 14px rgba(225,29,72,.4)">
+                            ${ICONS.trash} সব মাসের সব হিস্ট্রি ডিলিট করুন
+                        </button>
+                        <p class="text-[10px] text-rose-500 font-semibold leading-snug" style="color:#fda4af">সতর্কতা: ডিলিট হয়ে গেলে হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+                        ` : `
+                        <p class="text-[11px] text-slate-400 font-semibold leading-snug" style="color:#fecdd3">এখন কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে সব মাসের হিস্ট্রি একবারে ডিলিট করা যাবে।</p>
+                        `}
+                    </div>` : ''}
+                        </div>
+                </div>
+            `;
+        }
+        // চলমান ঘোষণা — মেইন অ্যাডমিনের লেখা মেম্বার পেজের উপরে স্ক্রল করে দেখায়।
+        // লেখাটা জোড় সংখ্যকবার পুনরাবৃত্তি করা হয়, তাই -50% অ্যানিমেশন নির্বিঘ্নে লুপ হয়।
+        function renderAnnouncementMarquee() {
+            const ann = (state.announcement || '').trim();
+            if (!ann) return '';
+            const reps = Math.max(2, 2 * Math.ceil(320 / Math.max(1, ann.length * 8)));
+            const duration = Math.max(10, Math.round((reps / 2 * ann.length * 8) / 40));
+            const spans = Array.from({ length: reps }, () => `<span class="px-4">${escapeHtml(ann)}</span>`).join('');
+            return `
+                <div class="announcement-marquee bg-amber-50 border border-amber-200 rounded-2xl px-2 py-2 overflow-hidden">
+                    <div class="announcement-track text-sm font-bold text-amber-800" style="animation-duration:${duration}s">${spans}</div>
+                </div>`;
+        }
+
+        function setAnnouncementDraft(value) { state.announcementDraft = value; }
+
+        function saveAnnouncement() {
+            if (!isMainAdmin(getCurrentUser())) {
+                showToast('দুঃখিত, ঘোষণা লেখার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const draft = state.announcementDraft;
+            const text = ((draft !== undefined && draft !== null ? draft : '') || (document.getElementById('announcement-input')?.value || '')).trim();
+            state.announcement = text;
+            state.announcementDraft = text;
+            saveData();
+            showToast(text ? 'ঘোষণা সেভ হয়েছে — মেম্বাররা এখন চলমান লেখাটা দেখতে পাবে।' : 'ঘোষণা মুছে ফেলা হয়েছে।', 'success');
+            render();
+        }
+
+        function clearAnnouncement() {
+            if (!isMainAdmin(getCurrentUser())) {
+                showToast('দুঃখিত, ঘোষণা লেখার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            state.announcement = '';
+            state.announcementDraft = '';
+            saveData();
+            showToast('ঘোষণা মুছে ফেলা হয়েছে।', 'info');
+            render();
+        }
+
+        function renderAdminAnnouncement() {
+            const viewer = getCurrentUser();
+            const viewerIsMain = isMainAdmin(viewer);
+            const draft = state.announcementDraft !== undefined && state.announcementDraft !== null ? state.announcementDraft : (state.announcement || '');
+            const saved = (state.announcement || '').trim();
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    ${back_btn}
+                    ${viewerIsMain ? `
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                            <span class="text-amber-600">${ICONS.bell}</span> ঘোষণা
+                        </h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">এখানে লিখলে মেম্বারদের পেজের উপরে লেখাটা চলমান (স্ক্রল) হিসেবে দেখাবে। খালি রাখলে কিছু দেখাবে না।</p>
+                        <textarea id="announcement-input" data-fn-input="setAnnouncementDraft" data-args-input="tv" rows="3" placeholder="ঘোষণা লিখুন..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800 resize-y">${escapeHtml(draft)}</textarea>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button data-fn-click="saveAnnouncement" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">সেভ করুন</button>
+                            <button data-fn-click="clearAnnouncement" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">মুছুন</button>
+                        </div>
+                        ${saved ? `
+                        <div class="pt-1">
+                            <div class="text-[11px] font-bold text-slate-500 mb-1.5">প্রিভিউ — মেম্বাররা এভাবে দেখবে:</div>
+                            ${renderAnnouncementMarquee()}
+                        </div>` : ''}
+                    </div>` : `
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5">
+                        <p class="text-sm text-slate-600">ঘোষণা লেখার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।</p>
+                    </div>`}
+                </div>
+            `;
+        }
+
         function renderAdminMeal() {
             const approved = sortMembersBySerial(getApprovedMembers());
             const { date, slot, rate, toggles, guests } = state.mealDraft;
@@ -12031,6 +12270,11 @@
             else if (state.activeTab === 'meal') content = renderAdminMeal();
             else if (state.activeTab === 'bazar') content = renderAdminBazar();
             else if (state.activeTab === 'other') content = renderAdminOther();
+            else if (state.activeTab === 'links') content = renderAdminLinks();
+            else if (state.activeTab === 'branding') content = renderAdminBranding();
+            else if (state.activeTab === 'subadmins') content = renderAdminSubAdmins();
+            else if (state.activeTab === 'deletehistory') content = renderAdminDeleteHistory();
+            else if (state.activeTab === 'announcement') content = renderAdminAnnouncement();
             else content = renderAdminUsers();
 
             return `
@@ -12067,25 +12311,11 @@
                         </nav>
 
                         <div class="flex items-center gap-2">
-                            <button data-fn-click="toggleLanguage" title="ভাষা বদলান"
-                                class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
-                                ${getLang() === 'en' ? 'বাংলা' : 'English'}
-                            </button>
-                            ${subAdmin ? `
-                            <button data-fn-click="togglePanelMode" title="নিজের মেম্বার প্যানেল দেখুন"
-                                class="px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold flex items-center gap-1.5 transition">
-                                ${ICONS.users} <span class="hidden sm:inline">আমার মেম্বার ভিউ</span>
-                            </button>` : ''}
                             ${mainAdmin ? `
                             <button data-fn-click="askResetDemoData" title="ডেমো ডেটা রিসেট"
                                 class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
                                 ${ICONS.refresh}
                             </button>` : ''}
-                            ${isAdminEntry() ? '' : `
-                            <button data-fn-click="logout" title="লগআউট"
-                                class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1.5 transition">
-                                ${ICONS.logout} <span class="hidden sm:inline">লগআউট</span>
-                            </button>`}
                             <button data-fn-click="openSideMenu" title="মেনু"
                                 class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0">
                                 ${ICONS.menu}
@@ -12579,6 +12809,7 @@
                 </header>
 
                 <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-1.5 pb-6 space-y-5">
+                    ${renderAnnouncementMarquee()}
                     ${isMemberHome ? `
                     <!-- Balance Hero Card — নির্বাচিত মাসের ব্যালেন্স (প্রতি মাসের হিসাব আলাদা) -->
                     <div class="member-balance-hero ${isPositive ? 'member-balance-hero--deposit' : ''} rounded-3xl p-3.5 sm:p-4 text-white shadow-xl ${
@@ -12667,7 +12898,7 @@
             'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
-            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
+            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
             'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
@@ -12747,6 +12978,11 @@
         function menuLogout() { sideMenuOpen = false; logout(); }
         function menuGoAdminPanel() { sideMenuOpen = false; togglePanelMode(); }
         function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
+        function menuGoAdminLinks() { sideMenuOpen = false; setActiveTab('links'); }
+        function menuGoAdminBranding() { sideMenuOpen = false; setActiveTab('branding'); }
+        function menuGoAdminSubAdmins() { sideMenuOpen = false; setActiveTab('subadmins'); }
+        function menuGoAdminDeleteHistory() { sideMenuOpen = false; setActiveTab('deletehistory'); }
+        function menuGoAdminAnnouncement() { sideMenuOpen = false; setActiveTab('announcement'); }
         function menuGoAdminMeal() { sideMenuOpen = false; setActiveTab('meal'); }
         function menuGoAdminBazar() { sideMenuOpen = false; setActiveTab('bazar'); }
         function menuGoAdminOther() { sideMenuOpen = false; setActiveTab('other'); }
@@ -12764,13 +13000,12 @@
                             <div class="min-w-0 flex-1">
                                 <div class="font-extrabold text-slate-900 text-sm truncate">${escapeHtml(user.name)}</div>
                                 <div class="text-xs text-slate-500 truncate">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</div>
-                                ${isSubAdminActive(user) ? `<div class="mt-1.5 flex flex-wrap items-center gap-1.5">${renderSubAdminBadge(user)}${user.subAdminExpiresAt ? `<span class="text-[11px] text-slate-500">মেয়াদ শেষ: ${formatDateBN(user.subAdminExpiresAt)}</span>` : ''}</div>` : ''}
+                                ${isSubAdminActive(user) ? `
+                                <div class="mt-1.5 drawer-subadmin-badge">${renderSubAdminBadge(user)}</div>
+                                ${user.subAdminExpiresAt ? `<div class="mt-1 text-[11px] text-slate-500">মেয়াদ শেষ: ${formatDateBN(user.subAdminExpiresAt)}</div>` : ''}` : ''}
                                 ${getMemberSerial(user) !== null ? `<div class="mt-1.5">${renderSerialBadge(user)}</div>` : ''}
                             </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button data-fn-click="menuOpenProfile" title="প্রোফাইল এডিট করুন" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 transition">${ICONS.edit} এডিট</button>
-                                <button data-fn-click="closeSideMenu" class="p-2 rounded-xl bg-blue-100 hover:bg-blue-200 text-slate-600 shrink-0">${ICONS.x}</button>
-                            </div>
+                            <button data-fn-click="closeSideMenu" class="p-2 rounded-xl bg-blue-100 hover:bg-blue-200 text-slate-600 shrink-0">${ICONS.x}</button>
                         </div>
                         ${isSubAdminActive(user) ? `
                         <div class="mx-3 mt-3 p-3 rounded-2xl bg-violet-50 border border-violet-200">
@@ -12821,143 +13056,71 @@
                                 <div class="font-extrabold text-slate-900 text-sm truncate">${escapeHtml(user.name)}</div>
                                 ${contactLine ? `<div class="text-xs text-slate-500 truncate">${escapeHtml(contactLine)}</div>` : ''}
                                 ${isMainAdmin(user) ? `<div class="mt-1.5"><span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">মেইন অ্যাডমিন</span></div>` : ''}
-                                ${isSubAdminActive(user) ? `<div class="mt-1.5 flex flex-wrap items-center gap-1.5">${renderSubAdminBadge(user)}${user.subAdminExpiresAt ? `<span class="text-[11px] text-slate-500">মেয়াদ শেষ: ${formatDateBN(user.subAdminExpiresAt)}</span>` : ''}</div>` : ''}
+                                ${isSubAdminActive(user) ? `
+                                <div class="mt-1.5 drawer-subadmin-badge">${renderSubAdminBadge(user)}</div>
+                                ${user.subAdminExpiresAt ? `<div class="mt-1 text-[11px] text-slate-500">মেয়াদ শেষ: ${formatDateBN(user.subAdminExpiresAt)}</div>` : ''}` : ''}
                                 ${getMemberSerial(user) !== null ? `<div class="mt-1.5">${renderSerialBadge(user)}</div>` : ''}
                             </div>
                             <button data-fn-click="closeSideMenu" class="p-2 rounded-xl bg-blue-100 hover:bg-blue-200 text-slate-600 shrink-0">${ICONS.x}</button>
                         </div>
                         <div class="px-3 pt-3 space-y-3">
-<!-- Quick Action Shortcuts -->
-                    <div class="grid grid-cols-1 gap-2.5">
-                        <button data-fn-click="menuGoAdminMeal" class="p-4 rounded-3xl bg-emerald-600 hover:bg-emerald-700 text-white text-left shadow-md shadow-emerald-600/20 transition admin-menu-card admin-menu-card--meal">
-                            <div class="flex items-center justify-between mb-2">${ICONS.utensils} <span class="text-xs opacity-80">ক্লিক করুন →</span></div>
-                            <div class="font-bold text-base">মিল, গেস্ট ও হিস্ট্রি</div>
-                            <div class="text-xs opacity-85 mt-0.5">সকাল/দুপুর/রাত, গেস্ট মিল ও এডিট</div>
+                    <!-- Quick Action Shortcuts — মেনুতে ছোট কার্ড (দুই লাইন, ক্লিক করলেই পেজ খুলবে) -->
+                    <div class="grid grid-cols-1 gap-2">
+                        <button data-fn-click="menuGoAdminMeal" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--meal">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0">${ICONS.utensils}</span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm">মিল, গেস্ট ও হিস্ট্রি</div>
+                                    <div class="text-[11px] opacity-85 mt-0.5">সকাল/দুপুর/রাত, গেস্ট মিল ও এডিট</div>
+                                </div>
+                            </div>
                         </button>
-                        <button data-fn-click="menuGoAdminBazar" class="p-4 rounded-3xl bg-slate-900 hover:bg-slate-800 text-white text-left shadow-md transition admin-menu-card admin-menu-card--bazar">
-                            <div class="flex items-center justify-between mb-2">${ICONS.bazar} <span class="text-xs opacity-80">ক্লিক করুন →</span></div>
-                            <div class="font-bold text-base">দৈনিক বাজার হিসাব ও ডেট</div>
-                            <div class="text-xs opacity-85 mt-0.5">${MONTHS_BN[state.selectedMonth]} খরচ: ৳${bazarLogStats.totalSpent} • ${monthBazar.length}টি ডেট</div>
+                        <button data-fn-click="menuGoAdminBazar" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--bazar">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0">${ICONS.bazar}</span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm">দৈনিক বাজার হিসাব ও ডেট</div>
+                                    <div class="text-[11px] opacity-85 mt-0.5">${MONTHS_BN[state.selectedMonth]} খরচ: ৳${bazarLogStats.totalSpent} • ${monthBazar.length}টি ডেট</div>
+                                </div>
+                            </div>
                         </button>
-                        <button data-fn-click="menuGoAdminOther" class="p-4 rounded-3xl bg-indigo-600 hover:bg-indigo-700 text-white text-left shadow-md shadow-indigo-600/20 transition admin-menu-card admin-menu-card--other">
-                            <div class="flex items-center justify-between mb-2">${ICONS.expense} <span class="text-xs opacity-80">ক্লিক করুন →</span></div>
-                            <div class="font-bold text-base">অন্যান্য খরচ ও বিল</div>
-                            <div class="text-xs opacity-85 mt-0.5">খরচের হিসাব (শুধু দেখা) ও মাসিক বিল কাটা</div>
+                        <button data-fn-click="menuGoAdminOther" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--other">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0">${ICONS.expense}</span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm">অন্যান্য খরচ ও বিল</div>
+                                    <div class="text-[11px] opacity-85 mt-0.5">খরচের হিসাব (শুধু দেখা) ও মাসিক বিল কাটা</div>
+                                </div>
+                            </div>
                         </button>
-                        <button data-fn-click="menuGoAdminGas" class="p-4 rounded-3xl bg-orange-600 hover:bg-orange-700 text-white text-left shadow-md shadow-orange-600/20 transition admin-menu-card admin-menu-card--gas">
-                            <div class="flex items-center justify-between mb-2">${ICONS.flame} <span class="text-xs opacity-80">ক্লিক করুন →</span></div>
-                            <div class="font-bold text-base">গ্যাস ক্রয় হিসাব</div>
-                            <div class="text-xs opacity-85 mt-0.5">${MONTHS_BN[state.selectedMonth]} মোট গ্যাস খরচ: ৳${getMonthlyGasStats(state.selectedYear, state.selectedMonth).grandTotal}</div>
+                        <button data-fn-click="menuGoAdminGas" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--gas">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0">${ICONS.flame}</span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm">গ্যাস ক্রয় হিসাব</div>
+                                    <div class="text-[11px] opacity-85 mt-0.5">${MONTHS_BN[state.selectedMonth]} মোট গ্যাস খরচ: ৳${getMonthlyGasStats(state.selectedYear, state.selectedMonth).grandTotal}</div>
+                                </div>
+                            </div>
                         </button>
                     </div>
-<!-- দুইটি আলাদা লিংক: মেম্বার লিংক ও অ্যাডমিন লিংক (শুধু মেইন অ্যাডমিন দেখবেন) -->
-                    ${viewerIsMain ? `
-                    <div class="app-links-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের দুইটি লিংক</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বারদের শুধু <strong class="text-slate-700">মেম্বার লিংকটি</strong> পাঠান — ওই লিংকে মেম্বাররা নাম্বার-পাসওয়ার্ড দিয়ে লগইন করবে, নতুন মেম্বার রেজিস্ট্রেশন করবে। <strong class="text-slate-700">অ্যাডমিন লিংকটি</strong> শুধু নিজের কাছে রাখুন — এই লিংক খুললেই কোনো লগইন ছাড়াই সরাসরি মেইন অ্যাডমিন প্যানেল খুলে যায়, তাই লিংকটি যার কাছে থাকবে সে-ই মেইন অ্যাডমিন হিসেবে ঢুকতে পারবে। কারো সাথে এই লিংকটি শেয়ার করবেন না।</p>
-                        <div class="space-y-2">
-                            <div class="link-box link-box--member flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-                                <span class="text-emerald-700 shrink-0">${ICONS.users}</span>
-                                <div class="flex-1 min-w-0">
-                                    <div class="text-xs font-extrabold text-emerald-900">মেম্বার লিংক</div>
-                                    <div class="text-[11px] text-emerald-800/80 truncate" dir="ltr">${escapeHtml(getEntryLink('member'))}</div>
-                                </div>
-                                <button data-fn-click="copyEntryLink" data-args-click="s:member"
-                                    class="link-copy-btn link-copy-btn--member px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
-                                    ${ICONS.copy} কপি
+${viewerIsMain ? `
+                            <div class="space-y-1">
+                                <button data-fn-click="menuGoAdminLinks" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                    <span class="text-emerald-600">${ICONS.link}</span> লিংক
                                 </button>
-                            </div>
-                            <div class="link-box link-box--admin flex items-center gap-2.5 p-3 rounded-2xl bg-slate-100 border border-slate-200">
-                                <span class="text-slate-700 shrink-0">${ICONS.shield}</span>
-                                <div class="flex-1 min-w-0">
-                                    <div class="text-xs font-extrabold text-slate-900">অ্যাডমিন লিংক</div>
-                                    <div class="text-[11px] text-slate-500 truncate" dir="ltr">${escapeHtml(getEntryLink('admin'))}</div>
-                                </div>
-                                <button data-fn-click="copyEntryLink" data-args-click="s:admin"
-                                    class="link-copy-btn link-copy-btn--admin px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 shrink-0 transition">
-                                    ${ICONS.copy} কপি
+                                <button data-fn-click="menuGoAdminBranding" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                    <span class="text-blue-600">${ICONS.edit}</span> নাম ও লোগো
                                 </button>
-                            </div>
-                        </div>
-                        <div class="cloud-status-line flex items-center gap-2 pt-1">
-                            <span id="cloud-status-dot" class="w-2 h-2 rounded-full shrink-0 ${cloudStatus === 'online' ? 'bg-emerald-500' : cloudStatus === 'offline' ? 'bg-rose-500' : 'bg-amber-400'}"></span>
-                            <span id="cloud-status-text" class="text-[11px] font-semibold text-slate-500">${escapeHtml(cloudStatusText())}</span>
-                        </div>
-                    </div>` : ''}
-<!-- Mess Branding: নাম ও লোগো (শুধুমাত্র মেইন অ্যাডমিন) -->
-                    ${viewerIsMain ? `
-                    <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-5">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                ${renderMessLogo('w-12 h-12', 'rounded-2xl')}
-                                <div class="min-w-0">
-                                    <div class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(state.messName)}</div>
-                                    <div class="text-xs text-slate-500 truncate">${escapeHtml(state.messSubtitle)}</div>
-                                    <div class="text-[11px] mt-0.5 ${state.messLogo ? 'text-emerald-700 font-bold' : 'text-slate-400'}">${state.messLogo ? 'কাস্টম লোগো আপলোড করা আছে' : 'এখনো কোনো লোগো আপলোড করা হয়নি — ডিফল্ট আইকন দেখাচ্ছে'}</div>
-                                </div>
-                            </div>
-                            <button data-fn-click="menuOpenMessNameModal" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0">
-                                ${ICONS.edit} নাম ও লোগো পরিবর্তন করুন
-                            </button>
-                        </div>
-                    </div>` : ''}
-<!-- Sub-Admin Overview (শুধুমাত্র মেইন অ্যাডমিনের জন্য) -->
-                    ${viewerIsMain ? `
-                    <div class="bg-white rounded-3xl border border-violet-200 shadow-sm p-5 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-violet-600">${ICONS.shield}</span> সাব-অ্যাডমিন অ্যাক্সেস (${activeSubAdmins.length} জন সক্রিয়)</h3>
-                            <button data-fn-click="menuGoAdminUsers" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">সাব-অ্যাডমিন পরিচালনা করুন →</button>
-                        </div>
-                        ${activeSubAdmins.length === 0 ? `
-                            <p class="text-xs text-slate-500">এখনো কাউকে সাব-অ্যাডমিন অ্যাক্সেস দেওয়া হয়নি। মেম্বার ট্যাব থেকে যেকোনো মেম্বারকে মেয়াদ শুরুর তারিখ থেকে শেষের তারিখ পর্যন্ত সাব-অ্যাডমিন করতে পারবেন, আর যেকোনো সময় রিমুভও করতে পারবেন।</p>
-                        ` : `
-                            <div class="space-y-2">
-                                ${activeSubAdmins.map(u => `
-                                    <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-violet-50/60 border border-violet-100">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            ${renderAvatar(u, 'w-9 h-9', 'text-xs')}
-                                            <div class="min-w-0">
-                                                <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</div>
-                                                <div class="text-[11px] text-slate-500">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
-                                            </div>
-                                        </div>
-                                        ${renderSubAdminBadge(u)}
-                                    </div>
-                                `).join('')}
-                            </div>
-                        `}
-                    </div>` : ''}
-<!-- সব হিস্ট্রি ডিলিট — শুধুমাত্র মেইন অ্যাডমিন (সাব-অ্যাডমিন/মেম্বার দেখতেই পাবেন না) -->
-                    ${viewerIsMain ? `
-                    <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
-                        <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
-                                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center" style="background-image:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.4)">${ICONS.trash}</span>
-                                সব হিস্ট্রি ডিলিট (সব মাস)
-                            </h3>
-                            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold" style="background-image:linear-gradient(135deg,#f43f5e 0%,#e11d48 55%,#fb7185 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">শুধুমাত্র মেইন অ্যাডমিন</span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 leading-snug" style="color:#f8fafc">
-                            চাইলে <strong>সব মাসের পুরো হিস্ট্রি</strong> একবারে ডিলিট করতে পারবেন — মিল অন/অফ ও গেস্ট হিসাব, বাজারের ডেট ও দৈনিক বাজার হিসাব, অন্যান্য খরচ, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয় হিসাব এবং সব জমা-খরচের রেকর্ড (মোট কত টাকা তোলা/জমা হয়েছে তাসহ)। ডিলিট হলে <strong>সবার ব্যালেন্স ৳0</strong> হয়ে হিসাব আবার নতুন করে শুরু হবে। মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই ক্ষমতা <strong>শুধু আপনার (মেইন অ্যাডমিন)</strong> — সাব-অ্যাডমিন বা কোনো মেম্বার এটি করতে পারবেন না।
-                        </p>
-                        ${historyStats.totalEntries > 0 ? `
-                        <div class="flex flex-wrap gap-1 text-[10px] font-bold">
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">${historyStats.monthCount} মাসের হিস্ট্রি</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(244,63,94,.20);border-color:rgba(251,113,133,.55);color:#fff">মোট ${historyStats.totalEntries}টি রেকর্ড</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(245,158,11,.20);border-color:rgba(251,191,36,.55);color:#fff">মিল ${historyStats.mealCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(99,102,241,.24);border-color:rgba(129,140,248,.60);color:#fff">জমা-খরচ ${historyStats.txCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(244,63,94,.20);border-color:rgba(251,113,133,.55);color:#fff">মোট জমা ৳${historyStats.totalDeposits}</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">মোট কাটা/খরচ ৳${historyStats.totalCharges}</span>
-                        </div>
-                        <button data-fn-click="menuAskDeleteAllHistory" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition" style="background-image:linear-gradient(135deg,#fb7185 0%,#e11d48 55%,#be123c 100%);box-shadow:0 5px 14px rgba(225,29,72,.4)">
-                            ${ICONS.trash} সব মাসের সব হিস্ট্রি ডিলিট করুন
-                        </button>
-                        <p class="text-[10px] text-rose-500 font-semibold leading-snug" style="color:#fda4af">সতর্কতা: ডিলিট হয়ে গেলে হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
-                        ` : `
-                        <p class="text-[11px] text-slate-400 font-semibold leading-snug" style="color:#fecdd3">এখন কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে সব মাসের হিস্ট্রি একবারে ডিলিট করা যাবে।</p>
-                        `}
-                    </div>` : ''}
-                        </div>
+                                <button data-fn-click="menuGoAdminSubAdmins" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                    <span class="text-violet-600">${ICONS.shield}</span> সাব-অ্যাডমিন অ্যাক্সেস
+                                </button>
+                                <button data-fn-click="menuGoAdminAnnouncement" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                    <span class="text-amber-600">${ICONS.bell}</span> ঘোষণা
+                                </button>
+                                <button data-fn-click="menuGoAdminDeleteHistory" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-rose-50 text-rose-600 text-sm font-bold transition">
+                                    <span>${ICONS.trash}</span> সব হিস্ট্রি ডিলিট
+                                </button>
+                            </div>` : ''}
                         </div>
                         <nav class="p-3 space-y-1">
                             ${isSubAdminActive(user) ? `
@@ -13246,6 +13409,13 @@
             logout: logout,
             menuGoAdminPanel: menuGoAdminPanel,
             menuGoMemberView: menuGoMemberView,
+            menuGoAdminLinks: menuGoAdminLinks,
+            menuGoAdminBranding: menuGoAdminBranding,
+            menuGoAdminSubAdmins: menuGoAdminSubAdmins,
+            menuGoAdminDeleteHistory: menuGoAdminDeleteHistory,
+            menuGoAdminAnnouncement: menuGoAdminAnnouncement,
+            saveAnnouncement: saveAnnouncement,
+            clearAnnouncement: clearAnnouncement,
             menuGoAdminMeal: menuGoAdminMeal,
             menuGoAdminBazar: menuGoAdminBazar,
             menuGoAdminOther: menuGoAdminOther,
@@ -13295,6 +13465,7 @@
             setMealDraftSlot: setMealDraftSlot,
             setMemberDetailPeriod: setMemberDetailPeriod,
             setMessBrandingField: setMessBrandingField,
+            setAnnouncementDraft: setAnnouncementDraft,
             setOtherDraftField: setOtherDraftField,
             setProfileEditField: setProfileEditField,
             stepHistoryGuest: stepHistoryGuest,

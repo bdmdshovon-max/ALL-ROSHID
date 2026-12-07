@@ -12735,6 +12735,12 @@
                         `).join('')}
                     </div>` : ''}
 
+                    ${isMemberHome ? `
+                    <!-- হোমপেজের একদম নিচে — powered by লাইন (2026-12-08) -->
+                    <footer class="text-center pt-1 pb-2">
+                        <p class="text-[11px] text-slate-400">powered by : <span class="font-bold text-slate-600">MD SHOVON</span></p>
+                    </footer>` : ''}
+
                     ${isMemberHome ? '' : `
                     <!-- খোলা হিস্ট্রি পেজ (আলাদা পেজ): মেনুর বাটনে টিপ দিলেই
                          এই পেজ খোলে — হোমে (মেনুতে) নিচে আর দেখায় না;

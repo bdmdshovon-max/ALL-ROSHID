@@ -3926,6 +3926,12 @@
         #app .admin-stat-card--meals .text-indigo-700 { color: #B45309 !important; }
         #app .admin-stat-card--due .text-rose-600 { color: #BE123C !important; }
         #app .admin-stat-card--due .text-rose-500 { color: #E11D48 !important; }
+
+        /* — সব টগল সুইচের মাঝের গোল বোতাম (নব): সাদা → কালো (2026-12-07) —
+           মিল, বিল, জরিমানা ও হিস্ট্রি — অ্যাপের সব টগল সুইচেই একই নিয়ম।
+           অন থাকলে ট্র্যাক সবুজ/ইন্ডিগো/গোলাপি, অফ থাকলে লাল; নব সব
+           অবস্থাতেই কালো থাকে। */
+        #app .toggle-dot { background-color: #111827 !important; }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -8506,7 +8512,7 @@
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <span class="text-xs font-bold ${isOn ? 'text-emerald-700' : 'text-slate-400'}">${isOn ? 'অন' : 'অফ'}</span>
-                                <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-emerald-600' : 'bg-slate-300'}">
+                                <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-emerald-600' : 'bg-rose-500'}">
                                     <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                 </div>
                             </div>
@@ -9236,6 +9242,17 @@
             render();
         }
 
+        // বিলের সবার টগল — একটাই সুইচ (2026-12-07): "সব অন" / "সব অফ"
+        // দুটো আলাদা বাটনের বদলে এখন একটা টগল সুইচ। অন করলে সবার থেকে
+        // বিল কাটা হবে, অফ করলে কারো থেকেই কাটা হবে না।
+        function toggleAllBillDraft() {
+            if (!state.billDraft.memberToggles) state.billDraft.memberToggles = {};
+            const members = getApprovedMembers();
+            const allOn = members.length > 0 && members.every(u => Boolean(state.billDraft.memberToggles[u.id]));
+            members.forEach(u => { state.billDraft.memberToggles[u.id] = !allOn; });
+            render();
+        }
+
         function setBillDraftField(field, value) {
             state.billDraft[field] = value;
             if (field === 'amount') {
@@ -9376,6 +9393,17 @@
             getApprovedMembers().forEach(u => {
                 state.fineDraft.memberToggles[u.id] = Boolean(val);
             });
+            render();
+        }
+
+        // জরিমানার সবার টগল — একটাই সুইচ (2026-12-07): "সব অন" / "সব অফ"
+        // দুটো আলাদা বাটনের বদলে এখন একটা টগল সুইচ। অন করলে সবাইকে
+        // জরিমানা করা হবে, অফ করলে কাউকেই করা হবে না।
+        function toggleAllFineDraft() {
+            if (!state.fineDraft.memberToggles) state.fineDraft.memberToggles = {};
+            const members = getApprovedMembers();
+            const allOn = members.length > 0 && members.every(u => Boolean(state.fineDraft.memberToggles[u.id]));
+            members.forEach(u => { state.fineDraft.memberToggles[u.id] = !allOn; });
             render();
         }
 
@@ -11306,6 +11334,7 @@
                 const billToggles = state.billDraft.memberToggles || {};
                 const selectedBillMembers = approved.filter(u => Boolean(billToggles[u.id]));
                 const selectedCount = selectedBillMembers.length;
+                const allBillOn = approved.length > 0 && selectedCount === approved.length;
 
                 const monthBills = state.otherBills
                     .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
@@ -11348,9 +11377,11 @@
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">কার কার কাছ থেকে বিল কাটা হবে? (অন: ${selectedCount}/${approved.length} জন)</span>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" data-fn-click="toggleAllBillDraftMembers" data-args-click="b:true" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">সব অন</button>
-                                    <button type="button" data-fn-click="toggleAllBillDraftMembers" data-args-click="b:false" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">সব অফ</button>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-bold ${allBillOn ? 'text-indigo-700' : 'text-slate-400'}">${allBillOn ? 'সব অন' : 'সব অফ'}</span>
+                                    <button type="button" role="switch" aria-checked="${allBillOn}" aria-label="সবার বিল অন/অফ করুন" data-fn-click="toggleAllBillDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors ${allBillOn ? 'bg-indigo-600' : 'bg-rose-500'}">
+                                        <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${allBillOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+                                    </button>
                                 </div>
                             </div>
                             ${approved.length === 0 ? `
@@ -11373,7 +11404,7 @@
                                                 </div>
                                                 <div class="flex items-center gap-2 shrink-0">
                                                     <span class="text-xs font-bold ${isOn ? 'text-indigo-700' : 'text-slate-400'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
-                                                    <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-indigo-600' : 'bg-slate-300'}">
+                                                    <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-indigo-600' : 'bg-rose-500'}">
                                                         <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                                     </div>
                                                 </div>
@@ -11436,6 +11467,7 @@
                 const fineToggles = state.fineDraft.memberToggles || {};
                 const selectedFineMembers = approved.filter(u => Boolean(fineToggles[u.id]));
                 const selectedCount = selectedFineMembers.length;
+                const allFineOn = approved.length > 0 && selectedCount === approved.length;
 
                 const monthFines = state.fines
                     .filter(f => f.year === state.selectedYear && f.month === state.selectedMonth)
@@ -11478,9 +11510,11 @@
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">কাকে/কাদের জরিমানা করা হবে? (অন: ${selectedCount}/${approved.length} জন)</span>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" data-fn-click="toggleAllFineDraftMembers" data-args-click="b:true" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">সব অন</button>
-                                    <button type="button" data-fn-click="toggleAllFineDraftMembers" data-args-click="b:false" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">সব অফ</button>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-bold ${allFineOn ? 'text-rose-700' : 'text-slate-400'}">${allFineOn ? 'সব অন' : 'সব অফ'}</span>
+                                    <button type="button" role="switch" aria-checked="${allFineOn}" aria-label="সবার জরিমানা অন/অফ করুন" data-fn-click="toggleAllFineDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors ${allFineOn ? 'bg-rose-600' : 'bg-rose-500'}">
+                                        <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${allFineOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+                                    </button>
                                 </div>
                             </div>
                             ${approved.length === 0 ? `
@@ -11517,7 +11551,7 @@
                                                     <!-- টগল বাটন ডান দিকে -->
                                                     <div class="flex items-center gap-2 shrink-0 pt-1">
                                                         <span class="text-xs font-bold ${isOn ? 'text-rose-700' : 'text-slate-400'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
-                                                        <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-rose-600' : 'bg-slate-300'}">
+                                                        <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-rose-600' : 'bg-rose-500'}">
                                                             <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                                         </div>
                                                     </div>
@@ -12782,12 +12816,14 @@
             stepMealDraftGuest: stepMealDraftGuest,
             switchAuthMode: switchAuthMode,
             toggleAllBillDraftMembers: toggleAllBillDraftMembers,
+            toggleAllBillDraft: toggleAllBillDraft,
             toggleAllHistoryMembers: toggleAllHistoryMembers,
             toggleAllMealDraftMembers: toggleAllMealDraftMembers,
             toggleAllMealDraft: toggleAllMealDraft,
             toggleBillDraftMember: toggleBillDraftMember,
             toggleFineDraftMember: toggleFineDraftMember,
             toggleAllFineDraftMembers: toggleAllFineDraftMembers,
+            toggleAllFineDraft: toggleAllFineDraft,
             toggleHistoryMember: toggleHistoryMember,
             toggleMealDraftMember: toggleMealDraftMember,
             togglePanelMode: togglePanelMode

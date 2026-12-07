@@ -4101,6 +4101,8 @@
         #app button.header-menu-pill { background-color: #DCFCE7 !important; border-color: #86EFAC !important; color: #15803D !important; }
         #app button.header-menu-pill:hover { background-color: #BBF7D0 !important; }
         #app button.header-menu-pill svg { width: 14px !important; height: 14px !important; }
+        /* নোটিফিকেশন / লেনদেন কার্ডের ছোট আইকন */
+        #modal-root .ntf-icon-meal svg, #modal-root .ntf-icon-deposit svg, #app .ntf-icon-meal svg, #app .ntf-icon-deposit svg { width: 14px !important; height: 14px !important; }
 </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -11229,7 +11231,7 @@
             });
             (state.transactions || []).forEach(t => {
                 if (!t || t.userId !== userId || t.type !== 'deposit' || !(+t.amount > 0)) return;
-                items.push({ id: 'ntf:' + t.id, kind: 'deposit', date: t.date, title: 'জমা', desc: `আপনি ৳${t.amount} জমা দিয়েছেন` });
+                items.push({ id: 'ntf:' + t.id, kind: 'deposit', date: t.date, title: 'জমা', desc: `জমা ৳${t.amount}` });
             });
             const dismissed = new Set(state.dismissedNotifications || []);
             const visible = items.filter(i => !dismissed.has(i.id));
@@ -11247,14 +11249,13 @@
                         <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2"><span class="text-amber-500">${ICONS.bell}</span> নোটিফিকেশন</h3>
                         <button data-fn-click="closeModal" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
                     </div>
-                    <div class="py-4 space-y-3">
+                    <div class="py-3 space-y-2">
                         ${items.length ? items.map(n => `
-                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200">
-                            <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || 'bg-slate-500'} w-8 h-8 rounded-full text-white flex items-center justify-center shrink-0">${iconFor[n.kind] || ICONS.bell}</span>
+                        <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-white border border-slate-200">
+                            <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || 'bg-slate-500'} w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0">${iconFor[n.kind] || ICONS.bell}</span>
                             <div class="min-w-0">
-                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(n.title)}</div>
-                                <div class="text-sm text-slate-600 mt-0.5">${escapeHtml(n.desc)}</div>
-                                <div class="text-xs text-slate-400 mt-1">${escapeHtml(formatDateBN(n.date))}</div>
+                                <div class="font-bold text-slate-900 text-[11px] leading-tight">${escapeHtml(n.desc)}</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(formatDateBN(n.date))}</div>
                             </div>
                         </div>`).join('') : `<div class="py-10 text-center text-slate-500 text-sm font-bold">কোনো নোটিফিকেশন নেই।</div>`}
                     </div>
@@ -13138,14 +13139,13 @@
                 <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এখনো কোনো লেনদেন নেই।</div>`;
             }
             return `
-                <div class="space-y-3">
+                <div class="space-y-2">
                     ${items.map(n => `
-                    <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200">
-                        <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || 'bg-slate-500'} w-8 h-8 rounded-full text-white flex items-center justify-center shrink-0">${iconFor[n.kind] || ICONS.bell}</span>
+                    <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-white border border-slate-200">
+                        <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || 'bg-slate-500'} w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0">${iconFor[n.kind] || ICONS.bell}</span>
                         <div class="min-w-0">
-                            <div class="font-bold text-slate-900 text-sm">${escapeHtml(n.title)}</div>
-                            <div class="text-sm text-slate-600 mt-0.5">${escapeHtml(n.desc)}</div>
-                            <div class="text-xs text-slate-400 mt-1">${escapeHtml(formatDateBN(n.date))}</div>
+                            <div class="font-bold text-slate-900 text-[11px] leading-tight">${escapeHtml(n.desc)}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(formatDateBN(n.date))}</div>
                         </div>
                     </div>`).join('')}
                     <div class="pt-1">
@@ -13273,7 +13273,7 @@
                     ${isMemberHome ? `
                     <!-- Inline Tab Switcher -->
                     <div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
-                        ${navItems.filter(item => item.id !== 'memberinfo').map(item => `
+                        ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'dailytransactions').map(item => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
                                 class="member-nav-btn member-nav-btn--${item.id} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
                                     activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
@@ -13406,6 +13406,7 @@
         function menuToggleLanguage() { sideMenuOpen = false; toggleLanguage(); }
         function menuLogout() { sideMenuOpen = false; logout(); }
         function menuGoMemberInfo() { sideMenuOpen = false; setActiveTab('memberinfo'); }
+        function menuGoDailyTransactions() { sideMenuOpen = false; setActiveTab('dailytransactions'); }
         function menuGoAdminPanel() { sideMenuOpen = false; togglePanelMode(); }
         function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
         function menuGoAdminLinks() { sideMenuOpen = false; setActiveTab('links'); }
@@ -13458,6 +13459,9 @@
                             </button>
                             <button data-fn-click="menuGoMemberInfo" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="text-blue-600">${ICONS.users}</span> মেম্বার ইনফরমেশন
+                            </button>
+                            <button data-fn-click="menuGoDailyTransactions" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                <span class="text-blue-600">${ICONS.wallet}</span> দৈনিক লেনদেন
                             </button>
                             <button data-fn-click="menuToggleLanguage" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-2.5 rounded-full bg-white border border-blue-300 text-blue-700 text-sm font-bold shadow-sm hover:bg-blue-50 transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> English / বাংলা
@@ -13880,6 +13884,7 @@ ${viewerIsMain ? `
             menuOpenProfile: menuOpenProfile,
             menuToggleLanguage: menuToggleLanguage,
             menuGoMemberInfo: menuGoMemberInfo,
+            menuGoDailyTransactions: menuGoDailyTransactions,
             onHistoryRateInput: onHistoryRateInput,
             onMessLogoChange: onMessLogoChange,
             onProfileEditAvatarChange: onProfileEditAvatarChange,

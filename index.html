@@ -3968,6 +3968,17 @@
             box-shadow: none !important;
             text-shadow: none !important;
         }
+
+        /* — দৈনিক বাজার সারাংশের মাঝের কার্ড: "মোট বাজার খরচ" নীল (2026-12-08) —
+           শুধু এই দুই লাইন নীল হবে: ৳খরচের সংখ্যা (গাঢ় নীল #1D4ED8) ও
+           "প্রকৃত বাজার হয়েছে" লেখা (নীল #2563EB)। আগের থিম-লেয়ার
+           .text-indigo-600/.text-indigo-700-কে সবুজ (#059669) বানিয়ে
+           দিয়েছিল, তাই এই দুই লাইন স্ক্রিনশটে সবুজ দেখাচ্ছিল। নিজস্ব
+           ক্লাস (bazar-spent-value / bazar-spent-note) দিয়ে টার্গেট করা
+           হয়েছে, যাতে অন্য কোনো indigo লেখা বদলায় না। পাশের "মোট বাজেট"
+           ও "বাজেট থেকে বাঁচেছে" কার্ড যেমন ছিল তেমনই আছে। */
+        #app .bazar-spent-value { color: #1D4ED8 !important; }
+        #app .bazar-spent-note { color: #2563EB !important; }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -9085,8 +9096,8 @@
                     </div>
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মোট বাজার খরচ</div>
-                        <div class="text-2xl font-extrabold text-indigo-700 mt-1">৳${stats.totalSpent}</div>
-                        <div class="text-[11px] text-indigo-600 font-semibold mt-0.5">প্রকৃত বাজার হয়েছে</div>
+                        <div class="bazar-spent-value text-2xl font-extrabold text-indigo-700 mt-1">৳${stats.totalSpent}</div>
+                        <div class="bazar-spent-note text-[11px] text-indigo-600 font-semibold mt-0.5">প্রকৃত বাজার হয়েছে</div>
                     </div>
                     <div class="bg-white p-4 rounded-3xl border ${diffPositive ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/30'} shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${diffPositive ? 'বাজেট থেকে বাঁচেছে' : 'বাজেটের চেয়ে বেশি খরচ'}</div>

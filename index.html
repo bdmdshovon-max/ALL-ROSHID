@@ -4731,6 +4731,72 @@
             }
         }
 
+        // মেম্বারের রেজিস্ট্রেশনের তথ্য এডিট — শুধুমাত্র মেইন অ্যাডমিনের জন্য।
+        // প্রতিটি তথ্যের পাশের "এডিট" বাটনে চাপ দিলে সেই লাইনেই ইনপুট খুলে যায়;
+        // সেভ করলে যাচাই করে তথ্যটি বদলে দেওয়া হয় (নাম/মোবাইল/রুম/পাসওয়ার্ড/
+        // রেজিস্ট্রেশনের তারিখ)। মোবাইল বা পাসওয়ার্ড বদলালেও মেম্বারের সেভ করা
+        // লগইন ঠিক থাকে — refreshStoredSessions নতুন তথ্যে সেশন আপডেট করে দেয়।
+        function startMemberDetailEdit(event, userId, field) {
+            if (event) { event.stopPropagation(); event.preventDefault(); }
+            if (!isMainAdmin(getCurrentUser())) {
+                showToast('দুঃখিত, মেম্বারের তথ্য এডিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const modal = state.memberDetailModal;
+            if (!modal) return;
+            openMemberDetailModal(userId, modal.year, modal.month);
+            state.memberDetailModal.editField = field;
+            openModal(buildMemberDetailModalHtml());
+        }
+
+        function cancelMemberDetailEdit(event, userId) {
+            if (event) { event.stopPropagation(); event.preventDefault(); }
+            if (!state.memberDetailModal) return;
+            state.memberDetailModal.editField = null;
+            openModal(buildMemberDetailModalHtml());
+        }
+
+        function saveMemberDetailField(event, userId, field) {
+            if (event) { event.stopPropagation(); event.preventDefault(); }
+            if (!isMainAdmin(getCurrentUser())) {
+                showToast('দুঃখিত, মেম্বারের তথ্য এডিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const u = getUserById(userId);
+            if (!u || !state.memberDetailModal) { showToast('মেম্বার পাওয়া যায়নি।', 'error'); return; }
+            const labels = { name: 'নাম', mobile: 'মোবাইল নাম্বার', room: 'রুম নাম্বার', password: 'পাসওয়ার্ড', joinedAt: 'রেজিস্ট্রেশনের তারিখ' };
+            const label = labels[field] || 'তথ্য';
+            const raw = (document.getElementById('member-detail-edit-input')?.value || '').trim();
+
+            if (field === 'name' || field === 'room') {
+                if (!raw) { showToast(`${label} খালি রাখা যাবে না।`, 'error'); return; }
+                u[field] = raw;
+            } else if (field === 'mobile') {
+                if (!raw || raw.replace(/[^\d]/g, '').length < 6) { showToast('সঠিক মোবাইল নাম্বার লিখুন।', 'error'); return; }
+                if (state.users.some(x => x.id !== userId && isSameMobile(x.mobile, raw))) {
+                    showToast('এই মোবাইল নাম্বারটি ইতিমধ্যেই অন্য একজন মেম্বার ব্যবহার করছেন — একই নাম্বার দুই অ্যাকাউন্টে ব্যবহার করা যাবে না।', 'error');
+                    return;
+                }
+                u.mobile = normalizeMobile(raw) || raw;
+            } else if (field === 'password') {
+                if (!raw) { showToast('পাসওয়ার্ড খালি রাখা যাবে না।', 'error'); return; }
+                if (raw.length < 4) { showToast('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error'); return; }
+                u.password = raw;
+            } else if (field === 'joinedAt') {
+                if (!raw || isNaN(new Date(raw).getTime())) { showToast('সঠিক রেজিস্ট্রেশনের তারিখ দিন।', 'error'); return; }
+                if (raw > getTodayStr()) { showToast('রেজিস্ট্রেশনের তারিখ আজকের পরের দিন হতে পারবে না।', 'error'); return; }
+                u.joinedAt = raw;
+            } else {
+                return;
+            }
+
+            saveData();
+            if (field === 'mobile' || field === 'password') refreshStoredSessions(u);
+            showToast(`${u.name}-এর ${label} আপডেট করা হয়েছে।`, 'success');
+            render();
+            openMemberDetailModal(u.id, state.memberDetailModal.year, state.memberDetailModal.month);
+        }
+
         function renderBalanceBadge(balance, warm = false) {
             if (balance >= 0) {
                 return warm
@@ -9968,21 +10034,40 @@
                             <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5"><span class="text-slate-500">${ICONS.shield}</span> রেজিস্ট্রেশনের পূর্ণ তথ্য</span>
                             <button type="button" data-fn-click="copyMemberDetailField" data-args-click="e|s:${user.id}|s:all" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-extrabold transition">${ICONS.copy}<span>সব তথ্য একসাথে কপি</span></button>
                         </div>
-                        <p class="text-[11px] text-slate-500 leading-relaxed">মেম্বার রেজিস্ট্রেশনের সময় যা যা দিয়েছিলেন — প্রতিটি তথ্যের পাশের "কপি" বাটনে চাপ দিলেই সেটি কপি হয়ে যাবে। এই তথ্য শুধু আপনিই (মেইন অ্যাডমিন) দেখতে পারবেন।</p>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">মেম্বার রেজিস্ট্রেশনের সময় যা যা দিয়েছিলেন — প্রতিটি তথ্যের পাশের "কপি" বাটনে চাপ দিলেই সেটি কপি হয়ে যাবে, আর "এডিট" বাটনে চাপ দিয়ে যেকোনো তথ্য বদলে সেভ করতে পারবেন। এই তথ্য শুধু আপনিই (মেইন অ্যাডমিন) দেখতে ও বদলাতে পারবেন।</p>
                         ${[
                             ['name', 'নাম', user.name],
                             ['mobile', 'মোবাইল নাম্বার', user.mobile],
                             ['room', 'রুম নাম্বার', user.room],
                             ['password', 'পাসওয়ার্ড', user.password],
                             ['joinedAt', 'রেজিস্ট্রেশনের তারিখ', user.joinedAt ? formatDateBN(user.joinedAt) : '']
-                        ].map(([field, label, value]) => `
+                        ].map(([field, label, value]) => {
+                        const isEditing = modal.editField === field;
+                        if (isEditing) {
+                            const inputType = field === 'joinedAt' ? 'date' : (field === 'mobile' ? 'tel' : 'text');
+                            const inputVal = field === 'joinedAt' ? (user.joinedAt || '') : String(value || '');
+                            return `
+                        <div class="p-2.5 rounded-xl bg-white border border-emerald-300 ring-1 ring-emerald-200 space-y-2">
+                            <div class="text-[10px] font-bold text-slate-500">${label} এডিট করুন</div>
+                            <input id="member-detail-edit-input" type="${inputType}" ${field === 'mobile' ? 'inputmode="tel"' : ''} value="${escapeHtml(inputVal)}"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold text-slate-900">
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" data-fn-click="saveMemberDetailField" data-args-click="e|s:${user.id}|s:${field}" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">সেভ করুন</button>
+                                <button type="button" data-fn-click="cancelMemberDetailEdit" data-args-click="e|s:${user.id}" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold transition">বাতিল</button>
+                            </div>
+                        </div>`;
+                        }
+                        return `
                         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
                             <div class="min-w-0">
                                 <div class="text-[10px] font-bold text-slate-500">${label}</div>
                                 <div class="text-sm font-extrabold text-slate-900 break-all">${escapeHtml(value || '—')}</div>
                             </div>
-                            <button type="button" data-fn-click="copyMemberDetailField" data-args-click="e|s:${user.id}|s:${field}" title="${label} কপি করুন" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-extrabold shrink-0 transition">${ICONS.copy}<span>কপি</span></button>
-                        </div>`).join('')}
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" data-fn-click="startMemberDetailEdit" data-args-click="e|s:${user.id}|s:${field}" title="${label} এডিট করুন" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">${ICONS.edit}<span>এডিট</span></button>
+                                <button type="button" data-fn-click="copyMemberDetailField" data-args-click="e|s:${user.id}|s:${field}" title="${label} কপি করুন" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-extrabold transition">${ICONS.copy}<span>কপি</span></button>
+                            </div>
+                        </div>`;}).join('')}
                     </div>` : ''}
 
                     ${viewerCanEditSerial && !targetIsClosed ? `
@@ -12806,6 +12891,9 @@
             copyMobileNumber: copyMobileNumber,
             copyRoomNumber: copyRoomNumber,
             copyMemberDetailField: copyMemberDetailField,
+            startMemberDetailEdit: startMemberDetailEdit,
+            cancelMemberDetailEdit: cancelMemberDetailEdit,
+            saveMemberDetailField: saveMemberDetailField,
             stopContactPropagation: stopContactPropagation,
             editBazarEntry: editBazarEntry,
             editDailyBazarLog: editDailyBazarLog,

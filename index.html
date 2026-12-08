@@ -5172,6 +5172,7 @@
             },
 
             historyEditDraft: null, // { date, slot, rate, toggles, guests, isEditing }
+            bazarPickerFor: null, // 'daily' | 'schedule' — কোন বাজার ফর্মের মেম্বার পিকার খোলা আছে
             memberDetailModal: null, // { userId, year, month }
             closeDraft: null, // { userId, date, amount, note } — মেস ছাড়া মেম্বারের হিসাব ক্লোজের খসড়া
             userSearch: '',
@@ -6603,6 +6604,7 @@
             root.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm';
             root.innerHTML = '';
             state.historyEditDraft = null;
+            state.bazarPickerFor = null;
             state.memberDetailModal = null;
             state.profileEditDraft = null;
             state.subAdminGrant = null;
@@ -8001,6 +8003,280 @@
         }
 
         /* =========================================================================
+           5D2. এক মাসের হিস্ট্রি ডিলিট (শুধুমাত্র মেইন অ্যাডমিন)
+           নিয়ম: মেইন অ্যাডমিন চাইলে যেকোনো একটি মাসের হিস্ট্রিই (উপরের মাস
+           নির্বাচন থেকে যে মাসটি বাছা আছে, সেটি) স্থায়ীভাবে ডিলিট করতে
+           পারবেন — মিল (অন/অফ ও গেস্ট), বাজারের ডেট, দৈনিক বাজার হিসাব,
+           অন্যান্য খরচ, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয় হিসাব এবং ওই
+           মাসের জমা-খরচ (ট্রান্স্যাকশন) রেকর্ড। ব্যালেন্সের নিয়ম: শুধু মিল
+           (+গেস্ট চার্জ), অন্যান্য বিল, জরিমানা ও জমাই ব্যালেন্সে হাত দেয়,
+           আর প্রতিটিরই স্বাক্ষরযুক্ত (জমা +, কাটা -) ট্রান্স্যাকশন ওই মাসের
+           year/month-সহ থাকে; তাই ওই মাসের ট্রান্স্যাকশনগুলোর নিট প্রভাব
+           উল্টে দিলেই (u.balance -= ওই মাসের tx-গুলোর যোগফল) ব্যালেন্স ঠিক
+           হয়ে যায় — অন্য মাসের হিসাব যেমন আছে তেমনই থাকে। বাজার/গ্যাস/
+           অন্যান্য খরচ ব্যালেন্সে হাত দেয় না, তাই সেগুলো শুধু মুছে ফেললেই
+           হয়। বন্ধ হিসাবের সেটেলমেন্টে হাত দেওয়া হয় না — সেটা আগেই নগদে
+           মেটানো। ভুল করে চাপ পড়া ঠেকাতে দুই ধাপে নিশ্চিতকরণ, আর ডিলিট
+           হয়ে গেলে তা আর ফেরানো যাবে না। অনুমতি delete-all-এরটাই
+           (canDeleteAllHistory = শুধু মেইন অ্যাডমিন)।
+           ========================================================================= */
+        function getMonthHistoryStats(year, month) {
+            const inMonth = (it) => it && it.year === year && it.month === month;
+            const meals = state.meals.filter(inMonth);
+            const bazarSchedule = state.bazarSchedule.filter(inMonth);
+            const dailyBazarLogs = state.dailyBazarLogs.filter(inMonth);
+            const otherExpenses = state.otherExpenses.filter(inMonth);
+            const otherBills = state.otherBills.filter(inMonth);
+            const fines = state.fines.filter(inMonth);
+            const gasPurchases = state.gasPurchases.filter(inMonth);
+            const txs = state.transactions.filter(inMonth);
+            const totalDeposits = txs.filter(tx => tx.amount > 0).reduce((s, tx) => s + tx.amount, 0);
+            const totalCharges = txs.filter(tx => tx.amount < 0).reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            const totalEntries = meals.length + bazarSchedule.length + dailyBazarLogs.length
+                + otherExpenses.length + otherBills.length + fines.length + gasPurchases.length + txs.length;
+            return {
+                mealCount: meals.length,
+                bazarScheduleCount: bazarSchedule.length,
+                dailyBazarCount: dailyBazarLogs.length,
+                otherExpenseCount: otherExpenses.length,
+                otherBillCount: otherBills.length,
+                fineCount: fines.length,
+                gasCount: gasPurchases.length,
+                txCount: txs.length,
+                totalEntries,
+                totalDeposits,
+                totalCharges
+            };
+        }
+
+        function askDeleteMonthHistory(year, month) {
+            if (!canDeleteAllHistory(getCurrentUser())) {
+                showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const stats = getMonthHistoryStats(year, month);
+            if (stats.totalEntries === 0) {
+                showToast(`${MONTHS_BN[month]} ${year} মাসে ডিলিট করার মতো কোনো হিস্ট্রি নেই।`, 'info');
+                return;
+            }
+            openConfirmModal(
+                `${MONTHS_BN[month]} ${year}-এর হিস্ট্রি ডিলিট করবেন?`,
+                `${MONTHS_BN[month]} ${year} মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (অন/অফ ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে। মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+                'আমি বুঝেছি, পরের ধাপে যান',
+                'bg-rose-600 hover:bg-rose-700',
+                () => { askDeleteMonthHistoryFinal(year, month); }
+            );
+        }
+
+        function askDeleteMonthHistoryFinal(year, month) {
+            if (!canDeleteAllHistory(getCurrentUser())) {
+                showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const stats = getMonthHistoryStats(year, month);
+            openConfirmModal(
+                'শেষ নিশ্চিতকরণ — সত্যিই এই মাসের হিস্ট্রি ডিলিট করবেন?',
+                `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের ${stats.totalEntries}টি রেকর্ডসহ ওই মাসের হিস্ট্রি স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না। অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।`,
+                'হ্যাঁ, এই মাসের হিস্ট্রি ডিলিট করুন',
+                'bg-rose-700 hover:bg-rose-800',
+                () => { deleteMonthHistory(year, month); }
+            );
+        }
+
+        function deleteMonthHistory(year, month) {
+            if (!canDeleteAllHistory(getCurrentUser())) {
+                showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const inMonth = (it) => it && it.year === year && it.month === month;
+            // ওই মাসের জমা-খরচের নিট প্রভাব উল্টে সক্রিয় মেম্বারদের ব্যালেন্স ঠিক করা
+            // (বন্ধ হিসাবের সেটেলমেন্টে হাত দেওয়া হয় না — সেটা আগেই নগদে মেটানো)
+            state.users.forEach(u => {
+                if (u.role !== 'member' || u.status === 'closed') return;
+                const monthNet = (state.transactions || [])
+                    .filter(tx => tx.userId === u.id && inMonth(tx))
+                    .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+                u.balance -= monthNet;
+            });
+            // ওই মাসের রেকর্ডগুলো মুছে ফেলা (অন্য মাস অপরিবর্তিত)
+            state.meals = state.meals.filter(m => !inMonth(m));
+            state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
+            state.dailyBazarLogs = state.dailyBazarLogs.filter(b => !inMonth(b));
+            state.otherExpenses = state.otherExpenses.filter(b => !inMonth(b));
+            state.otherBills = state.otherBills.filter(b => !inMonth(b));
+            state.fines = state.fines.filter(b => !inMonth(b));
+            state.gasPurchases = state.gasPurchases.filter(b => !inMonth(b));
+            state.transactions = state.transactions.filter(tx => !inMonth(tx));
+            // মুছে যাওয়া মাসটা চলতি মাস হলে চলমান ফর্মের খসড়াগুলোও পরিষ্কার,
+            // যাতে মুছে যাওয়া এন্ট্রি এডিট মোডে না থাকে (খসড়া আজকের তারিখেরই হয়)
+            const todayParts = getTodayStr().split('-').map(Number);
+            if (year === todayParts[0] && month === todayParts[1] - 1) {
+                const approvedNow = getApprovedMembers();
+                const fallbackUserId = approvedNow.length > 0 ? approvedNow[0].id : '';
+                const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : fallbackUserId;
+                state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), note: '' };
+                state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), budget: '', spent: '', note: '' };
+                state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
+                state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
+                state.billDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+                state.fineDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+            }
+            syncMealDraftWithExisting();
+            saveData();
+            showToast(`${MONTHS_BN[month]} ${year} মাসের হিস্ট্রি ডিলিট করা হয়েছে। ওই মাসের জমা-খরচ অনুযায়ী ব্যালেন্স ঠিক করা হয়েছে — অন্য মাসের হিসাব অপরিবর্তিত আছে।`, 'info');
+            render();
+        }
+
+
+        /* =========================================================================
+           5D3. এক মাসের শুধু একটি হিসাব ডিলিট (শুধুমাত্র মেইন অ্যাডমিন)
+           (2026-12-08): পুরো মাস না মুছে শুধু মিল, বাজারের ডেট, দৈনিক
+           বাজার হিসাব, টাকা জমা, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয় বা
+           অন্যান্য খরচ — যেকোনো একটা আলাদাভাবে মুছতে পারবেন। ব্যালেন্সের
+           নিয়ম: মিল/বিল/জরিমানা মুছলে ওই মাসের খরচের টাকা ব্যালেন্সে
+           ফেরত আসে; জমা মুছলে ওই মাসের জমার টাকা ব্যালেন্স থেকে বাদ যায়;
+           বাজার/দৈনিক বাজার/গ্যাস/অন্যান্য খরচ ব্যালেন্স ছোঁয় না।
+           'refund' ট্রানজাকশন বিবরণ দেখে মিল/বিল/জরিমানায় ভাগ করা হয়
+           (মিলের ফেরত "মুছে ফেলা <বেলা> মিল" বা "গেস্ট মিল অতিরিক্ত
+           চার্জ", বিলের ফেরত "মুছে ফেলা অন্যান্য বিল ফেরত", জরিমানার
+           ফেরত "মুছে ফেলা জরিমানা ফেরত")। 'settlement' ছোঁয়া হয় না।
+           ========================================================================= */
+        function getMonthDeleteCategoryMeta() {
+            return [
+                { key: 'meal', label: 'মিল', balanceNote: 'ওই মাসের মিল ও গেস্ট চার্জের টাকা সবার ব্যালেন্সে ফেরত আসবে।' },
+                { key: 'bazar', label: 'বাজারের ডেট', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
+                { key: 'dailybazar', label: 'দৈনিক বাজার হিসাব', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
+                { key: 'deposit', label: 'টাকা জমা', balanceNote: 'ওই মাসের জমা সবার ব্যালেন্স থেকে বাদ যাবে (ব্যালেন্স কমবে)। ওই মাসের মিল/বিলের খরচ থেকে যাবে।' },
+                { key: 'bill', label: 'অন্যান্য বিল', balanceNote: 'ওই মাসের বিলের টাকা সবার ব্যালেন্সে ফেরত আসবে।' },
+                { key: 'fine', label: 'জরিমানা', balanceNote: 'ওই মাসের জরিমানার টাকা সবার ব্যালেন্সে ফেরত আসবে।' },
+                { key: 'gas', label: 'গ্যাস ক্রয়', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
+                { key: 'expense', label: 'অন্যান্য খরচ', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
+            ];
+        }
+
+        function getMonthCategoryCounts(year, month) {
+            const inMonth = (it) => it && it.year === year && it.month === month;
+            const txs = state.transactions.filter(inMonth);
+            return {
+                meal: state.meals.filter(inMonth).length,
+                bazar: state.bazarSchedule.filter(inMonth).length,
+                dailybazar: state.dailyBazarLogs.filter(inMonth).length,
+                deposit: txs.filter(tx => tx.type === 'deposit').length,
+                bill: state.otherBills.filter(inMonth).length,
+                fine: state.fines.filter(inMonth).length,
+                gas: state.gasPurchases.filter(inMonth).length,
+                expense: state.otherExpenses.filter(inMonth).length,
+            };
+        }
+
+        function askDeleteMonthCategory(catKey, year, month) {
+            if (!canDeleteAllHistory(getCurrentUser())) {
+                showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
+            if (!meta) return;
+            const counts = getMonthCategoryCounts(year, month);
+            const count = counts[catKey] || 0;
+            if (count === 0) {
+                showToast(`${MONTHS_BN[month]} ${year} মাসে ${meta.label} ডিলিট করার মতো কিছু নেই।`, 'info');
+                return;
+            }
+            openConfirmModal(
+                `${MONTHS_BN[month]} ${year}-এর ${meta.label} ডিলিট করবেন?`,
+                `${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${count}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে — শুধু এই হিসাবটাই যাবে, ওই মাসের বাকি হিসাব যেমন আছে তেমনই থাকবে, আর অন্য মাসের হিসাবেও কোনো হাত পড়বে না। ${meta.balanceNote} মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+                'আমি বুঝেছি, পরের ধাপে যান',
+                'bg-rose-600 hover:bg-rose-700',
+                () => { askDeleteMonthCategoryFinal(catKey, year, month); }
+            );
+        }
+
+        function askDeleteMonthCategoryFinal(catKey, year, month) {
+            if (!canDeleteAllHistory(getCurrentUser())) {
+                showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
+            if (!meta) return;
+            const counts = getMonthCategoryCounts(year, month);
+            openConfirmModal(
+                'শেষ নিশ্চিতকরণ — সত্যিই ডিলিট করবেন?',
+                `এটি শেষ ধাপ। নিচের বাটনে চাপলেই ${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${counts[catKey] || 0}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না। ওই মাসের বাকি হিসাব অপরিবর্তিত থাকবে।`,
+                `হ্যাঁ, ${meta.label} ডিলিট করুন`,
+                'bg-rose-700 hover:bg-rose-800',
+                () => { deleteMonthCategory(catKey, year, month); }
+            );
+        }
+
+        function deleteMonthCategory(catKey, year, month) {
+            if (!canDeleteAllHistory(getCurrentUser())) {
+                showToast('দুঃখিত, হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const meta = getMonthDeleteCategoryMeta().find(c => c.key === catKey);
+            if (!meta) return;
+            const inMonth = (it) => it && it.year === year && it.month === month;
+            // শুধু এই ক্যাটাগরির জমা-খরচের নিট প্রভাব উল্টে সক্রিয় মেম্বারদের ব্যালেন্স ঠিক করা
+            // (বন্ধ হিসাবের সেটেলমেন্টে হাত দেওয়া হয় না — সেটা আগেই নগদে মেটানো)
+            const reverseTxs = (match) => {
+                state.users.forEach(u => {
+                    if (u.role !== 'member' || u.status === 'closed') return;
+                    const net = (state.transactions || [])
+                        .filter(tx => tx.userId === u.id && inMonth(tx) && match(tx))
+                        .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+                    if (net !== 0) u.balance -= net;
+                });
+                state.transactions = state.transactions.filter(tx => !(inMonth(tx) && match(tx)));
+            };
+            const desc = (tx) => (tx.description || '');
+            const mealTx = (tx) => tx.type === 'meal' || tx.type === 'guest_fee'
+                || (tx.type === 'refund' && (desc(tx).startsWith('গেস্ট মিল অতিরিক্ত চার্জ')
+                    || (desc(tx).startsWith('মুছে ফেলা ') && desc(tx).includes(' মিল ') && desc(tx).includes('ফেরত'))));
+            const billTx = (tx) => tx.type === 'other_bill'
+                || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত'));
+            const fineTx = (tx) => tx.type === 'fine'
+                || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'));
+            const depositTx = (tx) => tx.type === 'deposit';
+            const todayParts = getTodayStr().split('-').map(Number);
+            const isCurrentMonth = (year === todayParts[0] && month === todayParts[1] - 1);
+            const approvedNow = isCurrentMonth ? getApprovedMembers() : [];
+            const fallbackUserId = approvedNow.length > 0 ? approvedNow[0].id : '';
+            const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : fallbackUserId;
+            if (catKey === 'meal') {
+                reverseTxs(mealTx);
+                state.meals = state.meals.filter(m => !inMonth(m));
+                syncMealDraftWithExisting();
+            } else if (catKey === 'bazar') {
+                state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
+                if (isCurrentMonth) state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), note: '' };
+            } else if (catKey === 'dailybazar') {
+                state.dailyBazarLogs = state.dailyBazarLogs.filter(b => !inMonth(b));
+                if (isCurrentMonth) state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), budget: '', spent: '', note: '' };
+            } else if (catKey === 'deposit') {
+                reverseTxs(depositTx);
+            } else if (catKey === 'bill') {
+                reverseTxs(billTx);
+                state.otherBills = state.otherBills.filter(b => !inMonth(b));
+                if (isCurrentMonth) state.billDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+            } else if (catKey === 'fine') {
+                reverseTxs(fineTx);
+                state.fines = state.fines.filter(f => !inMonth(f));
+                if (isCurrentMonth) state.fineDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+            } else if (catKey === 'gas') {
+                state.gasPurchases = state.gasPurchases.filter(g => !inMonth(g));
+                if (isCurrentMonth) state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
+            } else if (catKey === 'expense') {
+                state.otherExpenses = state.otherExpenses.filter(o => !inMonth(o));
+                if (isCurrentMonth) state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
+            } else {
+                return;
+            }
+            saveData();
+            showToast(`${MONTHS_BN[month]} ${year} মাসের ${meta.label} ডিলিট হয়েছে। ${meta.balanceNote}`, 'info');
+            render();
+        }
+
+        /* =========================================================================
            5C. হিসাব ক্লোজ — মেস ছেড়ে যাওয়া মেম্বার (শুধুমাত্র মেইন অ্যাডমিন)
            নিয়ম: অনেক মেম্বার মেস ছেড়ে চলে যান। তখন মেইন অ্যাডমিন —
            (১) তার সর্বমোট জমা-খরচ দেখে চূড়ান্ত হিসাব মেটাবেন (জমা থাকলে ফেরত,
@@ -9155,6 +9431,83 @@
         /* =========================================================================
            8. ADMIN BAZAR SCHEDULE LOGIC (ONLY ADMIN CAN ADD/EDIT/DELETE)
            ========================================================================= */
+        /* =========================================================================
+           বাজার মেম্বার পিকার — নেটিভ <select>-এর বদলে কাস্টম তালিকা
+           (2026-12-08): ফোনের নেটিভ সিলেক্ট পপআপে শুধু এক লাইনের লেখাই
+           দেখানো যায় — ছবি, সিরিয়াল বা দুই লাইনের লেআউট সম্ভব নয়। তাই
+           দুটো বাজার ফর্মের (দৈনিক বাজার হিসাব ও বাজারের ডেট) মেম্বার
+           সিলেক্টের বদলে এই পিকার: বামে ছোট প্রোফাইল ছবি (যার ছবি আছে
+           তারটাই দেখাবে, না থাকলে সিলুয়েট), পাশে নাম, নামের নিচে রুম
+           নম্বর, ডান কর্নারে সিরিয়াল ব্যাজ, আর সিলেক্টেড রো-তে সবুজ
+           রেডিও। তালিকা সিরিয়াল অনুযায়ী সাজানো (sortMembersBySerial)।
+           দৈনিক বাজারে "মেস যৌথ বাজার" অপশনটাও প্রথম রো হিসেবে থাকে।
+           ========================================================================= */
+        function openBazarMemberPicker(which) {
+            state.bazarPickerFor = which;
+            openModal(buildBazarMemberPickerHtml());
+        }
+
+        function buildBazarMemberPickerHtml() {
+            const isDaily = state.bazarPickerFor === 'daily';
+            const currentId = isDaily ? state.dailyBazarDraft.userId : state.bazarDraft.userId;
+            const members = sortMembersBySerial(getApprovedMembers());
+            const radioHtml = (selected) => `
+                <span class="shrink-0 w-5 h-5 rounded-full border-2 ${selected ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300 bg-white'} flex items-center justify-center">
+                    ${selected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+                </span>`;
+            const memberRow = (u) => {
+                const selected = u.id === currentId;
+                return `
+                    <button type="button" data-fn-click="pickBazarMember" data-args-click="s:${u.id}"
+                        class="w-full flex items-center gap-3 p-3 rounded-2xl border ${selected ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left">
+                        ${renderAvatar(u, 'w-10 h-10', 'text-base')}
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(u.room)}</div>
+                        </div>
+                        ${renderSerialBadge(u)}
+                        ${radioHtml(selected)}
+                    </button>
+                `;
+            };
+            return `
+                <div class="p-5 space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">মেম্বার নির্বাচন করুন</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">সিরিয়াল অনুযায়ী সাজানো</p>
+                        </div>
+                        <button type="button" data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
+                    </div>
+                    <div class="space-y-2">
+                        ${isDaily ? `
+                        <button type="button" data-fn-click="pickBazarMember" data-args-click="s:joint"
+                            class="w-full flex items-center gap-3 p-3 rounded-2xl border ${!currentId ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left">
+                            <span class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">${ICONS.users}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="font-bold text-slate-900 text-sm truncate">মেস যৌথ বাজার</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">কোনো নির্দিষ্ট মেম্বার নয়</div>
+                            </div>
+                            ${radioHtml(!currentId)}
+                        </button>` : ''}
+                        ${members.map(memberRow).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function pickBazarMember(userId) {
+            const uid = userId === 'joint' ? '' : userId;
+            if (state.bazarPickerFor === 'daily') {
+                setDailyBazarDraftField('userId', uid);
+            } else {
+                setBazarDraftField('userId', uid);
+            }
+            state.bazarPickerFor = null;
+            closeModal();
+            render();
+        }
+
         function setBazarDraftField(field, value) {
             state.bazarDraft[field] = value;
         }
@@ -10102,6 +10455,9 @@
             let offCount = 0;
             let guestMealCount = 0;
             let mealCost = 0;
+            const onBySlot = { lunch: 0, dinner: 0, morning: 0 };
+            const offBySlot = { lunch: 0, dinner: 0, morning: 0 };
+            const guestBySlot = { lunch: 0, dinner: 0, morning: 0 };
 
             const guestDays = new Set();
             monthMeals.forEach(m => {
@@ -10109,12 +10465,15 @@
                 const gCount = m.guestRecords ? sanitizeGuestCount(m.guestRecords[userId]) : 0;
                 if (isOn) {
                     onCount += 1;
+                    onBySlot[m.slot] += 1;
                     mealCost += m.rate;
                 } else {
                     offCount += 1;
+                    offBySlot[m.slot] += 1;
                 }
                 if (gCount > 0) {
                     guestMealCount += gCount;
+                    guestBySlot[m.slot] += gCount;
                     mealCost += gCount * m.rate;
                     guestDays.add(m.date);
                 }
@@ -10134,7 +10493,7 @@
             const totalAdded = txs.filter(tx => tx.amount > 0).reduce((s, tx) => s + tx.amount, 0);
             const totalSpent = txs.filter(tx => tx.amount < 0).reduce((s, tx) => s + Math.abs(tx.amount), 0);
 
-            return { onCount, offCount, guestMealCount, guestExtraTotal, mealCost, txs, totalAdded, totalSpent };
+            return { onCount, offCount, guestMealCount, guestExtraTotal, mealCost, txs, totalAdded, totalSpent, onBySlot, offBySlot, guestBySlot };
         }
 
         function openMemberDetailModal(userId, year = state.selectedYear, month = state.selectedMonth) {
@@ -11196,6 +11555,8 @@
             const viewer = getCurrentUser();
             const viewerIsMain = isMainAdmin(viewer);
             const historyStats = getAllHistoryStats();
+            const monthStats = getMonthHistoryStats(state.selectedYear, state.selectedMonth);
+            const catCounts = getMonthCategoryCounts(state.selectedYear, state.selectedMonth);
             return `
                 <div class="space-y-5 animate-fade-up">
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
@@ -11203,6 +11564,61 @@
                     </button>
 <!-- সব হিস্ট্রি ডিলিট — শুধুমাত্র মেইন অ্যাডমিন (সাব-অ্যাডমিন/মেম্বার দেখতেই পাবেন না) -->
                     ${viewerIsMain ? `
+                    <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
+                                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center" style="background-image:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.4)">${ICONS.trash}</span>
+                                শুধু একটি হিসাব ডিলিট (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})
+                            </h3>
+                            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold" style="background-image:linear-gradient(135deg,#f43f5e 0%,#e11d48 55%,#fb7185 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">শুধুমাত্র মেইন অ্যাডমিন</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-snug" style="color:#f8fafc">
+                            উপরের মাস নির্বাচন থেকে <strong>${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</strong> বাছা আছে — চাইলে ওই মাসের শুধু একটি হিসাব আলাদাভাবে মুছে ফেলতে পারবেন: মিল, বাজারের ডেট, দৈনিক বাজার হিসাব, টাকা জমা, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয় বা অন্যান্য খরচ। যে হিসাবটা মুছবেন শুধু সেটাই যাবে — <strong>ওই মাসের বাকি হিসাব যেমন আছে তেমনই থাকবে</strong>, আর অন্য মাসের হিসাবেও কোনো হাত পড়বে না। মিল/বিল/জরিমানা মুছলে ওই মাসের খরচের টাকা ব্যালেন্সে ফেরত আসবে, আর জমা মুছলে ওই মাসের জমার টাকা ব্যালেন্স থেকে বাদ যাবে। এই ক্ষমতা <strong>শুধু আপনার (মেইন অ্যাডমিন)</strong> — সাব-অ্যাডমিন বা কোনো মেম্বার এটি করতে পারবেন না।
+                        </p>
+                        <div class="space-y-1">
+                            ${getMonthDeleteCategoryMeta().map(cat => {
+                                const count = catCounts[cat.key] || 0;
+                                return `
+                            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-white/10 last:border-0">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-white text-sm">${cat.label}</div>
+                                    <div class="text-[11px]" style="color:#fda4af">${count > 0 ? `${count}টি রেকর্ড` : 'এই মাসে কিছু নেই'}</div>
+                                </div>
+                                ${count > 0 ? `
+                                <button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-3 py-1.5 rounded-xl text-white text-xs font-extrabold shrink-0 shadow transition" style="background-image:linear-gradient(135deg,#fb7185 0%,#e11d48 55%,#be123c 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">ডিলিট</button>
+                                ` : `<span class="text-[11px] font-bold shrink-0" style="color:#fda4af">নেই</span>`}
+                            </div>`;
+                            }).join('')}
+                        </div>
+                        <p class="text-[10px] text-rose-500 font-semibold leading-snug" style="color:#fda4af">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
+                                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center" style="background-image:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.4)">${ICONS.trash}</span>
+                                শুধু এই মাসের হিস্ট্রি ডিলিট (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})
+                            </h3>
+                            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold" style="background-image:linear-gradient(135deg,#f43f5e 0%,#e11d48 55%,#fb7185 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">শুধুমাত্র মেইন অ্যাডমিন</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-snug" style="color:#f8fafc">
+                            উপরের মাস নির্বাচন থেকে <strong>${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</strong> বাছা আছে — চাইলে শুধু ওই মাসের হিস্ট্রিই মুছে ফেলতে পারবেন: মিল অন/অফ ও গেস্ট হিসাব, বাজারের ডেট ও দৈনিক বাজার হিসাব, অন্যান্য খরচ, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয় হিসাব এবং ওই মাসের জমা-খরচের রেকর্ড। ওই মাসের জমা-খরচ অনুযায়ী প্রত্যেকের ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — <strong>অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে</strong>। মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই ক্ষমতা <strong>শুধু আপনার (মেইন অ্যাডমিন)</strong> — সাব-অ্যাডমিন বা কোনো মেম্বার এটি করতে পারবেন না।
+                        </p>
+                        ${monthStats.totalEntries > 0 ? `
+                        <div class="flex flex-wrap gap-1 text-[10px] font-bold">
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">মোট ${monthStats.totalEntries}টি রেকর্ড</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(245,158,11,.20);border-color:rgba(251,191,36,.55);color:#fff">মিল ${monthStats.mealCount}টি</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(99,102,241,.24);border-color:rgba(129,140,248,.60);color:#fff">জমা-খরচ ${monthStats.txCount}টি</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(244,63,94,.20);border-color:rgba(251,113,133,.55);color:#fff">মোট জমা ৳${monthStats.totalDeposits}</span>
+                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">মোট কাটা/খরচ ৳${monthStats.totalCharges}</span>
+                        </div>
+                        <button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition" style="background-image:linear-gradient(135deg,#fb7185 0%,#e11d48 55%,#be123c 100%);box-shadow:0 5px 14px rgba(225,29,72,.4)">
+                            ${ICONS.trash} শুধু এই মাসের হিস্ট্রি ডিলিট করুন
+                        </button>
+                        <p class="text-[10px] text-rose-500 font-semibold leading-snug" style="color:#fda4af">সতর্কতা: ডিলিট হয়ে গেলে ওই মাসের হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+                        ` : `
+                        <p class="text-[11px] text-slate-400 font-semibold leading-snug" style="color:#fecdd3">এই মাসে কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে শুধু এই মাসের হিস্ট্রি ডিলিট করা যাবে।</p>
+                        `}
+                    </div>
                     <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
                         <div class="flex flex-wrap items-center justify-between gap-1.5">
                             <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
@@ -11910,6 +12326,7 @@
             const isDaily = state.adminBazarSubTab === 'daily';
 
             const dDraft = state.dailyBazarDraft;
+            const dPickerUser = dDraft.userId ? getUserById(dDraft.userId) : null;
             const dBudget = Number(dDraft.budget) || 0;
             const dSpent = Number(dDraft.spent) || 0;
             const dDiff = dBudget - dSpent;
@@ -11918,6 +12335,7 @@
             else if (dDiff < 0) dPreviewStatus = `বাজেটের চেয়ে বেশি ৳${Math.abs(dDiff)}`;
 
             const { editId, date, userId, note } = state.bazarDraft;
+            const sPickerUser = userId ? getUserById(userId) : null;
             const monthBazar = state.bazarSchedule
                 .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
                 .sort((a, b) => a.date.localeCompare(b.date));
@@ -11961,13 +12379,11 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">কে বাজার করেছেন</label>
-                                    <select data-fn-change="setDailyBazarDraftField" data-args-change="s:userId|tv"
-                                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold bg-white">
-                                        <option value="" ${!dDraft.userId ? 'selected' : ''}>মেস যৌথ বাজার</option>
-                                        ${approved.map(u => `
-                                            <option value="${u.id}" ${u.id === dDraft.userId ? 'selected' : ''}>${escapeHtml(u.name)} (${escapeHtml(u.room)})</option>
-                                        `).join('')}
-                                    </select>
+                                    <button type="button" data-fn-click="openBazarMemberPicker" data-args-click="s:daily"
+                                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold bg-white flex items-center gap-2.5 text-left">
+                                        ${dPickerUser ? `${renderAvatar(dPickerUser, 'w-8 h-8', 'text-xs')}<span class="min-w-0 flex-1 truncate">${escapeHtml(dPickerUser.name)} (${escapeHtml(dPickerUser.room)})</span>` : '<span class="min-w-0 flex-1 truncate text-slate-500">মেস যৌথ বাজার</span>'}
+                                        <span class="text-slate-400 text-xs shrink-0">▼</span>
+                                    </button>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">বাজার বাজেট (কত করার কথা ছিল) *</label>
@@ -12027,12 +12443,11 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">মেম্বার নির্বাচন *</label>
-                                    <select required data-fn-change="setBazarDraftField" data-args-change="s:userId|tv"
-                                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold bg-white">
-                                        ${approved.map(u => `
-                                            <option value="${u.id}" ${u.id === userId ? 'selected' : ''}>${escapeHtml(u.name)} (${escapeHtml(u.room)})</option>
-                                        `).join('')}
-                                    </select>
+                                    <button type="button" data-fn-click="openBazarMemberPicker" data-args-click="s:schedule"
+                                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold bg-white flex items-center gap-2.5 text-left">
+                                        ${sPickerUser ? `${renderAvatar(sPickerUser, 'w-8 h-8', 'text-xs')}<span class="min-w-0 flex-1 truncate">${escapeHtml(sPickerUser.name)} (${escapeHtml(sPickerUser.room)})</span>` : '<span class="min-w-0 flex-1 truncate text-slate-500">মেম্বার নির্বাচন করুন</span>'}
+                                        <span class="text-slate-400 text-xs shrink-0">▼</span>
+                                    </button>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">নোট / বিবরণ (ঐচ্ছিক)</label>
@@ -12899,21 +13314,29 @@
 
             const dates = Object.keys(byDate).sort((a, b) => a.localeCompare(b));
             const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
+            // তিনটি স্ট্যাট বক্সে বেলাভিত্তিক হিসাব — দুপুর / রাত / সকাল আলাদা করে,
+            // নিচে ছোট করে মোট (2026-12-08)
+            const slotLines = (bySlot, unit) => ['lunch', 'dinner', 'morning'].map(sk => `
+                <div>${MEAL_SLOTS[sk].label}: ${bySlot[sk]} ${unit}</div>
+            `).join('');
 
             return `
                 <div class="space-y-4 animate-fade-up">
                     <div class="member-stats-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         <div class="member-stat-card member-stat-card--on bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="text-[11px] text-slate-500">নিজস্ব মিল অন</div>
-                            <div class="text-lg font-extrabold text-emerald-700">${summary.onCount} বেলা</div>
+                            <div class="mt-1 space-y-0.5 text-xs font-bold text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}</div>
+                            <div class="text-[11px] text-slate-400 mt-1">সর্বমোট: ${summary.onCount} বেলা</div>
                         </div>
                         <div class="member-stat-card member-stat-card--off bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="text-[11px] text-slate-500">মিল অফ ছিল</div>
-                            <div class="text-lg font-extrabold text-rose-600">${summary.offCount} বেলা</div>
+                            <div class="mt-1 space-y-0.5 text-xs font-bold text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}</div>
+                            <div class="text-[11px] text-slate-400 mt-1">সর্বমোট: ${summary.offCount} বেলা</div>
                         </div>
                         <div class="member-stat-card member-stat-card--guest bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="text-[11px] text-slate-500">গেস্ট মিল</div>
-                            <div class="text-lg font-extrabold text-amber-600">${summary.guestMealCount}টি</div>
+                            <div class="mt-1 space-y-0.5 text-xs font-bold text-amber-600">${slotLines(summary.guestBySlot, 'টি')}</div>
+                            <div class="text-[11px] text-slate-400 mt-1">সর্বমোট: ${summary.guestMealCount}টি</div>
                         </div>
                         <div class="member-stat-card member-stat-card--cost bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="text-[11px] text-slate-500">মোট মিল খরচ</div>
@@ -13495,7 +13918,7 @@
             'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
-            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'দৈনিক লেনদেন': 'Daily Transactions', 'এখনো কোনো লেনদেন নেই।': 'No transactions yet.', 'সব লেনদেন মুছুন': 'Clear all transactions', 'সব লেনদেন মুছে ফেলা হয়েছে।': 'All transactions cleared.', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
+            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'দৈনিক লেনদেন': 'Daily Transactions', 'এখনো কোনো লেনদেন নেই।': 'No transactions yet.', 'সব লেনদেন মুছুন': 'Clear all transactions', 'সব লেনদেন মুছে ফেলা হয়েছে।': 'All transactions cleared.', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'আপনি এই মেসের একজন সদস্য': 'You are a member of this mess', 'এই মাসের আর বাকি': 'Days left this month', 'আজকের তারিখ:': 'Today:', 'হোম পেজে যান': 'Go to Home Page', 'রেজিস্ট্রেশন:': 'Registration:', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
             'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব অন করুন': 'Turn all on', 'সব অফ করুন': 'Turn all off', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'কোনো বেলাতেই মিল অন বা গেস্ট নেই।': 'No meal or guest in any slot.', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
@@ -14035,6 +14458,10 @@ ${viewerIsMain ? `
             askDeleteOtherExpense: askDeleteOtherExpense,
             askDeleteFine: askDeleteFine,
             askDeleteAllHistory: askDeleteAllHistory,
+            askDeleteMonthHistory: askDeleteMonthHistory,
+            askDeleteMonthCategory: askDeleteMonthCategory,
+            openBazarMemberPicker: openBazarMemberPicker,
+            pickBazarMember: pickBazarMember,
             askResetDemoData: askResetDemoData,
             cancelBazarEdit: cancelBazarEdit,
             cancelDailyBazarEdit: cancelDailyBazarEdit,

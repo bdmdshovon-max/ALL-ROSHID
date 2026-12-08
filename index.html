@@ -5926,7 +5926,7 @@
             syncMealDraftWithExisting();
             const approved = getApprovedMembers();
             if (approved.length > 0) {
-                if (!approved.some(u => u.id === state.bazarDraft.userId)) state.bazarDraft.userId = approved[0].id;
+                if (!approved.some(u => u.id === state.bazarDraft.userId)) { state.bazarDraft.userId = ''; state.bazarDraft.userIds = []; }
                 if (!approved.some(u => u.id === state.dailyBazarDraft.userId)) {
                     if (!applyDailyBazarAutoWho()) state.dailyBazarDraft.userId = approved[0].id;
                 }
@@ -6753,9 +6753,9 @@
             state.activeTab = 'home'; // ঢোকার সময় হোম — মেম্বারের হোমে শুধু মেনু থাকে, মিল হিস্ট্রি আর নিজে থেকে খোলে না; অ্যাডমিনের হোমও 'home'
             syncMealDraftWithExisting();
             const approved = getApprovedMembers();
-            if (!state.bazarDraft.userId && approved.length > 0) {
-                state.bazarDraft.userId = approved[0].id;
-            }
+            // বাজারের ডেট ফর্মে প্রথমে কেউ নির্বাচিত থাকে না (2026-12-08) —
+            // bazarDraft.userId ইচ্ছে করেই খালি রাখা হলো; দৈনিক বাজারের
+            // অটো-ফিল নিচের মতোই আছে।
             if (!state.dailyBazarDraft.userId && approved.length > 0) {
                 if (!applyDailyBazarAutoWho()) state.dailyBazarDraft.userId = approved[0].id;
             }
@@ -7998,7 +7998,7 @@
             const approvedNow = getApprovedMembers();
             const fallbackUserId = approvedNow.length > 0 ? approvedNow[0].id : '';
             const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : fallbackUserId;
-            state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), userIds: [], note: '' };
+            state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [], note: '' };
             state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '', note: '' };
             state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
             state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
@@ -8122,7 +8122,7 @@
                 const approvedNow = getApprovedMembers();
                 const fallbackUserId = approvedNow.length > 0 ? approvedNow[0].id : '';
                 const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : fallbackUserId;
-                state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), userIds: [], note: '' };
+                state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [], note: '' };
                 state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '', note: '' };
                 state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
                 state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
@@ -8256,7 +8256,7 @@
                 syncMealDraftWithExisting();
             } else if (catKey === 'bazar') {
                 state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
-                if (isCurrentMonth) state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), userIds: [], note: '' };
+                if (isCurrentMonth) state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [], note: '' };
             } else if (catKey === 'dailybazar') {
                 state.dailyBazarLogs = state.dailyBazarLogs.filter(b => !inMonth(b));
                 if (isCurrentMonth) state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '', note: '' };
@@ -8558,9 +8558,6 @@
             if (tab === 'meal') syncMealDraftWithExisting();
             if (tab === 'bazar') {
                 const approved = getApprovedMembers();
-                if (!state.bazarDraft.userId && approved.length > 0) {
-                    state.bazarDraft.userId = approved[0].id;
-                }
                 if (!state.dailyBazarDraft.editId && !state.dailyBazarDraft.userId && !(state.dailyBazarDraft.userIds && state.dailyBazarDraft.userIds.length)) {
                     if (!applyDailyBazarAutoWho() && approved.length > 0) {
                         state.dailyBazarDraft.userId = approved[0].id;
@@ -9705,12 +9702,11 @@
                 showToast(ids.length > 1 ? `${ids.length} জনের বাজারের ডেট যুক্ত করা হয়েছে।` : 'নতুন বাজারের ডেট যুক্ত করা হয়েছে।', 'success');
             }
 
-            const firstId = getApprovedMembers()[0]?.id || '';
             state.bazarDraft = {
                 editId: null,
                 date: getDefaultDateForMonth(year, month),
-                userId: firstId,
-                userIds: firstId ? [firstId] : [],
+                userId: '',
+                userIds: [],
                 note: ''
             };
             saveData();
@@ -9735,7 +9731,7 @@
             state.bazarDraft = {
                 editId: null,
                 date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth),
-                userId: getApprovedMembers()[0]?.id || '',
+                userId: '',
                 userIds: [],
                 note: ''
             };
@@ -11784,7 +11780,7 @@
                                 return `
                             <div class="flex items-center justify-between gap-2 py-1.5 border-b border-white/10 last:border-0">
                                 <div class="min-w-0">
-                                    <div class="font-bold text-white text-sm">${cat.label}</div>
+                                    <div class="font-bold text-slate-900 text-sm">${cat.label}</div>
                                     <div class="text-[11px]" style="color:#fda4af">${count > 0 ? `${count}টি রেকর্ড` : 'এই মাসে কিছু নেই'}</div>
                                 </div>
                                 ${count > 0 ? `
@@ -14605,8 +14601,9 @@ ${viewerIsMain ? `
                 syncMealDraftWithExisting();
                 const approved = getApprovedMembers();
                 if (approved.length > 0) {
-                    state.bazarDraft.userId = approved[0].id;
-                    state.dailyBazarDraft.userId = approved[0].id;
+                    state.bazarDraft.userId = '';
+                    state.bazarDraft.userIds = [];
+                    if (!applyDailyBazarAutoWho()) state.dailyBazarDraft.userId = approved[0].id;
                 }
                 render();
                 // লোকাল ডেটা দিয়ে অ্যাপ চালু হওয়ার পর ক্লাউড (Firestore) সিঙ্ক

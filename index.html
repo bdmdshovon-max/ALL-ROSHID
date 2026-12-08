@@ -4031,13 +4031,15 @@
            ক্লাসে সরাসরি রঙ দেওয়া হলো: প্রকৃত মূল্য সবুজ (#065F46),
            যাতায়াত সোনালি/অ্যাম্বার (#92400E), সর্বমোট লাল/গোলাপি
            (#881337) — নিচের ছোট লেখাটাও একই রঙে। বক্সের সাইজ, ব্যাকগ্রাউন্ড
-           ও লেআউট যেমন ছিল তেমনই আছে, শুধু লেখার রঙ বদলেছে। */
+           ও লেআউট যেমন ছিল তেমনই আছে, শুধু লেখার রঙ বদলেছে।
+           2026-12-08: সর্বমোট বক্সের লেখা নীল করা হলো — অঙ্ক #1E40AF,
+           নিচের লেখা #2563EB; বাকি দুটো বক্সের রঙ যেমন ছিল তেমনই আছে। */
         #app .gas-price-value { color: #065F46 !important; }
         #app .gas-price-note { color: #059669 !important; }
         #app .gas-transport-value { color: #92400E !important; }
         #app .gas-transport-note { color: #B45309 !important; }
-        #app .gas-total-value { color: #881337 !important; }
-        #app .gas-total-note { color: #BE123C !important; }
+        #app .gas-total-value { color: #1E40AF !important; }
+        #app .gas-total-note { color: #2563EB !important; }
 
         /* — মেম্বার লিস্টের সিরিয়াল ব্যাজ: অন্য জায়গার মতো ছোট সবুজ (2026-12-08) —
            আগে এটা বড় হলুদ পিল ছিল — warm গ্রেডিয়েন্ট + ml-serial-badge
@@ -5157,6 +5159,7 @@
                 editId: null,
                 date: getTodayStr(),
                 userId: '',
+                userIds: [],
                 note: ''
             },
 
@@ -5166,6 +5169,7 @@
                 editId: null,
                 date: getTodayStr(),
                 userId: '',
+                userIds: [],
                 budget: '',
                 spent: '',
                 note: ''
@@ -5173,6 +5177,7 @@
 
             historyEditDraft: null, // { date, slot, rate, toggles, guests, isEditing }
             bazarPickerFor: null, // 'daily' | 'schedule' — কোন বাজার ফর্মের মেম্বার পিকার খোলা আছে
+            bazarPickerSelection: [], // পিকারে এখন নির্বাচিত মেম্বারদের id (যৌথ বাজারের জন্য ['joint'])
             memberDetailModal: null, // { userId, year, month }
             closeDraft: null, // { userId, date, amount, note } — মেস ছাড়া মেম্বারের হিসাব ক্লোজের খসড়া
             userSearch: '',
@@ -6605,6 +6610,7 @@
             root.innerHTML = '';
             state.historyEditDraft = null;
             state.bazarPickerFor = null;
+            state.bazarPickerSelection = [];
             state.memberDetailModal = null;
             state.profileEditDraft = null;
             state.subAdminGrant = null;
@@ -7990,8 +7996,8 @@
             const approvedNow = getApprovedMembers();
             const fallbackUserId = approvedNow.length > 0 ? approvedNow[0].id : '';
             const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : fallbackUserId;
-            state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), note: '' };
-            state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), budget: '', spent: '', note: '' };
+            state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), userIds: [], note: '' };
+            state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '', note: '' };
             state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
             state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
             state.billDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
@@ -8114,8 +8120,8 @@
                 const approvedNow = getApprovedMembers();
                 const fallbackUserId = approvedNow.length > 0 ? approvedNow[0].id : '';
                 const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : fallbackUserId;
-                state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), note: '' };
-                state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), budget: '', spent: '', note: '' };
+                state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), userIds: [], note: '' };
+                state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '', note: '' };
                 state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
                 state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
                 state.billDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
@@ -8248,10 +8254,10 @@
                 syncMealDraftWithExisting();
             } else if (catKey === 'bazar') {
                 state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
-                if (isCurrentMonth) state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), note: '' };
+                if (isCurrentMonth) state.bazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.bazarDraft.userId), userIds: [], note: '' };
             } else if (catKey === 'dailybazar') {
                 state.dailyBazarLogs = state.dailyBazarLogs.filter(b => !inMonth(b));
-                if (isCurrentMonth) state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), budget: '', spent: '', note: '' };
+                if (isCurrentMonth) state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '', note: '' };
             } else if (catKey === 'deposit') {
                 reverseTxs(depositTx);
             } else if (catKey === 'bill') {
@@ -9444,21 +9450,30 @@
            ========================================================================= */
         function openBazarMemberPicker(which) {
             state.bazarPickerFor = which;
+            const draft = which === 'daily' ? state.dailyBazarDraft : state.bazarDraft;
+            if (draft.userIds && draft.userIds.length) {
+                state.bazarPickerSelection = draft.userIds.slice();
+            } else if (draft.userId) {
+                state.bazarPickerSelection = [draft.userId];
+            } else {
+                state.bazarPickerSelection = which === 'daily' ? ['joint'] : [];
+            }
             openModal(buildBazarMemberPickerHtml());
         }
 
         function buildBazarMemberPickerHtml() {
             const isDaily = state.bazarPickerFor === 'daily';
-            const currentId = isDaily ? state.dailyBazarDraft.userId : state.bazarDraft.userId;
+            const selection = state.bazarPickerSelection || [];
             const members = sortMembersBySerial(getApprovedMembers());
-            const radioHtml = (selected) => `
-                <span class="shrink-0 w-5 h-5 rounded-full border-2 ${selected ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300 bg-white'} flex items-center justify-center">
-                    ${selected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+            const allSelected = members.length > 0 && members.every(u => selection.includes(u.id));
+            const checkHtml = (selected) => `
+                <span class="bazar-picker-check shrink-0 w-5 h-5 rounded-md border-2 ${selected ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300 bg-white'} flex items-center justify-center">
+                    ${selected ? '<span class="text-white text-xs font-extrabold leading-none">✓</span>' : ''}
                 </span>`;
             const memberRow = (u) => {
-                const selected = u.id === currentId;
+                const selected = selection.includes(u.id);
                 return `
-                    <button type="button" data-fn-click="pickBazarMember" data-args-click="s:${u.id}"
+                    <button type="button" data-fn-click="toggleBazarPickerMember" data-args-click="s:${u.id}"
                         class="w-full flex items-center gap-3 p-3 rounded-2xl border ${selected ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left">
                         ${renderAvatar(u, 'w-10 h-10', 'text-base')}
                         <div class="min-w-0 flex-1">
@@ -9466,12 +9481,14 @@
                             <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(u.room)}</div>
                         </div>
                         ${renderSerialBadge(u)}
-                        ${radioHtml(selected)}
+                        ${checkHtml(selected)}
                     </button>
                 `;
             };
+            const confirmLabel = selection.includes('joint') ? 'নির্বাচন করুন (যৌথ বাজার)'
+                : (selection.length ? `নির্বাচন করুন (${selection.length} জন)` : 'নির্বাচন করুন');
             return `
-                <div class="p-5 space-y-3">
+                <div class="p-5 pb-3 space-y-3">
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h3 class="text-base font-extrabold text-slate-900">মেম্বার নির্বাচন করুন</h3>
@@ -9479,33 +9496,126 @@
                         </div>
                         <button type="button" data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
                     </div>
+                    <button type="button" id="bazar-picker-select-all" data-fn-click="toggleBazarPickerSelectAll"
+                        class="w-full px-4 py-2.5 rounded-2xl border border-emerald-500 bg-emerald-50 text-emerald-700 text-sm font-extrabold">
+                        ${allSelected ? 'সবার নির্বাচন বাতিল করুন' : 'সবাইকে নির্বাচন করুন'}
+                    </button>
                     <div class="space-y-2">
                         ${isDaily ? `
-                        <button type="button" data-fn-click="pickBazarMember" data-args-click="s:joint"
-                            class="w-full flex items-center gap-3 p-3 rounded-2xl border ${!currentId ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left">
+                        <button type="button" data-fn-click="toggleBazarPickerMember" data-args-click="s:joint"
+                            class="w-full flex items-center gap-3 p-3 rounded-2xl border ${selection.includes('joint') ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left">
                             <span class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">${ICONS.users}</span>
                             <div class="min-w-0 flex-1">
                                 <div class="font-bold text-slate-900 text-sm truncate">মেস যৌথ বাজার</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">কোনো নির্দিষ্ট মেম্বার নয়</div>
                             </div>
-                            ${radioHtml(!currentId)}
+                            ${checkHtml(selection.includes('joint'))}
                         </button>` : ''}
                         ${members.map(memberRow).join('')}
                     </div>
                 </div>
+                <div class="sticky bottom-0 px-5 pb-5 pt-3 bg-white border-t border-slate-100">
+                    <button type="button" id="bazar-picker-confirm" data-fn-click="confirmBazarPickerSelection"
+                        class="w-full px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold shadow">
+                        ${confirmLabel}
+                    </button>
+                </div>
             `;
         }
 
-        function pickBazarMember(userId) {
-            const uid = userId === 'joint' ? '' : userId;
-            if (state.bazarPickerFor === 'daily') {
-                setDailyBazarDraftField('userId', uid);
+        // পিকারের একটা সারির চেকবক্স/বর্ডার — পুরো মোডাল আবার না বানিয়ে
+        // শুধু ওই সারিটুকু বদলানো হলো, যাতে লম্বা তালিকা স্ক্রল করা অবস্থায়
+        // টিপ দিলেও তালিকা উপরে লাফিয়ে না ওঠে
+        function setBazarPickerRowSelected(rowEl, selected) {
+            if (!rowEl) return;
+            rowEl.classList.remove('border-emerald-500', 'bg-emerald-50/60', 'border-slate-200', 'bg-white', 'hover:bg-slate-50');
+            if (selected) rowEl.classList.add('border-emerald-500', 'bg-emerald-50/60');
+            else rowEl.classList.add('border-slate-200', 'bg-white', 'hover:bg-slate-50');
+            const check = rowEl.querySelector('.bazar-picker-check');
+            if (check) {
+                check.className = 'bazar-picker-check shrink-0 w-5 h-5 rounded-md border-2 ' + (selected ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300 bg-white') + ' flex items-center justify-center';
+                check.innerHTML = selected ? '<span class="text-white text-xs font-extrabold leading-none">✓</span>' : '';
+            }
+        }
+
+        function refreshBazarPickerDom() {
+            if (typeof document === 'undefined' || !document.getElementById) return;
+            const root = document.getElementById('modal-root');
+            if (!root || typeof root.querySelector !== 'function') return;
+            const selection = state.bazarPickerSelection || [];
+            const members = sortMembersBySerial(getApprovedMembers());
+            members.forEach(u => {
+                setBazarPickerRowSelected(root.querySelector('[data-args-click="s:' + u.id + '"]'), selection.includes(u.id));
+            });
+            setBazarPickerRowSelected(root.querySelector('[data-args-click="s:joint"]'), selection.includes('joint'));
+            const allSelected = members.length > 0 && members.every(u => selection.includes(u.id));
+            const selectAllBtn = document.getElementById('bazar-picker-select-all');
+            if (selectAllBtn) selectAllBtn.textContent = allSelected ? 'সবার নির্বাচন বাতিল করুন' : 'সবাইকে নির্বাচন করুন';
+            const confirmBtn = document.getElementById('bazar-picker-confirm');
+            if (confirmBtn) {
+                confirmBtn.textContent = selection.includes('joint') ? 'নির্বাচন করুন (যৌথ বাজার)'
+                    : (selection.length ? 'নির্বাচন করুন (' + selection.length + ' জন)' : 'নির্বাচন করুন');
+            }
+        }
+
+        function toggleBazarPickerMember(userId) {
+            let selection = (state.bazarPickerSelection || []).slice();
+            if (userId === 'joint') {
+                selection = (selection.length === 1 && selection[0] === 'joint') ? [] : ['joint'];
             } else {
-                setBazarDraftField('userId', uid);
+                selection = selection.filter(id => id !== 'joint');
+                selection = selection.includes(userId) ? selection.filter(id => id !== userId) : selection.concat([userId]);
+            }
+            state.bazarPickerSelection = selection;
+            refreshBazarPickerDom();
+        }
+
+        function toggleBazarPickerSelectAll() {
+            const members = sortMembersBySerial(getApprovedMembers());
+            const selection = state.bazarPickerSelection || [];
+            const allSelected = members.length > 0 && members.every(u => selection.includes(u.id));
+            state.bazarPickerSelection = allSelected ? [] : members.map(u => u.id);
+            refreshBazarPickerDom();
+        }
+
+        function confirmBazarPickerSelection() {
+            const selection = state.bazarPickerSelection || [];
+            if (!selection.length) {
+                showToast('অন্তত একজন মেম্বার নির্বাচন করুন।', 'error');
+                return;
+            }
+            if (state.bazarPickerFor === 'daily') {
+                if (selection.includes('joint')) {
+                    setDailyBazarDraftField('userId', '');
+                    state.dailyBazarDraft.userIds = [];
+                } else {
+                    state.dailyBazarDraft.userIds = selection.slice();
+                    setDailyBazarDraftField('userId', selection[0]);
+                }
+            } else {
+                state.bazarDraft.userIds = selection.slice();
+                setBazarDraftField('userId', selection[0]);
             }
             state.bazarPickerFor = null;
+            state.bazarPickerSelection = [];
             closeModal();
             render();
+        }
+
+        // ফর্মের মেম্বার বাটনে নির্বাচন দেখানো: একজন হলে ছবি + নাম (রুম),
+        // একাধিক হলে প্রথম জনের ছবি + "N জন নির্বাচিত"
+        function bazarPickerButtonLabel(draft, emptyLabel) {
+            const ids = (draft.userIds && draft.userIds.length) ? draft.userIds : (draft.userId ? [draft.userId] : []);
+            if (ids.length > 1) {
+                const first = getUserById(ids[0]);
+                const avatar = first ? renderAvatar(first, 'w-8 h-8', 'text-xs') : '';
+                return avatar + '<span class="min-w-0 flex-1 truncate">' + ids.length + ' জন নির্বাচিত</span>';
+            }
+            if (ids.length === 1) {
+                const u = getUserById(ids[0]);
+                if (u) return renderAvatar(u, 'w-8 h-8', 'text-xs') + '<span class="min-w-0 flex-1 truncate">' + escapeHtml(u.name) + ' (' + escapeHtml(u.room) + ')</span>';
+            }
+            return '<span class="min-w-0 flex-1 truncate text-slate-500">' + emptyLabel + '</span>';
         }
 
         function setBazarDraftField(field, value) {
@@ -9514,8 +9624,9 @@
 
         function saveBazarEntry(event) {
             event.preventDefault();
-            const { editId, date, userId, note } = state.bazarDraft;
-            if (!date || !userId) {
+            const { editId, date, userId, userIds, note } = state.bazarDraft;
+            const ids = (userIds && userIds.length) ? userIds : (userId ? [userId] : []);
+            if (!date || !ids.length) {
                 showToast('তারিখ এবং মেম্বার নির্বাচন করুন।', 'error');
                 return;
             }
@@ -9529,26 +9640,36 @@
                     item.date = date;
                     item.year = year;
                     item.month = month;
-                    item.userId = userId;
+                    item.userId = ids[0];
                     item.note = (note || '').trim();
                 }
-                showToast('বাজারের ডেট সফলভাবে আপডেট হয়েছে।', 'success');
-            } else {
-                state.bazarSchedule.push({
+                ids.slice(1).forEach(uid => state.bazarSchedule.push({
                     id: generateId('bz'),
                     year,
                     month,
                     date,
-                    userId,
+                    userId: uid,
                     note: (note || '').trim()
-                });
-                showToast('নতুন বাজারের ডেট যুক্ত করা হয়েছে।', 'success');
+                }));
+                showToast(ids.length > 1 ? `বাজারের ডেট আপডেট হয়েছে, আরও ${ids.length - 1} জনের ডেট যুক্ত হয়েছে।` : 'বাজারের ডেট সফলভাবে আপডেট হয়েছে।', 'success');
+            } else {
+                ids.forEach(uid => state.bazarSchedule.push({
+                    id: generateId('bz'),
+                    year,
+                    month,
+                    date,
+                    userId: uid,
+                    note: (note || '').trim()
+                }));
+                showToast(ids.length > 1 ? `${ids.length} জনের বাজারের ডেট যুক্ত করা হয়েছে।` : 'নতুন বাজারের ডেট যুক্ত করা হয়েছে।', 'success');
             }
 
+            const firstId = getApprovedMembers()[0]?.id || '';
             state.bazarDraft = {
                 editId: null,
                 date: getDefaultDateForMonth(year, month),
-                userId: getApprovedMembers()[0]?.id || '',
+                userId: firstId,
+                userIds: firstId ? [firstId] : [],
                 note: ''
             };
             saveData();
@@ -9562,6 +9683,7 @@
                 editId: item.id,
                 date: item.date,
                 userId: item.userId,
+                userIds: [item.userId],
                 note: item.note || ''
             };
             render();
@@ -9573,6 +9695,7 @@
                 editId: null,
                 date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth),
                 userId: getApprovedMembers()[0]?.id || '',
+                userIds: [],
                 note: ''
             };
             render();
@@ -9619,7 +9742,7 @@
 
         function saveDailyBazarLog(event) {
             event.preventDefault();
-            const { editId, date, userId, budget, spent, note } = state.dailyBazarDraft;
+            const { editId, date, userId, userIds, budget, spent, note } = state.dailyBazarDraft;
             const numBudget = Number(budget);
             const numSpent = Number(spent);
 
@@ -9636,6 +9759,8 @@
                 return;
             }
 
+            // যৌথ বাজার (কেউ নির্বাচিত নয়) হলে একটাই হিসাব, userId '' — আগের মতো
+            const ids = (userIds && userIds.length) ? userIds : (userId ? [userId] : ['']);
             const [y, m] = date.split('-').map(Number);
             const year = y;
             const month = m - 1;
@@ -9646,30 +9771,42 @@
                     item.date = date;
                     item.year = year;
                     item.month = month;
-                    item.userId = userId || '';
+                    item.userId = ids[0] || '';
                     item.budget = numBudget;
                     item.spent = numSpent;
                     item.note = (note || '').trim();
                 }
-                showToast(`${formatDateBN(date)}-এর বাজার হিসাব আপডেট করা হয়েছে।`, 'success');
-            } else {
-                state.dailyBazarLogs.unshift({
+                ids.slice(1).forEach(uid => state.dailyBazarLogs.unshift({
                     id: generateId('dbl'),
                     year,
                     month,
                     date,
-                    userId: userId || '',
+                    userId: uid || '',
                     budget: numBudget,
                     spent: numSpent,
                     note: (note || '').trim()
-                });
-                showToast(`${formatDateBN(date)}-এর দৈনিক বাজার হিসাব সেভ করা হয়েছে।`, 'success');
+                }));
+                showToast(ids.length > 1 ? `${formatDateBN(date)}-এর বাজার হিসাব আপডেট হয়েছে, আরও ${ids.length - 1} জনের হিসাব যুক্ত হয়েছে।` : `${formatDateBN(date)}-এর বাজার হিসাব আপডেট করা হয়েছে।`, 'success');
+            } else {
+                ids.forEach(uid => state.dailyBazarLogs.unshift({
+                    id: generateId('dbl'),
+                    year,
+                    month,
+                    date,
+                    userId: uid || '',
+                    budget: numBudget,
+                    spent: numSpent,
+                    note: (note || '').trim()
+                }));
+                showToast(ids.length > 1 ? `${formatDateBN(date)}-এর ${ids.length} জনের দৈনিক বাজার হিসাব সেভ করা হয়েছে।` : `${formatDateBN(date)}-এর দৈনিক বাজার হিসাব সেভ করা হয়েছে।`, 'success');
             }
 
+            const firstId = getApprovedMembers()[0]?.id || '';
             state.dailyBazarDraft = {
                 editId: null,
                 date: getDefaultDateForMonth(year, month),
-                userId: getApprovedMembers()[0]?.id || '',
+                userId: firstId,
+                userIds: firstId ? [firstId] : [],
                 budget: '',
                 spent: '',
                 note: ''
@@ -9686,6 +9823,7 @@
                 editId: item.id,
                 date: item.date,
                 userId: item.userId || '',
+                userIds: item.userId ? [item.userId] : [],
                 budget: item.budget,
                 spent: item.spent,
                 note: item.note || ''
@@ -9699,6 +9837,7 @@
                 editId: null,
                 date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth),
                 userId: getApprovedMembers()[0]?.id || '',
+                userIds: [],
                 budget: '',
                 spent: '',
                 note: ''
@@ -9719,6 +9858,7 @@
                     editId: existing.id,
                     date: existing.date,
                     userId: existing.userId || '',
+                    userIds: existing.userId ? [existing.userId] : [],
                     budget: existing.budget,
                     spent: existing.spent,
                     note: existing.note || ''
@@ -9728,6 +9868,7 @@
                     editId: null,
                     date: dateStr,
                     userId: userId || '',
+                    userIds: userId ? [userId] : [],
                     budget: '',
                     spent: '',
                     note: note || ''
@@ -10337,8 +10478,8 @@
                     </div>
                     <div class="bg-white p-4 rounded-3xl border border-orange-200 bg-orange-50/40 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} সর্বমোট গ্যাস খরচ</div>
-                        <div class="gas-total-value text-2xl font-extrabold text-orange-700 mt-1">৳${stats.grandTotal}</div>
-                        <div class="gas-total-note text-[11px] text-orange-700 font-semibold mt-0.5">গ্যাসের মূল্য + যাতায়াত মিলিয়ে</div>
+                        <div class="gas-total-value text-2xl font-extrabold text-blue-700 mt-1">৳${stats.grandTotal}</div>
+                        <div class="gas-total-note text-[11px] text-blue-700 font-semibold mt-0.5">গ্যাসের মূল্য + যাতায়াত মিলিয়ে</div>
                     </div>
                 </div>
 
@@ -11877,8 +12018,11 @@
         }
 
         function renderEmergencyContactsButton() {
-            const contacts = Array.isArray(state.emergencyContacts) ? state.emergencyContacts : [];
-            if (!contacts.length) return '';
+            // জরুরি যোগাযোগ বাটন সবসময় মেম্বার হোমে দেখাবে (2026-12-08):
+            // আগে যোগাযোগ না থাকলে বাটনটি লুকিয়ে যেত, তাই খালি থাকলে
+            // মনে হতো অপশনটি তুলে দেওয়া হয়েছে। এখন বাটন সবসময়
+            // থাকবে; যোগাযোগ না থাকলে পেজে "এখনো কোনো জরুরি যোগাযোগ
+            // যোগ করা হয়নি।" দেখাবে।
             return `
                     <button data-fn-click="setActiveTab" data-args-click="s:emergencycontacts"
                         class="w-full flex items-center justify-center gap-2 p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm text-sm font-extrabold text-slate-900 transition hover:bg-slate-50">
@@ -12340,7 +12484,6 @@
             const isDaily = state.adminBazarSubTab === 'daily';
 
             const dDraft = state.dailyBazarDraft;
-            const dPickerUser = dDraft.userId ? getUserById(dDraft.userId) : null;
             const dBudget = Number(dDraft.budget) || 0;
             const dSpent = Number(dDraft.spent) || 0;
             const dDiff = dBudget - dSpent;
@@ -12349,7 +12492,6 @@
             else if (dDiff < 0) dPreviewStatus = `বাজেটের চেয়ে বেশি ৳${Math.abs(dDiff)}`;
 
             const { editId, date, userId, note } = state.bazarDraft;
-            const sPickerUser = userId ? getUserById(userId) : null;
             const monthBazar = state.bazarSchedule
                 .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
                 .sort((a, b) => a.date.localeCompare(b.date));
@@ -12395,7 +12537,7 @@
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">কে বাজার করেছেন</label>
                                     <button type="button" data-fn-click="openBazarMemberPicker" data-args-click="s:daily"
                                         class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold bg-white flex items-center gap-2.5 text-left">
-                                        ${dPickerUser ? `${renderAvatar(dPickerUser, 'w-8 h-8', 'text-xs')}<span class="min-w-0 flex-1 truncate">${escapeHtml(dPickerUser.name)} (${escapeHtml(dPickerUser.room)})</span>` : '<span class="min-w-0 flex-1 truncate text-slate-500">মেস যৌথ বাজার</span>'}
+                                        ${bazarPickerButtonLabel(dDraft, 'মেস যৌথ বাজার')}
                                         <span class="text-slate-400 text-xs shrink-0">▼</span>
                                     </button>
                                 </div>
@@ -12459,7 +12601,7 @@
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">মেম্বার নির্বাচন *</label>
                                     <button type="button" data-fn-click="openBazarMemberPicker" data-args-click="s:schedule"
                                         class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold bg-white flex items-center gap-2.5 text-left">
-                                        ${sPickerUser ? `${renderAvatar(sPickerUser, 'w-8 h-8', 'text-xs')}<span class="min-w-0 flex-1 truncate">${escapeHtml(sPickerUser.name)} (${escapeHtml(sPickerUser.room)})</span>` : '<span class="min-w-0 flex-1 truncate text-slate-500">মেম্বার নির্বাচন করুন</span>'}
+                                        ${bazarPickerButtonLabel(state.bazarDraft, 'মেম্বার নির্বাচন করুন')}
                                         <span class="text-slate-400 text-xs shrink-0">▼</span>
                                     </button>
                                 </div>
@@ -13940,7 +14082,7 @@
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
             'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'দৈনিক লেনদেন': 'Daily Transactions', 'এখনো কোনো লেনদেন নেই।': 'No transactions yet.', 'সব লেনদেন মুছুন': 'Clear all transactions', 'সব লেনদেন মুছে ফেলা হয়েছে।': 'All transactions cleared.', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'আপনি এই মেসের একজন সদস্য': 'You are a member of this mess', 'এই মাসের আর বাকি': 'Days left this month', 'আজকের তারিখ:': 'Today:', 'হোম পেজে যান': 'Go to Home Page', 'রেজিস্ট্রেশন:': 'Registration:', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
-            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব অন করুন': 'Turn all on', 'সব অফ করুন': 'Turn all off', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'কোনো বেলাতেই মিল অন বা গেস্ট নেই।': 'No meal or guest in any slot.', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
+            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব অন করুন': 'Turn all on', 'সব অফ করুন': 'Turn all off', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'জন নির্বাচিত': 'members selected', 'সবাইকে নির্বাচন করুন': 'Select all', 'সবার নির্বাচন বাতিল করুন': 'Deselect all', 'নির্বাচন করুন': 'Select', 'অন্তত একজন মেম্বার নির্বাচন করুন।': 'Select at least one member.', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'কোনো বেলাতেই মিল অন বা গেস্ট নেই।': 'No meal or guest in any slot.', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
             'জমা টাকা': 'Deposited Money', 'মোট জমা': 'Total Deposit', 'মোট খরচ': 'Total Expense', 'জমা:': 'Deposit:', 'বাকি:': 'Due:', 'এই মাসে আপনার জমা টাকা': 'Your deposit for this month', 'এই মাসে আপনার বকেয়া (বাকি)': 'Your due for this month', 'এই মাসে আপনার হিসাবে জমা আছে।': 'You have a deposit in your account this month.', 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।': 'Please deposit this month’s due amount to the mess admin.', 'এই মাসে জমা': 'Deposited this month', '(শুধু এই মাসের হিসাব)': '(only this month’s account)', 'এই মাসে': 'This month', 'মোট মেম্বার': 'Total Members', 'মেস ব্যালেন্স': 'Mess Balance', 'মিল এন্ট্রি': 'Meal Entries', 'বকেয়া আছে': 'Due Amount', 'শুধু এই মাসের হিসাব': 'Only this month’s account',
             'মেম্বার লিংক': 'Member Link', 'অ্যাডমিন লিংক': 'Admin Link', 'মেম্বার সিরিয়াল নাম্বার': 'Member Serial Number', 'সিরিয়াল সেভ করুন': 'Save Serial', 'সিরিয়াল মুছুন': 'Clear Serial', 'রেজিস্ট্রেশনের পূর্ণ তথ্য': 'Full Registration Info', 'রেজিস্ট্রেশনের তারিখ': 'Registration Date', 'প্রোফাইল এডিট করুন': 'Edit Profile', 'প্রোফাইল': 'Profile', 'নতুন পাসওয়ার্ড': 'New Password', 'পাসওয়ার্ড দেখান বা লুকান': 'Show or hide password', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে': 'Password must be at least 4 characters', 'সঠিক মোবাইল নাম্বার লিখুন': 'Enter a valid mobile number', 'সঠিক টাকার পরিমাণ লিখুন': 'Enter a valid amount', 'মেম্বার ডিলিট': 'Delete Member', 'হিসাব বন্ধ': 'Close Account', 'মেম্বার পাওয়া যায়নি': 'No member found', 'কোনো অনুমোদিত মেম্বার নেই': 'No approved members', 'মেস ছেড়ে বাড়ি চলে গেছেন': 'Left the mess', 'মেয়াদ শেষ:': 'Expires:', 'মেয়াদ শুরু:': 'Starts:', 'মেয়াদহীন': 'No expiry', 'মেয়াদ শেষ': 'Expired', 'আর': '', 'অপেক্ষমাণ (পেন্ডিং)': 'Pending', 'অপেক্ষমাণ': 'Pending', 'অ্যাপ্রুভ হয়েছে': 'Approved', 'বাতিল হয়েছে': 'Cancelled', 'অ্যাপ্রুভ হয়েছে — অ্যাকাউন্ট সক্রিয়': 'Approved — account active', 'আপনার রেজিস্ট্রেশন আবেদন': 'Your registration request', 'রেজিস্ট্রেশন বাতিল করুন': 'Cancel registration', 'অ্যাপ্রুভ করেননি': 'Not approved', 'আবেদনের তারিখ:': 'Applied on:', 'লগইন পেজটি দেখুন': 'View login page', 'মেম্বার লিংক — শুধু মেম্বারদের জন্য': 'Member link — for members only', 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য': 'Admin link — for admins only', 'রেজিস্ট্রেশন সম্পন্ন': 'Registration complete', 'মেম্বার খুঁজুন': 'Search members', 'সব মেম্বার': 'All members', 'অনুমোদিত': 'Approved', 'বাতিলকৃত': 'Cancelled', 'সক্রিয়': 'Active', 'নিষ্ক্রিয়': 'Inactive',
@@ -14481,7 +14623,9 @@ ${viewerIsMain ? `
             askDeleteMonthHistory: askDeleteMonthHistory,
             askDeleteMonthCategory: askDeleteMonthCategory,
             openBazarMemberPicker: openBazarMemberPicker,
-            pickBazarMember: pickBazarMember,
+            toggleBazarPickerMember: toggleBazarPickerMember,
+            toggleBazarPickerSelectAll: toggleBazarPickerSelectAll,
+            confirmBazarPickerSelection: confirmBazarPickerSelection,
             askResetDemoData: askResetDemoData,
             cancelBazarEdit: cancelBazarEdit,
             cancelDailyBazarEdit: cancelDailyBazarEdit,

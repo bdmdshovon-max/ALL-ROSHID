@@ -5927,7 +5927,9 @@
             const approved = getApprovedMembers();
             if (approved.length > 0) {
                 if (!approved.some(u => u.id === state.bazarDraft.userId)) state.bazarDraft.userId = approved[0].id;
-                if (!approved.some(u => u.id === state.dailyBazarDraft.userId)) state.dailyBazarDraft.userId = approved[0].id;
+                if (!approved.some(u => u.id === state.dailyBazarDraft.userId)) {
+                    if (!applyDailyBazarAutoWho()) state.dailyBazarDraft.userId = approved[0].id;
+                }
             }
         }
 
@@ -6755,7 +6757,7 @@
                 state.bazarDraft.userId = approved[0].id;
             }
             if (!state.dailyBazarDraft.userId && approved.length > 0) {
-                state.dailyBazarDraft.userId = approved[0].id;
+                if (!applyDailyBazarAutoWho()) state.dailyBazarDraft.userId = approved[0].id;
             }
             if (!opts.silent && !blockedNow) {
                 showToast(`স্বাগতম, ${user.name}!`, 'success');
@@ -8559,8 +8561,10 @@
                 if (!state.bazarDraft.userId && approved.length > 0) {
                     state.bazarDraft.userId = approved[0].id;
                 }
-                if (!state.dailyBazarDraft.userId && approved.length > 0) {
-                    state.dailyBazarDraft.userId = approved[0].id;
+                if (!state.dailyBazarDraft.editId && !state.dailyBazarDraft.userId && !(state.dailyBazarDraft.userIds && state.dailyBazarDraft.userIds.length)) {
+                    if (!applyDailyBazarAutoWho() && approved.length > 0) {
+                        state.dailyBazarDraft.userId = approved[0].id;
+                    }
                 }
             }
             render();
@@ -8584,7 +8588,7 @@
             state.billDraft.date = defDate;
             if (!state.gasDraft.editId) state.gasDraft.date = defDate;
             if (!state.bazarDraft.editId) state.bazarDraft.date = defDate;
-            if (!state.dailyBazarDraft.editId) state.dailyBazarDraft.date = defDate;
+            if (!state.dailyBazarDraft.editId) { state.dailyBazarDraft.date = defDate; applyDailyBazarAutoWho(); }
             syncMealDraftWithExisting();
             render();
         }
@@ -8597,7 +8601,7 @@
             state.billDraft.date = defDate;
             if (!state.gasDraft.editId) state.gasDraft.date = defDate;
             if (!state.bazarDraft.editId) state.bazarDraft.date = defDate;
-            if (!state.dailyBazarDraft.editId) state.dailyBazarDraft.date = defDate;
+            if (!state.dailyBazarDraft.editId) { state.dailyBazarDraft.date = defDate; applyDailyBazarAutoWho(); }
             syncMealDraftWithExisting();
             render();
         }
@@ -9602,18 +9606,55 @@
             render();
         }
 
+        // দৈনিক বাজারে "কে বাজার করেছেন" অটোমেটিক (2026-12-08):
+        // বাজারের ডেট (সিডিউল) অনুযায়ী ওই তারিখে যার বাজার, তার নামই
+        // বসে যাবে — হাতে বাছতে হবে না। একই তারিখে একাধিক জন থাকলে
+        // সবাই বসবে। ওই তারিখে কেউ না থাকলে আগের নির্বাচন যেমন আছে
+        // তেমনই থাকবে (মুছে যাবে না)।
+        function getScheduledBazarUserIdsForDate(dateStr) {
+            if (!dateStr) return [];
+            const approvedIds = new Set(getApprovedMembers().map(u => u.id));
+            const ids = [];
+            (state.bazarSchedule || []).forEach(b => {
+                if (!b || !b.userId || !approvedIds.has(b.userId)) return;
+                if (b.date === dateStr) {
+                    if (!ids.includes(b.userId)) ids.push(b.userId);
+                    return;
+                }
+                const parts = String(dateStr).split('-').map(Number);
+                if (b.year === parts[0] && b.month === parts[1] - 1 && Number(b.date) === parts[2] && !ids.includes(b.userId)) ids.push(b.userId);
+            });
+            return ids;
+        }
+
+        function applyDailyBazarAutoWho() {
+            const ids = getScheduledBazarUserIdsForDate(state.dailyBazarDraft.date);
+            if (!ids.length) return false;
+            state.dailyBazarDraft.userIds = ids.slice();
+            state.dailyBazarDraft.userId = ids[0];
+            return true;
+        }
+
         // ফর্মের মেম্বার বাটনে নির্বাচন দেখানো: একজন হলে ছবি + নাম (রুম),
-        // একাধিক হলে প্রথম জনের ছবি + "N জন নির্বাচিত"
-        function bazarPickerButtonLabel(draft, emptyLabel) {
+        // একাধিক হলে প্রথম জনের ছবি + "N জন নির্বাচিত"। দৈনিক বাজার
+        // ফর্মে (showAvatar === false) শুধু নাম + রুম, ছবি নয় (2026-12-08)।
+        function bazarPickerButtonLabel(draft, emptyLabel, showAvatar) {
             const ids = (draft.userIds && draft.userIds.length) ? draft.userIds : (draft.userId ? [draft.userId] : []);
             if (ids.length > 1) {
+                if (showAvatar === false) {
+                    const names = ids.map(id => { const u = getUserById(id); return u ? escapeHtml(u.name) + ' (' + escapeHtml(u.room) + ')' : ''; }).filter(Boolean);
+                    return '<span class="min-w-0 flex-1 truncate">' + names.join(', ') + '</span>';
+                }
                 const first = getUserById(ids[0]);
                 const avatar = first ? renderAvatar(first, 'w-8 h-8', 'text-xs') : '';
                 return avatar + '<span class="min-w-0 flex-1 truncate">' + ids.length + ' জন নির্বাচিত</span>';
             }
             if (ids.length === 1) {
                 const u = getUserById(ids[0]);
-                if (u) return renderAvatar(u, 'w-8 h-8', 'text-xs') + '<span class="min-w-0 flex-1 truncate">' + escapeHtml(u.name) + ' (' + escapeHtml(u.room) + ')</span>';
+                if (u) {
+                    if (showAvatar === false) return '<span class="min-w-0 flex-1 truncate">' + escapeHtml(u.name) + ' (' + escapeHtml(u.room) + ')</span>';
+                    return renderAvatar(u, 'w-8 h-8', 'text-xs') + '<span class="min-w-0 flex-1 truncate">' + escapeHtml(u.name) + ' (' + escapeHtml(u.room) + ')</span>';
+                }
             }
             return '<span class="min-w-0 flex-1 truncate text-slate-500">' + emptyLabel + '</span>';
         }
@@ -9726,6 +9767,11 @@
 
         function setDailyBazarDraftField(field, value) {
             state.dailyBazarDraft[field] = value;
+            if (field === 'date' && !state.dailyBazarDraft.editId) {
+                applyDailyBazarAutoWho();
+                const whoBtn = document.getElementById('daily-bazar-who-btn');
+                if (whoBtn) whoBtn.innerHTML = bazarPickerButtonLabel(state.dailyBazarDraft, 'মেস যৌথ বাজার', false) + '<span class="text-slate-400 text-xs shrink-0">▼</span>';
+            }
             if (field === 'budget' || field === 'spent') {
                 const preview = document.getElementById('daily-bazar-live-preview');
                 if (preview) {
@@ -9811,6 +9857,7 @@
                 spent: '',
                 note: ''
             };
+            applyDailyBazarAutoWho();
             saveData();
             render();
         }
@@ -9842,6 +9889,7 @@
                 spent: '',
                 note: ''
             };
+            applyDailyBazarAutoWho();
             render();
         }
 
@@ -12535,9 +12583,9 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">কে বাজার করেছেন</label>
-                                    <button type="button" data-fn-click="openBazarMemberPicker" data-args-click="s:daily"
+                                    <button type="button" id="daily-bazar-who-btn" data-fn-click="openBazarMemberPicker" data-args-click="s:daily"
                                         class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold bg-white flex items-center gap-2.5 text-left">
-                                        ${bazarPickerButtonLabel(dDraft, 'মেস যৌথ বাজার')}
+                                        ${bazarPickerButtonLabel(dDraft, 'মেস যৌথ বাজার', false)}
                                         <span class="text-slate-400 text-xs shrink-0">▼</span>
                                     </button>
                                 </div>

@@ -4122,7 +4122,13 @@
         /* মেম্বার মেনুর আইকন ও লেখা এক লাইনে — সব আইকন একই সাইজ, একই বক্স */
         #app .drawer-nav-icon { width: 24px !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
         #app .drawer-nav-icon svg { width: 20px !important; height: 20px !important; }
-    </style>
+    /* — অ্যাডমিন মেম্বার কার্ড: নাম উপরে উঠে কাটা পড়ত — বাংলা স্বরচিহ্ন যাতে
+   truncate-এ কাটা না পড়ে নামের line-height বাড়ানো, কার্ডের প্যাডিং বাড়ানো — */
+#app .member-card { padding: 8px 10px !important; }
+#app .member-card .font-extrabold.text-slate-900 { line-height: 1.5 !important; }
+/* — কার্ডের কল বাটন ছোট — */
+#app .member-card a.bg-emerald-600 { padding: 4px 10px !important; font-size: 11px !important; line-height: 1.3 !important; border-radius: 8px !important; }
+</style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
 
@@ -4801,18 +4807,6 @@
         // এক টিপে রুম নাম্বার কপি — অ্যাডমিন মেম্বার তালিকার কার্ডে নামের নিচের
         // বড় রুম নাম্বারে চাপ দিলেই রুম নাম্বারটি কপি হয়ে যায় (কার্ডের
         // ডিটেইল মোডাল যেন না খোলে, তাই propagation থামানো হয়)
-        function copyRoomNumber(event, userId) {
-            if (event) { event.stopPropagation(); event.preventDefault(); }
-            const u = getUserById(userId);
-            const room = u ? String(u.room || '').trim() : '';
-            if (!room) { showToast('রুম নাম্বার পাওয়া যায়নি।', 'error'); return; }
-            const done = () => showToast(`রুম নাম্বার কপি হয়েছে: ${room}`, 'success');
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(room).then(done).catch(() => fallbackCopyText(room, done));
-            } else {
-                fallbackCopyText(room, done);
-            }
-        }
 
         // অ্যাডমিন প্যানেলে মেম্বারের নাম্বার দেখানোর অংশ: নাম্বারটি বড় করে দেখায়,
         // পাশে এক-টিপের [কল করুন] ও [কপি] বাটন থাকে — অ্যাডমিন সরাসরি
@@ -4827,9 +4821,10 @@
             const callBtn = `<a href="${tel}" data-fn-click="stopContactPropagation" title="কল করুন" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">${ICONS.phone}<span>কল</span></a>`;
             const copyBtn = `<button type="button" data-fn-click="copyMobileNumber" data-args-click="e|s:${user.id}" title="নাম্বারটি কপি করুন" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-extrabold transition">${ICONS.copy}<span>কপি</span></button>`;
             if (stacked) {
-                return `<span class="inline-flex flex-col items-start gap-1.5">
+                // অ্যাডমিন কার্ডে: নাম্বার সবার নিচে, কল বাটন নাম্বারের পাশে (কপি নেই)
+                return `<span class="flex flex-wrap items-center justify-between gap-2 w-full">
                     ${numberLink}
-                    <span class="inline-flex items-center gap-1">${callBtn}${copyBtn}</span>
+                    ${callBtn}
                 </span>`;
             }
             return `<span class="inline-flex flex-wrap items-center gap-1 align-middle">
@@ -10989,10 +10984,6 @@
             const viewer = getCurrentUser();
             const viewerIsMain = isMainAdmin(viewer);
             return `
-                <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
-                        ← হোমে ফিরুন
-                    </button>
 <!-- দুইটি আলাদা লিংক: মেম্বার লিংক ও অ্যাডমিন লিংক (শুধু মেইন অ্যাডমিন দেখবেন) -->
                     ${viewerIsMain ? `
                     <div class="app-links-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
@@ -11027,17 +11018,12 @@
                             <span id="cloud-status-text" class="text-[11px] font-semibold text-slate-500">${escapeHtml(cloudStatusText())}</span>
                         </div>
                     </div>` : ''}
-                </div>
             `;
         }
         function renderAdminBranding() {
             const viewer = getCurrentUser();
             const viewerIsMain = isMainAdmin(viewer);
             return `
-                <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
-                        ← হোমে ফিরুন
-                    </button>
 <!-- Mess Branding: নাম ও লোগো (শুধুমাত্র মেইন অ্যাডমিন) -->
                     ${viewerIsMain ? `
                     <div class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-5">
@@ -11055,6 +11041,16 @@
                             </button>
                         </div>
                     </div>` : ''}
+            `;
+        }
+        function renderAdminLinkBranding() {
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
+                    ${renderAdminLinks()}
+                    ${renderAdminBranding()}
                 </div>
             `;
         }
@@ -12110,28 +12106,31 @@
                                         const isOn = Boolean(billToggles[u.id]);
                                         return `
                                             <div role="button" tabindex="0" data-fn-click="toggleBillDraftMember" data-args-click="s:${u.id}"
-                                                class="cursor-pointer select-none p-3 rounded-2xl border-2 transition space-y-2 ${
+                                                class="cursor-pointer select-none p-3 rounded-2xl border-2 transition ${
                                                     isOn ? 'border-indigo-500 bg-indigo-50/50' : 'border-slate-200 bg-slate-50/60'
                                                 }">
-                                                ${getMemberSerial(u) !== null ? `<div class="flex justify-end">${renderSerialBadge(u)}</div>` : ''}
-                                                <!-- প্রোফাইল ছবি + নাম — কার্ডের একদম উপরে -->
-                                                <div class="flex items-center justify-between gap-2">
-                                                <div class="flex items-center gap-2.5 min-w-0">
+                                                <!-- প্রোফাইল ছবি + নাম উপরে, রুম নাম্বার নামের নিচে; সিরিয়াল ব্যাজ ও টগল ডান দিকে -->
+                                                <div class="flex items-start justify-between gap-2">
+                                                <div class="flex items-start gap-2.5 min-w-0">
                                                     ${renderAvatar(u, 'w-9 h-9', 'text-xs')}
-                                                    <span class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</span>
+                                                    <div class="min-w-0">
+                                                        <div class="font-bold text-slate-900 text-sm leading-snug truncate">${escapeHtml(u.name)}</div>
+                                                        <div class="mt-0.5 text-[11px] text-slate-500 flex items-center gap-1.5">
+                                                            <span>${escapeHtml(u.room)}</span>
+                                                            <span>•</span>
+                                                            ${renderBalanceBadge(u.balance)}
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                                <div class="flex items-center gap-2 shrink-0">
+                                                <div class="flex flex-col items-end gap-2 shrink-0">
+                                                    ${getMemberSerial(u) !== null ? renderSerialBadge(u) : ''}
+                                                    <div class="flex items-center gap-2">
                                                     <span class="text-xs font-bold ${isOn ? 'text-indigo-700' : 'text-slate-400'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
                                                     <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-indigo-600' : 'bg-rose-500'}">
                                                         <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                                     </div>
+                                                    </div>
                                                 </div>
-                                                </div>
-                                                <!-- রুম নাম্বার + জমা — প্রোফাইল/নামের নিচে -->
-                                                <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
-                                                    <span>${escapeHtml(u.room)}</span>
-                                                    <span>•</span>
-                                                    ${renderBalanceBadge(u.balance)}
                                                 </div>
                                             </div>
                                         `;
@@ -12243,21 +12242,17 @@
                                         const isOn = Boolean(fineToggles[u.id]);
                                         return `
                                             <div role="button" tabindex="0" data-fn-click="toggleFineDraftMember" data-args-click="s:${u.id}"
-                                                class="cursor-pointer select-none p-4 rounded-2xl border-2 transition ${
+                                                class="cursor-pointer select-none p-3 rounded-2xl border-2 transition ${
                                                     isOn ? 'border-rose-500 bg-rose-50/50' : 'border-slate-200 bg-slate-50/60'
                                                 }">
-                                                ${getMemberSerial(u) !== null ? `<div class="flex justify-end mb-3">${renderSerialBadge(u)}</div>` : ''}
-                                                <!-- মেম্বার তালিকার কার্ডের মতো সাজানো: প্রোফাইল ছবি + নাম সবার উপরে ফাঁকা করে, রুম নাম্বার নামের নিচে বড় মোটা কালারিং (এক টিপে কপি), জমা তার নিচে, টগল বাটন ডান দিকে -->
+                                                <!-- জরিমানার মেম্বার কার্ড: প্রোফাইল ছবি + নাম উপরে, রুম নাম্বার নামের নিচে বড় মোটা কালারিং, জমা তার নিচে, সিরিয়াল ব্যাজ ও টগল বাটন ডান দিকে -->
                                                 <div class="flex items-start justify-between gap-3">
                                                     <div class="flex items-start gap-3 min-w-0">
                                                         ${renderAvatar(u, 'w-12 h-12', 'text-lg')}
                                                         <div class="min-w-0">
                                                             <div class="font-extrabold text-slate-900 text-base leading-snug truncate">${escapeHtml(u.name)}</div>
-                                                            <!-- রুম নাম্বার: নামের ঠিক নিচে বড়, মোটা ও কালারিং — এক টিপে কপি -->
-                                                            <button type="button" data-fn-click="copyRoomNumber" data-args-click="e|s:${u.id}" title="রুম নাম্বারটি কপি করুন"
-                                                                class="mt-1 inline-flex items-center gap-1.5 text-base font-extrabold text-emerald-700 hover:text-emerald-800 leading-snug">
-                                                                <span>${escapeHtml(u.room)}</span>${ICONS.copy}
-                                                            </button>
+                                                            <!-- রুম নাম্বার: নামের ঠিক নিচে বড়, মোটা ও কালারিং (কপি অপশন নেই) -->
+                                                            <span class="mt-1 inline-flex items-center text-base font-extrabold text-emerald-700 leading-snug">${escapeHtml(u.room)}</span>
                                                             <!-- জমা: রুম নাম্বারের নিচে -->
                                                             <div class="mt-1.5">
                                                                 ${u.balance >= 0
@@ -12266,11 +12261,14 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <!-- টগল বাটন ডান দিকে -->
-                                                    <div class="flex items-center gap-2 shrink-0 pt-1">
+                                                    <!-- সিরিয়াল ব্যাজ ও টগল বাটন ডান দিকে -->
+                                                    <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
+                                                        ${getMemberSerial(u) !== null ? renderSerialBadge(u) : ''}
+                                                        <div class="flex items-center gap-2">
                                                         <span class="text-xs font-bold ${isOn ? 'text-rose-700' : 'text-slate-400'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
                                                         <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-rose-600' : 'bg-rose-500'}">
                                                             <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+                                                        </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -12554,15 +12552,12 @@
                                         class="member-card cursor-pointer group p-1 rounded-lg border ${isSubAdminActive(u) ? 'border-violet-300 bg-violet-50/40' : 'border-slate-200'} hover:border-emerald-500 hover:bg-emerald-50/30 transition">
                                         <!-- কার্ডের একদম উপরে বামে প্রোফাইল + নাম + রুম; ডান কলামে সিরিয়াল ব্যাজ (শুধু সাধারণ মেম্বার — সাব-অ্যাডমিনের কার্ডে সিরিয়াল ব্যাজ দেখায় না), তার নিচে জমা/বাকি ব্যাজ (শুধু নির্বাচিত মাসের হিসাব) -->
                                         <div class="flex items-start justify-between gap-1">
-                                            <div class="flex items-center gap-1 min-w-0">
+                                            <div class="flex items-start gap-1 min-w-0">
                                                 ${renderAvatar(u, 'w-6 h-6', 'text-[10px]')}
                                                 <div class="min-w-0">
                                                     <div class="font-extrabold text-slate-900 text-xs leading-tight group-hover:text-emerald-700 truncate">${escapeHtml(u.name)}</div>
-                                                    <!-- রুম নাম্বার: নামের ঠিক নিচে মোটা ও কালারিং — এক টিপে কপি -->
-                                                    <button type="button" data-fn-click="copyRoomNumber" data-args-click="e|s:${u.id}" title="রুম নাম্বারটি কপি করুন"
-                                                        class="mt-px inline-flex items-center gap-0.5 text-[11px] font-extrabold text-emerald-700 hover:text-emerald-800 leading-tight">
-                                                        <span>${escapeHtml(u.room)}</span>${ICONS.copy}
-                                                    </button>
+                                                    <!-- রুম নাম্বার: নামের ঠিক নিচে মোটা ও কালারিং (কপি অপশন নেই) -->
+                                                    <span class="mt-px inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-tight">${escapeHtml(u.room)}</span>
                                                     ${isSubAdminActive(u) ? `<div class="mt-0.5 flex flex-wrap items-center gap-1">${renderSubAdminBadge(u)}</div>` : ''}
                                                 </div>
                                             </div>
@@ -12649,8 +12644,7 @@
             else if (state.activeTab === 'meal') content = renderAdminMeal();
             else if (state.activeTab === 'bazar') content = renderAdminBazar();
             else if (state.activeTab === 'other') content = renderAdminOther();
-            else if (state.activeTab === 'links') content = renderAdminLinks();
-            else if (state.activeTab === 'branding') content = renderAdminBranding();
+            else if (state.activeTab === 'linkbranding') content = renderAdminLinkBranding();
             else if (state.activeTab === 'subadmins') content = renderAdminSubAdmins();
             else if (state.activeTab === 'deletehistory') content = renderAdminDeleteHistory();
             else if (state.activeTab === 'announcement') content = renderAdminAnnouncement();
@@ -13372,7 +13366,7 @@
             'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
-            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'দৈনিক লেনদেন': 'Daily Transactions', 'এখনো কোনো লেনদেন নেই।': 'No transactions yet.', 'সব লেনদেন মুছুন': 'Clear all transactions', 'সব লেনদেন মুছে ফেলা হয়েছে।': 'All transactions cleared.', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
+            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'দৈনিক লেনদেন': 'Daily Transactions', 'এখনো কোনো লেনদেন নেই।': 'No transactions yet.', 'সব লেনদেন মুছুন': 'Clear all transactions', 'সব লেনদেন মুছে ফেলা হয়েছে।': 'All transactions cleared.', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'আপনি এই মেসের একজন সদস্য': 'You are a member of this mess', 'এই মাসের আর বাকি': 'Days left this month', 'আজকের তারিখ:': 'Today:', 'হোম পেজে যান': 'Go to Home Page', 'রেজিস্ট্রেশন:': 'Registration:', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
             'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
@@ -13457,8 +13451,7 @@
         function menuGoEmergencyContacts() { sideMenuOpen = false; setActiveTab('emergencycontacts'); }
         function menuGoAdminPanel() { sideMenuOpen = false; togglePanelMode(); }
         function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
-        function menuGoAdminLinks() { sideMenuOpen = false; setActiveTab('links'); }
-        function menuGoAdminBranding() { sideMenuOpen = false; setActiveTab('branding'); }
+        function menuGoAdminLinkBranding() { sideMenuOpen = false; setActiveTab('linkbranding'); }
         function menuGoAdminSubAdmins() { sideMenuOpen = false; setActiveTab('subadmins'); }
         function menuGoAdminDeleteHistory() { sideMenuOpen = false; setActiveTab('deletehistory'); }
         function menuGoAdminAnnouncement() { sideMenuOpen = false; setActiveTab('announcement'); }
@@ -13509,9 +13502,14 @@
                         </div>
                         ${isSubAdminActive(user) ? `
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
-                        <div class="px-3 mt-1">
-                            <button data-fn-click="menuGoAdminPanel" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-nav-icon text-violet-600">${ICONS.shield}</span> অ্যাডমিন প্যানেলে যান
+                        <div class="px-3 mt-3">
+                            <button data-fn-click="menuGoAdminPanel" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm hover:bg-blue-100 text-slate-800 transition">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="drawer-nav-icon text-violet-600">${ICONS.shield}</span>
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-sm">অ্যাডমিন প্যানেলে যান</div>
+                                    </div>
+                                </div>
                             </button>
                         </div>` : ''}
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
@@ -13528,7 +13526,7 @@
                             <button data-fn-click="menuGoEmergencyContacts" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-nav-icon text-blue-600">${ICONS.phone}</span> জরুরি যোগাযোগ
                             </button>
-                            <div class="border-t border-blue-100 mt-2 mb-8"></div>
+                            <div class="border-t border-blue-100 mt-2 mb-16"></div>
                             <button data-fn-click="menuToggleLanguage" class="w-full flex items-center justify-center gap-2 mt-8 px-3 py-2.5 rounded-full bg-white border border-blue-300 text-blue-700 text-sm font-bold shadow-sm hover:bg-blue-50 transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> English / বাংলা
                             </button>
@@ -13576,6 +13574,9 @@
                             </div>
                         </div>
                         <div class="px-3 pt-3 space-y-3">
+                            <button data-fn-click="menuOpenProfile" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                <span class="text-blue-600">${ICONS.edit}</span> প্রোফাইল
+                            </button>
                             ${isSubAdminActive(user) ? `
                             <button data-fn-click="menuGoMemberView" class="member-view-card w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition">
                                 <div class="flex items-center gap-2.5">
@@ -13628,11 +13629,8 @@
                     </div>
 ${viewerIsMain ? `
                             <div class="space-y-1">
-                                <button data-fn-click="menuGoAdminLinks" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                    <span class="text-emerald-600">${ICONS.link}</span> লিংক
-                                </button>
-                                <button data-fn-click="menuGoAdminBranding" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                    <span class="text-blue-600">${ICONS.edit}</span> নাম ও লোগো
+                                <button data-fn-click="menuGoAdminLinkBranding" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                    <span class="text-emerald-600">${ICONS.link}</span> লিংক, নাম ও লোগো
                                 </button>
                                 <button data-fn-click="menuGoAdminSubAdmins" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                     <span class="text-violet-600">${ICONS.shield}</span> সাব-অ্যাডমিন অ্যাক্সেস
@@ -13914,7 +13912,6 @@ ${viewerIsMain ? `
             confirmFine: confirmFine,
             copyEntryLink: copyEntryLink,
             copyMobileNumber: copyMobileNumber,
-            copyRoomNumber: copyRoomNumber,
             copyMemberDetailField: copyMemberDetailField,
             startMemberDetailEdit: startMemberDetailEdit,
             cancelMemberDetailEdit: cancelMemberDetailEdit,
@@ -13934,8 +13931,7 @@ ${viewerIsMain ? `
             logout: logout,
             menuGoAdminPanel: menuGoAdminPanel,
             menuGoMemberView: menuGoMemberView,
-            menuGoAdminLinks: menuGoAdminLinks,
-            menuGoAdminBranding: menuGoAdminBranding,
+            menuGoAdminLinkBranding: menuGoAdminLinkBranding,
             menuGoAdminSubAdmins: menuGoAdminSubAdmins,
             menuGoAdminDeleteHistory: menuGoAdminDeleteHistory,
             menuGoAdminAnnouncement: menuGoAdminAnnouncement,

@@ -4125,7 +4125,7 @@
     /* — অ্যাডমিন মেম্বার কার্ড: নাম উপরে উঠে কাটা পড়ত — বাংলা স্বরচিহ্ন যাতে
    truncate-এ কাটা না পড়ে নামের line-height বাড়ানো, কার্ডের প্যাডিং বাড়ানো — */
 #app .member-card { padding: 8px 10px !important; }
-#app .member-card .font-extrabold.text-slate-900 { line-height: 1.4 !important; }
+#app .member-card .font-extrabold.text-slate-900 { line-height: 1.3 !important; }
 /* — কার্ডের কল বাটন ছোট — */
 #app .member-card a.bg-emerald-600 { padding: 4px 10px !important; font-size: 11px !important; line-height: 1.3 !important; border-radius: 8px !important; }
 /* — "অ্যাডমিন প্যানেলে যান" বক্সের ঢাল আইকন বেগুনি — violet ক্লাস থিমে
@@ -12549,12 +12549,12 @@
                                         class="member-card cursor-pointer group p-1 rounded-lg border ${isSubAdminActive(u) ? 'border-violet-300 bg-violet-50/40' : 'border-slate-200'} hover:border-emerald-500 hover:bg-emerald-50/30 transition">
                                         <!-- কার্ডের একদম উপরে বামে প্রোফাইল + নাম + রুম; ডান কলামে সিরিয়াল ব্যাজ (শুধু সাধারণ মেম্বার — সাব-অ্যাডমিনের কার্ডে সিরিয়াল ব্যাজ দেখায় না), তার নিচে জমা/বাকি ব্যাজ (শুধু নির্বাচিত মাসের হিসাব) -->
                                         <div class="flex items-start justify-between gap-1">
-                                            <div class="flex items-start gap-1 min-w-0">
+                                            <div class="flex items-start gap-3 min-w-0">
                                                 ${renderAvatar(u, 'w-6 h-6', 'text-[10px]')}
                                                 <div class="min-w-0">
                                                     <div class="font-extrabold text-slate-900 text-xs leading-tight group-hover:text-emerald-700 truncate">${escapeHtml(u.name)}</div>
                                                     <!-- রুম নাম্বার: নামের ঠিক নিচে মোটা ও কালারিং (কপি অপশন নেই) -->
-                                                    <span class="inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-none">${escapeHtml(u.room)}</span>
+                                                    <span class="-mt-px inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-none">${escapeHtml(u.room)}</span>
                                                     ${isSubAdminActive(u) ? `<div class="mt-0.5 flex flex-wrap items-center gap-1">${renderSubAdminBadge(u)}</div>` : ''}
                                                 </div>
                                             </div>
@@ -12564,7 +12564,6 @@
                                                 ${cardMonthBalance >= 0
                                                     ? `<span class="text-[11px] font-extrabold text-emerald-700">জমা: ৳${cardMonthBalance}</span>`
                                                     : `<span class="text-[11px] font-extrabold text-rose-600">বাকি: ৳${Math.abs(cardMonthBalance)}</span>`}
-                                                ${cardMonthBalance < 0 ? `<div class="text-[11px] text-emerald-700 font-bold">টাকা অ্যাড করুন →</div>` : ''}
                                             </div>
                                         </div>
                                     </div>

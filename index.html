@@ -3884,7 +3884,10 @@
            নির্দিষ্ট বলে সব কোলন (:) এক লাইনে থাকে; আইকন ছোট (13px)। */
         #app .member-stat-row-icon { display: inline-flex; line-height: 0; }
         #app .member-stat-row-icon svg { width: 13px !important; height: 13px !important; }
-        #app .meal-footer-line { color: #065F46; }
+        #app .meal-footer-cell { color: #111827; }
+        #app .meal-footer-num--member { color: #047857; }
+        #app .meal-footer-num--guest { color: #CA8A04; }
+        #app .meal-footer-num--total { color: #DC2626; }
 
         /* =====================================================================
            অ্যাডমিন হোমের ৪টি স্ট্যাট কার্ড — মেম্বার মিল হিস্ট্রির মতো ডিজাইন
@@ -8702,25 +8705,32 @@
         // ফুটারের সারাংশ: প্রতি বেলায় মেম্বার মিল / গেস্ট মিল / সর্বমোট,
         // তারপর মোট মিল বিল। রেট টাইপের লাইভ প্রিভিউও একই লেখা দেখায়।
         function renderMealDraftSummaryHtml(s) {
-            // প্রতিটা লাইন নিজের সাদা চিকন বক্সে (মেম্বার মিল হিস্ট্রির
-            // স্ট্যাট লাইনের মতো): আইকন + নির্দিষ্ট প্রস্থের লেবেল,
-            // যাতে সব কোলন (:) এক লাইনে থাকে। রেট টাইপের লাইভ প্রিভিউও
+            // প্রতিটা বেলার লাইনে চারটা আলাদা ছোট সাদা বক্স:
+            // ১) বেলার নাম, ২) মেম্বার মিল, ৩) গেস্ট মিল, ৪) সর্বমোট।
+            // লেখা সব কালো; শুধু সংখ্যাগুলো রঙিন — মেম্বার মিল সবুজ,
+            // গেস্ট মিল হলুদ, সর্বমোট লাল। রেট টাইপের লাইভ প্রিভিউও
             // একই বক্সগুলো দেখায়।
-            const line = (icon, label, valueHtml) => `
-                <div class="meal-footer-line stat-line bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 flex items-center gap-1 whitespace-nowrap text-[11px]">
-                    <span class="member-stat-row-icon shrink-0">${icon}</span>
-                    <span class="shrink-0 w-16">${label}</span><span class="shrink-0">:</span>
-                    <span class="font-extrabold">${valueHtml}</span>
-                </div>
+            const cell = (inner) => `
+                <div class="meal-footer-cell bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 text-[11px] text-center">${inner}</div>
             `;
+            const labelCell = (icon, label) => cell(`
+                <span class="inline-flex items-center justify-center gap-1"><span class="member-stat-row-icon shrink-0">${icon}</span><span>${label}</span></span>
+            `);
+            const numCell = (label, num, numCls) => cell(`${label} <span class="font-extrabold ${numCls}">${num}</span>`);
             const rows = ['lunch', 'dinner', 'morning'].map(sk => {
                 const st = s.slotStats[sk];
-                return line(ICONS.utensils, MEAL_SLOTS[sk].label, `মেম্বার মিল ${st.on} • গেস্ট মিল ${st.guests} • সর্বমোট ${st.total}`);
+                return `<div class="grid grid-cols-4 gap-1">${labelCell(ICONS.utensils, MEAL_SLOTS[sk].label)}${numCell('মেম্বার মিল', st.on, 'meal-footer-num--member')}${numCell('গেস্ট মিল', st.guests, 'meal-footer-num--guest')}${numCell('সর্বমোট', st.total, 'meal-footer-num--total')}</div>`;
             }).join('');
             let extraTxt = '';
             if (s.newExtraFeeDelta > 0) extraTxt = ` • নতুন গেস্ট চার্জ: ৳${s.newExtraFeeDelta}`;
             else if (s.newExtraFeeDelta < 0) extraTxt = ` • গেস্ট চার্জ ফেরত: +৳${Math.abs(s.newExtraFeeDelta)}`;
-            return rows + line(ICONS.wallet, 'মিল বিল', `৳${s.mealBill}${extraTxt}`);
+            return rows + `
+                <div class="meal-footer-cell stat-line bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 flex items-center gap-1 whitespace-nowrap text-[11px]">
+                    <span class="member-stat-row-icon shrink-0">${ICONS.wallet}</span>
+                    <span class="shrink-0 w-16">মিল বিল</span><span class="shrink-0">:</span>
+                    <span class="font-extrabold">৳${s.mealBill}${extraTxt}</span>
+                </div>
+            `;
         }
         function setMealDraftRate(slot, val) {
             const d = state.mealDraft.slots[slot];

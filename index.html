@@ -2969,7 +2969,7 @@
            বাটনের উপর-নিচের প্যাডিং কমানো — পুরনো গ্রেডিয়েন্ট নিয়মের
            0.8rem প্যাডিং ও 3rem ন্যূনতম উচ্চতা যাতে না ফেরে। */
         #app .member-nav-btn > span.rounded-full svg { width: 14px !important; height: 14px !important; }
-        #app .member-nav-btn { padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; min-height: 0 !important; }
+        #app .member-nav-btn { padding-top: 0.625rem !important; padding-bottom: 0.625rem !important; min-height: 0 !important; }
         /* — টিপ দিলে যে হিস্ট্রি পেজটা খোলে: স্টিকি হেডারের নিচে যেন
            ঢাকা না পড়ে, আর শিরোনাম বড় ও স্পষ্ট থাকে — */
         #app .member-tab-content { scroll-margin-top: 4.75rem; outline: none; }
@@ -3791,6 +3791,11 @@
         /* মেম্বার ট্যাব পেজের হোমে ফিরুন বাটন — হালকা সবুজ (চারটা স্ট্যাট বক্সের মতো) */
         #app .member-back-btn { background-color: #1E293B !important; border-color: #475569 !important; color: #FFFFFF !important; }
         #app .member-back-btn:hover { background-color: #0F172A !important; border-color: #64748B !important; color: #FFFFFF !important; }
+        /* হেডার অ্যানিমেশন (2026-12-09): লোগো হালকা ভাসে, নাম-ঠিকানা লোডে একবার ভেসে ওঠে। */
+        @keyframes header-logo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        @keyframes header-name-fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        #app .header-logo-anim { animation: header-logo-float 3s ease-in-out infinite; will-change: transform; }
+        #app .header-name-anim { animation: header-name-fadein 0.7s ease-out both; }
 
         /* মেম্বার হেডারের মেসের নাম ও ঠিকানা — একটু বড় */
         #app header.member-header h1 { font-size: 1rem !important; }
@@ -4742,10 +4747,10 @@
 
         // মেসের লোগো টাইল: লোগো আপলোড করা থাকলে ছবি, না থাকলে ডিফল্ট বিল্ডিং আইকন।
         // লোগো লোড হতে ব্যর্থ হলে আইকন টাইলে ফিরে যাওয়া হয় (messLogoImgError)।
-        function renderMessLogo(sizeClass = 'w-10 h-10', roundedClass = 'rounded-2xl', shadowClass = '') {
+        function renderMessLogo(sizeClass = 'w-10 h-10', roundedClass = 'rounded-2xl', shadowClass = '', animClass = '') {
             if (state.messLogo) {
                 return `
-                    <div class="${sizeClass} ${roundedClass} overflow-hidden bg-white border border-gold-200 shrink-0 flex items-center justify-center ${shadowClass}">
+                    <div class="${sizeClass} ${roundedClass} overflow-hidden bg-white border border-gold-200 shrink-0 flex items-center justify-center ${shadowClass} ${animClass}">
                         <img src="${state.messLogo}" alt="${escapeHtml(state.messName)}-এর লোগো"
                             class="w-full h-full object-contain"
                             data-fn-error="messLogoImgError">
@@ -4754,7 +4759,7 @@
                 `;
             }
             return `
-                <div class="${sizeClass} ${roundedClass} bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-800 ring-1 ring-gold-200/50 text-white flex items-center justify-center shrink-0 ${shadowClass}">
+                <div class="${sizeClass} ${roundedClass} bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-800 ring-1 ring-gold-200/50 text-white flex items-center justify-center shrink-0 ${shadowClass} ${animClass}">
                     ${ICONS.building}
                 </div>
             `;
@@ -4792,6 +4797,16 @@
            3. STATE MANAGEMENT, PERSISTENCE & DEMO SEED DATA
            ========================================================================= */
         let CURRENT_DATE = new Date();
+
+        // হেডারের নাম-ঠিকানা ভেসে ওঠা শুধু পেজ লোডে একবার চলবে — render()
+        // প্রতিবার #app নতুন করে বানায়, তাই ফ্ল্যাগ ছাড়া প্রতিটা ট্যাপে
+        // নামটা আবার ফেইড-ইন হয়ে ঝাপসা দেখাত।
+        let headerIntroPlayed = false;
+        function headerNameAnimClass() {
+            if (headerIntroPlayed) return '';
+            headerIntroPlayed = true;
+            return ' header-name-anim';
+        }
         let INITIAL_YEAR = CURRENT_DATE.getFullYear();
         let INITIAL_MONTH = CURRENT_DATE.getMonth();
         // অ্যাপ খোলা রেখে দিন/মাস পেরিয়ে গেলে "আজ" আটকে থাকত — ট্যাব আবার
@@ -11269,8 +11284,8 @@
                 <!-- Top App Bar — কোনো মেনু/ট্যাব/এডিট বাটন নেই -->
                 <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gold-300/50">
                     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-2.5">
-                        ${renderMessLogo('w-10 h-10', 'rounded-2xl')}
-                        <div class="min-w-0">
+                        ${renderMessLogo('w-10 h-10', 'rounded-2xl', '', 'header-logo-anim')}
+                        <div class="min-w-0${headerNameAnimClass()}">
                             <h1 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(state.messName)}</h1>
                             <div class="text-[11px] text-slate-500 truncate">বড় অ্যাডমিন প্যানেল • ${escapeHtml(state.messSubtitle)}</div>
                         </div>
@@ -13464,8 +13479,8 @@
                 <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gold-300/50">
                     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            ${renderMessLogo('w-10 h-10', 'rounded-2xl')}
-                            <div class="min-w-0">
+                            ${renderMessLogo('w-10 h-10', 'rounded-2xl', '', 'header-logo-anim')}
+                            <div class="min-w-0${headerNameAnimClass()}">
                                 <div class="flex items-center gap-1.5">
                                     <h1 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(state.messName)}</h1>
                                     ${mainAdmin ? `
@@ -14248,8 +14263,8 @@
                 <header class="member-header bg-white/90 backdrop-blur-md border-b border-gold-300/50">
                     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5 min-w-0">
-                            ${renderMessLogo('w-10 h-10', 'rounded-2xl')}
-                            <div class="min-w-0">
+                            ${renderMessLogo('w-10 h-10', 'rounded-2xl', '', 'header-logo-anim')}
+                            <div class="min-w-0${headerNameAnimClass()}">
                                 <h1 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(state.messName)}</h1>
                                 <div class="text-[11px] text-slate-500 truncate">${escapeHtml(state.messSubtitle)}</div>
                             </div>
@@ -14271,7 +14286,7 @@
                 ${renderAnnouncementMarquee()}
                 </div>
 
-                <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-10 pb-6 space-y-5">
+                <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-6 space-y-5">
                     ${isMemberHome ? renderUrgentAnnouncementBox() : ''}
                     ${isMemberHome ? `
                     <!-- Balance Hero Card — নির্বাচিত মাসের ব্যালেন্স (প্রতি মাসের হিসাব আলাদা) -->
@@ -14302,8 +14317,6 @@
                         </div>
                     </div>` : ''}
 
-                    ${isMemberHome ? renderMyBazarDatesBox() : ''}
-
                     ${isMemberHome ? '' : `
                     <!-- ট্যাব পেজে ফেরার বাটন — হোমে (মেনুতে) ফিরে যায় -->
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
@@ -14312,12 +14325,14 @@
 
                     ${renderMonthBar()}
 
+                    ${isMemberHome ? renderMyBazarDatesBox() : ''}
+
                     ${isMemberHome ? `
                     <!-- Inline Tab Switcher -->
                     <div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
                         ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'emergencycontacts').map(item => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
-                                class="member-nav-btn member-nav-btn--${item.id} py-1.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'meals' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
+                                class="member-nav-btn member-nav-btn--${item.id} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'meals' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
                                     activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
                                 }">
                                 <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>

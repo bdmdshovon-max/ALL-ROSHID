@@ -8417,37 +8417,22 @@
             render();
         }
 
-        // গেস্ট স্টেপার: একটাই সংখ্যা, কিন্তু পেছনে প্রতি বেলায় আলাদা
-        // গেস্ট সংখ্যা থাকে (আগের সেভ করা ডেটায় দুপুরে ২, রাতে ০ থাকতে
-        // পারে)। স্টেপার দেখায় অন থাকা বেলাগুলোর মধ্যে বড় সংখ্যাটা;
-        // বদলালে অন থাকা সব বেলার সংখ্যাই বদলে যায়, অফ থাকা বেলার
-        // সংরক্ষিত সংখ্যা অপরিবর্তিত থাকে — তাই না ছুঁয়ে কনফার্ম করলে
-        // পুরোনো হিসাব একটুও বদলায় না। কোনো বেলা অন না থাকলে স্টেপার
-        // নিষ্ক্রিয় থাকে।
-        function getMealDraftGuestDisplayCount(userId) {
-            const slots = state.mealDraft.slots;
-            const order = ['lunch', 'dinner', 'morning'];
-            const onSlots = order.filter(sk => slots[sk].toggles[userId]);
-            const pool = onSlots.length ? onSlots : order;
-            return Math.max(0, ...pool.map(sk => sanitizeGuestCount(slots[sk].guests[userId])));
-        }
-
-        function setMealDraftGuestValue(userId, val) {
-            const v = sanitizeGuestCount(val);
-            const slots = state.mealDraft.slots;
-            const onSlots = ['lunch', 'dinner', 'morning'].filter(sk => slots[sk].toggles[userId]);
-            if (onSlots.length === 0) return;
-            onSlots.forEach(sk => { slots[sk].guests[userId] = v; });
-        }
-
-        function stepMealDraftGuest(userId, delta) {
-            const cur = getMealDraftGuestDisplayCount(userId);
-            setMealDraftGuestValue(userId, cur + delta);
+        // গেস্ট স্টেপার: প্রতি বেলায় আলাদা সংখ্যা। মেম্বারের কার্ডে অন
+        // থাকা প্রতিটি বেলার নিচে তার নিজের গেস্ট স্টেপার থাকে — দুপুরে
+        // চালালে দুপুরের গেস্ট, রাতে চালালে রাতের গেস্ট। অফ থাকা বেলার
+        // সংরক্ষিত গেস্ট সংখ্যা অপরিবর্তিত থাকে।
+        function stepMealDraftGuest(userId, slot, delta) {
+            const d = state.mealDraft.slots[slot];
+            if (!d) return;
+            const cur = sanitizeGuestCount(d.guests[userId]);
+            d.guests[userId] = sanitizeGuestCount(cur + delta);
             render();
         }
 
-        function setMealDraftGuestInput(userId, val) {
-            setMealDraftGuestValue(userId, val);
+        function setMealDraftGuestInput(userId, slot, val) {
+            const d = state.mealDraft.slots[slot];
+            if (!d) return;
+            d.guests[userId] = sanitizeGuestCount(val);
             render();
         }
 
@@ -11667,7 +11652,6 @@
                                         const dinnerG = sanitizeGuestCount(mealSlots.dinner.guests[u.id]);
                                         const morningG = sanitizeGuestCount(mealSlots.morning.guests[u.id]);
                                         const totalG = lunchG + dinnerG + morningG;
-                                        const gCount = getMealDraftGuestDisplayCount(u.id);
                                         const oldFeeCount = getUserGuestFeeCount(date, u.id);
                                         const newFeeCount = Math.max(lunchG, dinnerG);
                                         const extraDelta = (newFeeCount - oldFeeCount) * GUEST_MEAL_EXTRA_FEE;
@@ -11683,8 +11667,6 @@
                                             } else {
                                                 guestStatusNote = `<span class="text-[11px] font-semibold text-emerald-700">দৈনিক গেস্ট চার্জ আগেই ধরা আছে: ৳${newFeeCount * GUEST_MEAL_EXTRA_FEE} (প্রতি গেস্ট প্রতিদিন একবার)</span>`;
                                             }
-                                        } else if (!anyOn) {
-                                            guestStatusNote = `<span class="text-[11px] font-semibold text-slate-400">কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন</span>`;
                                         }
 
                                         return `
@@ -11712,46 +11694,53 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Slot Boxes: দুপুর / রাত / সকাল — tap to turn that slot on/off for this member -->
-                                                <div class="grid grid-cols-3 gap-2">
+                                                <!-- Slot Boxes: দুপুর / রাত / সকাল — tap to turn that slot on/off for this member (green = on, white = off) -->
+                                                <div class="grid grid-cols-3 gap-1.5">
                                                     ${['lunch', 'dinner', 'morning'].map(sk => {
                                                         const on = Boolean(mealSlots[sk].toggles[u.id]);
                                                         return `
                                                             <button type="button" data-fn-click="toggleMealDraftSlotMember" data-args-click="s:${u.id}|s:${sk}"
-                                                                class="p-2 rounded-xl border-2 text-center transition ${
+                                                                class="py-1.5 px-1 rounded-lg border-2 text-center transition ${
                                                                     on
-                                                                    ? 'border-emerald-700 bg-emerald-600 text-white shadow-md shadow-emerald-600/40'
+                                                                    ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40'
                                                                     : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                                                 }">
-                                                                <div class="font-extrabold text-sm">${MEAL_SLOTS[sk].label}</div>
-                                                                <div class="text-[11px] mt-0.5 ${on ? 'text-emerald-100 font-bold' : 'text-slate-400'}">${on ? 'অন' : 'অফ'}</div>
+                                                                <div class="font-extrabold text-sm leading-tight">${MEAL_SLOTS[sk].label}</div>
                                                             </button>
                                                         `;
                                                     }).join('')}
                                                 </div>
 
-                                                <!-- Guest Meal Control -->
-                                                <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
-                                                    <div class="min-w-0">
-                                                        <div class="flex items-center gap-1.5 text-xs font-bold ${gCount > 0 ? 'text-amber-800' : 'text-slate-600'}">
-                                                            ${ICONS.guest}
-                                                            <span>গেস্ট মিল</span>
-                                                            ${gCount > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px]">${gCount}টি</span>` : ''}
-                                                        </div>
-                                                        ${guestStatusNote ? `<div class="mt-0.5">${guestStatusNote}</div>` : `<div class="text-[10px] text-slate-400">গেস্ট থাকলে সংখ্যা লিখুন</div>`}
-                                                    </div>
-
-                                                    <div class="flex items-center gap-1 shrink-0">
-                                                        <button type="button" data-fn-click="stepMealDraftGuest" data-args-click="s:${u.id}|n:-1"
-                                                            aria-label="গেস্ট কমান" ${!anyOn ? 'disabled' : ''}
-                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-rose-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition ${!anyOn ? 'opacity-40 cursor-not-allowed' : ''}">−</button>
-                                                        <input type="number" min="0" max="50" value="${gCount}"
-                                                            data-fn-change="setMealDraftGuestInput" data-args-change="s:${u.id}|tv" ${!anyOn ? 'disabled' : ''}
-                                                            class="w-11 text-center py-1 rounded-lg border ${gCount > 0 ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-800'} text-xs font-extrabold outline-none ${!anyOn ? 'opacity-40' : ''}">
-                                                        <button type="button" data-fn-click="stepMealDraftGuest" data-args-click="s:${u.id}|n:1"
-                                                            aria-label="গেস্ট বাড়ান" ${!anyOn ? 'disabled' : ''}
-                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-emerald-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition ${!anyOn ? 'opacity-40 cursor-not-allowed' : ''}">+</button>
-                                                    </div>
+                                                <!-- Guest Meal Controls: one row per ON slot (দুপুর/রাত/সকাল আলাদা) -->
+                                                <div class="pt-2 border-t border-slate-200/80 space-y-2">
+                                                    ${anyOn ? `
+                                                        ${['lunch', 'dinner', 'morning'].filter(sk => mealSlots[sk].toggles[u.id]).map(sk => {
+                                                            const sg = sanitizeGuestCount(mealSlots[sk].guests[u.id]);
+                                                            return `
+                                                                <div class="flex items-center justify-between gap-2">
+                                                                    <div class="flex items-center gap-1.5 text-xs font-bold ${sg > 0 ? 'text-amber-800' : 'text-slate-600'} min-w-0">
+                                                                        ${ICONS.guest}
+                                                                        <span>${MEAL_SLOTS[sk].label} গেস্ট মিল</span>
+                                                                        ${sg > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px]">${sg}টি</span>` : ''}
+                                                                    </div>
+                                                                    <div class="flex items-center gap-1 shrink-0">
+                                                                        <button type="button" data-fn-click="stepMealDraftGuest" data-args-click="s:${u.id}|s:${sk}|n:-1"
+                                                                            aria-label="গেস্ট কমান"
+                                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-rose-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition">−</button>
+                                                                        <input type="number" min="0" max="50" value="${sg}"
+                                                                            data-fn-change="setMealDraftGuestInput" data-args-change="s:${u.id}|s:${sk}|tv"
+                                                                            class="w-11 text-center py-1 rounded-lg border ${sg > 0 ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-800'} text-xs font-extrabold outline-none">
+                                                                        <button type="button" data-fn-click="stepMealDraftGuest" data-args-click="s:${u.id}|s:${sk}|n:1"
+                                                                            aria-label="গেস্ট বাড়ান"
+                                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-emerald-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition">+</button>
+                                                                    </div>
+                                                                </div>
+                                                            `;
+                                                        }).join('')}
+                                                        ${guestStatusNote ? `<div>${guestStatusNote}</div>` : ''}
+                                                    ` : `
+                                                        <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন</div>
+                                                    `}
                                                 </div>
                                             </div>
                                         `;

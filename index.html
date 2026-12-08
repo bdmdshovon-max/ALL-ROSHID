@@ -4125,9 +4125,13 @@
     /* — অ্যাডমিন মেম্বার কার্ড: নাম উপরে উঠে কাটা পড়ত — বাংলা স্বরচিহ্ন যাতে
    truncate-এ কাটা না পড়ে নামের line-height বাড়ানো, কার্ডের প্যাডিং বাড়ানো — */
 #app .member-card { padding: 8px 10px !important; }
-#app .member-card .font-extrabold.text-slate-900 { line-height: 1.5 !important; }
+#app .member-card .font-extrabold.text-slate-900 { line-height: 1.4 !important; }
 /* — কার্ডের কল বাটন ছোট — */
 #app .member-card a.bg-emerald-600 { padding: 4px 10px !important; font-size: 11px !important; line-height: 1.3 !important; border-radius: 8px !important; }
+/* — "অ্যাডমিন প্যানেলে যান" বক্সের ঢাল আইকন বেগুনি — violet ক্লাস থিমে
+   সবুজ হয়ে যায়, তাই #7C3AED পিন করা (মেম্বার-ভিউ বক্সের mv-icon-এর মতো) — */
+#app .apb-icon { color: #7C3AED !important; }
+#app .apb-icon svg { color: #7C3AED !important; }
 </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -4813,20 +4817,13 @@
         // যোগাযোগ করতে বা নাম্বারটি কপি করতে পারবেন।
         // stacked = true হলে (অ্যাডমিন মেম্বার তালিকার কার্ডে) কল | কপি বাটন দুটি
         // নাম্বারের পাশে না বসে নাম্বারের ঠিক নিচে বসে।
-        function renderMobileContact(user, stacked) {
+        function renderMobileContact(user, hideCopy) {
             if (!user || !user.mobile) return '';
             const display = escapeHtml(user.mobile);
             const tel = escapeHtml(getTelHref(user.mobile));
             const numberLink = `<a href="${tel}" data-fn-click="stopContactPropagation" title="এই নাম্বারে কল করুন" class="font-extrabold text-slate-800 underline decoration-emerald-400 decoration-2 underline-offset-2">${display}</a>`;
             const callBtn = `<a href="${tel}" data-fn-click="stopContactPropagation" title="কল করুন" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">${ICONS.phone}<span>কল</span></a>`;
-            const copyBtn = `<button type="button" data-fn-click="copyMobileNumber" data-args-click="e|s:${user.id}" title="নাম্বারটি কপি করুন" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-extrabold transition">${ICONS.copy}<span>কপি</span></button>`;
-            if (stacked) {
-                // অ্যাডমিন কার্ডে: নাম্বার সবার নিচে, কল বাটন নাম্বারের পাশে (কপি নেই)
-                return `<span class="flex flex-wrap items-center justify-between gap-2 w-full">
-                    ${numberLink}
-                    ${callBtn}
-                </span>`;
-            }
+            const copyBtn = hideCopy ? '' : `<button type="button" data-fn-click="copyMobileNumber" data-args-click="e|s:${user.id}" title="নাম্বারটি কপি করুন" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-extrabold transition">${ICONS.copy}<span>কপি</span></button>`;
             return `<span class="inline-flex flex-wrap items-center gap-1 align-middle">
                 ${numberLink}
                 ${callBtn}
@@ -10938,7 +10935,7 @@
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</div>
-                                                <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
+                                                <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${renderMobileContact(u, true)}</div>
                                             </div>
                                         </div>
                                         <div class="text-right shrink-0">
@@ -12557,7 +12554,7 @@
                                                 <div class="min-w-0">
                                                     <div class="font-extrabold text-slate-900 text-xs leading-tight group-hover:text-emerald-700 truncate">${escapeHtml(u.name)}</div>
                                                     <!-- রুম নাম্বার: নামের ঠিক নিচে মোটা ও কালারিং (কপি অপশন নেই) -->
-                                                    <span class="mt-px inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-tight">${escapeHtml(u.room)}</span>
+                                                    <span class="inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-none">${escapeHtml(u.room)}</span>
                                                     ${isSubAdminActive(u) ? `<div class="mt-0.5 flex flex-wrap items-center gap-1">${renderSubAdminBadge(u)}</div>` : ''}
                                                 </div>
                                             </div>
@@ -12565,12 +12562,11 @@
                                             <div class="member-list-actions flex flex-col items-end gap-1 shrink-0" style="gap:4px">
                                                 ${!isSubAdminActive(u) ? renderSerialBadge(u, 'ml-serial-badge-green') : ''}
                                                 ${cardMonthBalance >= 0
-                                                    ? `<span class="ml-joma-badge inline-flex items-center px-1 py-px rounded-md bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 text-white text-[10px] font-extrabold shadow-md shadow-orange-600/40">জমা: ৳${cardMonthBalance}</span>`
-                                                    : `<span class="inline-flex items-center px-1 py-px rounded-md bg-gradient-to-r from-red-700 via-red-600 to-orange-500 text-white text-[10px] font-extrabold shadow-md shadow-red-600/40">বাকি: ৳${Math.abs(cardMonthBalance)}</span>`}
+                                                    ? `<span class="text-[11px] font-extrabold text-emerald-700">জমা: ৳${cardMonthBalance}</span>`
+                                                    : `<span class="text-[11px] font-extrabold text-rose-600">বাকি: ৳${Math.abs(cardMonthBalance)}</span>`}
+                                                ${cardMonthBalance < 0 ? `<div class="text-[11px] text-emerald-700 font-bold">টাকা অ্যাড করুন →</div>` : ''}
                                             </div>
                                         </div>
-                                        <!-- মোবাইল নাম্বার নিচে, আর নাম্বারের ঠিক নিচে কল | কপি বাটন -->
-                                        <div class="mt-0.5">${renderMobileContact(u, true)}</div>
                                     </div>
                                     `;
                                 }).join('')}
@@ -13505,7 +13501,7 @@
                         <div class="px-3 mt-3">
                             <button data-fn-click="menuGoAdminPanel" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm hover:bg-blue-100 text-slate-800 transition">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="drawer-nav-icon text-violet-600">${ICONS.shield}</span>
+                                    <span class="drawer-nav-icon apb-icon">${ICONS.shield}</span>
                                     <div class="min-w-0">
                                         <div class="font-bold text-sm">অ্যাডমিন প্যানেলে যান</div>
                                     </div>
@@ -13526,7 +13522,7 @@
                             <button data-fn-click="menuGoEmergencyContacts" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-nav-icon text-blue-600">${ICONS.phone}</span> জরুরি যোগাযোগ
                             </button>
-                            <div class="border-t border-blue-100 mt-2 mb-16"></div>
+                            <div class="border-t border-blue-100 mt-2 mb-32"></div>
                             <button data-fn-click="menuToggleLanguage" class="w-full flex items-center justify-center gap-2 mt-8 px-3 py-2.5 rounded-full bg-white border border-blue-300 text-blue-700 text-sm font-bold shadow-sm hover:bg-blue-50 transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> English / বাংলা
                             </button>

@@ -3796,6 +3796,12 @@
         @keyframes header-name-fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
         #app .header-logo-anim { animation: header-logo-float 3s ease-in-out infinite; will-change: transform; }
         #app .header-name-anim { animation: header-name-fadein 0.7s ease-out both; }
+        /* বেল দোলা (2026-12-09): না-দেখা নোটিফিকেশন থাকলে বেলটা ঘণ্টার মতো দুলবে; দেখা হয়ে গেলে থামবে। */
+        @keyframes header-bell-ring { 0%, 100% { transform: rotate(0deg); } 5% { transform: rotate(14deg); } 10% { transform: rotate(-11deg); } 15% { transform: rotate(8deg); } 20% { transform: rotate(-5deg); } 25% { transform: rotate(0deg); } }
+        #app .header-bell-anim svg { animation: header-bell-ring 2.5s ease-in-out infinite; transform-origin: top center; }
+        /* হোমের গড় খাবারের মান বক্স (2026-12-09): হালকা নীল, পিন করা — থিম যেন বদলাতে না পারে। */
+        #app .home-food-quality-avg-box { background-color: #EFF6FF !important; border-color: #BFDBFE !important; }
+        #app .home-food-quality-avg-box:hover { background-color: #DBEAFE !important; }
 
         /* মেম্বার হেডারের মেসের নাম ও ঠিকানা — একটু বড় */
         #app header.member-header h1 { font-size: 1rem !important; }
@@ -4386,6 +4392,7 @@
             phone: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>`,
             home: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`,
             utensils: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2v0a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`,
+            percent: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`, 
             bazar: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`,
             expense: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>`,
             users: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`,
@@ -8340,7 +8347,7 @@
             // গেলে হিস্ট্রি স্ক্রিনের অনেক নিচে থেকে যেত, দেখাই যেত না।
             // (অ্যাডমিন প্যানেলে এই সেকশন নেই, সেখানে আগের মতোই উপরে যায়)
             const memberContentEl = document.getElementById('member-tab-content');
-            if (memberContentEl && ['meals', 'bazar_log', 'bazar', 'ledger', 'other', 'bill', 'gas', 'fine', 'memberinfo', 'foodquality', 'emergencycontacts'].indexOf(tab) !== -1) {
+            if (memberContentEl && ['meals', 'bazar_log', 'bazar', 'ledger', 'other', 'bill', 'gas', 'fine', 'memberinfo', 'foodquality', 'emergencycontacts', 'monthlyincome'].indexOf(tab) !== -1) {
                 memberContentEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             } else {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -11421,54 +11428,17 @@
                                     </div>`;
         }
 
-        function renderAdminHome() {
-            const viewer = getCurrentUser();
-            const viewerIsMain = isMainAdmin(viewer);
-            const approved = getApprovedMembers();
-            const pending = getPendingMembers();
-            const activeSubAdmins = getActiveSubAdmins();
-            const totalBalance = approved.reduce((s, u) => s + u.balance, 0);
-            const dueMembers = approved.filter(u => u.balance < 0);
-            const monthMeals = state.meals.filter(m => m.year === state.selectedYear && m.month === state.selectedMonth);
-            const monthBazar = state.bazarSchedule
-                .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
-                .sort((a, b) => a.date.localeCompare(b.date));
+        // মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব — অ্যাডমিন হোম আর
+        // মেম্বার প্যানেলের 'পুরো মাসের আয় ব্যয়' পেজ, দুই জায়গাতেই একই
+        // ফাংশন, একই হিসাব (2026-12-09)।
+        function renderMonthlyIncomeExpense() {
             const bazarLogStats = getMonthlyBazarLogStats(state.selectedYear, state.selectedMonth);
             const monthExtraTotals = getMonthExtraTotals(state.selectedYear, state.selectedMonth);
+            const approved = getApprovedMembers();
             const membersDueTotal = approved.filter(u => u.balance < 0).reduce((s, u) => s + Math.abs(u.balance), 0);
             const membersCreditTotal = approved.filter(u => u.balance > 0).reduce((s, u) => s + u.balance, 0);
-            const historyStats = getAllHistoryStats();
-            const monthBalance = getMessMonthBalance(state.selectedYear, state.selectedMonth);
-
             return `
-                <div class="space-y-5 animate-fade-up">
-                    <!-- Quick Summary Cards -->
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                        <div class="admin-stat-card admin-stat-card--members bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                            <div class="text-xs text-slate-500 font-medium">মোট মেম্বার</div>
-                            <div class="text-2xl font-extrabold text-slate-900 mt-1">${approved.length} জন</div>
-                            <div class="text-[11px] text-emerald-600 font-bold mt-1">অনুমোদিত</div>
-                        </div>
-                        <div class="admin-stat-card admin-stat-card--balance bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                            <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মেস ব্যালেন্স</div>
-                            <div class="text-2xl font-extrabold ${monthBalance.balance >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">৳${monthBalance.balance}</div>
-                            <div class="text-[11px] text-slate-500 mt-1">এই মাসে জমা ৳${monthBalance.totalDeposits} • খরচ ৳${monthBalance.totalCharges}</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">সব মাস মিলিয়ে মোট ব্যালেন্স: ৳${totalBalance}</div>
-                        </div>
-                        <div class="admin-stat-card admin-stat-card--meals bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                            <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মিল এন্ট্রি</div>
-                            <div class="text-2xl font-extrabold text-indigo-700 mt-1">${monthMeals.length} বেলা</div>
-                            <div class="text-[11px] text-slate-500 mt-1">সকাল/দুপুর/রাত</div>
-                        </div>
-                        <div class="admin-stat-card admin-stat-card--due bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                            <div class="text-xs text-slate-500 font-medium">বকেয়া আছে</div>
-                            <div class="text-2xl font-extrabold text-rose-600 mt-1">${dueMembers.length} জন</div>
-                            <div class="text-[11px] text-rose-500 font-bold mt-1">টাকা বাকি</div>
-                        </div>
-                    </div>
-
-                    
-                    <!-- মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব — নির্বাচিত মাসের বাজারের হিসাব -->
+<!-- মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব — নির্বাচিত মাসের বাজারের হিসাব -->
                     <div class="monthly-balance-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.wallet}</span> মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব</h3>
@@ -11520,7 +11490,53 @@
                             </div>
                         </div>
                     </div>
+            `;
+        }
 
+        function renderAdminHome() {
+            const viewer = getCurrentUser();
+            const viewerIsMain = isMainAdmin(viewer);
+            const approved = getApprovedMembers();
+            const pending = getPendingMembers();
+            const activeSubAdmins = getActiveSubAdmins();
+            const totalBalance = approved.reduce((s, u) => s + u.balance, 0);
+            const dueMembers = approved.filter(u => u.balance < 0);
+            const monthMeals = state.meals.filter(m => m.year === state.selectedYear && m.month === state.selectedMonth);
+            const monthBazar = state.bazarSchedule
+                .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
+                .sort((a, b) => a.date.localeCompare(b.date));
+            const historyStats = getAllHistoryStats();
+            const monthBalance = getMessMonthBalance(state.selectedYear, state.selectedMonth);
+
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <!-- Quick Summary Cards -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="admin-stat-card admin-stat-card--members bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
+                            <div class="text-xs text-slate-500 font-medium">মোট মেম্বার</div>
+                            <div class="text-2xl font-extrabold text-slate-900 mt-1">${approved.length} জন</div>
+                            <div class="text-[11px] text-emerald-600 font-bold mt-1">অনুমোদিত</div>
+                        </div>
+                        <div class="admin-stat-card admin-stat-card--balance bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
+                            <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মেস ব্যালেন্স</div>
+                            <div class="text-2xl font-extrabold ${monthBalance.balance >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">৳${monthBalance.balance}</div>
+                            <div class="text-[11px] text-slate-500 mt-1">এই মাসে জমা ৳${monthBalance.totalDeposits} • খরচ ৳${monthBalance.totalCharges}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">সব মাস মিলিয়ে মোট ব্যালেন্স: ৳${totalBalance}</div>
+                        </div>
+                        <div class="admin-stat-card admin-stat-card--meals bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
+                            <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মিল এন্ট্রি</div>
+                            <div class="text-2xl font-extrabold text-indigo-700 mt-1">${monthMeals.length} বেলা</div>
+                            <div class="text-[11px] text-slate-500 mt-1">সকাল/দুপুর/রাত</div>
+                        </div>
+                        <div class="admin-stat-card admin-stat-card--due bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
+                            <div class="text-xs text-slate-500 font-medium">বকেয়া আছে</div>
+                            <div class="text-2xl font-extrabold text-rose-600 mt-1">${dueMembers.length} জন</div>
+                            <div class="text-[11px] text-rose-500 font-bold mt-1">টাকা বাকি</div>
+                        </div>
+                    </div>
+
+                    
+                    ${renderMonthlyIncomeExpense()}
                     <!-- Pending Registration Requests Notification -->
                     ${viewerIsMain && pending.length > 0 ? `
                         <div class="bg-amber-50 rounded-3xl border border-amber-200 p-5 space-y-3">
@@ -12080,6 +12096,42 @@
                                 `).join('')}
                             </div>
                         `}
+                    </button>`;
+        }
+
+        // হোমের গড় খাবারের মান বক্স (2026-12-09): আমার বাজার ডেট বক্সের
+        // ঠিক নিচে, হুবহু একই ডিজাইন, হালকা নীল। নির্বাচিত মাসের গড়
+        // (দৈনিক গড়ের গড়) দেখায়; মাঝের বারটা ছবির চেয়ে চিকন (h-2)।
+        // গড় খাবারের মান বক্সের ভেতরের অংশ (2026-12-09): হোমের বক্স আর
+        // খাবারের মান পেজের উপরের বক্স — দুই জায়গাতেই একই ডিজাইন।
+        function renderFoodQualityAvgBoxInner() {
+            const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
+            const bandColor = monthAvg ? foodQualityBandColor(monthAvg.avg) : '#059669';
+            return `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="shrink-0 font-extrabold text-lg leading-none" style="color:#2563EB">%</span>
+                                <div class="font-extrabold text-slate-900 text-sm">গড় খাবারের মান</div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-xs font-bold text-slate-500">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
+                            </div>
+                        </div>
+                        ${monthAvg ? `
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="background:${bandColor};width: ${monthAvg.avg}%"></div></div>
+                            <span class="px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-[11px] font-extrabold" style="color:${bandColor}">${monthAvg.avg}%</span>
+                        </div>` : `
+                        <p class="text-xs text-slate-500">এই মাসে এখনো কোনো ভোট পড়েনি।</p>`}
+            `;
+        }
+
+        // হোমের গড় খাবারের মান বক্স (2026-12-09): আমার বাজার ডেট বক্সের
+        // ঠিক নিচে, হুবহু একই ডিজাইন, হালকা নীল।
+        function renderHomeFoodQualityAvgBox() {
+            return `
+                    <button data-fn-click="setActiveTab" data-args-click="s:foodquality" class="home-food-quality-avg-box w-full text-left rounded-3xl border shadow-sm p-4 space-y-2.5 transition">
+                        ${renderFoodQualityAvgBoxInner()}
                     </button>`;
         }
 
@@ -13514,7 +13566,7 @@
                                 ${ICONS.refresh}
                             </button>` : ''}
                             <button data-fn-click="openNotifications" title="নোটিফিকেশন"
-                                class="header-bell-btn relative p-2 rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-50 transition shrink-0">
+                                class="header-bell-btn ${unreadNotifCount > 0 ? 'header-bell-anim' : ''} relative p-2 rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-50 transition shrink-0">
                                 ${ICONS.bell}
                                 ${unreadNotifCount > 0 ? `<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">${unreadNotifCount > 99 ? '99+' : unreadNotifCount}</span>` : ''}
                             </button>
@@ -14117,6 +14169,16 @@
             return { avg, days: days.length, votes };
         }
 
+        // মেম্বার প্যানেলের 'পুরো মাসের আয় ব্যয়' পেজ (2026-12-09): অ্যাডমিন
+        // হোমের মাসিক আয়-ব্যয় হিসাবটাই মেম্বারদের দেখায় — একই ফাংশন,
+        // একই হিসাব; ট্যাবের শিরোনাম লেআউট থেকে আসে (navItem label)।
+        function renderMemberMonthlyIncome() {
+            return `
+                <div class="space-y-4 animate-fade-up">
+                    ${renderMonthlyIncomeExpense()}
+                </div>`;
+        }
+
         function renderMemberFoodQuality(user) {
             const today = getTodayStr();
             const myToday = (state.foodQualityVotes || []).find(v => v.userId === user.id && v.date === today);
@@ -14124,7 +14186,6 @@
             const startScore = myToday ? myToday.score : draftScore;
             const days = getFoodQualityDayStats(state.selectedYear, state.selectedMonth);
             const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
-            const monthBandColor = monthAvg ? foodQualityBandColor(monthAvg.avg) : '#059669';
             const myVotes = {};
             (state.foodQualityVotes || []).forEach(v => {
                 if (v.userId === user.id && v.year === state.selectedYear && v.month === state.selectedMonth) myVotes[v.date] = v.score;
@@ -14132,11 +14193,8 @@
             return `
                 <div class="space-y-4 animate-fade-up">
                     ${monthAvg ? `
-                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-extrabold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — পুরো মাসের গড় খাবারের মান</h3>
-                        <div class="font-extrabold text-3xl" style="color:${monthBandColor}">${monthAvg.avg}%</div>
-                        <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="background:${monthBandColor};width: ${monthAvg.avg}%"></div></div>
-                        <div class="text-[11px] text-slate-500">${monthAvg.days} দিনের ভোটের গড় • মোট ${monthAvg.votes}টি ভোট</div>
+                    <div class="home-food-quality-avg-box rounded-3xl border shadow-sm p-4 space-y-2.5">
+                        ${renderFoodQualityAvgBoxInner()}
                     </div>` : ''}
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-extrabold text-slate-900 text-base">আজকের খাবারের মান</h3>
@@ -14213,7 +14271,7 @@
         function renderMemberLayout(user) {
             const navItems = [
                 { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.utensils, color: '#DC2626' },
-                { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.utensils, color: '#EA580C' },
+                { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
                 { id: 'ledger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#7C3AED' },
                 { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
                 { id: 'bazar_log', label: 'বাজার হিসাব', icon: ICONS.bazar, color: '#2563EB' },
@@ -14222,7 +14280,8 @@
                 { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
                 { id: 'fine', label: 'জরিমানা', icon: ICONS.fine, color: '#7C3AED' },
                 { id: 'memberinfo', label: 'মেম্বার ইনফরমেশন', icon: ICONS.users },
-                { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone }
+                { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone },
+                { id: 'monthlyincome', label: 'পুরো মাসের আয় ব্যয়', icon: ICONS.wallet }
             ];
             const unreadNotifCount = getUnreadNotifCount();
 
@@ -14247,6 +14306,7 @@
                 else if (activeMemberTab === 'memberinfo') content = renderMemberInfo();
                 else if (activeMemberTab === 'foodquality') content = renderMemberFoodQuality(user);
                 else if (activeMemberTab === 'emergencycontacts') content = renderEmergencyContactsPage();
+                else if (activeMemberTab === 'monthlyincome') content = renderMemberMonthlyIncome();
                 else content = renderMemberMeals(user);
             }
 
@@ -14272,7 +14332,7 @@
 
                         <div class="flex items-center gap-2 shrink-0">
                             <button data-fn-click="openNotifications" title="নোটিফিকেশন"
-                                class="header-bell-btn relative p-2 rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-50 transition shrink-0">
+                                class="header-bell-btn ${unreadNotifCount > 0 ? 'header-bell-anim' : ''} relative p-2 rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-50 transition shrink-0">
                                 ${ICONS.bell}
                                 ${unreadNotifCount > 0 ? `<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">${unreadNotifCount > 99 ? '99+' : unreadNotifCount}</span>` : ''}
                             </button>
@@ -14326,11 +14386,12 @@
                     ${renderMonthBar()}
 
                     ${isMemberHome ? renderMyBazarDatesBox() : ''}
+                    ${isMemberHome ? renderHomeFoodQualityAvgBox() : ''}
 
                     ${isMemberHome ? `
                     <!-- Inline Tab Switcher -->
                     <div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
-                        ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'emergencycontacts').map(item => `
+                        ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'emergencycontacts' && item.id !== 'monthlyincome').map(item => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
                                 class="member-nav-btn member-nav-btn--${item.id} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'meals' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
                                     activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
@@ -14381,7 +14442,7 @@
         // বাংলা → ইংরেজি অভিধান — মেনু, বাটন, শিরোনাম, ফর্ম, মেসেজের লেখা।
         const I18N = {
             'জানুয়ারি': 'January', 'ফেব্রুয়ারি': 'February', 'মার্চ': 'March', 'এপ্রিল': 'April', 'মে': 'May', 'জুন': 'June', 'জুলাই': 'July', 'আগস্ট': 'August', 'সেপ্টেম্বর': 'September', 'অক্টোবর': 'October', 'নভেম্বর': 'November', 'ডিসেম্বর': 'December',
-            'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
+            'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'পুরো মাসের আয় ব্যয়': 'Monthly income & expense', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View',
             'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
@@ -14468,6 +14529,7 @@
         function menuGoFoodQuality() { sideMenuOpen = false; setActiveTab('foodquality'); }
         function menuGoClaimBazar() { sideMenuOpen = false; setActiveTab('bazar'); }
         function menuGoEmergencyContacts() { sideMenuOpen = false; setActiveTab('emergencycontacts'); }
+        function menuGoMonthlyIncome() { sideMenuOpen = false; setActiveTab('monthlyincome'); }
         function menuGoAdminPanel() { sideMenuOpen = false; togglePanelMode(); }
         function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
         function menuGoAdminLinkBranding() { sideMenuOpen = false; setActiveTab('linkbranding'); }
@@ -14547,11 +14609,14 @@
                             <button data-fn-click="menuGoEmergencyContacts" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-nav-icon text-blue-600">${ICONS.phone}</span> জরুরি যোগাযোগ
                             </button>
-                            <div class="border-t border-blue-100 mt-2 mb-32"></div>
-                            <button data-fn-click="menuToggleLanguage" class="w-full flex items-center justify-center gap-2 mt-8 px-3 py-2.5 rounded-full bg-white border border-blue-300 text-blue-700 text-sm font-bold shadow-sm hover:bg-blue-50 transition">
+                            <button data-fn-click="menuGoMonthlyIncome" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                <span class="drawer-nav-icon text-blue-600">${ICONS.wallet}</span> পুরো মাসের আয় ব্যয়
+                            </button>
+                            <div class="border-t border-blue-100 mt-2 mb-40"></div>
+                            <button data-fn-click="menuToggleLanguage" class="w-full flex items-center justify-center gap-2 mt-8 px-3 py-1.5 rounded-full bg-white border border-blue-300 text-blue-700 text-xs font-bold shadow-sm hover:bg-blue-50 transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> English / বাংলা
                             </button>
-                            <button data-fn-click="menuLogout" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-2.5 rounded-full bg-white border border-rose-300 text-rose-600 text-sm font-bold shadow-sm hover:bg-rose-50 transition">
+                            <button data-fn-click="menuLogout" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-1.5 rounded-full bg-white border border-rose-300 text-rose-600 text-xs font-bold shadow-sm hover:bg-rose-50 transition">
                                 <span>${ICONS.logout}</span> লগআউট
                             </button>
                         </nav>
@@ -15015,6 +15080,7 @@ ${viewerIsMain ? `
             setFoodQualityScore: setFoodQualityScore,
             submitFoodQualityVote: submitFoodQualityVote,
             menuGoEmergencyContacts: menuGoEmergencyContacts,
+            menuGoMonthlyIncome: menuGoMonthlyIncome,
             onHistoryRateInput: onHistoryRateInput,
             onMessLogoChange: onMessLogoChange,
             onProfileEditAvatarChange: onProfileEditAvatarChange,

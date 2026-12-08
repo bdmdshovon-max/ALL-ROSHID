@@ -4118,6 +4118,10 @@
         #app .my-bazar-dates-box:hover { background-color: #A7F3D0 !important; }
         #app .my-bazar-dates-box .my-bazar-date-row { background-color: #FFFFFF !important; border-color: #A7F3D0 !important; }
         #app .my-bazar-dates-box .my-bazar-count-badge { background-color: #FDE047 !important; color: #713F12 !important; }
+    
+        /* মেম্বার মেনুর আইকন ও লেখা এক লাইনে — সব আইকন একই সাইজ, একই বক্স */
+        #app .drawer-nav-icon { width: 24px !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+        #app .drawer-nav-icon svg { width: 20px !important; height: 20px !important; }
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -4706,7 +4710,7 @@
             if (!dateStr) return '';
             const parts = dateStr.split('-').map(Number);
             if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return dateStr;
-            return `${parts[2]} ${MONTHS_BN[parts[1] - 1]}, ${parts[0]}`;
+            return digitsToBn(`${parts[2]} ${MONTHS_BN[parts[1] - 1]}, ${parts[0]}`);
         }
 
         function getTodayStr() {
@@ -5235,6 +5239,9 @@
         function digitsToEn(str) {
             return String(str ?? '').replace(/[০-৯]/g, d => BN_DIGIT_MAP[d]);
         }
+        function digitsToBn(str) {
+            return String(str ?? '').replace(/[0-9]/g, d => BN_DIGITS[+d]);
+        }
 
         // ইনপুট পার্স: খালি হলে null (সিরিয়াল নেই/মুছে ফেলা), সঠিক ধনাত্মক সংখ্যা হলে সেই সংখ্যা, ভুল হলে undefined
         function parseSerialInput(raw) {
@@ -5519,7 +5526,7 @@
             let h = d.getHours();
             const ampm = h >= 12 ? 'PM' : 'AM';
             h = h % 12; if (h === 0) h = 12;
-            return `${formatDateBN(dateStr)} • ${h}:${pad2(d.getMinutes())} ${ampm}`;
+            return `${formatDateBN(dateStr)} • ${digitsToBn(h + ':' + pad2(d.getMinutes()))} ${ampm}`;
         }
 
         // datetime-local ইনপুটের জন্য বর্তমান সময়ের মান (লোকাল টাইম)
@@ -13492,36 +13499,36 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="mx-3 mt-3 border-t border-blue-100"></div>
-                        <div class="mx-3 mt-2.5 drawer-subadmin-badge"><span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-600 text-white text-[11px] font-extrabold shadow-sm shadow-violet-600/40">এই মাসের আর বাকি ${getDaysLeftInMonth()} দিন</span></div>
+                        <div class="mx-3 mt-4 border-t border-blue-100"></div>
+                        <div class="mx-3 mt-4 drawer-subadmin-badge"><span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-600 text-white text-[11px] font-extrabold shadow-sm shadow-violet-600/40">এই মাসের আর বাকি ${getDaysLeftInMonth()} দিন</span></div>
                         <div class="mx-3 mt-1 text-[11px] text-slate-500">আজকের তারিখ: ${formatDateBN(getTodayStr())}</div>
                         <div class="px-3 mt-1">
                             <button data-fn-click="menuGoHome" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="text-violet-600">${ICONS.shield}</span> হোম পেজে যান
+                                <span class="drawer-nav-icon text-violet-600">${ICONS.shield}</span> হোম পেজে যান
                             </button>
                         </div>
                         ${isSubAdminActive(user) ? `
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
                         <div class="px-3 mt-1">
                             <button data-fn-click="menuGoAdminPanel" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="text-violet-600">${ICONS.shield}</span> অ্যাডমিন প্যানেলে যান
+                                <span class="drawer-nav-icon text-violet-600">${ICONS.shield}</span> অ্যাডমিন প্যানেলে যান
                             </button>
                         </div>` : ''}
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
                         <nav class="p-3 space-y-1">
                             <button data-fn-click="menuOpenProfile" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="text-blue-600">${ICONS.edit}</span> প্রোফাইল
+                                <span class="drawer-nav-icon text-blue-600">${ICONS.edit}</span> প্রোফাইল
                             </button>
                             <button data-fn-click="menuGoMemberInfo" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="text-blue-600">${ICONS.users}</span> মেম্বার ইনফরমেশন
+                                <span class="drawer-nav-icon text-blue-600">${ICONS.users}</span> মেম্বার ইনফরমেশন
                             </button>
                             <button data-fn-click="menuGoDailyTransactions" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="text-blue-600">${ICONS.wallet}</span> দৈনিক লেনদেন
+                                <span class="drawer-nav-icon text-blue-600">${ICONS.wallet}</span> দৈনিক লেনদেন
                             </button>
                             <button data-fn-click="menuGoEmergencyContacts" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="text-blue-600">${ICONS.phone}</span> জরুরি যোগাযোগ
+                                <span class="drawer-nav-icon text-blue-600">${ICONS.phone}</span> জরুরি যোগাযোগ
                             </button>
-                            <div class="border-t border-blue-100 mt-2"></div>
+                            <div class="border-t border-blue-100 mt-2 mb-8"></div>
                             <button data-fn-click="menuToggleLanguage" class="w-full flex items-center justify-center gap-2 mt-8 px-3 py-2.5 rounded-full bg-white border border-blue-300 text-blue-700 text-sm font-bold shadow-sm hover:bg-blue-50 transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> English / বাংলা
                             </button>

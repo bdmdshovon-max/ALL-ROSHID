@@ -2964,6 +2964,12 @@
         #app .member-nav-grid button.member-nav-btn.is-active * { color: #065F46 !important; }
         /* — মেনু বাটনে টিপ দেওয়ার মুহূর্তের প্রেস-ফিডব্যাক — */
         #app .member-nav-btn:active { transform: scale(0.96); }
+        /* — মেম্বার হোম মেনু গ্রিড: আইকন ছোট ও সব এক মাপ, বক্স ছোট (2026-12-09) —
+           বৃত্ত 24px, ভেতরের চিহ্ন সব 14px — সব আইকন একদম সোজা/একরকম।
+           বাটনের উপর-নিচের প্যাডিং কমানো — পুরনো গ্রেডিয়েন্ট নিয়মের
+           0.8rem প্যাডিং ও 3rem ন্যূনতম উচ্চতা যাতে না ফেরে। */
+        #app .member-nav-btn > span.rounded-full svg { width: 14px !important; height: 14px !important; }
+        #app .member-nav-btn { padding-top: 0.375rem !important; padding-bottom: 0.375rem !important; min-height: 0 !important; }
         /* — টিপ দিলে যে হিস্ট্রি পেজটা খোলে: স্টিকি হেডারের নিচে যেন
            ঢাকা না পড়ে, আর শিরোনাম বড় ও স্পষ্ট থাকে — */
         #app .member-tab-content { scroll-margin-top: 4.75rem; outline: none; }
@@ -3678,6 +3684,7 @@
            নীল (#1D4ED8, সারাংশ কার্ডের মতোই) — শুধু এই সংখ্যাটাই বদলেছে,
            বক্সের বর্ডার/বার/অবশিষ্ট বক্স আগের মতোই আছে। */
         #app .bazar-day-spent-value { color: #1D4ED8 !important; }
+        #app .bazar-day-spent-box { border-color: #BFDBFE !important; }
 
         /* — মেম্বার ডিটেইলসের মাসভিত্তিক হিস্ট্রির ৩টি বক্স: ৩ রঙ (2026-12-08) —
            মিল অন = সবুজ (আগের মতোই), গেস্ট মিল = সোনালি/অ্যাম্বার (আগের
@@ -3782,8 +3789,8 @@
         #app .month-bar .month-btn { width: 96px !important; text-align: center !important; }
 
         /* মেম্বার ট্যাব পেজের হোমে ফিরুন বাটন — হালকা সবুজ (চারটা স্ট্যাট বক্সের মতো) */
-        #app .member-back-btn { background-color: transparent !important; border-color: #EF4444 !important; color: #DC2626 !important; }
-        #app .member-back-btn:hover { border-color: #DC2626 !important; color: #B91C1C !important; }
+        #app .member-back-btn { background-color: #1E293B !important; border-color: #475569 !important; color: #FFFFFF !important; }
+        #app .member-back-btn:hover { background-color: #0F172A !important; border-color: #64748B !important; color: #FFFFFF !important; }
 
         /* মেম্বার হেডারের মেসের নাম ও ঠিকানা — একটু বড় */
         #app header.member-header h1 { font-size: 1rem !important; }
@@ -9926,7 +9933,7 @@
                                                 <div class="text-[10px] text-slate-500">বাজেট</div>
                                                 <div class="text-sm font-extrabold text-slate-900 mt-0.5">৳${budget}</div>
                                             </div>
-                                            <div class="p-2 rounded-xl bg-white border ${isOver ? 'border-rose-200' : 'border-emerald-200'}">
+                                            <div class="bazar-day-spent-box p-2 rounded-xl bg-white border">
                                                 <div class="text-[10px] text-slate-500">বাজার হয়েছে</div>
                                                 <div class="bazar-day-spent-value text-sm font-extrabold text-blue-700 mt-0.5">৳${spent}</div>
                                             </div>
@@ -14109,6 +14116,13 @@
             });
             return `
                 <div class="space-y-4 animate-fade-up">
+                    ${monthAvg ? `
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-extrabold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — পুরো মাসের গড় খাবারের মান</h3>
+                        <div class="font-extrabold text-3xl" style="color:${monthBandColor}">${monthAvg.avg}%</div>
+                        <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="background:${monthBandColor};width: ${monthAvg.avg}%"></div></div>
+                        <div class="text-[11px] text-slate-500">${monthAvg.days} দিনের ভোটের গড় • মোট ${monthAvg.votes}টি ভোট</div>
+                    </div>` : ''}
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-extrabold text-slate-900 text-base">আজকের খাবারের মান</h3>
                         <p class="text-xs text-slate-500">${formatDateBN(today)}-এর খাবার কেমন হয়েছে? ১–১০০% দিন।${myToday ? ' আপনি আজ ভোট দিয়েছেন — আবার দিলে আগের ভোট বদলে যাবে।' : ''}</p>
@@ -14122,14 +14136,6 @@
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-extrabold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — প্রতিদিনের খাবারের মান</h3>
                         ${days.length === 0 ? `<div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে এখনো কোনো ভোট পড়েনি।</div>` : `
-                        <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="font-extrabold text-slate-900 text-sm">এই মাসের গড়</div>
-                                <div class="font-extrabold text-2xl" style="color:${monthBandColor}">${monthAvg.avg}%</div>
-                            </div>
-                            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="background:${monthBandColor};width: ${monthAvg.avg}%"></div></div>
-                            <div class="text-[11px] text-slate-500">${monthAvg.days} দিনের ভোটের গড় • মোট ${monthAvg.votes}টি ভোট</div>
-                        </div>
                         <div class="space-y-2">
                             ${days.map(d => {
                                 const bandColor = foodQualityBandColor(d.avg);
@@ -14192,13 +14198,13 @@
         function renderMemberLayout(user) {
             const navItems = [
                 { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.utensils, color: '#DC2626' },
-                { id: 'bazar_log', label: 'বাজার হিসাব', icon: ICONS.bazar, color: '#2563EB' },
-                { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
-                { id: 'ledger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#7C3AED' },
                 { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.utensils, color: '#EA580C' },
-                { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
+                { id: 'ledger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#7C3AED' },
+                { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
+                { id: 'bazar_log', label: 'বাজার হিসাব', icon: ICONS.bazar, color: '#2563EB' },
                 { id: 'bill', label: 'গ্যাস বিল', icon: ICONS.wallet, color: '#DB2777' },
                 { id: 'gas', label: 'গ্যাস ক্রয় হিসাব', icon: ICONS.flame, color: '#D97706' },
+                { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
                 { id: 'fine', label: 'জরিমানা', icon: ICONS.fine, color: '#7C3AED' },
                 { id: 'memberinfo', label: 'মেম্বার ইনফরমেশন', icon: ICONS.users },
                 { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone }
@@ -14265,7 +14271,7 @@
                 ${renderAnnouncementMarquee()}
                 </div>
 
-                <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-1.5 pb-6 space-y-5">
+                <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-10 pb-6 space-y-5">
                     ${isMemberHome ? renderUrgentAnnouncementBox() : ''}
                     ${isMemberHome ? `
                     <!-- Balance Hero Card — নির্বাচিত মাসের ব্যালেন্স (প্রতি মাসের হিসাব আলাদা) -->
@@ -14300,7 +14306,7 @@
 
                     ${isMemberHome ? '' : `
                     <!-- ট্যাব পেজে ফেরার বাটন — হোমে (মেনুতে) ফিরে যায় -->
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>`}
 
@@ -14311,10 +14317,10 @@
                     <div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
                         ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'emergencycontacts').map(item => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
-                                class="member-nav-btn member-nav-btn--${item.id} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                                class="member-nav-btn member-nav-btn--${item.id} py-1.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'meals' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
                                     activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
                                 }">
-                                <span class="w-8 h-8 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
+                                <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
                             </button>
                         `).join('')}
                     </div>

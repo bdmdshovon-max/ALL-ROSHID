@@ -3879,6 +3879,11 @@
         #app .member-panel-main .member-stat-card--off .text-rose-600 { color: #BE123C !important; }
         #app .member-panel-main .member-stat-card--guest .text-amber-600 { color: #B45309 !important; }
         #app .member-panel-main .member-stat-card--cost .text-white { color: #4338CA !important; }
+        /* — মিল হিস্ট্রির স্ট্যাট বক্সের ভেতরের সাদা চিকন লাইন-বক্স (2026-12-08) —
+           প্রতিটা লাইন নিজের সাদা বক্সে, লেখার মাপেই চিকন; লেবেলের প্রস্থ
+           নির্দিষ্ট বলে সব কোলন (:) এক লাইনে থাকে; আইকন ছোট (13px)। */
+        #app .member-stat-row-icon { display: inline-flex; line-height: 0; }
+        #app .member-stat-row-icon svg { width: 13px !important; height: 13px !important; }
 
         /* =====================================================================
            অ্যাডমিন হোমের ৪টি স্ট্যাট কার্ড — মেম্বার মিল হিস্ট্রির মতো ডিজাইন
@@ -7163,7 +7168,7 @@
                     </div>
 
                     <!-- Profile Photo Section -->
-                    <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="member-profile-banner flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl border border-slate-200">
                         <div class="w-20 h-20 ${draft.avatar ? 'rounded-3xl bg-emerald-600' : 'avatar-fallback rounded-full ring-2 ring-emerald-100'} overflow-hidden border-4 border-white shadow flex items-center justify-center shrink-0">
                             ${draft.avatar
                                 ? `<img src="${draft.avatar}" alt="প্রোফাইল ছবি" class="w-full h-full object-cover">`
@@ -7171,7 +7176,7 @@
                             }
                         </div>
                         <div class="flex-1 text-center sm:text-left space-y-2">
-                            <div class="text-xs font-bold text-slate-700">প্রোফাইল পিকচার</div>
+                            <div class="text-xs font-bold text-white">প্রোফাইল পিকচার</div>
                             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                 <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
                                     ${ICONS.camera}
@@ -13520,38 +13525,43 @@
             const dates = Object.keys(byDate).sort((a, b) => a.localeCompare(b));
             const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
             // তিনটি স্ট্যাট বক্সে বেলাভিত্তিক হিসাব — দুপুর / রাত / সকাল আলাদা করে,
-            // নিচে ছোট করে মোট (2026-12-08)
-            const slotLines = (bySlot, unit) => ['lunch', 'dinner', 'morning'].map(sk => `
-                <div>${MEAL_SLOTS[sk].label}: ${bySlot[sk]} ${unit}</div>
-            `).join('');
+            // নিচে মোট (2026-12-08). প্রতিটা লাইন নিজের সাদা চিকন বক্সে:
+            // আইকন + নির্দিষ্ট প্রস্থের লেবেল, যাতে সব কোলন (:) এক লাইনে থাকে।
+            const statLine = (icon, label, labelW, valueHtml) => `
+                <div class="stat-line bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 flex items-center gap-1 whitespace-nowrap">
+                    <span class="member-stat-row-icon shrink-0">${icon}</span>
+                    <span class="shrink-0 ${labelW}">${label}</span><span class="shrink-0">:</span>
+                    <span class="font-extrabold">${valueHtml}</span>
+                </div>
+            `;
+            const slotLines = (bySlot, unit) => ['lunch', 'dinner', 'morning'].map(sk =>
+                statLine(ICONS.utensils, MEAL_SLOTS[sk].label, 'w-12', `${bySlot[sk]} ${unit}`)
+            ).join('');
 
             return `
                 <div class="space-y-4 animate-fade-up">
                     <div class="member-stats-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         <div class="member-stat-card member-stat-card--on bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="text-[11px] text-slate-500 pb-1.5 border-b border-slate-200">নিজস্ব মিল অন</div>
-                            <div class="mt-1.5 space-y-0.5 text-xs font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}</div>
-                            <div class="text-[11px] text-slate-400 mt-1.5 pt-1 border-t border-slate-200 text-left">সর্বমোট: ${summary.onCount} বেলা</div>
+                            <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.onCount} বেলা`)}</div>
                         </div>
                         <div class="member-stat-card member-stat-card--off bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="text-[11px] text-slate-500 pb-1.5 border-b border-slate-200">মিল অফ ছিল</div>
-                            <div class="mt-1.5 space-y-0.5 text-xs font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}</div>
-                            <div class="text-[11px] text-slate-400 mt-1.5 pt-1 border-t border-slate-200 text-left">সর্বমোট: ${summary.offCount} বেলা</div>
+                            <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.offCount} বেলা`)}</div>
                         </div>
                         <div class="member-stat-card member-stat-card--guest bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="text-[11px] text-slate-500 pb-1.5 border-b border-slate-200">গেস্ট মিল</div>
-                            <div class="mt-1.5 space-y-0.5 text-xs font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}</div>
-                            <div class="text-[11px] text-slate-400 mt-1.5 pt-1 border-t border-slate-200 text-left">সর্বমোট: ${summary.guestMealCount}টি</div>
+                            <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.guestMealCount}টি`)}</div>
                         </div>
                         <div class="member-stat-card member-stat-card--cost bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="text-[11px] text-slate-500 pb-1.5 border-b border-slate-200">খরচের হিসাব</div>
-                            <div class="mt-1.5 space-y-0.5 text-xs font-bold text-left text-white">
-                                <div>মিল বাবদ: ৳${summary.mealBaseCost}</div>
-                                <div>গেস্ট অতিরিক্ত: ৳${summary.guestExtraTotal}</div>
-                                <div>গ্যাস বিল: ৳${summary.billCost}</div>
-                                <div>জরিমানা: ৳${summary.fineCost}</div>
+                            <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-white">
+                                ${statLine(ICONS.utensils, 'মিল বাবদ', 'w-16', `৳${summary.mealBaseCost}`)}
+                                ${statLine(ICONS.guest, 'গেস্ট অতিরিক্ত', 'w-16', `৳${summary.guestExtraTotal}`)}
+                                ${statLine(ICONS.flame, 'গ্যাস বিল', 'w-16', `৳${summary.billCost}`)}
+                                ${statLine(ICONS.fine, 'জরিমানা', 'w-16', `৳${summary.fineCost}`)}
+                                ${statLine(ICONS.wallet, 'সর্বমোট', 'w-16', `৳${summary.totalCost}`)}
                             </div>
-                            <div class="text-xs font-extrabold text-white mt-1.5 pt-1 border-t border-slate-200 text-left">সর্বমোট: ৳${summary.totalCost}</div>
                         </div>
                     </div>
 

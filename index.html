@@ -5111,10 +5111,11 @@
 
             mealDraft: {
                 date: getTodayStr(),
-                slot: 'lunch',
-                rate: 50,
-                toggles: {},
-                guests: {}
+                slots: {
+                    lunch:   { rate: 50, toggles: {}, guests: {} },
+                    dinner:  { rate: 50, toggles: {}, guests: {} },
+                    morning: { rate: 10, toggles: {}, guests: {} }
+                }
             },
 
             otherDraft: {
@@ -5827,15 +5828,17 @@
             const myReqUserBefore = getMyRequestUser();
             const myStatusBefore = myReqUserBefore ? myReqUserBefore.status : null;
 
-            // মিল এন্ট্রি ফর্মে কাজ চলমান থাকলে (টগল/গেস্ট/রেট বদলানো হয়েছে,
+            // মিল এন্ট্রি ফর্মে কাজ চলমান থাকলে (বক্স/গেস্ট/রেট বদলানো হয়েছে,
             // এখনো কনফার্ম হয়নি) ক্লাউড আপডেট প্রয়োগের সময় সেই ড্রাফট যেন
-            // মুছে না যায় — তাই ড্রাফট ও তার ভিত্তি এন্ট্রিটি মনে রাখা হলো।
-            // অন্য ডিভাইসে একই দিনের একই বেলার এন্ট্রি বদলে গেলে অবশ্য
+            // মুছে না যায় — তাই ড্রাফট ও তার ভিত্তি তিন বেলার এন্ট্রিগুলো মনে রাখা হলো।
+            // অন্য ডিভাইসে একই দিনের কোনো বেলার এন্ট্রি বদলে গেলে অবশ্য
             // নতুন সেভ করা অবস্থাটাই ড্রাফটে আসবে (নিচে তুলনা করে দেখা হয়)।
-            const draftSlotEntryJson = (() => {
+            const draftSlotEntriesJson = (() => {
                 const d = state.mealDraft;
-                const m = state.meals.find(x => x.date === d.date && x.slot === d.slot);
-                return m ? JSON.stringify(m) : '';
+                return ['lunch', 'dinner', 'morning'].map(sk => {
+                    const m = state.meals.find(x => x.date === d.date && x.slot === sk);
+                    return m ? JSON.stringify(m) : '';
+                }).join('|');
             })();
             const draftSnapshot = JSON.parse(JSON.stringify(state.mealDraft));
 
@@ -5846,12 +5849,14 @@
 
             revalidateSessionAfterSync();
 
-            const draftSlotEntryAfter = (() => {
+            const draftSlotEntriesAfter = (() => {
                 const d = state.mealDraft;
-                const m = state.meals.find(x => x.date === d.date && x.slot === d.slot);
-                return m ? JSON.stringify(m) : '';
+                return ['lunch', 'dinner', 'morning'].map(sk => {
+                    const m = state.meals.find(x => x.date === d.date && x.slot === sk);
+                    return m ? JSON.stringify(m) : '';
+                }).join('|');
             })();
-            if (draftSlotEntryJson === draftSlotEntryAfter) {
+            if (draftSlotEntriesJson === draftSlotEntriesAfter) {
                 state.mealDraft = draftSnapshot;
             }
 
@@ -7323,8 +7328,10 @@
             // ব্যানারটি একবার দেখাবে; তিনি লগইন করলেই পতাকাটি বদলে যাবে
             u.approvedAt = getTodayStr();
             u.approvedNoticeSeen = false;
-            state.mealDraft.toggles[u.id] = true;
-            state.mealDraft.guests[u.id] = 0;
+            ['lunch', 'dinner', 'morning'].forEach(sk => {
+                state.mealDraft.slots[sk].toggles[u.id] = true;
+                state.mealDraft.slots[sk].guests[u.id] = 0;
+            });
             saveData();
             showToast(`${u.name}-কে সফলভাবে অ্যাপ্রুভ করা হয়েছে। এখন তিনি লগইন করতে পারবেন।`, 'success');
             render();
@@ -8185,8 +8192,10 @@
             u.subAdminStartsAt = '';
             // ক্লোজের তারিখের পরের বাজারের ডেট বাতিল (আগেরগুলো ইতিহাস হিসেবে থাকবে)
             state.bazarSchedule = state.bazarSchedule.filter(b => !(b.userId === u.id && b.date >= closeDate));
-            delete state.mealDraft.toggles[u.id];
-            delete state.mealDraft.guests[u.id];
+            ['lunch', 'dinner', 'morning'].forEach(sk => {
+                delete state.mealDraft.slots[sk].toggles[u.id];
+                delete state.mealDraft.slots[sk].guests[u.id];
+            });
 
             state.closeDraft = null;
             saveData();
@@ -8221,8 +8230,10 @@
                     u.closedAt = '';
                     u.closeNote = '';
                     u.closedByName = '';
-                    state.mealDraft.toggles[u.id] = true;
-                    state.mealDraft.guests[u.id] = 0;
+                    ['lunch', 'dinner', 'morning'].forEach(sk => {
+                        state.mealDraft.slots[sk].toggles[u.id] = true;
+                        state.mealDraft.slots[sk].guests[u.id] = 0;
+                    });
                     saveData();
                     showToast(`${u.name}-এর হিসাব পুনরায় সক্রিয় করা হয়েছে।`, 'success');
                     render();
@@ -8320,29 +8331,30 @@
            7. ADMIN MEAL ACCOUNTING ENGINE (ON/OFF + GUEST MEALS + দুপুর/রাত গেস্ট ৳10 FEE)
            ========================================================================= */
         function syncMealDraftWithExisting() {
-            const { date, slot } = state.mealDraft;
+            const { date } = state.mealDraft;
             const approved = getApprovedMembers();
-            const existing = state.meals.find(m => m.date === date && m.slot === slot);
-
-            const toggles = {};
-            const guests = {};
-            if (existing) {
-                state.mealDraft.rate = existing.rate;
-                approved.forEach(u => {
-                    toggles[u.id] = Boolean(existing.records[u.id]);
-                    guests[u.id] = existing.guestRecords ? sanitizeGuestCount(existing.guestRecords[u.id]) : 0;
-                });
-            } else {
-                state.mealDraft.rate = MEAL_SLOTS[slot].defaultRate;
-                approved.forEach(u => {
-                    toggles[u.id] = true;
-                    guests[u.id] = 0;
-                });
-            }
-            state.mealDraft.toggles = toggles;
-            state.mealDraft.guests = guests;
+            ['lunch', 'dinner', 'morning'].forEach(sk => {
+                const existing = state.meals.find(m => m.date === date && m.slot === sk);
+                const d = state.mealDraft.slots[sk];
+                const toggles = {};
+                const guests = {};
+                if (existing) {
+                    d.rate = existing.rate;
+                    approved.forEach(u => {
+                        toggles[u.id] = Boolean(existing.records[u.id]);
+                        guests[u.id] = existing.guestRecords ? sanitizeGuestCount(existing.guestRecords[u.id]) : 0;
+                    });
+                } else {
+                    d.rate = MEAL_SLOTS[sk].defaultRate;
+                    approved.forEach(u => {
+                        toggles[u.id] = true;
+                        guests[u.id] = 0;
+                    });
+                }
+                d.toggles = toggles;
+                d.guests = guests;
+            });
         }
-
         function setMealDraftDate(dateStr) {
             if (!dateStr) return;
             state.mealDraft.date = dateStr;
@@ -8350,35 +8362,45 @@
             render();
         }
 
-        function setMealDraftSlot(slot) {
-            state.mealDraft.slot = slot;
-            syncMealDraftWithExisting();
-            render();
-        }
 
         function computeMealDraftSummaryStats() {
             const approved = getApprovedMembers();
-            const { date, slot, rate, toggles, guests } = state.mealDraft;
-            const numRate = Number(rate) || 0;
+            const { date, slots } = state.mealDraft;
             let onCount = 0;
             let guestCount = 0;
+            let mealBill = 0;
             let newExtraFeeDelta = 0;
 
             approved.forEach(u => {
-                if (toggles[u.id]) onCount += 1;
-                const g = sanitizeGuestCount(guests[u.id]);
-                guestCount += g;
+                const anyOn = ['lunch', 'dinner', 'morning'].some(sk => slots[sk].toggles[u.id]);
+                if (anyOn) onCount += 1;
+                const lunchG = sanitizeGuestCount(slots.lunch.guests[u.id]);
+                const dinnerG = sanitizeGuestCount(slots.dinner.guests[u.id]);
+                const morningG = sanitizeGuestCount(slots.morning.guests[u.id]);
+                guestCount += lunchG + dinnerG + morningG;
                 const oldFeeCount = getUserGuestFeeCount(date, u.id);
-                const newFeeCount = getUserGuestFeeCount(date, u.id, slot, g);
+                const newFeeCount = Math.max(lunchG, dinnerG);
                 newExtraFeeDelta += (newFeeCount - oldFeeCount) * GUEST_MEAL_EXTRA_FEE;
             });
 
-            const mealBill = (onCount + guestCount) * numRate;
-            return { onCount, guestCount, numRate, mealBill, newExtraFeeDelta };
-        }
+            ['lunch', 'dinner', 'morning'].forEach(sk => {
+                const d = slots[sk];
+                const numRate = Number(d.rate) || 0;
+                let slotOn = 0;
+                let slotGuests = 0;
+                approved.forEach(u => {
+                    if (d.toggles[u.id]) slotOn += 1;
+                    slotGuests += sanitizeGuestCount(d.guests[u.id]);
+                });
+                mealBill += (slotOn + slotGuests) * numRate;
+            });
 
-        function setMealDraftRate(val) {
-            state.mealDraft.rate = val;
+            return { onCount, guestCount, mealBill, newExtraFeeDelta };
+        }
+        function setMealDraftRate(slot, val) {
+            const d = state.mealDraft.slots[slot];
+            if (!d) return;
+            d.rate = val;
             const previewEl = document.getElementById('meal-draft-summary');
             if (previewEl) {
                 const s = computeMealDraftSummaryStats();
@@ -8388,42 +8410,48 @@
                 previewEl.textContent = `নিজস্ব অন: ${s.onCount} জন • গেস্ট মিল: ${s.guestCount}টি • মিল বিল: ৳${s.mealBill}${extraTxt}`;
             }
         }
-
-        function toggleMealDraftMember(userId) {
-            state.mealDraft.toggles[userId] = !state.mealDraft.toggles[userId];
+        function toggleMealDraftSlotMember(userId, slot) {
+            const d = state.mealDraft.slots[slot];
+            if (!d) return;
+            d.toggles[userId] = !d.toggles[userId];
             render();
         }
 
-        function toggleAllMealDraftMembers(val) {
-            getApprovedMembers().forEach(u => {
-                state.mealDraft.toggles[u.id] = val;
-            });
-            render();
+        // গেস্ট স্টেপার: একটাই সংখ্যা, কিন্তু পেছনে প্রতি বেলায় আলাদা
+        // গেস্ট সংখ্যা থাকে (আগের সেভ করা ডেটায় দুপুরে ২, রাতে ০ থাকতে
+        // পারে)। স্টেপার দেখায় অন থাকা বেলাগুলোর মধ্যে বড় সংখ্যাটা;
+        // বদলালে অন থাকা সব বেলার সংখ্যাই বদলে যায়, অফ থাকা বেলার
+        // সংরক্ষিত সংখ্যা অপরিবর্তিত থাকে — তাই না ছুঁয়ে কনফার্ম করলে
+        // পুরোনো হিসাব একটুও বদলায় না। কোনো বেলা অন না থাকলে স্টেপার
+        // নিষ্ক্রিয় থাকে।
+        function getMealDraftGuestDisplayCount(userId) {
+            const slots = state.mealDraft.slots;
+            const order = ['lunch', 'dinner', 'morning'];
+            const onSlots = order.filter(sk => slots[sk].toggles[userId]);
+            const pool = onSlots.length ? onSlots : order;
+            return Math.max(0, ...pool.map(sk => sanitizeGuestCount(slots[sk].guests[userId])));
         }
 
-        // সবার মিল অন/অফ — একটাই সুইচ (2026-12-07): "সব অন" / "সব অফ"
-        // দুটো আলাদা বাটনের বদলে এখন একটা টগল সুইচ। সুইচ অন করলে সব
-        // মেম্বারের মিল অন হয়, অফ করলে সবার মিল অফ হয়ে যায়। সবাই অন
-        // থাকলে সুইচ অন (সবুজ) দেখায়, নইলে অফ (ধূসর) দেখায়।
-        function toggleAllMealDraft() {
-            const members = getApprovedMembers();
-            const allOn = members.length > 0 && members.every(u => state.mealDraft.toggles[u.id]);
-            members.forEach(u => { state.mealDraft.toggles[u.id] = !allOn; });
-            render();
+        function setMealDraftGuestValue(userId, val) {
+            const v = sanitizeGuestCount(val);
+            const slots = state.mealDraft.slots;
+            const onSlots = ['lunch', 'dinner', 'morning'].filter(sk => slots[sk].toggles[userId]);
+            if (onSlots.length === 0) return;
+            onSlots.forEach(sk => { slots[sk].guests[userId] = v; });
         }
 
         function stepMealDraftGuest(userId, delta) {
-            const cur = sanitizeGuestCount(state.mealDraft.guests[userId]);
-            state.mealDraft.guests[userId] = sanitizeGuestCount(cur + delta);
+            const cur = getMealDraftGuestDisplayCount(userId);
+            setMealDraftGuestValue(userId, cur + delta);
             render();
         }
 
         function setMealDraftGuestInput(userId, val) {
-            state.mealDraft.guests[userId] = sanitizeGuestCount(val);
+            setMealDraftGuestValue(userId, val);
             render();
         }
 
-        function applyMealUpdate(dateStr, slot, rate, toggleMap, guestMap = {}) {
+        function applyMealUpdate(dateStr, slot, rate, toggleMap, guestMap = {}, opts = {}) {
             const numRate = Number(rate);
             if (!dateStr) {
                 showToast('অনুগ্রহ করে তারিখ নির্বাচন করুন।', 'error');
@@ -8531,7 +8559,7 @@
                 });
 
                 saveData();
-                showToast(
+                if (!opts.quiet) showToast(
                     adjustedUsers > 0
                         ? `${formatDateBN(dateStr)} (${MEAL_SLOTS[slot].label}) আপডেট! ${adjustedUsers} জনের ব্যালেন্স অটো সমন্বয় হয়েছে।`
                         : `${MEAL_SLOTS[slot].label} মিল অপরিবর্তিত রয়েছে।`,
@@ -8599,7 +8627,7 @@
                 });
 
                 saveData();
-                showToast(
+                if (!opts.quiet) showToast(
                     `${MEAL_SLOTS[slot].label} মিল কনফার্ম! নিজস্ব ${onCount} জন${totalGuestMeals > 0 ? ` + গেস্ট ${totalGuestMeals}টি` : ''} ব্যালেন্স থেকে কাটা হয়েছে।`,
                     'success'
                 );
@@ -8609,14 +8637,59 @@
         }
 
         function confirmMealSession() {
-            const { date, slot, rate, toggles, guests } = state.mealDraft;
-            const res = applyMealUpdate(date, slot, rate, toggles, guests);
-            if (res) {
-                syncMealDraftWithExisting();
-                render();
-            }
-        }
+            const { date, slots } = state.mealDraft;
+            const approved = getApprovedMembers();
+            const order = ['lunch', 'dinner', 'morning'];
 
+            // আগে সব বেলার রেট যাচাই — কোনো বেলায় ভুল রেট থাকলে কিছুই
+            // সেভ না করে থামা হবে, যাতে আধা-সেভ না হয়।
+            for (const sk of order) {
+                const d = slots[sk];
+                const existing = state.meals.find(m => m.date === date && m.slot === sk);
+                const onCount = approved.filter(u => d.toggles[u.id]).length;
+                const guestCount = approved.reduce((sum, u) => sum + sanitizeGuestCount(d.guests[u.id]), 0);
+                if (!existing && onCount === 0 && guestCount === 0) continue;
+                const numRate = Number(d.rate);
+                if (isNaN(numRate) || numRate <= 0) {
+                    showToast(`${MEAL_SLOTS[sk].label} মিলের সঠিক রেট (টাকা) লিখুন।`, 'error');
+                    return;
+                }
+            }
+
+            let applied = 0;
+            let totalOn = 0;
+            let totalGuests = 0;
+            let totalBill = 0;
+            let anyChanged = false;
+
+            for (const sk of order) {
+                const d = slots[sk];
+                const existing = state.meals.find(m => m.date === date && m.slot === sk);
+                const onCount = approved.filter(u => d.toggles[u.id]).length;
+                const guestCount = approved.reduce((sum, u) => sum + sanitizeGuestCount(d.guests[u.id]), 0);
+                if (!existing && onCount === 0 && guestCount === 0) continue;
+                const guestMap = {};
+                approved.forEach(u => { guestMap[u.id] = sanitizeGuestCount(d.guests[u.id]); });
+                const res = applyMealUpdate(date, sk, d.rate, d.toggles, guestMap, { quiet: true });
+                if (!res) return;
+                applied += 1;
+                totalOn += res.onCount;
+                totalGuests += res.totalGuestMeals;
+                totalBill += (res.onCount + res.totalGuestMeals) * (Number(d.rate) || 0);
+                if (res.adjustedUsers > 0) anyChanged = true;
+            }
+
+            if (applied === 0) {
+                showToast('কোনো বেলাতেই মিল অন বা গেস্ট নেই।', 'error');
+                return;
+            }
+            showToast(
+                `মিল কনফার্ম! নিজস্ব ${totalOn} জন${totalGuests > 0 ? ` + গেস্ট ${totalGuests}টি` : ''} • মিল বিল ৳${totalBill}${anyChanged ? ' • ব্যালেন্স সমন্বয় করা হলো' : ''}`,
+                'success'
+            );
+            syncMealDraftWithExisting();
+            render();
+        }
         function deleteMealSlot(dateStr, slot) {
             const idx = state.meals.findIndex(m => m.date === dateStr && m.slot === slot);
             if (idx === -1) return;
@@ -11516,10 +11589,9 @@
 
         function renderAdminMeal() {
             const approved = sortMembersBySerial(getApprovedMembers());
-            const { date, slot, rate, toggles, guests } = state.mealDraft;
-            const existing = state.meals.find(m => m.date === date && m.slot === slot);
+            const { date, slots: mealSlots } = state.mealDraft;
+            const anyExisting = ['lunch', 'dinner', 'morning'].some(sk => state.meals.find(m => m.date === date && m.slot === sk));
             const summary = computeMealDraftSummaryStats();
-            const allMealOn = approved.length > 0 && summary.onCount === approved.length;
 
             const monthMeals = state.meals
                 .filter(m => m.year === state.selectedYear && m.month === state.selectedMonth)
@@ -11543,9 +11615,9 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
                                 <h2 class="font-extrabold text-slate-900 text-base">মিল ও গেস্ট মিল এন্ট্রি</h2>
-                                <p class="text-xs text-slate-500">সকাল, দুপুর বা রাত সিলেক্ট করে রেট দিন, মেম্বার অন/অফ ও গেস্ট মিল সংখ্যা সেট করুন</p>
+                                <p class="text-xs text-slate-500">প্রতি বেলার রেট দিন, মেম্বারের বক্সে চাপ দিয়ে সেই বেলার মিল অন করুন, গেস্ট থাকলে সংখ্যা লিখুন</p>
                             </div>
-                            ${existing ? `<span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">এই বেলার মিল আগেই এন্ট্রি আছে (আপডেট মোড)</span>` : ''}
+                            ${anyExisting ? `<span class="px-3 py-1 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)</span>` : ''}
                         </div>
 
                         <!-- Guest Surcharge Rule Info Strip -->
@@ -11556,54 +11628,31 @@
                             </div>
                         </div>
 
-                        <!-- Date & Rate Inputs -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
-                                <input type="date" value="${date}" data-fn-change="setMealDraftDate" data-args-change="tv"
-                                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">${MEAL_SLOTS[slot].label} মিলের রেট (টাকা)</label>
-                                <div class="relative">
-                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-500">৳</span>
-                                    <input type="number" min="1" value="${rate}" data-fn-input="setMealDraftRate" data-args-input="tv"
-                                        class="w-full pl-8 pr-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold text-slate-900">
-                                </div>
-                            </div>
+                        <!-- Date Input -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
+                            <input type="date" value="${date}" data-fn-change="setMealDraftDate" data-args-change="tv"
+                                class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
                         </div>
 
-                        <!-- Slot Switcher: Morning / Lunch / Dinner -->
+                        <!-- Rate Inputs: one per slot -->
                         <div class="grid grid-cols-3 gap-2.5">
-                            ${['lunch', 'dinner', 'morning'].map(sk => {
-                                const active = slot === sk;
-                                const saved = state.meals.find(m => m.date === date && m.slot === sk);
-                                return `
-                                    <button type="button" data-fn-click="setMealDraftSlot" data-args-click="s:${sk}"
-                                        class="meal-slot-btn ${active ? 'meal-slot-on' : ''} p-3 rounded-2xl border-2 text-center transition ${
-                                            active
-                                            ? 'border-emerald-700 bg-emerald-600 text-white shadow-md shadow-emerald-600/40'
-                                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                                        }">
-                                        <div class="font-extrabold text-sm">${MEAL_SLOTS[sk].label}</div>
-                                        <div class="meal-slot-sub ${saved ? 'has-entry' : ''} text-[11px] mt-0.5 ${active ? (saved ? 'text-emerald-100 font-bold' : 'text-emerald-100/80') : (saved ? 'text-emerald-700 font-bold' : 'text-slate-400')}">
-                                            ${saved ? `সেভড • ৳${saved.rate}` : 'এন্ট্রি হয়নি'}
-                                        </div>
-                                    </button>
-                                `;
-                            }).join('')}
+                            ${['lunch', 'dinner', 'morning'].map(sk => `
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">${MEAL_SLOTS[sk].label}ের রেট</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-500 text-sm">৳</span>
+                                        <input type="number" min="1" value="${mealSlots[sk].rate}" data-fn-input="setMealDraftRate" data-args-input="s:${sk}|tv"
+                                            class="w-full pl-7 pr-2 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold text-slate-900">
+                                    </div>
+                                </div>
+                            `).join('')}
                         </div>
 
-                        <!-- Member ON / OFF + Guest Meal List -->
+                        <!-- Member Slot Boxes + Guest Meal List -->
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">মেম্বার তালিকা (অন: ${summary.onCount}/${approved.length} • গেস্ট: ${summary.guestCount}টি)</span>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] font-bold ${allMealOn ? 'text-emerald-700' : 'text-slate-400'}">${allMealOn ? 'সব অন' : 'সব অফ'}</span>
-                                    <button type="button" role="switch" aria-checked="${allMealOn}" aria-label="সবার মিল অন/অফ করুন" data-fn-click="toggleAllMealDraft" class="w-10 h-5 rounded-full p-0.5 transition-colors ${allMealOn ? 'bg-emerald-600' : 'bg-rose-500'}">
-                                        <div class="w-4 h-4 rounded-full bg-white shadow toggle-dot ${allMealOn ? 'translate-x-5' : 'translate-x-0'}"></div>
-                                    </button>
-                                </div>
                             </div>
 
                             ${approved.length === 0 ? `
@@ -11611,17 +11660,16 @@
                             ` : `
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     ${approved.map(u => {
-                                        const isOn = Boolean(toggles[u.id]);
-                                        // মিল অন/অফ স্ক্রিনের জমা/বাকি ব্যাজ শুধু নির্বাচিত
-                                        // মাসের হিসাব: এই মাসের জমা − এই মাসের খরচ। আগের
-                                        // মাসের বাকি এখানে দেখাবে না (মেম্বার ব্যালেন্সের
-                                        // মতোই প্রতি মাস আলাদা) — u.balance (সব মাসের
-                                        // মোট) এখানে ব্যবহার হয় না
+                                        const anyOn = ['lunch', 'dinner', 'morning'].some(sk => mealSlots[sk].toggles[u.id]);
                                         const mealMonthSummary = getMemberMonthSummary(u.id, state.selectedYear, state.selectedMonth);
                                         const mealMonthBalance = mealMonthSummary.totalAdded - mealMonthSummary.totalSpent;
-                                        const gCount = sanitizeGuestCount(guests[u.id]);
+                                        const lunchG = sanitizeGuestCount(mealSlots.lunch.guests[u.id]);
+                                        const dinnerG = sanitizeGuestCount(mealSlots.dinner.guests[u.id]);
+                                        const morningG = sanitizeGuestCount(mealSlots.morning.guests[u.id]);
+                                        const totalG = lunchG + dinnerG + morningG;
+                                        const gCount = getMealDraftGuestDisplayCount(u.id);
                                         const oldFeeCount = getUserGuestFeeCount(date, u.id);
-                                        const newFeeCount = getUserGuestFeeCount(date, u.id, slot, gCount);
+                                        const newFeeCount = Math.max(lunchG, dinnerG);
                                         const extraDelta = (newFeeCount - oldFeeCount) * GUEST_MEAL_EXTRA_FEE;
 
                                         let guestStatusNote = '';
@@ -11629,22 +11677,24 @@
                                             guestStatusNote = `<span class="text-[11px] font-bold text-amber-800">+৳${extraDelta} গেস্ট চার্জ কাটবে</span>`;
                                         } else if (extraDelta < 0) {
                                             guestStatusNote = `<span class="text-[11px] font-bold text-emerald-700">গেস্ট চার্জ ফেরত: +৳${Math.abs(extraDelta)}</span>`;
-                                        } else if (gCount > 0) {
-                                            if (slot === 'morning') {
+                                        } else if (totalG > 0) {
+                                            if (newFeeCount === 0) {
                                                 guestStatusNote = `<span class="text-[11px] font-semibold text-slate-500">সকালের গেস্ট মিলে অতিরিক্ত চার্জ নেই</span>`;
                                             } else {
                                                 guestStatusNote = `<span class="text-[11px] font-semibold text-emerald-700">দৈনিক গেস্ট চার্জ আগেই ধরা আছে: ৳${newFeeCount * GUEST_MEAL_EXTRA_FEE} (প্রতি গেস্ট প্রতিদিন একবার)</span>`;
                                             }
+                                        } else if (!anyOn) {
+                                            guestStatusNote = `<span class="text-[11px] font-semibold text-slate-400">কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন</span>`;
                                         }
 
                                         return `
                                             <div class="px-3 pb-3 pt-2 rounded-2xl border-2 transition space-y-2.5 ${
-                                                isOn
+                                                anyOn
                                                 ? 'border-emerald-500 bg-emerald-50/40'
-                                                : (gCount > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60')
+                                                : (totalG > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60')
                                             }">
-                                                <!-- Member Info + ON/OFF Toggle Row — মেম্বার তালিকার কার্ডের মতো সাজানো: প্রোফাইল + নাম + রুম + জমা সবার উপরে বাম দিকে; ডান কলামে সিরিয়াল ব্যাজ (লাল-হলুদ মিশ্র), তার নিচে ON/OFF টগল -->
-                                                <div role="button" tabindex="0" data-fn-click="toggleMealDraftMember" data-args-click="s:${u.id}" class="cursor-pointer select-none flex items-start justify-between gap-2">
+                                                <!-- Member Info Row — no ON/OFF toggle any more; the slot boxes below control each slot -->
+                                                <div class="flex items-start justify-between gap-2">
                                                     <div class="flex items-start gap-2 min-w-0">
                                                         ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                                         <div class="min-w-0">
@@ -11657,18 +11707,30 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                    <div class="flex flex-col items-end gap-1.5 shrink-0">
+                                                    <div class="shrink-0">
                                                         ${renderSerialBadge(u, '', true)}
-                                                        <div class="flex items-center gap-1.5">
-                                                            <span class="text-[11px] font-bold ${isOn ? 'text-emerald-700' : 'text-slate-400'}">${isOn ? 'অন' : 'অফ'}</span>
-                                                            <div class="w-10 h-5 rounded-full p-0.5 transition-colors ${isOn ? 'bg-emerald-600' : 'bg-rose-500'}">
-                                                                <div class="w-4 h-4 rounded-full bg-white shadow toggle-dot ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
-                                                            </div>
-                                                        </div>
                                                     </div>
                                                 </div>
 
-                                                <!-- Bottom Row: Guest Meal Control right underneath ON/OFF -->
+                                                <!-- Slot Boxes: দুপুর / রাত / সকাল — tap to turn that slot on/off for this member -->
+                                                <div class="grid grid-cols-3 gap-2">
+                                                    ${['lunch', 'dinner', 'morning'].map(sk => {
+                                                        const on = Boolean(mealSlots[sk].toggles[u.id]);
+                                                        return `
+                                                            <button type="button" data-fn-click="toggleMealDraftSlotMember" data-args-click="s:${u.id}|s:${sk}"
+                                                                class="p-2 rounded-xl border-2 text-center transition ${
+                                                                    on
+                                                                    ? 'border-emerald-700 bg-emerald-600 text-white shadow-md shadow-emerald-600/40'
+                                                                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                                                }">
+                                                                <div class="font-extrabold text-sm">${MEAL_SLOTS[sk].label}</div>
+                                                                <div class="text-[11px] mt-0.5 ${on ? 'text-emerald-100 font-bold' : 'text-slate-400'}">${on ? 'অন' : 'অফ'}</div>
+                                                            </button>
+                                                        `;
+                                                    }).join('')}
+                                                </div>
+
+                                                <!-- Guest Meal Control -->
                                                 <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
                                                     <div class="min-w-0">
                                                         <div class="flex items-center gap-1.5 text-xs font-bold ${gCount > 0 ? 'text-amber-800' : 'text-slate-600'}">
@@ -11681,14 +11743,14 @@
 
                                                     <div class="flex items-center gap-1 shrink-0">
                                                         <button type="button" data-fn-click="stepMealDraftGuest" data-args-click="s:${u.id}|n:-1"
-                                                            aria-label="গেস্ট কমান"
-                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-rose-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition">−</button>
+                                                            aria-label="গেস্ট কমান" ${!anyOn ? 'disabled' : ''}
+                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-rose-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition ${!anyOn ? 'opacity-40 cursor-not-allowed' : ''}">−</button>
                                                         <input type="number" min="0" max="50" value="${gCount}"
-                                                            data-fn-change="setMealDraftGuestInput" data-args-change="s:${u.id}|tv"
-                                                            class="w-11 text-center py-1 rounded-lg border ${gCount > 0 ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-800'} text-xs font-extrabold outline-none">
+                                                            data-fn-change="setMealDraftGuestInput" data-args-change="s:${u.id}|tv" ${!anyOn ? 'disabled' : ''}
+                                                            class="w-11 text-center py-1 rounded-lg border ${gCount > 0 ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-800'} text-xs font-extrabold outline-none ${!anyOn ? 'opacity-40' : ''}">
                                                         <button type="button" data-fn-click="stepMealDraftGuest" data-args-click="s:${u.id}|n:1"
-                                                            aria-label="গেস্ট বাড়ান"
-                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-emerald-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition">+</button>
+                                                            aria-label="গেস্ট বাড়ান" ${!anyOn ? 'disabled' : ''}
+                                                            class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-emerald-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition ${!anyOn ? 'opacity-40 cursor-not-allowed' : ''}">+</button>
                                                     </div>
                                                 </div>
                                             </div>
@@ -11705,11 +11767,10 @@
                             </div>
                             <button type="button" data-fn-click="confirmMealSession"
                                 class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow transition shrink-0">
-                                ${existing ? 'আপডেট ও ব্যালেন্স সমন্বয়' : 'কনফার্ম ও টাকা কাটুন'}
+                                ${anyExisting ? 'আপডেট ও ব্যালেন্স সমন্বয়' : 'কনফার্ম ও টাকা কাটুন'}
                             </button>
                         </div>
                     </div>
-
                     <!-- Date-wise Meal History List (Clickable for View & Auto-Balance Edit) -->
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3.5">
                         <div>
@@ -12549,12 +12610,12 @@
                                         class="member-card cursor-pointer group p-1 rounded-lg border ${isSubAdminActive(u) ? 'border-violet-300 bg-violet-50/40' : 'border-slate-200'} hover:border-emerald-500 hover:bg-emerald-50/30 transition">
                                         <!-- কার্ডের একদম উপরে বামে প্রোফাইল + নাম + রুম; ডান কলামে সিরিয়াল ব্যাজ (শুধু সাধারণ মেম্বার — সাব-অ্যাডমিনের কার্ডে সিরিয়াল ব্যাজ দেখায় না), তার নিচে জমা/বাকি ব্যাজ (শুধু নির্বাচিত মাসের হিসাব) -->
                                         <div class="flex items-start justify-between gap-1">
-                                            <div class="flex items-start gap-3 min-w-0">
-                                                ${renderAvatar(u, 'w-6 h-6', 'text-[10px]')}
+                                            <div class="flex items-start gap-4 min-w-0">
+                                                ${renderAvatar(u, 'w-10 h-10', 'text-base')}
                                                 <div class="min-w-0">
                                                     <div class="font-extrabold text-slate-900 text-xs leading-tight group-hover:text-emerald-700 truncate">${escapeHtml(u.name)}</div>
                                                     <!-- রুম নাম্বার: নামের ঠিক নিচে মোটা ও কালারিং (কপি অপশন নেই) -->
-                                                    <span class="-mt-px inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-none">${escapeHtml(u.room)}</span>
+                                                    <span class="-mt-0.5 inline-flex items-center text-[11px] font-extrabold text-emerald-700 leading-none">${escapeHtml(u.room)}</span>
                                                     ${isSubAdminActive(u) ? `<div class="mt-0.5 flex flex-wrap items-center gap-1">${renderSubAdminBadge(u)}</div>` : ''}
                                                 </div>
                                             </div>
@@ -13363,7 +13424,7 @@
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
             'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'দৈনিক লেনদেন': 'Daily Transactions', 'এখনো কোনো লেনদেন নেই।': 'No transactions yet.', 'সব লেনদেন মুছুন': 'Clear all transactions', 'সব লেনদেন মুছে ফেলা হয়েছে।': 'All transactions cleared.', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'আপনি এই মেসের একজন সদস্য': 'You are a member of this mess', 'এই মাসের আর বাকি': 'Days left this month', 'আজকের তারিখ:': 'Today:', 'হোম পেজে যান': 'Go to Home Page', 'রেজিস্ট্রেশন:': 'Registration:', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
-            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
+            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'কোনো বেলাতেই মিল অন বা গেস্ট নেই।': 'No meal or guest in any slot.', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
             'জমা টাকা': 'Deposited Money', 'মোট জমা': 'Total Deposit', 'মোট খরচ': 'Total Expense', 'জমা:': 'Deposit:', 'বাকি:': 'Due:', 'এই মাসে আপনার জমা টাকা': 'Your deposit for this month', 'এই মাসে আপনার বকেয়া (বাকি)': 'Your due for this month', 'এই মাসে আপনার হিসাবে জমা আছে।': 'You have a deposit in your account this month.', 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।': 'Please deposit this month’s due amount to the mess admin.', 'এই মাসে জমা': 'Deposited this month', '(শুধু এই মাসের হিসাব)': '(only this month’s account)', 'এই মাসে': 'This month', 'মোট মেম্বার': 'Total Members', 'মেস ব্যালেন্স': 'Mess Balance', 'মিল এন্ট্রি': 'Meal Entries', 'বকেয়া আছে': 'Due Amount', 'শুধু এই মাসের হিসাব': 'Only this month’s account',
             'মেম্বার লিংক': 'Member Link', 'অ্যাডমিন লিংক': 'Admin Link', 'মেম্বার সিরিয়াল নাম্বার': 'Member Serial Number', 'সিরিয়াল সেভ করুন': 'Save Serial', 'সিরিয়াল মুছুন': 'Clear Serial', 'রেজিস্ট্রেশনের পূর্ণ তথ্য': 'Full Registration Info', 'রেজিস্ট্রেশনের তারিখ': 'Registration Date', 'প্রোফাইল এডিট করুন': 'Edit Profile', 'প্রোফাইল': 'Profile', 'নতুন পাসওয়ার্ড': 'New Password', 'পাসওয়ার্ড দেখান বা লুকান': 'Show or hide password', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে': 'Password must be at least 4 characters', 'সঠিক মোবাইল নাম্বার লিখুন': 'Enter a valid mobile number', 'সঠিক টাকার পরিমাণ লিখুন': 'Enter a valid amount', 'মেম্বার ডিলিট': 'Delete Member', 'হিসাব বন্ধ': 'Close Account', 'মেম্বার পাওয়া যায়নি': 'No member found', 'কোনো অনুমোদিত মেম্বার নেই': 'No approved members', 'মেস ছেড়ে বাড়ি চলে গেছেন': 'Left the mess', 'মেয়াদ শেষ:': 'Expires:', 'মেয়াদ শুরু:': 'Starts:', 'মেয়াদহীন': 'No expiry', 'মেয়াদ শেষ': 'Expired', 'আর': '', 'অপেক্ষমাণ (পেন্ডিং)': 'Pending', 'অপেক্ষমাণ': 'Pending', 'অ্যাপ্রুভ হয়েছে': 'Approved', 'বাতিল হয়েছে': 'Cancelled', 'অ্যাপ্রুভ হয়েছে — অ্যাকাউন্ট সক্রিয়': 'Approved — account active', 'আপনার রেজিস্ট্রেশন আবেদন': 'Your registration request', 'রেজিস্ট্রেশন বাতিল করুন': 'Cancel registration', 'অ্যাপ্রুভ করেননি': 'Not approved', 'আবেদনের তারিখ:': 'Applied on:', 'লগইন পেজটি দেখুন': 'View login page', 'মেম্বার লিংক — শুধু মেম্বারদের জন্য': 'Member link — for members only', 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য': 'Admin link — for admins only', 'রেজিস্ট্রেশন সম্পন্ন': 'Registration complete', 'মেম্বার খুঁজুন': 'Search members', 'সব মেম্বার': 'All members', 'অনুমোদিত': 'Approved', 'বাতিলকৃত': 'Cancelled', 'সক্রিয়': 'Active', 'নিষ্ক্রিয়': 'Inactive',
@@ -13989,7 +14050,6 @@ ${viewerIsMain ? `
             setMealDraftDate: setMealDraftDate,
             setMealDraftGuestInput: setMealDraftGuestInput,
             setMealDraftRate: setMealDraftRate,
-            setMealDraftSlot: setMealDraftSlot,
             setMemberDetailPeriod: setMemberDetailPeriod,
             setMessBrandingField: setMessBrandingField,
             setAnnouncementDraft: setAnnouncementDraft,
@@ -14003,15 +14063,13 @@ ${viewerIsMain ? `
             toggleAllBillDraftMembers: toggleAllBillDraftMembers,
             toggleAllBillDraft: toggleAllBillDraft,
             toggleAllHistoryMembers: toggleAllHistoryMembers,
-            toggleAllMealDraftMembers: toggleAllMealDraftMembers,
-            toggleAllMealDraft: toggleAllMealDraft,
             toggleBillDraftMember: toggleBillDraftMember,
             toggleFineDraftMember: toggleFineDraftMember,
             toggleAllFineDraftMembers: toggleAllFineDraftMembers,
             toggleAllFineDraft: toggleAllFineDraft,
             toggleHistoryMember: toggleHistoryMember,
             toggleLanguage: toggleLanguage,
-            toggleMealDraftMember: toggleMealDraftMember,
+            toggleMealDraftSlotMember: toggleMealDraftSlotMember,
             togglePanelMode: togglePanelMode
         };
 

@@ -11681,10 +11681,12 @@
                             <!-- Master On/Off: সব মেম্বারের সব বেলা একসাথে -->
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">সব মেম্বারের সব বেলা</span>
-                                <button type="button" data-fn-click="toggleAllMealDraftSlots"
-                                    class="px-4 py-2 rounded-full font-extrabold text-xs transition ${allSlotsOn ? 'bg-rose-600 text-white shadow-sm' : 'bg-emerald-600 text-white shadow-sm'}">
-                                    ${allSlotsOn ? 'সব অফ করুন' : 'সব অন করুন'}
-                                </button>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-bold ${allSlotsOn ? 'text-emerald-700' : 'text-slate-400'}">${allSlotsOn ? 'সব অন' : 'সব অফ'}</span>
+                                    <button type="button" role="switch" aria-checked="${allSlotsOn}" aria-label="সব মেম্বারের সব বেলা অন/অফ করুন" data-fn-click="toggleAllMealDraftSlots" class="w-11 h-6 rounded-full p-0.5 transition-colors ${allSlotsOn ? 'bg-emerald-600' : 'bg-rose-500'}">
+                                        <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${allSlotsOn ? 'translate-x-5' : 'translate-x-0'}"></div>
+                                    </button>
+                                </div>
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">মেম্বার তালিকা (অন: ${summary.onCount}/${approved.length} • গেস্ট: ${summary.guestCount}টি)</span>
@@ -11823,6 +11825,14 @@
                                     const slots = historyByDate[dateKey];
                                     const firstSlot = slots.lunch ? 'lunch' : (slots.dinner ? 'dinner' : 'morning');
                                     const dayTotalFeeCount = approved.reduce((s, u) => s + getUserGuestFeeCount(dateKey, u.id), 0);
+                                    // সেদিন সব মিল অফ থাকলে (তিন বেলাতেই অন: 0, গেস্ট: 0) তিনটা বক্সই হালকা লাল।
+                                    const dayAllOff = ['lunch', 'dinner', 'morning'].every(sk => {
+                                        const m = slots[sk];
+                                        if (!m) return false;
+                                        const on = Object.values(m.records || {}).filter(Boolean).length;
+                                        const g = Object.values(m.guestRecords || {}).reduce((s, v) => s + sanitizeGuestCount(v), 0);
+                                        return on === 0 && g === 0;
+                                    });
 
                                     return `
                                         <div role="button" tabindex="0" data-fn-click="openMealDateHistoryModal" data-args-click="s:${dateKey}|s:${firstSlot}|b:false"
@@ -11852,9 +11862,9 @@
                                                     const onCnt = Object.values(m.records || {}).filter(Boolean).length;
                                                     const gCnt = Object.values(m.guestRecords || {}).reduce((s, v) => s + sanitizeGuestCount(v), 0);
                                                     return `
-                                                        <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-center">
-                                                            <div class="text-[11px] font-bold text-emerald-900">${MEAL_SLOTS[sk].label} • ৳${m.rate}</div>
-                                                            <div class="text-[11px] text-emerald-700 font-semibold mt-0.5">
+                                                        <div class="p-2.5 rounded-xl ${dayAllOff ? 'bg-rose-50 border border-rose-200' : 'bg-emerald-50/70 border border-emerald-200/80'} text-center">
+                                                            <div class="text-[11px] font-bold ${dayAllOff ? 'text-rose-900' : 'text-emerald-900'}">${MEAL_SLOTS[sk].label} • ৳${m.rate}</div>
+                                                            <div class="text-[11px] ${dayAllOff ? 'text-rose-700' : 'text-emerald-700'} font-semibold mt-0.5">
                                                                 অন: ${onCnt}${gCnt > 0 ? ` • গেস্ট: ${gCnt}` : ''}
                                                             </div>
                                                         </div>

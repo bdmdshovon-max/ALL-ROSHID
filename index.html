@@ -4132,6 +4132,8 @@
    সবুজ হয়ে যায়, তাই #7C3AED পিন করা (মেম্বার-ভিউ বক্সের mv-icon-এর মতো) — */
 #app .apb-icon { color: #7C3AED !important; }
 #app .apb-icon svg { color: #7C3AED !important; }
+/* — মিল কার্ডের সিরিয়াল ব্যাজ: নীল — জমা ব্যাজের সবুজ থেকে আলাদা (শুধু মিল কার্ডে; অন্য জায়গার সিরিয়াল ব্যাজ আগের মতোই; warm গ্রেডিয়েন্ট থিমে সবুজ হয়ে যায় বলে পিন করা) — */
+#app .meal-serial-badge.meal-serial-badge { background: #2563EB !important; background-image: none !important; box-shadow: none !important; }
 </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
@@ -11693,9 +11695,9 @@
                                                             <span class="mt-0.5 block text-[11px] font-semibold text-slate-500">${escapeHtml(u.room)}</span>
                                                         </div>
                                                     </div>
-                                                    <div class="shrink-0 flex items-start gap-1.5">
+                                                    <div class="shrink-0 flex flex-col items-end gap-1.5">
+                                                        ${renderSerialBadge(u, 'meal-serial-badge', true)}
                                                         ${renderBalanceBadge(mealMonthBalance, true)}
-                                                        ${renderSerialBadge(u, '', true)}
                                                     </div>
                                                 </div>
 

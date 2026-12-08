@@ -3554,6 +3554,11 @@
         #app .income-box--guest { background: #EFF6FF !important; border-color: #BFDBFE !important; }
         #app .income-box--members { background: #FFF1F2 !important; border-color: #FECDD3 !important; }
         #app .income-box--fine { background: #F5F3FF !important; border-color: #DDD6FE !important; }
+        /* — আয়-ব্যয় বক্সের সারির আইকন (2026-12-09): প্রতিটা সারির লেবেলের
+           পাশে আইকন — গ্যাস=শিখা, অন্যান্য খরচ=খরচ, গেস্ট=অতিথি,
+           জরিমানা=জরিমানা, বাকি/জমা=ওয়ালেট। আইকন ১৪px, লেবেলের রঙেই। */
+        #app .income-row-icon { display: inline-flex; line-height: 0; }
+        #app .income-row-icon svg { width: 14px !important; height: 14px !important; }
         #app .meal-footer-num--member { color: #047857; }
         #app .meal-footer-num--guest { color: #CA8A04; }
         #app .meal-footer-num--total { color: #DC2626; }
@@ -3666,6 +3671,13 @@
            ও "বাজেট থেকে বাঁচেছে" কার্ড যেমন ছিল তেমনই আছে। */
         #app .bazar-spent-value { color: #1D4ED8 !important; }
         #app .bazar-spent-note { color: #2563EB !important; }
+
+        /* — দৈনিক বাজার কার্ডের মাঝের বক্স: "বাজার হয়েছে" (খরচ) নীল (2026-12-09) —
+           আগে খরচ বেশি হলে লাল, কম হলে সবুজ হতো — লালটা পাশের "বেশি ৳X"-এর
+           সাথে এক রঙ হয়ে যেত, সবুজটা "অবশিষ্ট ৳X"-এর সাথে। এখন খরচ সবসময়
+           নীল (#1D4ED8, সারাংশ কার্ডের মতোই) — শুধু এই সংখ্যাটাই বদলেছে,
+           বক্সের বর্ডার/বার/অবশিষ্ট বক্স আগের মতোই আছে। */
+        #app .bazar-day-spent-value { color: #1D4ED8 !important; }
 
         /* — মেম্বার ডিটেইলসের মাসভিত্তিক হিস্ট্রির ৩টি বক্স: ৩ রঙ (2026-12-08) —
            মিল অন = সবুজ (আগের মতোই), গেস্ট মিল = সোনালি/অ্যাম্বার (আগের
@@ -9916,7 +9928,7 @@
                                             </div>
                                             <div class="p-2 rounded-xl bg-white border ${isOver ? 'border-rose-200' : 'border-emerald-200'}">
                                                 <div class="text-[10px] text-slate-500">বাজার হয়েছে</div>
-                                                <div class="text-sm font-extrabold ${isOver ? 'text-rose-600' : 'text-emerald-700'} mt-0.5">৳${spent}</div>
+                                                <div class="bazar-day-spent-value text-sm font-extrabold text-blue-700 mt-0.5">৳${spent}</div>
                                             </div>
                                             <div class="p-2 rounded-xl bg-white border ${diff > 0 ? 'border-emerald-200' : diff < 0 ? 'border-rose-200' : 'border-slate-200/80'}">
                                                 <div class="text-[10px] text-slate-500">অবশিষ্ট</div>
@@ -10933,9 +10945,12 @@
                                 </div>
                             ` : groupLedgerTxs(summary.txs).map(row => `
                                 <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                                    <div class="min-w-0">
-                                        <div class="text-xs font-bold text-slate-800">${escapeHtml(row.title)}</div>
-                                        <div class="text-[10px] text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        ${ledgerRowIconHtml(row.kind)}
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-bold text-slate-800">${escapeHtml(row.title)}</div>
+                                            <div class="text-[10px] text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
+                                        </div>
                                     </div>
                                     <span class="shrink-0 text-xs font-extrabold ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
                                         ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
@@ -11436,10 +11451,9 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.wallet}</span> মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব</h3>
                         </div>
-                        <div class="text-[11px] text-slate-500">নির্বাচিত মাস • <span style="color:#047857;font-weight:700">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span></div>
+                        <div class="text-[11px] text-slate-500"><span style="color:#047857;font-weight:700">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span> • নির্বাচিত মাস</div>
                         <div class="month-balance-row month-balance-row--selected w-full p-3.5 rounded-2xl border bg-emerald-50 border-emerald-300 space-y-1.5">
                             <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট বাজার হিসাব</div>
-                            <div class="font-bold text-slate-900 text-sm">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} <span class="text-emerald-700">• নির্বাচিত মাস</span></div>
                             <div class="text-xs text-slate-700">বাজারের বাজেট: <span class="font-bold text-slate-900">৳${bazarLogStats.totalBudget}</span></div>
                             <div class="text-xs text-slate-700">বাজারের খরচ: <span class="font-bold text-slate-900">৳${bazarLogStats.totalSpent}</span></div>
                             <div class="text-xs font-bold ${bazarLogStats.totalSpent > bazarLogStats.totalBudget ? 'text-rose-600' : 'text-emerald-700'}">${bazarLogStats.totalSpent > bazarLogStats.totalBudget ? `বাড়তি লাগছে: ৳${bazarLogStats.totalSpent - bazarLogStats.totalBudget}` : bazarLogStats.totalSpent < bazarLogStats.totalBudget ? `অবশিষ্ট রয়েছে: ৳${bazarLogStats.totalBudget - bazarLogStats.totalSpent}` : 'অবশিষ্ট: ৳0'}</div>
@@ -11447,39 +11461,39 @@
                         <div class="income-box--gas border rounded-2xl px-3.5 py-2.5 space-y-1.5">
                             <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট গ্যাস হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
-                                <span class="text-xs font-bold text-slate-600">গ্যাস ক্রয়</span>
+                                <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.flame}</span>গ্যাস ক্রয়</span>
                                 <span class="text-sm font-extrabold text-slate-900">৳${monthExtraTotals.gasTotal}</span>
                             </div>
                         </div>
                         <div class="income-box--other border rounded-2xl px-3.5 py-2.5 space-y-1.5">
                             <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট অন্যান্য খরচের হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
-                                <span class="text-xs font-bold text-slate-600">অন্যান্য খরচ</span>
+                                <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.expense}</span>অন্যান্য খরচ</span>
                                 <span class="text-sm font-extrabold text-slate-900">৳${monthExtraTotals.otherTotal}</span>
                             </div>
                         </div>
                         <div class="income-box--guest border rounded-2xl px-3.5 py-2.5 space-y-1.5">
                             <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট গেস্ট মিল হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
-                                <span class="text-xs font-bold text-slate-600">গেস্ট মিল অতিরিক্ত চার্জ</span>
+                                <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.guest}</span>গেস্ট মিল অতিরিক্ত চার্জ</span>
                                 <span class="text-sm font-extrabold text-slate-900">৳${monthExtraTotals.guestFeeTotal}</span>
                             </div>
                         </div>
                         <div class="income-box--fine border rounded-2xl px-3.5 py-2.5 space-y-1.5">
                             <div class="font-bold text-slate-900 text-sm">এই মাসে সর্বমোট জরিমানা হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
-                                <span class="text-xs font-bold text-slate-600">জরিমানা</span>
+                                <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.fine}</span>জরিমানা</span>
                                 <span class="text-sm font-extrabold text-slate-900">৳${monthExtraTotals.fineTotal}</span>
                             </div>
                         </div>
                         <div class="income-box--members border rounded-2xl px-3.5 py-2.5 space-y-1.5">
                             <div class="font-bold text-slate-900 text-sm">সব মেম্বার মিলে সর্বমোট হিসাব</div>
                             <div class="flex items-center justify-between gap-3">
-                                <span class="text-xs text-slate-600">মোট বাকি (মেম্বারদের দিতে হবে)</span>
+                                <span class="text-xs text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.wallet}</span>মোট বাকি (মেম্বারদের দিতে হবে)</span>
                                 <span class="text-sm font-extrabold text-rose-600">৳${membersDueTotal}</span>
                             </div>
                             <div class="flex items-center justify-between gap-3">
-                                <span class="text-xs text-slate-600">মোট জমা (মেম্বারদের জমা আছে)</span>
+                                <span class="text-xs text-slate-600 flex items-center gap-1.5"><span class="income-row-icon">${ICONS.wallet}</span>মোট জমা (মেম্বারদের জমা আছে)</span>
                                 <span class="text-sm font-extrabold text-emerald-700">৳${membersCreditTotal}</span>
                             </div>
                         </div>
@@ -11932,11 +11946,18 @@
                     const isOn = !!(entry && entry.records && entry.records[userId]);
                     (isOn ? onSlots : offSlots).push(MEAL_SLOTS[slot].label);
                 });
-                let desc;
-                if (onSlots.length === 3) desc = `${digitsToBn(onSlots.length)} বেলা মিল চলছে: ${onSlots.join(', ')}`;
-                else if (onSlots.length === 0) desc = `সব মিল অফ: ${offSlots.join(', ')}`;
-                else desc = `${digitsToBn(onSlots.length)} বেলা মিল চলছে: ${onSlots.join(', ')} • ${offSlots.join(', ')} মিল অফ`;
-                items.push({ id: 'ntf:mealstatus:' + d, kind: 'meal', date: d, title: 'মিল', desc });
+                let desc, descHtml;
+                if (onSlots.length === 3) {
+                    desc = `${digitsToBn(onSlots.length)} বেলা মিল চলছে: ${onSlots.join(', ')}`;
+                    descHtml = `${digitsToBn(onSlots.length)} বেলা মিল <span style="color:#059669">চলছে</span>: ${onSlots.join(', ')}`;
+                } else if (onSlots.length === 0) {
+                    desc = `সব মিল অফ: ${offSlots.join(', ')}`;
+                    descHtml = `সব মিল <span style="color:#DC2626">অফ</span>: ${offSlots.join(', ')}`;
+                } else {
+                    desc = `${digitsToBn(onSlots.length)} বেলা মিল চলছে: ${onSlots.join(', ')} • ${offSlots.join(', ')} মিল অফ`;
+                    descHtml = `${digitsToBn(onSlots.length)} বেলা মিল <span style="color:#059669">চলছে</span>: ${onSlots.join(', ')} • ${offSlots.join(', ')} মিল <span style="color:#DC2626">অফ</span>`;
+                }
+                items.push({ id: 'ntf:mealstatus:' + d, kind: 'meal', date: d, title: 'মিল', desc, descHtml });
             });
             const dismissed = new Set(state.dismissedNotifications || []);
             const visible = items.filter(i => !dismissed.has(i.id));
@@ -11960,7 +11981,7 @@
                     <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-white border border-slate-200">
                         <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || 'bg-slate-500'} w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0">${iconFor[n.kind] || ICONS.bell}</span>
                         <div class="min-w-0">
-                            <div class="font-bold text-slate-900 text-[11px] leading-tight">${escapeHtml(n.desc)}</div>
+                            <div class="font-bold text-slate-900 text-[11px] leading-tight">${n.descHtml || escapeHtml(n.desc)}</div>
                             <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(formatDateBN(n.date))}</div>
                         </div>
                     </div>`).join('') : `<div class="py-10 text-center text-slate-500 text-sm font-bold">কোনো নোটিফিকেশন নেই।</div>`}
@@ -12716,7 +12737,7 @@
                                                 <div class="flex items-center gap-3 min-w-0">
                                                     ${renderAvatar(member, 'w-10 h-10', 'text-sm')}
                                                     <div class="min-w-0">
-                                                        <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
+                                                        <div class="font-bold text-sm truncate" style="color:#2563EB">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
                                                         <div class="text-xs text-slate-500 mt-0.5">
                                                             <strong class="text-emerald-700">${formatDateBN(dateStr)}</strong>${b.note ? ` • ${escapeHtml(b.note)}` : ''}
                                                         </div>
@@ -13717,11 +13738,11 @@
                                             isMe ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200/80'
                                         }">
                                             <div>
-                                                <div class="font-bold text-slate-900 text-sm">
+                                                <div class="font-bold text-sm" style="color:#2563EB">
                                                     ${escapeHtml(member ? member.name : 'মেম্বার')}
                                                     ${isMe ? `<span class="ml-1.5 px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px]">আপনি</span>` : ''}
                                                 </div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(dateStr)}${b.note ? ` • ${escapeHtml(b.note)}` : ''}</div>
+                                                <div class="text-xs text-slate-500 mt-0.5"><strong style="color:#047857">${formatDateBN(dateStr)}</strong>${b.note ? ` • ${escapeHtml(b.note)}` : ''}</div>
                                             </div>
                                             <div class="flex items-center gap-2 shrink-0">
                                                 <div class="text-xs font-bold text-slate-600">${escapeHtml(member ? member.room : '')}</div>
@@ -13913,17 +13934,35 @@
             for (const date of [...byDate.keys()].sort()) {
                 const dayTxs = byDate.get(date);
                 const mealSum = dayTxs.filter(tx => tx.type === 'meal').reduce((sum, tx) => sum + tx.amount, 0);
-                if (mealSum !== 0) rows.push({ title: 'মিল', date, amount: mealSum });
+                if (mealSum !== 0) rows.push({ title: 'মিল', date, amount: mealSum, kind: 'meal' });
                 const feeSum = dayTxs.filter(tx => tx.type === 'guest_fee').reduce((sum, tx) => sum + tx.amount, 0);
-                if (feeSum !== 0) rows.push({ title: 'গেস্ট মিল অতিরিক্ত চার্জ', date, amount: feeSum });
+                if (feeSum !== 0) rows.push({ title: 'গেস্ট মিল অতিরিক্ত চার্জ', date, amount: feeSum, kind: 'guest_fee' });
                 const depSum = dayTxs.filter(tx => tx.type === 'deposit').reduce((sum, tx) => sum + tx.amount, 0);
-                if (depSum !== 0) rows.push({ title: 'জমা', date, amount: depSum });
+                if (depSum !== 0) rows.push({ title: 'জমা', date, amount: depSum, kind: 'deposit' });
                 for (const tx of dayTxs) {
                     if (tx.type === 'meal' || tx.type === 'guest_fee' || tx.type === 'deposit') continue;
-                    rows.push({ title: tx.description, date, amount: tx.amount });
+                    rows.push({ title: tx.description, date, amount: tx.amount, kind: tx.type });
                 }
             }
             return rows;
+        }
+
+        // লেজার সারির আইকন — নোটিফিকেশনের মতো রঙিন গোল বৃত্তে সাদা আইকন
+        // (2026-12-09): প্রতিটা হিসাবের ধরন অনুযায়ী আইকন ও রং। রং পিন করা
+        // hex — থিম ক্লাস বদলে দিতে পারে বলে Tailwind bg ক্লাস ব্যবহার করা হয়নি।
+        function ledgerRowIconHtml(kind) {
+            const map = {
+                meal: { icon: ICONS.utensils, bg: '#DC2626' },
+                guest_fee: { icon: ICONS.guest, bg: '#EA580C' },
+                deposit: { icon: ICONS.wallet, bg: '#059669' },
+                other_bill: { icon: ICONS.wallet, bg: '#2563EB' },
+                fine: { icon: ICONS.fine, bg: '#7C3AED' },
+                refund: { icon: ICONS.wallet, bg: '#059669' },
+                settlement: { icon: ICONS.users, bg: '#475569' },
+                deduct: { icon: ICONS.wallet, bg: '#DC2626' }
+            };
+            const m = map[kind] || { icon: ICONS.wallet, bg: '#475569' };
+            return `<span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${m.bg}">${m.icon}</span>`;
         }
 
         function renderMemberLedger(user) {
@@ -13959,9 +13998,12 @@
                             <div class="space-y-2.5">
                                 ${groupLedgerTxs(summary.txs).map(row => `
                                     <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                        <div class="min-w-0">
-                                            <div class="font-bold text-slate-900 text-sm">${escapeHtml(row.title)}</div>
-                                            <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            ${ledgerRowIconHtml(row.kind)}
+                                            <div class="min-w-0">
+                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(row.title)}</div>
+                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
+                                            </div>
                                         </div>
                                         <span class="shrink-0 font-extrabold text-sm ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
                                             ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
@@ -14020,6 +14062,18 @@
         // ভোট দিতে পারে, আবার ভোট দিলে আগেরটা বদলে যায়। ফলাফল
         // মাসভিত্তিক: নির্বাচিত মাসের প্রতিটা দিনের গড় % ও ভোটার সংখ্যা
         // সব মেম্বার দেখতে পায়।
+        // খাবারের মানের রঙের ধাপ (2026-12-09): ৩০-এর নিচে লাল, ৩০–৪৯ কমলা,
+        // ৫০–৭৯ নীল, ৮০ বা তার বেশি সবুজ। পিন করা hex — থিম ক্লাস বদলে
+        // দিতে পারে বলে Tailwind ক্লাস ব্যবহার করা হয়নি (আগের অ্যাম্বার
+        // ধাপ ফোনে সবুজ দেখাত)।
+        function foodQualityBandColor(score) {
+            const s = Number(score) || 0;
+            if (s < 30) return '#DC2626';
+            if (s < 50) return '#EA580C';
+            if (s < 80) return '#2563EB';
+            return '#059669';
+        }
+
         function getFoodQualityDayStats(year, month) {
             const byDate = {};
             (state.foodQualityVotes || []).forEach(v => {
@@ -14033,12 +14087,22 @@
             });
         }
 
+        function getFoodQualityMonthAvg(year, month) {
+            const days = getFoodQualityDayStats(year, month);
+            if (!days.length) return null;
+            const votes = days.reduce((sum, d) => sum + d.count, 0);
+            const avg = Math.round(days.reduce((sum, d) => sum + d.avg, 0) / days.length);
+            return { avg, days: days.length, votes };
+        }
+
         function renderMemberFoodQuality(user) {
             const today = getTodayStr();
             const myToday = (state.foodQualityVotes || []).find(v => v.userId === user.id && v.date === today);
             const draftScore = Math.min(100, Math.max(1, Number(state.foodQualityDraft && state.foodQualityDraft.score) || 80));
             const startScore = myToday ? myToday.score : draftScore;
             const days = getFoodQualityDayStats(state.selectedYear, state.selectedMonth);
+            const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
+            const monthBandColor = monthAvg ? foodQualityBandColor(monthAvg.avg) : '#059669';
             const myVotes = {};
             (state.foodQualityVotes || []).forEach(v => {
                 if (v.userId === user.id && v.year === state.selectedYear && v.month === state.selectedMonth) myVotes[v.date] = v.score;
@@ -14049,26 +14113,33 @@
                         <h3 class="font-extrabold text-slate-900 text-base">আজকের খাবারের মান</h3>
                         <p class="text-xs text-slate-500">${formatDateBN(today)}-এর খাবার কেমন হয়েছে? ১–১০০% দিন।${myToday ? ' আপনি আজ ভোট দিয়েছেন — আবার দিলে আগের ভোট বদলে যাবে।' : ''}</p>
                         <div class="flex items-center gap-3">
-                            <input id="food-quality-score-input" type="range" min="1" max="100" step="1" value="${startScore}" data-fn-input="setFoodQualityScore" data-args-input="tv" class="flex-1 accent-emerald-600" />
-                            <span id="food-quality-score-label" class="text-2xl font-extrabold text-emerald-700 w-20 text-right">${startScore}%</span>
+                            <input id="food-quality-score-input" type="range" min="1" max="100" step="1" value="${startScore}" data-fn-input="setFoodQualityScore" data-args-input="tv" class="flex-1" style="accent-color:${foodQualityBandColor(startScore)}" />
+                            <span id="food-quality-score-label" class="text-2xl font-extrabold w-20 text-right" style="color:${foodQualityBandColor(startScore)}">${startScore}%</span>
                         </div>
                         <button data-fn-click="submitFoodQualityVote" class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">${myToday ? 'ভোট বদলান' : 'ভোট দিন'}</button>
-                        ${myToday ? `<p class="text-xs text-emerald-700 font-bold">আপনার আজকের ভোট: ${myToday.score}%</p>` : ''}
+                        ${myToday ? `<p class="text-xs font-bold" style="color:${foodQualityBandColor(myToday.score)}">আপনার আজকের ভোট: ${myToday.score}%</p>` : ''}
                     </div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-extrabold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — প্রতিদিনের খাবারের মান</h3>
                         ${days.length === 0 ? `<div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে এখনো কোনো ভোট পড়েনি।</div>` : `
+                        <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="font-extrabold text-slate-900 text-sm">এই মাসের গড়</div>
+                                <div class="font-extrabold text-2xl" style="color:${monthBandColor}">${monthAvg.avg}%</div>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="background:${monthBandColor};width: ${monthAvg.avg}%"></div></div>
+                            <div class="text-[11px] text-slate-500">${monthAvg.days} দিনের ভোটের গড় • মোট ${monthAvg.votes}টি ভোট</div>
+                        </div>
                         <div class="space-y-2">
                             ${days.map(d => {
-                                const band = d.avg >= 75 ? 'text-emerald-700' : d.avg >= 50 ? 'text-amber-600' : 'text-rose-600';
-                                const bar = d.avg >= 75 ? 'bg-emerald-500' : d.avg >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+                                const bandColor = foodQualityBandColor(d.avg);
                                 return `
                                 <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2">
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="font-extrabold text-slate-900 text-sm">${formatDateBN(d.date)}</div>
-                                        <div class="font-extrabold ${band} text-sm">${d.avg}%</div>
+                                        <div class="font-extrabold text-sm" style="color:${bandColor}">${d.avg}%</div>
                                     </div>
-                                    <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full ${bar}" style="width: ${d.avg}%"></div></div>
+                                    <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="background:${bandColor};width: ${d.avg}%"></div></div>
                                     <div class="text-[11px] text-slate-500">${d.count} জন ভোট দিয়েছেন${myVotes[d.date] !== undefined ? ` • আপনার ভোট: ${myVotes[d.date]}%` : ''}</div>
                                 </div>`;
                             }).join('')}
@@ -14083,7 +14154,12 @@
             if (score > 100) score = 100;
             state.foodQualityDraft = { score };
             const label = document.getElementById('food-quality-score-label');
-            if (label) label.textContent = score + '%';
+            if (label) {
+                label.textContent = score + '%';
+                if (label.style) label.style.color = foodQualityBandColor(score);
+            }
+            const input = document.getElementById('food-quality-score-input');
+            if (input && input.style) input.style.accentColor = foodQualityBandColor(score);
         }
 
         function submitFoodQualityVote() {
@@ -14115,15 +14191,15 @@
 
         function renderMemberLayout(user) {
             const navItems = [
-                { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.utensils },
-                { id: 'bazar_log', label: 'বাজার হিসাব', icon: ICONS.bazar },
-                { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar },
-                { id: 'ledger', label: 'জমা-খরচ', icon: ICONS.wallet },
-                { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.utensils },
-                { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense },
-                { id: 'bill', label: 'গ্যাস বিল', icon: ICONS.wallet },
-                { id: 'gas', label: 'গ্যাস ক্রয় হিসাব', icon: ICONS.flame },
-                { id: 'fine', label: 'জরিমানা', icon: ICONS.fine },
+                { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.utensils, color: '#DC2626' },
+                { id: 'bazar_log', label: 'বাজার হিসাব', icon: ICONS.bazar, color: '#2563EB' },
+                { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
+                { id: 'ledger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#7C3AED' },
+                { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.utensils, color: '#EA580C' },
+                { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
+                { id: 'bill', label: 'গ্যাস বিল', icon: ICONS.wallet, color: '#DB2777' },
+                { id: 'gas', label: 'গ্যাস ক্রয় হিসাব', icon: ICONS.flame, color: '#D97706' },
+                { id: 'fine', label: 'জরিমানা', icon: ICONS.fine, color: '#7C3AED' },
                 { id: 'memberinfo', label: 'মেম্বার ইনফরমেশন', icon: ICONS.users },
                 { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone }
             ];
@@ -14233,12 +14309,12 @@
                     ${isMemberHome ? `
                     <!-- Inline Tab Switcher -->
                     <div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
-                        ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'foodquality' && item.id !== 'emergencycontacts').map(item => `
+                        ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'emergencycontacts').map(item => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
                                 class="member-nav-btn member-nav-btn--${item.id} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${
                                     activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
                                 }">
-                                ${item.icon} <span>${item.label}</span>
+                                <span class="w-8 h-8 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
                             </button>
                         `).join('')}
                     </div>
@@ -14284,7 +14360,7 @@
         // বাংলা → ইংরেজি অভিধান — মেনু, বাটন, শিরোনাম, ফর্ম, মেসেজের লেখা।
         const I18N = {
             'জানুয়ারি': 'January', 'ফেব্রুয়ারি': 'February', 'মার্চ': 'March', 'এপ্রিল': 'April', 'মে': 'May', 'জুন': 'June', 'জুলাই': 'July', 'আগস্ট': 'August', 'সেপ্টেম্বর': 'September', 'অক্টোবর': 'October', 'নভেম্বর': 'November', 'ডিসেম্বর': 'December',
-            'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
+            'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View',
             'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
@@ -14369,6 +14445,7 @@
         function menuGoHome() { sideMenuOpen = false; setActiveTab('home'); }
         function getDaysLeftInMonth() { const now = new Date(); return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate(); }
         function menuGoFoodQuality() { sideMenuOpen = false; setActiveTab('foodquality'); }
+        function menuGoClaimBazar() { sideMenuOpen = false; setActiveTab('bazar'); }
         function menuGoEmergencyContacts() { sideMenuOpen = false; setActiveTab('emergencycontacts'); }
         function menuGoAdminPanel() { sideMenuOpen = false; togglePanelMode(); }
         function menuGoMemberView() { sideMenuOpen = false; togglePanelMode(); }
@@ -14443,8 +14520,8 @@
                             <button data-fn-click="menuGoMemberInfo" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-nav-icon text-blue-600">${ICONS.users}</span> মেম্বার ইনফরমেশন
                             </button>
-                            <button data-fn-click="menuGoFoodQuality" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-nav-icon text-blue-600">${ICONS.utensils}</span> খাবারের মান
+                            <button data-fn-click="menuGoClaimBazar" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                <span class="drawer-nav-icon text-blue-600">${ICONS.calendar}</span> বাজার ডেট নিন
                             </button>
                             <button data-fn-click="menuGoEmergencyContacts" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-nav-icon text-blue-600">${ICONS.phone}</span> জরুরি যোগাযোগ
@@ -14913,6 +14990,7 @@ ${viewerIsMain ? `
             menuGoMemberInfo: menuGoMemberInfo,
             menuGoHome: menuGoHome,
             menuGoFoodQuality: menuGoFoodQuality,
+            menuGoClaimBazar: menuGoClaimBazar,
             setFoodQualityScore: setFoodQualityScore,
             submitFoodQualityVote: submitFoodQualityVote,
             menuGoEmergencyContacts: menuGoEmergencyContacts,

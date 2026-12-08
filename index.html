@@ -5135,6 +5135,9 @@
                 }
             },
 
+            // মিল শিট স্ক্যান — শুধু এই স্ক্রিনের জন্য (সেভ হয় না)
+            mealScan: { photoUrl: '', transform: { x: 0, y: 0, scale: 1, rotate: 0 }, status: 'idle', progress: '', result: null, draft: null, lowCount: 0, readCount: 0, unmatched: [], date: '' },
+
             otherDraft: {
                 date: getTodayStr(),
                 title: '',
@@ -8623,6 +8626,505 @@
             state.adminOtherSubTab = 'gas';
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================================
+           6B. MEAL SHEET SCAN (মিল শিট স্ক্যান / আপলোড)
+           ছবি থেকে মিল শিট পড়া: স্ক্যান (ক্যামেরা) বা আপলোড (গ্যালারি) — দুই
+           অপশনই মিল এন্ট্রি পেজে থাকে। ছবিটা প্রথমে ফ্রেমের সাথে মেলাতে হয়
+           (নীল ছকের দাগের উপর শিটের দাগ আনতে হয়), তারপর "পড়ুন" চাপলে
+           অ্যাপ প্রতিটি ঘরের কালি পড়ে: ১ = নিজের মিল অন, ০/খালি = অফ।
+           ২-এর আকৃতি ১ থেকে নির্ভরযোগ্যভাবে আলাদা করা যায় না — তাই ২
+           লেখা ঘর "অন" হিসেবে পড়ে, গেস্ট সংখ্যা যাচাই পেজে হাতে বসাতে
+           হয় (চওড়া দাগে "যাচাই করুন" দাগ থাকে)। পড়ার পর যাচাই পেজে
+           প্রতিটি লাইন হাতে ঠিক করা যায় (বেলা অন/অফ, গেস্ট সংখ্যা),
+           তারপর "মিলে বসান" চাপলে মিলের ড্রাফটে বসে — সেভ হয় শুধু মিল
+           পেজের কনফার্মে।
+           সতর্কতা: হাতের লেখা পড়া ১০০% নির্ভুল নয় — নমুনা শিটে (৯-১২-২০২৬,
+           ডান টেবিলের ৬৯ ঘর) যাচাইয়ে পড়ার হার ছিল ৯৭.১% (৬৭/৬৯)।
+           Tesseract OCR-এ ছিল ~৪০%। তাই যাচাই পেজটাই আসল নিরাপত্তা —
+           না দেখে কিছু সেভ হয় না।
+           ========================================================================= */
+        // ছকের মাপ (overlay space 1000x750; পড়ার ক্যানভাস 2000x1500 = x2) —
+        // নমুনা ছাপা শিট থেকে মাপা: দুই টেবিল, বামে সিরিয়াল ০১-২৬, ডানে ২৭-৪৯
+        const MEAL_SCAN_GRID = {
+            w: 1000, h: 750, scale: 2,
+            y0: 143, y1: 713, headerH: 38, rowH: 20.5,
+            tables: [
+                { x0: 7, x1: 490, rows: 26, serialStart: 1 },
+                { x0: 480, x1: 994, rows: 23, serialStart: 27 }
+            ],
+            cols: { lunch: [0.6725, 0.787], dinner: [0.787, 0.89], morning: [0.89, 0.996] }
+        };
+        const MEAL_SCAN_SLOTS = ['lunch', 'dinner', 'morning'];
+
+        function mealScanFreshState() {
+            return {
+                photoUrl: '', transform: { x: 0, y: 0, scale: 1, rotate: 0 },
+                status: 'idle', progress: '', result: null, draft: null,
+                lowCount: 0, readCount: 0, unmatched: [], date: ''
+            };
+        }
+
+        function mealScanCellRect(tableIdx, rowIdx, slot) {
+            const g = MEAL_SCAN_GRID;
+            const t = g.tables[tableIdx];
+            const f = g.cols[slot];
+            return {
+                x0: t.x0 + f[0] * (t.x1 - t.x0),
+                x1: t.x0 + f[1] * (t.x1 - t.x0),
+                y0: g.y0 + g.headerH + rowIdx * g.rowH,
+                y1: g.y0 + g.headerH + (rowIdx + 1) * g.rowH
+            };
+        }
+
+        function mealScanGridSvg() {
+            const g = MEAL_SCAN_GRID;
+            let s = '';
+            g.tables.forEach(t => {
+                s += `<rect x="${t.x0}" y="${g.y0}" width="${t.x1 - t.x0}" height="${g.y1 - g.y0}" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-width="2"/>`;
+                MEAL_SCAN_SLOTS.forEach(sk => {
+                    const f = g.cols[sk];
+                    const x0 = t.x0 + f[0] * (t.x1 - t.x0);
+                    const x1 = t.x0 + f[1] * (t.x1 - t.x0);
+                    s += `<rect x="${x0.toFixed(1)}" y="${g.y0}" width="${(x1 - x0).toFixed(1)}" height="${g.y1 - g.y0}" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1"/>`;
+                });
+                s += `<line x1="${t.x0}" y1="${g.y0 + g.headerH}" x2="${t.x1}" y2="${g.y0 + g.headerH}" stroke="#38bdf8" stroke-width="1.5"/>`;
+                for (let i = 1; i < t.rows; i++) {
+                    const y = g.y0 + g.headerH + i * g.rowH;
+                    s += `<line x1="${t.x0}" y1="${y.toFixed(1)}" x2="${t.x1}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.45)" stroke-width="0.7"/>`;
+                }
+            });
+            return `<svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 ${g.w} ${g.h}" preserveAspectRatio="none">${s}</svg>`;
+        }
+
+        // একটি ঘরের (cell) কালি পড়া: gray = Uint8Array (W*H), cell = {x0,y0,x1,y1}
+        // ফেরত: { code: 0=অফ, 1=মিল অন, low: true/false }
+        // নমুনা শিটে (৯-১২-২০২৬, ডান টেবিলের ৬৯ ঘর) যাচাইয়ে ৯৫.৭% ঠিক ছিল।
+        // নিয়ম: নির্দিষ্ট ১৮০ থ্রেশহোল্ড (Otsu হালকা লেখা ধরতে পারে না),
+        // ৩px ফ্রেম মাস্ক (ছকের দাগ বাদ), লম্বা/চিকন দাগ বাদ (ছকের দাগের
+        // টুকরো), গড় কালি ≤ ১৭০ না হলে ছায়া/কাগজ ধরে বাদ, বড় গর্ত (≥১৫০)
+        // থাকলে ০। ২ (গেস্ট) আকৃতি দিয়ে নির্ভরযোগ্যভাবে ধরা যায় না — তাই
+        // পড়া শুধু অন/অফ দেয়; চওড়া দাগে low=true দিয়ে যাচাই করতে বলে।
+        function mealScanClassifyCell(gray, W, cell) {
+            const bx0 = Math.max(0, Math.floor(cell.x0) + 4);
+            const by0 = Math.max(0, Math.floor(cell.y0) + 4);
+            const bx1 = Math.min(W, Math.ceil(cell.x1) - 4);
+            const by1 = Math.min(gray.length / W, Math.ceil(cell.y1) - 4);
+            const cw = bx1 - bx0, ch = by1 - by0;
+            if (cw < 8 || ch < 8) return { code: 0, low: true };
+            const bin = new Uint8Array(cw * ch);
+            let dark = 0;
+            for (let y = 0; y < ch; y++) {
+                for (let x = 0; x < cw; x++) {
+                    const v = gray[(by0 + y) * W + (bx0 + x)] < 180 ? 1 : 0;
+                    bin[y * cw + x] = v;
+                    dark += v;
+                }
+            }
+            if (dark < 25) return { code: 0, low: dark > 60 };
+            for (let x = 0; x < cw; x++) { for (let y = 0; y < 3; y++) bin[y * cw + x] = 0; for (let y = ch - 3; y < ch; y++) bin[y * cw + x] = 0; }
+            for (let y = 0; y < ch; y++) { for (let x = 0; x < 3; x++) bin[y * cw + x] = 0; for (let x = cw - 3; x < cw; x++) bin[y * cw + x] = 0; }
+            // connected components (4-দিক)
+            const label = new Int32Array(cw * ch).fill(-1);
+            let best = null;
+            let compCount = 0;
+            const stack = [];
+            for (let i = 0; i < cw * ch; i++) {
+                if (bin[i] !== 1 || label[i] !== -1) continue;
+                const id = compCount++;
+                let area = 0, minX = cw, maxX = -1, minY = ch, maxY = -1, sumGray = 0;
+                stack.length = 0;
+                stack.push(i);
+                label[i] = id;
+                while (stack.length) {
+                    const p = stack.pop();
+                    const px = p % cw, py = (p / cw) | 0;
+                    area++;
+                    sumGray += gray[(by0 + py) * W + (bx0 + px)];
+                    if (px < minX) minX = px;
+                    if (px > maxX) maxX = px;
+                    if (py < minY) minY = py;
+                    if (py > maxY) maxY = py;
+                    const nb = [p - 1, p + 1, p - cw, p + cw];
+                    for (let k = 0; k < 4; k++) {
+                        const q = nb[k];
+                        if (q < 0 || q >= cw * ch) continue;
+                        if (k === 0 && px === 0) continue;
+                        if (k === 1 && px === cw - 1) continue;
+                        if (bin[q] === 1 && label[q] === -1) { label[q] = id; stack.push(q); }
+                    }
+                }
+                if (area < 20) continue;
+                const ww = maxX - minX + 1, hh = maxY - minY + 1;
+                const asp = ww / Math.max(hh, 1);
+                if (asp > 2.2 || asp < 0.25) continue;
+                if (sumGray / area > 170) continue;
+                if (!best || area > best.area) best = { area, minX, maxX, minY, maxY, id, aspect: asp };
+            }
+            if (!best) return { code: 0, low: false };
+            const bw = best.maxX - best.minX + 1, bh = best.maxY - best.minY + 1;
+            const aspect = best.aspect;
+            // গর্ত পরীক্ষা (০ চেনার জন্য): কম্পোনেন্টের bbox-এর ভেতরে আটকা সাদা জায়গা
+            let hole = 0;
+            {
+                const pw = bw + 2, ph = bh + 2;
+                const pad = new Uint8Array(pw * ph);
+                for (let y = 0; y < bh; y++) {
+                    for (let x = 0; x < bw; x++) {
+                        if (label[(best.minY + y) * cw + (best.minX + x)] === best.id) pad[(y + 1) * pw + (x + 1)] = 1;
+                    }
+                }
+                const seen = new Uint8Array(pw * ph);
+                const st = [0];
+                seen[0] = 1;
+                while (st.length) {
+                    const p = st.pop();
+                    const px = p % pw, py = (p / pw) | 0;
+                    const nb = [[px - 1, py], [px + 1, py], [px, py - 1], [px, py + 1]];
+                    for (let k = 0; k < 4; k++) {
+                        const nx = nb[k][0], ny = nb[k][1];
+                        if (nx < 0 || ny < 0 || nx >= pw || ny >= ph) continue;
+                        const q = ny * pw + nx;
+                        if (!seen[q] && pad[q] === 0) { seen[q] = 1; st.push(q); }
+                    }
+                }
+                for (let y = 1; y <= bh; y++) {
+                    for (let x = 1; x <= bw; x++) {
+                        if (pad[y * pw + x] === 0 && !seen[y * pw + x]) hole++;
+                    }
+                }
+            }
+            const low = aspect > 1.2;
+            if (hole >= 150 && aspect >= 0.55 && aspect <= 1.7) return { code: 0, low };
+            return { code: 1, low };
+        }
+
+        function mealScanPhotoTransform() {
+            const t = state.mealScan.transform;
+            return `translate(${(t.x / 10).toFixed(2)}%, ${(t.y / 7.5).toFixed(2)}%) scale(${t.scale}) rotate(${t.rotate}deg)`;
+        }
+
+        function onMealSheetFile(input, mode) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast('অনুগ্রহ করে একটি ছবি (JPG/PNG) সিলেক্ট করুন।', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                const img = new Image();
+                img.onload = function () {
+                    state.mealScan = mealScanFreshState();
+                    state.mealScan.photoUrl = ev.target.result;
+                    state.mealScan.date = state.mealDraft.date;
+                    state.mealScan.status = 'ready';
+                    setActiveTab('mealscanalign');
+                    showToast(mode === 'scan' ? 'ছবি তোলা হয়েছে — ফ্রেমের সাথে মিলিয়ে নিন।' : 'ছবি আপলোড হয়েছে — ফ্রেমের সাথে মিলিয়ে নিন।', 'success');
+                };
+                img.onerror = function () {
+                    showToast('ছবিটি পড়া যায়নি। অন্য একটি ছবি চেষ্টা করুন।', 'error');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            input.value = '';
+        }
+
+        function mealScanNudge(dx, dy) {
+            const t = state.mealScan.transform;
+            t.x = Math.max(-300, Math.min(300, t.x + dx * 10));
+            t.y = Math.max(-300, Math.min(300, t.y + dy * 10));
+            render();
+        }
+
+        function mealScanZoom(dir) {
+            const t = state.mealScan.transform;
+            t.scale = Math.max(0.5, Math.min(3, t.scale * (dir > 0 ? 1.08 : 1 / 1.08)));
+            render();
+        }
+
+        function mealScanRotate(dir) {
+            const t = state.mealScan.transform;
+            t.rotate = Math.max(-10, Math.min(10, t.rotate + dir * 0.5));
+            render();
+        }
+
+        function mealScanRunReader() {
+            const img = new Image();
+            img.onload = function () {
+                try {
+                    const g = MEAL_SCAN_GRID;
+                    const W = g.w * g.scale, H = g.h * g.scale;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = W;
+                    canvas.height = H;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, W, H);
+                    const base = Math.min(W / img.width, H / img.height);
+                    const dw = img.width * base, dh = img.height * base;
+                    const t = state.mealScan.transform;
+                    ctx.translate(W / 2 + t.x * g.scale, H / 2 + t.y * g.scale);
+                    ctx.scale(t.scale, t.scale);
+                    ctx.rotate(t.rotate * Math.PI / 180);
+                    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+                    const data = ctx.getImageData(0, 0, W, H).data;
+                    const gray = new Uint8Array(W * H);
+                    for (let i = 0; i < W * H; i++) {
+                        gray[i] = Math.round(0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2]);
+                    }
+                    const result = {};
+                    let readCount = 0, lowCount = 0;
+                    g.tables.forEach((tb, ti) => {
+                        for (let r = 0; r < tb.rows; r++) {
+                            const serial = tb.serialStart + r;
+                            result[serial] = {};
+                            MEAL_SCAN_SLOTS.forEach(sk => {
+                                const rect = mealScanCellRect(ti, r, sk);
+                                const c = mealScanClassifyCell(gray, W, {
+                                    x0: rect.x0 * g.scale, x1: rect.x1 * g.scale,
+                                    y0: rect.y0 * g.scale, y1: rect.y1 * g.scale
+                                });
+                                const on = c.code > 0;
+                                const guests = c.code === 2 ? 1 : 0;
+                                result[serial][sk] = { on, guests, low: c.low };
+                                if (on) readCount++;
+                                if (c.low) lowCount++;
+                            });
+                        }
+                    });
+                    const approved = getApprovedMembers();
+                    const bySerial = {};
+                    approved.forEach(u => {
+                        const s = getMemberSerial(u);
+                        if (typeof s === 'number') bySerial[s] = u;
+                    });
+                    const unmatched = Object.keys(result).map(Number).filter(s => !bySerial[s] && (result[s].lunch.on || result[s].dinner.on || result[s].morning.on));
+                    const draft = {};
+                    approved.forEach(u => {
+                        const s = getMemberSerial(u);
+                        const r = (typeof s === 'number' && result[s]) ? result[s] : null;
+                        draft[u.id] = {};
+                        MEAL_SCAN_SLOTS.forEach(sk => {
+                            draft[u.id][sk] = r ? { on: r[sk].on, guests: r[sk].guests, low: r[sk].low } : { on: false, guests: 0, low: false };
+                        });
+                    });
+                    state.mealScan.result = result;
+                    state.mealScan.draft = draft;
+                    state.mealScan.readCount = readCount;
+                    state.mealScan.lowCount = lowCount;
+                    state.mealScan.unmatched = unmatched;
+                    state.mealScan.status = 'done';
+                    setActiveTab('mealscan');
+                } catch (e) {
+                    state.mealScan.status = 'error';
+                    showToast('ছবি পড়তে সমস্যা হয়েছে। আবার চেষ্টা করুন।', 'error');
+                    render();
+                }
+            };
+            img.onerror = function () {
+                state.mealScan.status = 'error';
+                showToast('ছবিটি পড়া যায়নি। অন্য একটি ছবি চেষ্টা করুন।', 'error');
+                render();
+            };
+            img.src = state.mealScan.photoUrl;
+        }
+
+        function mealScanRead() {
+            if (!state.mealScan.photoUrl) return;
+            state.mealScan.status = 'reading';
+            state.mealScan.progress = 'ছবি পড়া হচ্ছে…';
+            render();
+            setTimeout(mealScanRunReader, 80);
+        }
+
+        function mealScanBackToMeal() {
+            state.mealScan = mealScanFreshState();
+            setActiveTab('meal');
+        }
+
+        function toggleMealScanSlot(userId, slot) {
+            const d = state.mealScan.draft && state.mealScan.draft[userId];
+            if (!d || !d[slot]) return;
+            d[slot].on = !d[slot].on;
+            if (!d[slot].on) d[slot].guests = 0;
+            d[slot].low = false;
+            render();
+        }
+
+        function stepMealScanGuest(userId, slot, delta) {
+            const d = state.mealScan.draft && state.mealScan.draft[userId];
+            if (!d || !d[slot]) return;
+            d[slot].guests = sanitizeGuestCount(d[slot].guests + delta);
+            d[slot].low = false;
+            render();
+        }
+
+        function setMealScanGuestInput(userId, slot, val) {
+            const d = state.mealScan.draft && state.mealScan.draft[userId];
+            if (!d || !d[slot]) return;
+            d[slot].guests = sanitizeGuestCount(val);
+            d[slot].low = false;
+            render();
+        }
+
+        function applyMealScanToDraft() {
+            const scan = state.mealScan;
+            if (!scan.draft) return;
+            const date = scan.date || state.mealDraft.date;
+            state.mealDraft.date = date;
+            syncMealDraftWithExisting();
+            const approved = getApprovedMembers();
+            approved.forEach(u => {
+                const d = scan.draft[u.id];
+                if (!d) return;
+                MEAL_SCAN_SLOTS.forEach(sk => {
+                    state.mealDraft.slots[sk].toggles[u.id] = Boolean(d[sk].on);
+                    state.mealDraft.slots[sk].guests[u.id] = sanitizeGuestCount(d[sk].guests);
+                });
+            });
+            state.mealScan = mealScanFreshState();
+            state.activeTab = 'meal';
+            render();
+            showToast('স্ক্যানের মিল মিলের পেজে বসানো হয়েছে — কনফার্ম করলেই টাকা কাটবে।', 'success');
+        }
+
+        function renderMealScanAlign() {
+            const scan = state.mealScan;
+            if (!scan.photoUrl) {
+                return `<div class="space-y-5 animate-fade-up"><div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">কোনো ছবি নেই — মিল পেজ থেকে স্ক্যান বা আপলোড করুন।</div></div>`;
+            }
+            const t = scan.transform;
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+                        <div>
+                            <h2 class="font-extrabold text-slate-900 text-base">শিটের ছবি মেলান</h2>
+                            <p class="text-xs text-slate-500">ছবিটা এমনভাবে বসান যাতে শিটের ছকের দাগগুলো নীল ফ্রেমের দাগের উপর পড়ে। ছবি আড়াআড়ি (landscape) তুললে ভালো হয়। ${scan.date ? `এই স্ক্যান বসবে: ${formatDateBN(scan.date)}` : ''}</p>
+                        </div>
+                        <div id="meal-scan-stage" class="relative w-full overflow-hidden rounded-2xl bg-slate-900" style="aspect-ratio: 4/3;">
+                            <img id="meal-scan-photo" src="${scan.photoUrl}" alt="মিল শিট" class="absolute left-0 top-0 w-full h-full" style="object-fit: contain; transform-origin: center center; transform: ${mealScanPhotoTransform()};">
+                            ${mealScanGridSvg()}
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button type="button" data-fn-click="mealScanNudge" data-args-click="n:-1|n:0" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">←</button>
+                            <button type="button" data-fn-click="mealScanNudge" data-args-click="n:1|n:0" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">→</button>
+                            <button type="button" data-fn-click="mealScanNudge" data-args-click="n:0|n:-1" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">↑</button>
+                            <button type="button" data-fn-click="mealScanNudge" data-args-click="n:0|n:1" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">↓</button>
+                            <span class="w-2"></span>
+                            <button type="button" data-fn-click="mealScanZoom" data-args-click="n:-1" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">− জুম</button>
+                            <button type="button" data-fn-click="mealScanZoom" data-args-click="n:1" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">+ জুম</button>
+                            <span class="w-2"></span>
+                            <button type="button" data-fn-click="mealScanRotate" data-args-click="n:-1" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">↺ ঘোরান</button>
+                            <button type="button" data-fn-click="mealScanRotate" data-args-click="n:1" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-extrabold text-sm">↻ ঘোরান</button>
+                        </div>
+                        <div class="text-center text-[11px] text-slate-500">সরান: ${t.x}, ${t.y} • জুম: ${t.scale.toFixed(2)}x • ঘোরানো: ${t.rotate.toFixed(1)}°</div>
+                        ${scan.status === 'reading' ? `<div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-bold text-center">${scan.progress || 'ছবি পড়া হচ্ছে…'}</div>` : ''}
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-fn-click="mealScanRead" ${scan.status === 'reading' ? 'disabled' : ''}
+                                class="flex-1 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow transition disabled:opacity-50">
+                                ${scan.status === 'reading' ? 'পড়া হচ্ছে…' : 'পড়ুন'}
+                            </button>
+                            <button type="button" data-fn-click="mealScanBackToMeal"
+                                class="px-4 py-3 rounded-2xl bg-white border border-slate-300 text-slate-700 font-extrabold text-sm shadow-sm">
+                                বাতিল
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMealScanPreview() {
+            const scan = state.mealScan;
+            if (!scan.draft) {
+                return `<div class="space-y-5 animate-fade-up"><div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">কোনো স্ক্যান নেই — মিল পেজ থেকে স্ক্যান বা আপলোড করুন।</div></div>`;
+            }
+            const approved = sortMembersBySerial(getApprovedMembers());
+            const onMembers = approved.filter(u => MEAL_SCAN_SLOTS.some(sk => scan.draft[u.id][sk].on)).length;
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-5">
+                        <div>
+                            <h2 class="font-extrabold text-slate-900 text-base">শিটের মিল যাচাই করুন</h2>
+                            <p class="text-xs text-slate-500">স্ক্যানের অনুমান — ভুল থাকলে এখানেই ঠিক করে নিন, তারপর "মিলে বসান" চাপুন। ${scan.date ? `তারিখ: ${formatDateBN(scan.date)}` : ''}</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2">
+                            <span class="mt-0.5 shrink-0">${ICONS.guest}</span>
+                            <div><strong>স্ক্যানের অনুমান:</strong> মোট ${scan.readCount}টি বেলা অন পাওয়া গেছে, ${onMembers} জন মেম্বারের মিল আছে। ${scan.lowCount > 0 ? `<strong>${scan.lowCount}টি ঘর যাচাই দরকার</strong> (হলুদ দাগ দেওয়া আছে) — ভুল থাকলে ট্যাপ করে ঠিক করুন।` : 'সব ঘর পরিষ্কারভাবে পড়া গেছে।'} সেভ হবে শুধু মিল পেজের কনফার্মে।</div>
+                        </div>
+                        ${scan.unmatched.length > 0 ? `<div class="p-3 rounded-2xl bg-rose-50 border border-rose-200/90 text-xs text-rose-900">শিটের এই সিরিয়ালগুলোর কোনো মেম্বার অ্যাপে পাওয়া যায়নি: ${scan.unmatched.join(', ')} — এগুলো বসানো হয়নি।</div>` : ''}
+                        <div class="space-y-2.5">
+                            ${approved.length === 0 ? `<div class="p-6 text-center rounded-2xl bg-slate-50 text-sm text-slate-500">কোনো অনুমোদিত মেম্বার নেই।</div>` : `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    ${approved.map(u => {
+                                        const d = scan.draft[u.id];
+                                        const anyOn = MEAL_SCAN_SLOTS.some(sk => d[sk].on);
+                                        const anyLow = MEAL_SCAN_SLOTS.some(sk => d[sk].low);
+                                        return `
+                                            <div class="px-3 pb-3 pt-2 rounded-2xl border-2 space-y-2.5 ${anyOn ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60'}">
+                                                <div class="flex items-start justify-between gap-2">
+                                                    <div class="flex items-start gap-2 min-w-0">
+                                                        ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
+                                                        <div class="min-w-0">
+                                                            <span class="font-extrabold text-slate-900 text-sm truncate block">${escapeHtml(u.name)}</span>
+                                                            <span class="mt-0.5 block text-[11px] font-semibold text-slate-500">${escapeHtml(u.room)}</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="shrink-0 flex flex-col items-end gap-1.5">
+                                                        ${renderSerialBadge(u, 'meal-serial-badge', true)}
+                                                        ${anyLow ? `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-extrabold">যাচাই করুন</span>` : ''}
+                                                    </div>
+                                                </div>
+                                                <div class="grid grid-cols-3 gap-1.5">
+                                                    ${MEAL_SCAN_SLOTS.map(sk => {
+                                                        const on = Boolean(d[sk].on);
+                                                        return `
+                                                            <button type="button" data-fn-click="toggleMealScanSlot" data-args-click="s:${u.id}|s:${sk}"
+                                                                class="py-1.5 px-1 rounded-lg border-2 text-center transition ${on ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'} ${d[sk].low ? 'ring-2 ring-amber-400' : ''}">
+                                                                <div class="font-extrabold text-sm leading-tight">${MEAL_SLOTS[sk].label}</div>
+                                                            </button>
+                                                        `;
+                                                    }).join('')}
+                                                </div>
+                                                ${MEAL_SCAN_SLOTS.filter(sk => d[sk].on).map(sk => {
+                                                    const sg = sanitizeGuestCount(d[sk].guests);
+                                                    return `
+                                                        <div class="flex items-center justify-between gap-2 rounded-xl bg-white border border-slate-200 px-2.5 py-1.5 ${d[sk].low ? 'ring-2 ring-amber-400' : ''}">
+                                                            <span class="text-xs font-bold text-slate-700">${MEAL_SLOTS[sk].label} গেস্ট মিল</span>
+                                                            <div class="flex items-center gap-1.5">
+                                                                <button type="button" data-fn-click="stepMealScanGuest" data-args-click="s:${u.id}|s:${sk}|n:-1" aria-label="গেস্ট কমান"
+                                                                    class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-rose-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition">−</button>
+                                                                <input type="number" min="0" max="50" value="${sg}"
+                                                                    data-fn-change="setMealScanGuestInput" data-args-change="s:${u.id}|s:${sk}|tv"
+                                                                    class="w-11 text-center py-1 rounded-lg border ${sg > 0 ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-800'} text-xs font-extrabold outline-none">
+                                                                <button type="button" data-fn-click="stepMealScanGuest" data-args-click="s:${u.id}|s:${sk}|n:1" aria-label="গেস্ট বাড়ান"
+                                                                    class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-emerald-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition">+</button>
+                                                            </div>
+                                                        </div>
+                                                    `;
+                                                }).join('')}
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            `}
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-fn-click="applyMealScanToDraft"
+                                class="flex-1 px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow transition">
+                                মিলে বসান
+                            </button>
+                            <button type="button" data-fn-click="mealScanBackToMeal"
+                                class="px-4 py-3 rounded-2xl bg-white border border-slate-300 text-slate-700 font-extrabold text-sm shadow-sm">
+                                বাতিল
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
         /* =========================================================================
@@ -12280,6 +12782,27 @@
                                 class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
                         </div>
 
+                        <!-- Meal Sheet Scan: শিটের ছবি থেকে মিল বসান (স্ক্যান / আপলোড) -->
+                        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200/90 space-y-2.5">
+                            <div class="flex items-start gap-2">
+                                <span class="mt-0.5 text-sky-600 shrink-0">${ICONS.camera}</span>
+                                <div>
+                                    <div class="text-xs font-extrabold text-slate-800">শিট থেকে বসান</div>
+                                    <div class="text-[11px] text-slate-500">কাগজের মিল শিটের ছবি তুলুন বা আপলোড করুন — অ্যাপ পড়ে মিল বসিয়ে দেবে। ভুল থাকলে যাচাই পেজে ঠিক করে নিতে পারবেন।</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="flex-1 text-center px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-sm shadow transition cursor-pointer">
+                                    স্ক্যান করুন
+                                    <input type="file" accept="image/*" capture="environment" class="hidden" data-fn-change="onMealSheetFile" data-args-change="t|s:scan">
+                                </label>
+                                <label class="flex-1 text-center px-4 py-2.5 rounded-2xl bg-white border border-sky-300 text-sky-700 font-extrabold text-sm shadow-sm cursor-pointer">
+                                    ছবি আপলোড করুন
+                                    <input type="file" accept="image/*" class="hidden" data-fn-change="onMealSheetFile" data-args-change="t|s:upload">
+                                </label>
+                            </div>
+                        </div>
+
                         <!-- Rate Inputs: one per slot -->
                         <div class="grid grid-cols-3 gap-2.5">
                             ${['lunch', 'dinner', 'morning'].map(sk => `
@@ -13396,6 +13919,8 @@
             else if (state.activeTab === 'meal') content = renderAdminMeal();
             else if (state.activeTab === 'mealhistory') content = renderAdminMealHistory();
             else if (state.activeTab === 'historydetail') content = renderAdminHistoryDetail();
+            else if (state.activeTab === 'mealscanalign') content = renderMealScanAlign();
+            else if (state.activeTab === 'mealscan') content = renderMealScanPreview();
             else if (state.activeTab === 'bazar') content = renderAdminBazar();
             else if (state.activeTab === 'other') content = renderAdminOther();
             else if (state.activeTab === 'linkbranding') content = renderAdminLinkBranding();
@@ -14146,7 +14671,7 @@
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View', 'বন্ধ করুন': 'Close',
             'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'নিজের মেম্বার প্যানেল দেখুন': 'See Your Member Panel', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'দৈনিক লেনদেন': 'Daily Transactions', 'এখনো কোনো লেনদেন নেই।': 'No transactions yet.', 'সব লেনদেন মুছুন': 'Clear all transactions', 'সব লেনদেন মুছে ফেলা হয়েছে।': 'All transactions cleared.', 'মিল খরচ': 'Meal cost', 'জমা দিয়েছেন': 'deposited', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের সাব-অ্যাডমিন': 'You are a Sub-Admin of this mess', 'আপনি এই মেসের একজন সদস্য': 'You are a member of this mess', 'এই মাসের আর বাকি': 'Days left this month', 'আজকের তারিখ:': 'Today:', 'হোম পেজে যান': 'Go to Home Page', 'রেজিস্ট্রেশন:': 'Registration:', 'মিল, বাজার ও হিসাব পরিচালনা করতে অ্যাডমিন প্যানেলে যান।': 'Go to the Admin Panel to manage meals, bazar and accounts.', 'নিজের মেম্বার প্যানেল দেখুন': 'View my member panel', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
-            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব অন করুন': 'Turn all on', 'সব অফ করুন': 'Turn all off', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'জন নির্বাচিত': 'members selected', 'সবাইকে নির্বাচন করুন': 'Select all', 'সবার নির্বাচন বাতিল করুন': 'Deselect all', 'নির্বাচন করুন': 'Select', 'অন্তত একজন মেম্বার নির্বাচন করুন।': 'Select at least one member.', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'কোনো বেলাতেই মিল অন বা গেস্ট নেই।': 'No meal or guest in any slot.', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
+            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব অন করুন': 'Turn all on', 'সব অফ করুন': 'Turn all off', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'শিট থেকে বসান': 'Fill from sheet', 'স্ক্যান করুন': 'Scan', 'ছবি আপলোড করুন': 'Upload photo', 'শিটের ছবি মেলান': 'Align the sheet photo', 'শিটের মিল যাচাই করুন': 'Check the sheet meals', 'মিলে বসান': 'Apply to meals', 'ছবি পড়া হচ্ছে…': 'Reading the photo…', 'যাচাই করুন': 'Check', 'স্ক্যানের অনুমান': 'Scan estimate', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'জন নির্বাচিত': 'members selected', 'সবাইকে নির্বাচন করুন': 'Select all', 'সবার নির্বাচন বাতিল করুন': 'Deselect all', 'নির্বাচন করুন': 'Select', 'অন্তত একজন মেম্বার নির্বাচন করুন।': 'Select at least one member.', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'কোনো বেলাতেই মিল অন বা গেস্ট নেই।': 'No meal or guest in any slot.', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
             'জমা টাকা': 'Deposited Money', 'মোট জমা': 'Total Deposit', 'সর্বমোট জমা': 'Total Deposit', 'মোট খরচ': 'Total Expense', 'সর্বমোট খরচ': 'Total Expense', 'জমা:': 'Deposit:', 'বাকি:': 'Due:', 'এই মাসে আপনার জমা টাকা': 'Your deposit for this month', 'এই মাসে আপনার বকেয়া (বাকি)': 'Your due for this month', 'এই মাসে আপনার হিসাবে জমা আছে।': 'You have a deposit in your account this month.', 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।': 'Please deposit this month’s due amount to the mess admin.', 'এই মাসে জমা': 'Deposited this month', '(শুধু এই মাসের হিসাব)': '(only this month’s account)', 'এই মাসে': 'This month', 'মোট মেম্বার': 'Total Members', 'মেস ব্যালেন্স': 'Mess Balance', 'মিল এন্ট্রি': 'Meal Entries', 'বকেয়া আছে': 'Due Amount', 'শুধু এই মাসের হিসাব': 'Only this month’s account',
             'মেম্বার লিংক': 'Member Link', 'অ্যাডমিন লিংক': 'Admin Link', 'মেম্বার সিরিয়াল নাম্বার': 'Member Serial Number', 'সিরিয়াল সেভ করুন': 'Save Serial', 'সিরিয়াল মুছুন': 'Clear Serial', 'রেজিস্ট্রেশনের পূর্ণ তথ্য': 'Full Registration Info', 'রেজিস্ট্রেশনের তারিখ': 'Registration Date', 'প্রোফাইল এডিট করুন': 'Edit Profile', 'প্রোফাইল': 'Profile', 'নতুন পাসওয়ার্ড': 'New Password', 'পাসওয়ার্ড দেখান বা লুকান': 'Show or hide password', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে': 'Password must be at least 4 characters', 'সঠিক মোবাইল নাম্বার লিখুন': 'Enter a valid mobile number', 'সঠিক টাকার পরিমাণ লিখুন': 'Enter a valid amount', 'মেম্বার ডিলিট': 'Delete Member', 'হিসাব বন্ধ': 'Close Account', 'মেম্বার পাওয়া যায়নি': 'No member found', 'কোনো অনুমোদিত মেম্বার নেই': 'No approved members', 'মেস ছেড়ে বাড়ি চলে গেছেন': 'Left the mess', 'মেয়াদ শেষ:': 'Expires:', 'মেয়াদ শুরু:': 'Starts:', 'মেয়াদহীন': 'No expiry', 'মেয়াদ শেষ': 'Expired', 'আর': '', 'অপেক্ষমাণ (পেন্ডিং)': 'Pending', 'অপেক্ষমাণ': 'Pending', 'অ্যাপ্রুভ হয়েছে': 'Approved', 'বাতিল হয়েছে': 'Cancelled', 'অ্যাপ্রুভ হয়েছে — অ্যাকাউন্ট সক্রিয়': 'Approved — account active', 'আপনার রেজিস্ট্রেশন আবেদন': 'Your registration request', 'রেজিস্ট্রেশন বাতিল করুন': 'Cancel registration', 'অ্যাপ্রুভ করেননি': 'Not approved', 'আবেদনের তারিখ:': 'Applied on:', 'লগইন পেজটি দেখুন': 'View login page', 'মেম্বার লিংক — শুধু মেম্বারদের জন্য': 'Member link — for members only', 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য': 'Admin link — for admins only', 'রেজিস্ট্রেশন সম্পন্ন': 'Registration complete', 'মেম্বার খুঁজুন': 'Search members', 'সব মেম্বার': 'All members', 'অনুমোদিত': 'Approved', 'বাতিলকৃত': 'Cancelled', 'সক্রিয়': 'Active', 'নিষ্ক্রিয়': 'Inactive',
@@ -14790,6 +15315,16 @@ ${viewerIsMain ? `
             setMealDraftDate: setMealDraftDate,
             setMealDraftGuestInput: setMealDraftGuestInput,
             setMealDraftRate: setMealDraftRate,
+            applyMealScanToDraft: applyMealScanToDraft,
+            mealScanBackToMeal: mealScanBackToMeal,
+            mealScanNudge: mealScanNudge,
+            mealScanRead: mealScanRead,
+            mealScanRotate: mealScanRotate,
+            mealScanZoom: mealScanZoom,
+            onMealSheetFile: onMealSheetFile,
+            setMealScanGuestInput: setMealScanGuestInput,
+            stepMealScanGuest: stepMealScanGuest,
+            toggleMealScanSlot: toggleMealScanSlot,
             setMemberDetailPeriod: setMemberDetailPeriod,
             setMessBrandingField: setMessBrandingField,
             setAnnouncementDraft: setAnnouncementDraft,

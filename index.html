@@ -6571,12 +6571,12 @@
             const root = document.getElementById('modal-root');
             if (!root) return;
             root.innerHTML = `
-                <div class="ntf-panel side-menu-panel bg-white w-80 max-w-[90vw] h-full shadow-2xl flex flex-col overflow-hidden">
+                <div class="ntf-panel side-menu-panel bg-white w-[78vw] max-w-md h-[82vh] mr-3 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
                     ${innerHtml}
                 </div>
             `;
             root.onclick = (e) => { if (e.target === root) closeModal(); };
-            root.className = 'fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm';
+            root.className = 'fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-sm';
         }
 
         function closeModal() {
@@ -11249,7 +11249,7 @@
                     <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2"><span class="text-amber-500">${ICONS.bell}</span> নোটিফিকেশন</h3>
                     <button data-fn-click="closeModal" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
                 </div>
-                <div class="flex-1 overflow-y-auto px-4 py-3 space-y-2">
+                <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2">
                     ${items.length ? items.map(n => `
                     <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-white border border-slate-200">
                         <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || 'bg-slate-500'} w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0">${iconFor[n.kind] || ICONS.bell}</span>
@@ -13424,16 +13424,15 @@
                             <div class="drawer-menu-title flex items-center gap-2 font-extrabold text-emerald-600 text-sm">${ICONS.menu} <span>মেনু</span></div>
                             <button data-fn-click="closeSideMenu" class="drawer-menu-close w-8 h-8 rounded-full border border-emerald-600 text-emerald-600 flex items-center justify-center hover:bg-emerald-50 transition shrink-0">${ICONS.x}</button>
                         </div>
-                        <div class="flex items-start gap-3 px-4 pt-6 pb-4 border-b border-blue-100">
-                            ${renderAvatar(user, 'w-11 h-11', 'text-base')}
-                            <div class="min-w-0 flex-1">
+                        <div class="px-4 pt-6 pb-4 border-b border-blue-100">
+                            <div class="flex items-start justify-between gap-3">
+                                ${renderAvatar(user, 'w-11 h-11', 'text-base')}
+                                ${getMemberSerial(user) !== null ? `<div class="mt-1 shrink-0">${renderSerialBadge(user)}</div>` : ''}
+                            </div>
+                            <div class="mt-2.5 min-w-0">
                                 <div class="font-extrabold text-slate-900 text-sm truncate">${escapeHtml(user.name)}</div>
                                 ${user.room ? `<div class="text-xs text-slate-500 truncate">${escapeHtml(user.room)}</div>` : ''}
                                 ${user.mobile ? `<div class="text-xs text-slate-500 truncate">${escapeHtml(user.mobile)}</div>` : ''}
-                                ${isSubAdminActive(user) ? `
-                                <div class="mt-1.5 drawer-subadmin-badge">${renderSubAdminBadge(user)}</div>
-                                ${user.subAdminExpiresAt ? `<div class="mt-1 text-[11px] text-slate-500">মেয়াদ শেষ: ${formatDateBN(user.subAdminExpiresAt)}</div>` : ''}` : ''}
-                                ${getMemberSerial(user) !== null ? `<div class="mt-1.5">${renderSerialBadge(user)}</div>` : ''}
                             </div>
                         </div>
                         ${isSubAdminActive(user) ? `
@@ -13445,7 +13444,10 @@
                                     ${user.subAdminExpiresAt ? `<div class="text-[11px] text-violet-600 mt-0.5">মেয়াদ শেষ: ${formatDateBN(user.subAdminExpiresAt)}</div>` : ''}
                                 </div>
                             </div>
-                        </div>` : ''}
+                        </div>
+                        <div class="mx-3 mt-2.5 drawer-subadmin-badge">${renderSubAdminBadge(user)}</div>
+                        ${user.subAdminExpiresAt ? `<div class="mx-3 mt-1 text-[11px] text-slate-500">মেয়াদ শেষ: ${formatDateBN(user.subAdminExpiresAt)}</div>` : ''}
+                        <div class="mx-3 mt-3 border-t border-blue-100"></div>` : ''}
                         <nav class="p-3 space-y-1">
                             ${isSubAdminActive(user) ? `
                             <button data-fn-click="menuGoAdminPanel" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
@@ -13463,6 +13465,7 @@
                             <button data-fn-click="menuGoEmergencyContacts" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="text-blue-600">${ICONS.phone}</span> জরুরি যোগাযোগ
                             </button>
+                            <div class="border-t border-blue-100 mt-2"></div>
                             <button data-fn-click="menuToggleLanguage" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-2.5 rounded-full bg-white border border-blue-300 text-blue-700 text-sm font-bold shadow-sm hover:bg-blue-50 transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> English / বাংলা
                             </button>

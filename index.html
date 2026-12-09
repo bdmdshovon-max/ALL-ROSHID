@@ -4252,21 +4252,8 @@
             const u = getUserById(userId);
             if (!u) { showToast('মেম্বার পাওয়া যায়নি।', 'error'); return; }
             const labels = { name: 'নাম', mobile: 'মোবাইল নাম্বার', room: 'রুম নাম্বার', password: 'পাসওয়ার্ড', joinedAt: 'রেজিস্ট্রেশনের তারিখ' };
-            let text = '';
-            let label = '';
-            if (field === 'all') {
-                label = 'সব তথ্য';
-                text = [
-                    `নাম: ${u.name || ''}`,
-                    `মোবাইল নাম্বার: ${u.mobile || ''}`,
-                    `রুম নাম্বার: ${u.room || ''}`,
-                    `পাসওয়ার্ড: ${u.password || ''}`,
-                    `রেজিস্ট্রেশনের তারিখ: ${u.joinedAt ? formatDateBN(u.joinedAt) : '—'}`
-                ].join('\n');
-            } else {
-                label = labels[field] || 'তথ্য';
-                text = field === 'joinedAt' ? (u.joinedAt ? formatDateBN(u.joinedAt) : '') : String(u[field] || '');
-            }
+            const label = labels[field] || 'তথ্য';
+            const text = field === 'joinedAt' ? (u.joinedAt ? formatDateBN(u.joinedAt) : '') : String(u[field] || '');
             if (!text) { showToast('এই তথ্যটি পাওয়া যায়নি।', 'error'); return; }
             const done = () => showToast(`${label} কপি হয়েছে: ${text}`, 'success');
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4281,6 +4268,16 @@
         // সেভ করলে যাচাই করে তথ্যটি বদলে দেওয়া হয় (নাম/মোবাইল/রুম/পাসওয়ার্ড/
         // রেজিস্ট্রেশনের তারিখ)। মোবাইল বা পাসওয়ার্ড বদলালেও মেম্বারের সেভ করা
         // লগইন ঠিক থাকে — refreshStoredSessions নতুন তথ্যে সেশন আপডেট করে দেয়।
+        // ডিটেইল মোডাল / রেজিস্ট্রেশন পেজ — যেটা খোলা আছে সেটাই আবার
+        // খোলে (এডিট শুরু/বাতিল/সেভের পরে)। state.memberDetailModal-এর
+        // page ফিল্ড বলে দেয় কোন পেজটা খোলা ছিল।
+        function reopenMemberDetailModal() {
+            const m = state.memberDetailModal;
+            if (!m) return;
+            if (m.page === 'registration') openModal(buildMemberRegistrationModalHtml());
+            else openModal(buildMemberDetailModalHtml());
+        }
+
         function startMemberDetailEdit(event, userId, field) {
             if (event) { event.stopPropagation(); event.preventDefault(); }
             if (!isMainAdmin(getCurrentUser())) {
@@ -4289,16 +4286,15 @@
             }
             const modal = state.memberDetailModal;
             if (!modal) return;
-            openMemberDetailModal(userId, modal.year, modal.month);
-            state.memberDetailModal.editField = field;
-            openModal(buildMemberDetailModalHtml());
+            modal.editField = field;
+            reopenMemberDetailModal();
         }
 
         function cancelMemberDetailEdit(event, userId) {
             if (event) { event.stopPropagation(); event.preventDefault(); }
             if (!state.memberDetailModal) return;
             state.memberDetailModal.editField = null;
-            openModal(buildMemberDetailModalHtml());
+            reopenMemberDetailModal();
         }
 
         function saveMemberDetailField(event, userId, field) {
@@ -4339,7 +4335,8 @@
             if (field === 'mobile' || field === 'password') refreshStoredSessions(u);
             showToast(`${u.name}-এর ${label} আপডেট করা হয়েছে।`, 'success');
             render();
-            openMemberDetailModal(u.id, state.memberDetailModal.year, state.memberDetailModal.month);
+            state.memberDetailModal.editField = null;
+            reopenMemberDetailModal();
         }
 
         function renderBalanceBadge(balance, warm = false) {
@@ -10562,7 +10559,11 @@
             }
             saveData();
             showToast('হিস্ট্রি মুছে ফেলা হয়েছে — ব্যালেন্স ও হিসাব আপডেট হয়েছে।', 'info');
-            if (state.memberDetailModal) openMemberHistoryModal(userId, state.memberDetailModal.year, state.memberDetailModal.month);
+            // কনফার্ম মোডালের closeModal() state.memberDetailModal মুছে দিয়েছে,
+            // তাই বছর/মাস সারির তারিখ থেকেই নেওয়া হয় — হিস্ট্রি পেজ আবার খোলে
+            const y = Number(String(date).slice(0, 4));
+            const m = Number(String(date).slice(5, 7)) - 1;
+            openMemberHistoryModal(userId, y, m);
         }
 
         // মেম্বার হিস্ট্রির ফুল-স্ক্রিন পেজ (2026-12-10): ডিটেইল মোডালের
@@ -10634,6 +10635,92 @@
             `;
         }
 
+        // রেজিস্ট্রেশনের পূর্ণ তথ্যের পেজ (2026-12-10): ডিটেইল মোডালের
+        // বাটন থেকে খোলে — ডিটেইল মোডালের মতোই ডিজাইন ও মাপের মোডাল।
+        // "সব তথ্য একসাথে কপি" বাটন নেই — শুধু প্রতিটি তথ্যের নিজের কপি
+        // বাটন আছে। ফিরুন/X চাপলে আবার ডিটেইল মোডাল খোলে।
+        function openMemberRegistrationModal(userId, year = state.selectedYear, month = state.selectedMonth) {
+            const user = getUserById(userId);
+            if (!user) return;
+            if (!isMainAdmin(getCurrentUser())) {
+                showToast('দুঃখিত, রেজিস্ট্রেশনের পূর্ণ তথ্য দেখার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            state.memberDetailModal = { userId, year, month, page: 'registration' };
+            openModal(buildMemberRegistrationModalHtml());
+        }
+
+        function buildMemberRegistrationModalHtml() {
+            const modal = state.memberDetailModal;
+            if (!modal) return '';
+            const user = getUserById(modal.userId);
+            if (!user) return '';
+            if (!isMainAdmin(getCurrentUser())) {
+                return `
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div class="text-center py-8 text-sm text-slate-500">দুঃখিত, রেজিস্ট্রেশনের পূর্ণ তথ্য দেখার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।</div>
+                </div>
+            `;
+            }
+            return `
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${renderAvatar(user, 'w-12 h-12', 'text-lg')}
+                            <div class="min-w-0">
+                                <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHtml(user.name)}</h3>
+                                <p class="text-xs text-slate-500">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
+                            </div>
+                        </div>
+                        <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
+                    </div>
+
+                    <button type="button" data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-extrabold transition">← ফিরুন</button>
+
+                    <!-- রেজিস্ট্রেশনের পূর্ণ তথ্য — শুধুমাত্র মেইন অ্যাডমিন -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5"><span class="text-slate-500">${ICONS.shield}</span> রেজিস্ট্রেশনের পূর্ণ তথ্য</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">মেম্বার রেজিস্ট্রেশনের সময় যা যা দিয়েছিলেন — প্রতিটি তথ্যের পাশের "কপি" বাটনে চাপ দিলেই সেটি কপি হয়ে যাবে, আর "এডিট" বাটনে চাপ দিয়ে যেকোনো তথ্য বদলে সেভ করতে পারবেন। এই তথ্য শুধু আপনিই (মেইন অ্যাডমিন) দেখতে ও বদলাতে পারবেন।</p>
+                        ${[
+                            ['name', 'নাম', user.name],
+                            ['mobile', 'মোবাইল নাম্বার', user.mobile],
+                            ['room', 'রুম নাম্বার', user.room],
+                            ['password', 'পাসওয়ার্ড', user.password],
+                            ['joinedAt', 'রেজিস্ট্রেশনের তারিখ', user.joinedAt ? formatDateBN(user.joinedAt) : '']
+                        ].map(([field, label, value]) => {
+                        const isEditing = modal.editField === field;
+                        if (isEditing) {
+                            const inputType = field === 'joinedAt' ? 'date' : (field === 'mobile' ? 'tel' : 'text');
+                            const inputVal = field === 'joinedAt' ? (user.joinedAt || '') : String(value || '');
+                            return `
+                        <div class="p-2.5 rounded-xl bg-white border border-emerald-300 ring-1 ring-emerald-200 space-y-2">
+                            <div class="text-[10px] font-bold text-slate-500">${label} এডিট করুন</div>
+                            <input id="member-detail-edit-input" type="${inputType}" ${field === 'mobile' ? 'inputmode="tel"' : ''} value="${escapeHtml(inputVal)}"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold text-slate-900">
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" data-fn-click="saveMemberDetailField" data-args-click="e|s:${user.id}|s:${field}" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">সেভ করুন</button>
+                                <button type="button" data-fn-click="cancelMemberDetailEdit" data-args-click="e|s:${user.id}" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold transition">বাতিল</button>
+                            </div>
+                        </div>`;
+                        }
+                        return `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold text-slate-500">${label}</div>
+                                <div class="text-sm font-extrabold text-slate-900 break-all">${escapeHtml(value || '—')}</div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" data-fn-click="startMemberDetailEdit" data-args-click="e|s:${user.id}|s:${field}" title="${label} এডিট করুন" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">${ICONS.edit}<span>এডিট</span></button>
+                                <button type="button" data-fn-click="copyMemberDetailField" data-args-click="e|s:${user.id}|s:${field}" title="${label} কপি করুন" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-extrabold transition">${ICONS.copy}<span>কপি</span></button>
+                            </div>
+                        </div>`;}).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
         function buildMemberDetailModalHtml() {
             const modal = state.memberDetailModal;
             if (!modal) return '';
@@ -10673,47 +10760,12 @@
                     </div>
 
                     ${viewerIsMain ? `
-                    <!-- রেজিস্ট্রেশনের পূর্ণ তথ্য — শুধুমাত্র মেইন অ্যাডমিন দেখতে ও কপি করতে পারবেন -->
-                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5"><span class="text-slate-500">${ICONS.shield}</span> রেজিস্ট্রেশনের পূর্ণ তথ্য</span>
-                            <button type="button" data-fn-click="copyMemberDetailField" data-args-click="e|s:${user.id}|s:all" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-extrabold transition">${ICONS.copy}<span>সব তথ্য একসাথে কপি</span></button>
-                        </div>
-                        <p class="text-[11px] text-slate-500 leading-relaxed">মেম্বার রেজিস্ট্রেশনের সময় যা যা দিয়েছিলেন — প্রতিটি তথ্যের পাশের "কপি" বাটনে চাপ দিলেই সেটি কপি হয়ে যাবে, আর "এডিট" বাটনে চাপ দিয়ে যেকোনো তথ্য বদলে সেভ করতে পারবেন। এই তথ্য শুধু আপনিই (মেইন অ্যাডমিন) দেখতে ও বদলাতে পারবেন।</p>
-                        ${[
-                            ['name', 'নাম', user.name],
-                            ['mobile', 'মোবাইল নাম্বার', user.mobile],
-                            ['room', 'রুম নাম্বার', user.room],
-                            ['password', 'পাসওয়ার্ড', user.password],
-                            ['joinedAt', 'রেজিস্ট্রেশনের তারিখ', user.joinedAt ? formatDateBN(user.joinedAt) : '']
-                        ].map(([field, label, value]) => {
-                        const isEditing = modal.editField === field;
-                        if (isEditing) {
-                            const inputType = field === 'joinedAt' ? 'date' : (field === 'mobile' ? 'tel' : 'text');
-                            const inputVal = field === 'joinedAt' ? (user.joinedAt || '') : String(value || '');
-                            return `
-                        <div class="p-2.5 rounded-xl bg-white border border-emerald-300 ring-1 ring-emerald-200 space-y-2">
-                            <div class="text-[10px] font-bold text-slate-500">${label} এডিট করুন</div>
-                            <input id="member-detail-edit-input" type="${inputType}" ${field === 'mobile' ? 'inputmode="tel"' : ''} value="${escapeHtml(inputVal)}"
-                                class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold text-slate-900">
-                            <div class="flex flex-wrap gap-2">
-                                <button type="button" data-fn-click="saveMemberDetailField" data-args-click="e|s:${user.id}|s:${field}" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">সেভ করুন</button>
-                                <button type="button" data-fn-click="cancelMemberDetailEdit" data-args-click="e|s:${user.id}" class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold transition">বাতিল</button>
-                            </div>
-                        </div>`;
-                        }
-                        return `
-                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
-                            <div class="min-w-0">
-                                <div class="text-[10px] font-bold text-slate-500">${label}</div>
-                                <div class="text-sm font-extrabold text-slate-900 break-all">${escapeHtml(value || '—')}</div>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" data-fn-click="startMemberDetailEdit" data-args-click="e|s:${user.id}|s:${field}" title="${label} এডিট করুন" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">${ICONS.edit}<span>এডিট</span></button>
-                                <button type="button" data-fn-click="copyMemberDetailField" data-args-click="e|s:${user.id}|s:${field}" title="${label} কপি করুন" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-extrabold transition">${ICONS.copy}<span>কপি</span></button>
-                            </div>
-                        </div>`;}).join('')}
-                    </div>` : ''}
+                    <!-- রেজিস্ট্রেশনের পূর্ণ তথ্য — বাটনে চাপলে নতুন পেজে খোলে (2026-12-10) -->
+                    <button type="button" data-fn-click="openMemberRegistrationModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}"
+                        class="w-full flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white transition">
+                        <span class="text-xs font-extrabold flex items-center gap-1.5"><span class="text-slate-300">${ICONS.shield}</span> রেজিস্ট্রেশনের পূর্ণ তথ্য</span>
+                        <span class="text-sm font-extrabold">›</span>
+                    </button>` : ''}
 
                     ${viewerCanEditSerial && !targetIsClosed ? `
                     <!-- মেম্বার সিরিয়াল নাম্বার — অ্যাডমিন ম্যানুয়ালি দেন/বদলান; তালিকাগুলো এই সিরিয়াল অনুযায়ী সাজানো হয় -->
@@ -10723,12 +10775,11 @@
                             ${renderSerialBadge(user)}
                             ${getMemberSerial(user) === null ? '<span class="text-[11px] font-bold text-teal-700">এখনো সিরিয়াল দেওয়া হয়নি</span>' : ''}
                         </div>
-                        <p class="text-[11px] text-teal-900/80 leading-relaxed">এই নাম্বার অনুযায়ীই মিল অন/অফ তালিকা ও মেম্বার তালিকা সাজানো হয়, আর সব জায়গায় সিরিয়াল ব্যাজটি কার্ডের উপরে ডান দিকে দেখায় — মেম্বার নিজের প্যানেলেও সেভাবেই দেখতে পাবেন। নাম্বার লিখে সেভ করলেই বদলে যাবে।</p>
                         <div class="flex flex-wrap items-center gap-2">
                             <input id="serial-input" type="text" inputmode="numeric" value="${getMemberSerial(user) ?? ''}" placeholder="যেমন: 1, 2, 3..."
-                                class="w-32 px-3.5 py-2.5 rounded-xl border border-teal-300 bg-white focus:border-teal-500 outline-none text-sm font-extrabold text-slate-900">
-                            <button type="button" data-fn-click="saveMemberSerial" data-args-click="e|s:${user.id}" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow transition">সিরিয়াল সেভ করুন</button>
-                            ${getMemberSerial(user) !== null ? `<button type="button" data-fn-click="clearMemberSerial" data-args-click="s:${user.id}" class="px-3 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">সিরিয়াল মুছুন</button>` : ''}
+                                class="w-24 px-3.5 py-2.5 rounded-xl border border-teal-300 bg-white focus:border-teal-500 outline-none text-sm font-extrabold text-slate-900">
+                            <button type="button" data-fn-click="saveMemberSerial" data-args-click="e|s:${user.id}" class="flex-1 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow transition">সেভ করুন</button>
+                            ${getMemberSerial(user) !== null ? `<button type="button" data-fn-click="clearMemberSerial" data-args-click="s:${user.id}" class="flex-1 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow transition">মুছে ফেলুন</button>` : ''}
                         </div>
                     </div>` : ''}
 
@@ -10779,17 +10830,6 @@
                         <button type="button" data-fn-click="openSubAdminModal" data-args-click="s:${user.id}|s:grant" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shrink-0 transition">সাব-অ্যাডমিন করুন</button>
                     </div>` : ''}
 
-                    ${viewerIsMain && !targetIsClosed ? `
-                    <!-- হিসাব ক্লোজ (মেস ছাড়া) ও মেম্বার ডিলিট — শুধুমাত্র মেইন অ্যাডমিন -->
-                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
-                        <div class="text-xs text-amber-900 leading-relaxed">
-                            <strong>মেম্বারটি মেস ছেড়ে চলে গেলে</strong> তার চূড়ান্ত হিসাব মিটিয়ে (জমা থাকলে ফেরত / বাকি থাকলে পরিশোধ) হিসাবটি ক্লোজ করে দিন। ক্লোজ করলে তিনি আর লগইন করতে পারবেন না, তবে পুরনো হিসাব সংরক্ষিত থাকবে।
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" data-fn-click="openCloseMemberModal" data-args-click="s:${user.id}" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow transition">হিসাব ক্লোজ করুন (মেস ছাড়া)</button>
-                            <button type="button" data-fn-click="deleteMember" data-args-click="s:${user.id}" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition">${ICONS.trash} মেম্বার ডিলিট</button>
-                        </div>
-                    </div>` : ''}
 
                     ${!targetIsClosed ? `
                     <!-- Balance Add / Minus Form -->
@@ -10857,6 +10897,20 @@
                         </button>
 
                     </div>
+
+                    <!-- হিসাব ক্লোজ / মেম্বার ডিলিট — একদম লাস্টে, হিস্ট্রির নিচে (2026-12-10) -->
+                    <div class="h-8"></div>
+                    ${viewerIsMain && !targetIsClosed ? `
+                    <!-- হিসাব ক্লোজ (মেস ছাড়া) ও মেম্বার ডিলিট — শুধুমাত্র মেইন অ্যাডমিন -->
+                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
+                        <div class="text-xs text-amber-900 leading-relaxed">
+                            <strong>মেম্বারটি মেস ছেড়ে চলে গেলে</strong> তার চূড়ান্ত হিসাব মিটিয়ে (জমা থাকলে ফেরত / বাকি থাকলে পরিশোধ) হিসাবটি ক্লোজ করে দিন। ক্লোজ করলে তিনি আর লগইন করতে পারবেন না, তবে পুরনো হিসাব সংরক্ষিত থাকবে।
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" data-fn-click="openCloseMemberModal" data-args-click="s:${user.id}" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow transition">হিসাব ক্লোজ করুন (মেস ছাড়া)</button>
+                            <button type="button" data-fn-click="deleteMember" data-args-click="s:${user.id}" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition">${ICONS.trash} মেম্বার ডিলিট</button>
+                        </div>
+                    </div>` : ''}
                 </div>
             `;
         }
@@ -15216,6 +15270,7 @@ ${viewerIsMain ? `
             openMealHistoryDetail: openMealHistoryDetail,
             openMemberDetailModal: openMemberDetailModal,
             openMemberHistoryModal: openMemberHistoryModal,
+            openMemberRegistrationModal: openMemberRegistrationModal,
             openSideMenu: openSideMenu,
             prefillDailyBazarFromSchedule: prefillDailyBazarFromSchedule,
             rejectMember: rejectMember,

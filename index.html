@@ -64,49 +64,11 @@
         .animate-approval-pop {
             animation: approvalPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
-        @keyframes approvalBadgeBounce {
-            0%, 100% { transform: translateY(0) scale(1); }
-            30% { transform: translateY(-7px) scale(1.07); }
-            55% { transform: translateY(0) scale(1); }
-            72% { transform: translateY(-3px) scale(1.02); }
-        }
-        .approval-badge {
-            animation: approvalBadgeBounce 1.6s ease-in-out infinite;
-        }
-        @keyframes approvalRing {
-            0% { transform: scale(0.72); opacity: 0.65; }
-            100% { transform: scale(1.5); opacity: 0; }
-        }
-        .approval-ring {
-            animation: approvalRing 1.6s ease-out infinite;
-        }
-        
         .approval-glow {
             animation: approvalGlow 2.2s ease-in-out infinite;
         }
-        /* পেন্ডিং-রিকোয়েস্ট ফুল-স্ক্রিন নোটিফিকেশনের অ্যানিমেশন: ঘড়ি-ব্যাজের
-           ভাসমান লাফ (উপরে-নিচে দুলুনি), চারপাশে ছড়িয়ে যাওয়া পালস-রিং,
-           কার্ডের হলুদ আভা (গ্লো), অপেক্ষার তিনটি লাফানো ডট আর নিচে বয়ে
-           যাওয়া প্রগ্রেস-বার — প্রিমিয়াম লুকের জন্য */
-        @keyframes pendingFloat {
-            0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
-            30% { transform: translateY(-9px) rotate(3deg) scale(1.06); }
-            55% { transform: translateY(0) rotate(0deg) scale(1); }
-            75% { transform: translateY(-4px) rotate(-2deg) scale(1.03); }
-        }
-        .pending-badge {
-            animation: pendingFloat 2s ease-in-out infinite;
-        }
-        .pending-ring {
-            animation: approvalRing 1.8s ease-out infinite;
-        }
-        .pending-ring-delay {
-            animation: approvalRing 1.8s ease-out 0.9s infinite;
-        }
-        
-        .pending-glow {
-            animation: pendingGlow 2.4s ease-in-out infinite;
-        }
+        /* পেন্ডিং সবুজ বক্সের অ্যানিমেশন: অপেক্ষার তিনটি লাফানো ডট আর
+           নিচে বয়ে যাওয়া প্রগ্রেস-বার */
         @keyframes pendingDot {
             0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
             30% { transform: translateY(-6px); opacity: 1; }
@@ -123,7 +85,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .animate-approval-pop, .approval-badge, .approval-ring, .approval-glow,
-            .pending-badge, .pending-ring, .pending-ring-delay, .pending-glow, .pending-dot, .pending-bar {
+            .pending-dot, .pending-bar {
                 animation: none !important;
             }
         }
@@ -2539,8 +2501,7 @@
             background-color: #F0FDF4 !important;
             background-image: none !important;
         }
-        #app button.bg-slate-900[type="submit"], #modal-root button.bg-slate-900[type="submit"],
-        #app .pending-glow button.bg-slate-900 {
+        #app button.bg-slate-900[type="submit"], #modal-root button.bg-slate-900[type="submit"] {
             background-color: #059669 !important;
             background-image: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
             color: #FFFFFF !important;
@@ -2579,14 +2540,10 @@
         #app button.bg-rose-500, #modal-root button.bg-rose-500 {
             box-shadow: 0 8px 18px -8px rgba(220, 38, 38, 0.45) !important;
         }
-        /* — অ্যাপ্রুভ/পেন্ডিং গ্লো → সবুজ — */
+        /* — অ্যাপ্রুভ গ্লো → সবুজ — */
         @keyframes approvalGlow {
             0%, 100% { box-shadow: 0 16px 38px -12px rgba(5, 150, 105, 0.50); }
             50% { box-shadow: 0 22px 54px -10px rgba(5, 150, 105, 0.75); }
-        }
-        @keyframes pendingGlow {
-            0%, 100% { box-shadow: 0 18px 44px -12px rgba(5, 150, 105, 0.40); }
-            50% { box-shadow: 0 26px 60px -10px rgba(5, 150, 105, 0.60); }
         }
         /* =====================================================================
            ব্যালেন্স/স্ট্যাট বাক্স → সবুজ গ্রেডিয়েন্ট + সাদা লেখা + হালকা সবুজ গ্লো
@@ -3098,14 +3055,14 @@
         #app div.bg-slate-900 .text-amber-400, #modal-root div.bg-slate-900 .text-amber-400 { color: #FCD34D !important; }
         #app div.bg-slate-900 .text-rose-400, #modal-root div.bg-slate-900 .text-rose-400,
         #app div.bg-slate-900 .text-rose-300, #modal-root div.bg-slate-900 .text-rose-300 { color: #FDA4AF !important; }
-        /* — অ্যাপ্রুভ-নোটিফিকেশন ব্যানার: সবুজ গ্রেডিয়েন্ট ব্যাকগ্রাউন্ডে
-           সাদা লেখা — সরাসরি background-image দেওয়া হলো (অ্যাভাটার
-           ফলব্যাকের মতো), যাতে টেইলউইন্ড গ্রেডিয়েন্ট ভেরিয়েবলের কোনো
-           ওভাররাইডে ব্যানারটি আর কখনো ভেঙে সাদার উপর সাদা না হয়।
-           ব্যানারের প্রতিটি লাইন (নোটিফিকেশন পিল, অভিনন্দন শিরোনাম,
-           অ্যাপ্রুভের মেসেজ, তারিখ, লগইনের নির্দেশনা) সাদা লেখায়
-           সবুজের উপর স্পষ্ট পড়া যাবে; ভেতরের সাদা টিক-ব্যাজ আগের মতোই
-           সাদা গোলে সবুজ টিক থাকবে। — */
+        /* — লগইন পেজের উপরের ব্যানার-স্লট (অ্যাপ্রুভ ব্যানার আর পেন্ডিং
+           ব্যানার — দুটোই সবুজ গ্রেডিয়েন্ট ব্যাকগ্রাউন্ডে সাদা লেখা):
+           সরাসরি background-image দেওয়া হলো (অ্যাভাটারের ফলব্যাকের
+           মতো), যাতে টেইলউইন্ড গ্রেডিয়েন্ট ভেরিয়েবলের কোনো ওভাররাইডে
+           ব্যানারটি আর কখনো ভেঙে সাদার উপর সাদা না হয়। অ্যাপ্রুভ
+           ব্যানারে শুধু দুটো লাইন — অভিনন্দন শিরোনাম আর তারিখ; পেন্ডিং
+           ব্যানারের ভেতরের হালকা অ্যাম্বার আবেদন-কার্ডের গাঢ় লেখা এই
+           নিয়মের বাইরে (শুধু h2/p সাদা হয়)। — */
         #approval-banner-slot > div {
             background-color: #059669 !important;
             background-image: linear-gradient(135deg, #10B981 0%, #059669 55%, #047857 100%) !important;
@@ -3763,7 +3720,7 @@
 
         /* ---------------------------------------------------------------------
            নিজের রেজিস্ট্রেশন আবেদনের অবস্থা — রেজিস্ট্রেশন করার পর মেম্বার
-           এই ডিভাইসে লগইন কার্ডের নিচে নিজের আবেদনটি দেখতে পাবেন: মেইন
+           এই ডিভাইসে লগইন কার্ডের উপরে সবুজ বক্সে নিজের আবেদনটি দেখতে পাবেন: মেইন
            অ্যাডমিন অ্যাপ্রুভ না করা পর্যন্ত আবেদনটি "অপেক্ষমাণ (পেন্ডিং)"
            থাকবে, অ্যাপ্রুভ হলে সবুজ "অ্যাপ্রুভ হয়েছে" দেখাবে, বাতিল হলে
            লাল নোটিশ দেখাবে। আবেদনকারীর আইডি এই ডিভাইসে সেভ থাকে (শুধু
@@ -3820,12 +3777,11 @@
         /* ---------------------------------------------------------------------
            নিজের রেজিস্ট্রেশন নিজে বাতিল করা: ভুল নাম/রুম/নাম্বার দিয়ে
            রেজিস্ট্রেশন করে ফেললে মেম্বার নিজেই নিজের পেন্ডিং আবেদনটি বাতিল
-           (ডিলিট) করতে পারবেন — পেন্ডিং ফুল-স্ক্রিন নোটিফিকেশনের
-           "রেজিস্ট্রেশন বাতিল করুন" বাটন বা লগইন কার্ডের নিচের নিজের
-           আবেদন-কার্ডের একই বাটন থেকে। বাতিল হলে আবেদনটি তালিকা থেকে
+           (ডিলিট) করতে পারবেন — লগইন পেজের উপরের সবুজ বক্সের
+           "আমার রেজিস্ট্রেশন বাতিল করুন" বাটন থেকে। বাতিল হলে আবেদনটি তালিকা থেকে
            সম্পূর্ণ মুছে যাবে (ক্লাউড সিঙ্কে মেইন অ্যাডমিনের প্যানেলের
            পেন্ডিং তালিকা থেকেও সাথে সাথে চলে যাবে), এই ডিভাইসের
-           আবেদন-রেকর্ডও মোছা হবে, পেন্ডিং নোটিফিকেশনটি চলে যাবে এবং
+           আবেদন-রেকর্ডও মোছা হবে, সবুজ বক্সের পেন্ডিং নোটিশটি চলে যাবে এবং
            রেজিস্ট্রেশন ফর্মটি খুলে যাবে — যাতে তিনি সঠিক তথ্য দিয়ে আবার
            নতুন করে রেজিস্ট্রেশন করতে পারেন। শুধুমাত্র পেন্ডিং আবেদনই
            এভাবে বাতিল করা যায়; অ্যাপ্রুভ হয়ে গেলে এই বাটন আসে না।
@@ -3844,96 +3800,12 @@
                 () => {
                     state.users = state.users.filter(item => item.id !== u.id);
                     clearMyRequest();
-                    pendingOverlayHidden = false;
                     state.authMode = 'register';
                     saveData();
                     showToast('আপনার রেজিস্ট্রেশন আবেদনটি বাতিল করা হয়েছে। এখন সঠিক তথ্য দিয়ে আবার নতুন করে রেজিস্ট্রেশন করুন।', 'info');
                     render();
                 }
             );
-        }
-
-        /* ---------------------------------------------------------------------
-           পেন্ডিং-রিকোয়েস্ট ফুল-স্ক্রিন নোটিফিকেশন: রেজিস্ট্রেশন করা মাত্রই
-           মেম্বার পুরো স্ক্রিনজুড়ে বড় করে এই নোটিফিকেশনটি দেখতে পাবেন —
-           লাফানো ঘড়ি-ব্যাজ, পালস-রিং, গ্লো আর অপেক্ষার ডটসহ প্রিমিয়াম
-           ডিজাইনে "আপনার আবেদনটি পেন্ডিং আছে — মেইন অ্যাডমিন এখনো
-           অ্যাপ্রুভ করেননি"। মেইন অ্যাডমিন অ্যাপ্রুভ না করা পর্যন্ত এটি
-           থেকেই যাবে: পেজ আবার খুললেও (রেকর্ডটি এই ডিভাইসে সেভ থাকে),
-           ক্লাউড সিঙ্কে পেজ রি-রেন্ডার হলেও এটি আবার এসে যাবে। অ্যাপ্রুভ
-           হলেই (লাইভ সিঙ্কে অবস্থা বদলালেই) এই স্ক্রিনটি নিজে থেকেই চলে
-           যাবে এবং তার জায়গায় উপরে সবুজ অ্যাপ্রুভ-ব্যানারটি আসবে;
-           বাতিল হলেও এটি চলে গিয়ে নিচে বাতিলের নোটিশ দেখাবে।
-           "লগইন পেজটি দেখুন" বাটনটি শুধু এইবারের দেখার জন্য স্ক্রিনটি
-           লুকায় (শেয়ার করা ফোনে অন্য কেউ লগইন করতে চাইলে) — পেজ আবার
-           খুললেই পেন্ডিং থাকা পর্যন্ত নোটিফিকেশনটি ফিরে আসবে; আবেদনের
-           রেকর্ড মোছা হয় না।
-           --------------------------------------------------------------------- */
-        let pendingOverlayHidden = false;
-        function hidePendingOverlay() {
-            pendingOverlayHidden = true;
-            render();
-        }
-        function renderPendingOverlay() {
-            if (isAdminEntry() || pendingOverlayHidden) return '';
-            const u = getMyRequestUser();
-            if (!u || u.status !== 'pending') return '';
-            return `
-                <div class="fixed inset-0 z-40 overflow-y-auto bg-gradient-to-br from-amber-400 via-orange-500 to-amber-600">
-                    <div class="pointer-events-none absolute -top-16 -left-16 w-64 h-64 rounded-full bg-white/15 blur-2xl"></div>
-                    <div class="pointer-events-none absolute -bottom-20 -right-10 w-72 h-72 rounded-full bg-yellow-200/25 blur-3xl"></div>
-                    <div class="relative min-h-full flex items-center justify-center p-4 py-8">
-                        <div class="w-full max-w-md animate-approval-pop">
-                            <div class="pending-glow relative overflow-hidden rounded-[2rem] bg-white/95 p-6 sm:p-8 text-center space-y-5 shadow-2xl">
-                                <div class="flex justify-center pt-1">
-                                    <span class="relative inline-flex items-center justify-center">
-                                        <span class="pending-ring absolute inline-flex w-24 h-24 rounded-full bg-amber-400/50"></span>
-                                        <span class="pending-ring-delay absolute inline-flex w-24 h-24 rounded-full bg-orange-400/40"></span>
-                                        <span class="pending-badge relative inline-flex w-24 h-24 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white items-center justify-center shadow-xl shadow-orange-500/40">
-                                            <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-linecap="round" stroke-linejoin="round"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3.5 2"/></svg>
-                                        </span>
-                                    </span>
-                                </div>
-                                <div class="space-y-2">
-                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold tracking-wide">${ICONS.bell}<span>নোটিফিকেশন • পেন্ডিং রিকোয়েস্ট</span></div>
-                                    <h2 class="text-2xl sm:text-[1.7rem] font-extrabold leading-snug text-slate-900">আপনার আবেদনটি <span class="text-orange-600">পেন্ডিং</span> আছে</h2>
-                                    <p class="text-base font-bold leading-relaxed text-amber-900">মেইন অ্যাডমিন এখনো আপনার রেজিস্ট্রেশন <span class="underline decoration-amber-400 decoration-2 underline-offset-4">অ্যাপ্রুভ করেননি</span> — অনুগ্রহ করে অপেক্ষা করুন।</p>
-                                </div>
-                                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200/90 flex items-center gap-3 text-left">
-                                    ${renderAvatar(u, 'w-12 h-12', 'text-base')}
-                                    <div class="min-w-0 flex-1">
-                                        <div class="font-extrabold text-slate-900 truncate">${escapeHtml(u.name)}</div>
-                                        <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${escapeHtml(u.mobile)}</div>
-                                        ${u.joinedAt ? `<div class="text-[11px] text-slate-400">আবেদনের তারিখ: ${escapeHtml(formatDateBN(u.joinedAt))}</div>` : ''}
-                                    </div>
-                                    <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-[11px] font-extrabold shrink-0">অপেক্ষমাণ (পেন্ডিং)</span>
-                                </div>
-                                <div class="space-y-2.5">
-                                    <div class="flex items-center justify-center gap-1.5 text-sm font-extrabold text-orange-600">
-                                        <span>অ্যাপ্রুভের অপেক্ষায়</span>
-                                        <span class="pending-dot inline-block w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                                        <span class="pending-dot inline-block w-1.5 h-1.5 rounded-full bg-orange-500" style="animation-delay:0.18s"></span>
-                                        <span class="pending-dot inline-block w-1.5 h-1.5 rounded-full bg-orange-500" style="animation-delay:0.36s"></span>
-                                    </div>
-                                    <div class="h-1.5 rounded-full bg-amber-100 overflow-hidden">
-                                        <div class="pending-bar h-full w-1/3 rounded-full bg-gradient-to-r from-amber-400 to-orange-500"></div>
-                                    </div>
-                                </div>
-                                <p class="text-sm leading-relaxed bg-amber-50 border border-amber-100 rounded-2xl px-4 py-3 text-amber-900">আপনার আবেদনটি মেইন অ্যাডমিনের প্যানেলে পৌঁছেছে — অ্যাডমিনের কাছে নোটিফিকেশন গেছে। <strong>অ্যাপ্রুভ না হওয়া পর্যন্ত এই বড় নোটিফিকেশনটি এভাবেই থাকবে</strong> — পেজটি আবার খুললেও দেখা যাবে। অ্যাপ্রুভ হলেই এটি চলে গিয়ে সবুজ <strong>"অ্যাপ্রুভ হয়েছে — অ্যাকাউন্ট সক্রিয়"</strong> নোটিফিকেশন আসবে, তখন আপনার নাম্বার-পাসওয়ার্ড দিয়ে লগইন করতে পারবেন।</p>
-                                <div class="space-y-1.5">
-                                    <button data-fn-click="hidePendingOverlay" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-lg transition">লগইন পেজটি দেখুন</button>
-                                    <p class="text-[11px] text-slate-500 leading-relaxed">এই বাটনে চাপ দিলে নোটিফিকেশনটি শুধু এখনকার জন্য লুকাবে — আবেদন পেন্ডিং থাকা পর্যন্ত পেজ আবার খুললেই এটি ফিরে আসবে।</p>
-                                </div>
-                                <div class="space-y-1.5 pt-1 border-t border-amber-100">
-                                    <button data-fn-click="cancelMyRegistration" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-600/25 transition">আমার রেজিস্ট্রেশন বাতিল করুন</button>
-                                    <p class="text-[11px] text-slate-500 leading-relaxed">ভুল নাম, রুম বা নাম্বার দিয়ে রেজিস্ট্রেশন করে থাকলে এই বাটনে আবেদনটি বাতিল করে সঠিক তথ্য দিয়ে আবার নতুন করে রেজিস্ট্রেশন করতে পারবেন।</p>
-                                </div>
-                            </div>
-                            <p class="text-center text-white/95 text-xs font-bold mt-4 drop-shadow">${escapeHtml(state.messName)} — মেম্বার রেজিস্ট্রেশন</p>
-                        </div>
-                    </div>
-                </div>
-            `;
         }
 
         /* ---------------------------------------------------------------------
@@ -3969,26 +3841,15 @@
             return state.users.find(u => u.role === 'member' && isSameMobile(u.mobile, mobile) && shouldShowApprovalBanner(u)) || null;
         }
 
-        // বড় অ্যানিমেটেড অ্যাপ্রুভ-নোটিফিকেশন ব্যানারের HTML (একজন
+        // অ্যানিমেটেড অ্যাপ্রুভ-নোটিফিকেশন ব্যানারের HTML (একজন
         // মেম্বারের জন্য) — রেজিস্ট্রেশন/লগইন পেজের একদম উপরে দেখায়
         function approvalBannerHtml(u) {
             return `
                 <div role="status" class="animate-approval-pop approval-glow relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white p-6 text-center space-y-3.5">
-                    <div class="flex justify-center pt-1">
-                        <span class="relative inline-flex items-center justify-center">
-                            <span class="approval-ring absolute inline-flex w-20 h-20 rounded-full bg-white/40"></span>
-                            <span class="approval-badge relative inline-flex w-20 h-20 rounded-full bg-white text-emerald-600 items-center justify-center shadow-xl">
-                                <svg class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                            </span>
-                        </span>
-                    </div>
                     <div class="space-y-1.5">
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-[11px] font-extrabold tracking-wide">${ICONS.bell}<span>নোটিফিকেশন</span></div>
                         <h2 class="text-2xl font-extrabold leading-snug">অভিনন্দন, ${escapeHtml(u.name)}!</h2>
-                        <p class="text-base font-bold leading-relaxed">আপনার রেজিস্ট্রেশন <span class="underline decoration-white/70 decoration-2 underline-offset-4">অ্যাপ্রুভ হয়েছে</span> — আপনার অ্যাকাউন্ট এখন সক্রিয় (অ্যাক্টিভ) হয়েছে।</p>
                         ${u.approvedAt ? `<p class="text-xs text-emerald-50/90 font-semibold">অ্যাপ্রুভের তারিখ: ${escapeHtml(formatDateBN(u.approvedAt))}</p>` : ''}
                     </div>
-                    <p class="text-sm leading-relaxed bg-white/15 rounded-2xl px-4 py-3">এখন নিচের <strong>লগইন</strong> ঘরে আপনার <strong>মোবাইল নাম্বার ও পাসওয়ার্ড</strong> দিয়ে লগইন করুন — <strong>লগইন করা মাত্রই এই নোটিফিকেশনটি চলে যাবে</strong> এবং আর দেখাবে না।</p>
                 </div>
             `;
         }
@@ -4006,13 +3867,70 @@
             return approvalBannerHtml(u);
         }
 
+        // পেন্ডিং আবেদনের সবুজ বক্স (লগইন পেজের উপরে, অ্যাপ্রুভ-ব্যানারের
+        // একই স্লটে): রেজিস্ট্রেশন সম্পন্ন হলেই মেম্বার লগইন পেজে আসেন আর
+        // এই বক্সে শুধু তিনটি জিনিস দেখেন — "আপনার আবেদনটি পেন্ডিং আছে"
+        // শিরোনাম, নিজের আবেদনের কার্ড (নাম, রুম • মোবাইল, আবেদনের তারিখ,
+        // অপেক্ষমাণ ব্যাজ, অ্যাপ্রুভের অপেক্ষায় + ডট + প্রগ্রেস-বার) আর
+        // লাল "আমার রেজিস্ট্রেশন বাতিল করুন" বাটন। আগে এটা পুরো স্ক্রিনের
+        // আলাদা পেজ ছিল — এখন আর এক্সট্রা পেজ নেই, লগইন ফর্মের ঠিক উপরেই
+        // সবুজ বক্সে দেখায়। অ্যাপ্রুভ হলেই এই বক্সের জায়গায় সবুজ
+        // অ্যাপ্রুভ-ব্যানারটি আসবে। "পেন্ডিং" আর "অ্যাপ্রুভের অপেক্ষায়"
+        // হলুদ (#FACC15) — স্লটের সাদা-লেখার পিন-নিয়ম যাতে না ধরে তাই
+        // ইনলাইন রং দেওয়া।
+        function shouldShowPendingBanner(u) {
+            return !!u && u.status === 'pending';
+        }
+
+        function pendingBannerHtml(u) {
+            return `
+                <div role="status" class="animate-approval-pop approval-glow relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white p-6 text-center space-y-3.5">
+                    <h2 class="text-2xl font-extrabold leading-snug">আপনার আবেদনটি <span style="color:#FACC15">পেন্ডিং</span> আছে</h2>
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200/90 flex items-center gap-3 text-left">
+                        ${renderAvatar(u, 'w-12 h-12', 'text-base')}
+                        <div class="min-w-0 flex-1">
+                            <div class="font-extrabold text-slate-900 truncate">${escapeHtml(u.name)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${escapeHtml(u.mobile)}</div>
+                            ${u.joinedAt ? `<div class="text-[11px] text-slate-400">আবেদনের তারিখ: ${escapeHtml(formatDateBN(u.joinedAt))}</div>` : ''}
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-[11px] font-extrabold shrink-0">অপেক্ষমাণ (পেন্ডিং)</span>
+                    </div>
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-center gap-1.5 text-sm font-extrabold" style="color:#FACC15">
+                            <span>অ্যাপ্রুভের অপেক্ষায়</span>
+                            <span class="pending-dot inline-block w-1.5 h-1.5 rounded-full bg-amber-200"></span>
+                            <span class="pending-dot inline-block w-1.5 h-1.5 rounded-full bg-amber-200" style="animation-delay:0.18s"></span>
+                            <span class="pending-dot inline-block w-1.5 h-1.5 rounded-full bg-amber-200" style="animation-delay:0.36s"></span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-white/25 overflow-hidden">
+                            <div class="pending-bar h-full w-1/3 rounded-full bg-amber-300"></div>
+                        </div>
+                    </div>
+                    <button data-fn-click="cancelMyRegistration" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-600/25 transition">আমার রেজিস্ট্রেশন বাতিল করুন</button>
+                </div>
+            `;
+        }
+
+        function renderPendingBanner() {
+            if (isAdminEntry()) return '';
+            const u = getMyRequestUser();
+            if (!shouldShowPendingBanner(u)) return '';
+            return pendingBannerHtml(u);
+        }
+
+        // লগইন পেজের উপরের ব্যানার-স্লট: পেন্ডিং আবেদন থাকলে পেন্ডিং সবুজ
+        // বক্স, নইলে অ্যাপ্রুভ সবুজ বক্স (দুটো একসাথে কখনো আসে না)।
+        function renderTopBanner() {
+            return renderPendingBanner() || renderApprovalBanner();
+        }
+
         // লগইন ঘরে মোবাইল নাম্বার লেখার সাথে সাথে (পুরো পেজ রি-রেন্ডার
         // ছাড়াই, যাতে লেখা/ফোকাস নষ্ট না হয়) ওই নাম্বারের
         // অ্যাপ্রুভ-নোটিফিকেশন ব্যানারটি উপরের স্লটে দেখানো/লুকানো হয়
         function onLoginMobileInput(input) {
             const slot = document.getElementById('approval-banner-slot');
             if (!slot) return;
-            let html = renderApprovalBanner();
+            let html = renderTopBanner();
             if (!html) {
                 const u = findApprovalNoticeUserByMobile((input.value || '').trim());
                 if (u) html = approvalBannerHtml(u);
@@ -4066,31 +3984,10 @@
             }
 
             if (u.status === 'pending') {
-                return `
-                    <div class="bg-amber-50 rounded-3xl border border-amber-200 p-5 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                                ${ICONS.bell}
-                                <span>আপনার রেজিস্ট্রেশন আবেদন</span>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-[11px] font-extrabold shrink-0">অপেক্ষমাণ (পেন্ডিং)</span>
-                        </div>
-                        <div class="bg-white p-3.5 rounded-2xl border border-amber-200/80 flex items-center gap-2.5">
-                            ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
-                            <div class="min-w-0">
-                                <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</div>
-                                <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${escapeHtml(u.mobile)}</div>
-                                ${u.joinedAt ? `<div class="text-[11px] text-slate-400">আবেদনের তারিখ: ${escapeHtml(formatDateBN(u.joinedAt))}</div>` : ''}
-                            </div>
-                        </div>
-                        <p class="text-xs text-amber-900 leading-relaxed">আপনার আবেদনটি মেইন অ্যাডমিনের প্যানেলে পৌঁছেছে — অ্যাডমিনের কাছে নোটিফিকেশন গেছে। <strong>মেইন অ্যাডমিন অ্যাপ্রুভ না করা পর্যন্ত আবেদনটি এভাবেই পেন্ডিং থাকবে</strong> এবং আপনি লগইন করতে পারবেন না। অ্যাপ্রুভ হলেই এই পেজের একদম উপরে বড় করে সবুজ নোটিফিকেশনে <strong>"অ্যাপ্রুভ হয়েছে — অ্যাকাউন্ট সক্রিয়"</strong> দেখাবে — তখন লগইন ঘরে আপনার নাম্বার-পাসওয়ার্ড দিলেই প্যানেলে ঢুকতে পারবেন, আর লগইন করা মাত্রই নোটিফিকেশনটি চলে যাবে। পেজটি আবার খুললেও আপনার আবেদনটি এখানেই দেখা যাবে।</p>
-                        <p class="text-xs text-rose-800 leading-relaxed">ভুল নাম, রুম বা নাম্বার দিয়ে রেজিস্ট্রেশন করে থাকলে নিচের বাটনে আবেদনটি <strong>বাতিল</strong> করে সঠিক তথ্য দিয়ে আবার নতুন করে রেজিস্ট্রেশন করতে পারবেন।</p>
-                        <div class="flex items-center justify-between gap-2 pt-1">
-                            <button data-fn-click="cancelMyRegistration" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">রেজিস্ট্রেশন বাতিল করুন</button>
-                            ${dismissBtn}
-                        </div>
-                    </div>
-                `;
+                // পেন্ডিং অবস্থা এখন লগইন কার্ডের উপরের সবুজ বক্সে
+                // (renderPendingBanner) দেখায় — নিচে আবার একই কার্ড
+                // দেখানোর দরকার নেই
+                return '';
             }
 
             if (u.status === 'approved') {
@@ -6479,15 +6376,15 @@
 
             state.regAvatarData = '';
             saveData();
-            // এই ডিভাইসে আবেদনটি মনে রাখা হলো — লগইন কার্ডের নিচে মেম্বার
-            // নিজের আবেদনটি পেন্ডিং অবস্থায় দেখতে পাবেন, অ্যাপ্রুভ/বাতিল
-            // হলেও অবস্থা ওই কার্ডেই লাইভ বদলে যাবে
+            // এই ডিভাইসে আবেদনটি মনে রাখা হলো — লগইন কার্ডের উপরে সবুজ
+            // বক্সে মেম্বার নিজের আবেদনটি পেন্ডিং অবস্থায় দেখতে পাবেন,
+            // অ্যাপ্রুভ/বাতিল হলেও অবস্থা ওই বক্সেই লাইভ বদলে যাবে
             saveMyRequest(newMember);
             state.authMode = 'login';
             if (replacedApplications.length > 0) {
-                showToast('রেজিস্ট্রেশন সম্পন্ন! এই নাম্বারে আগের আবেদনটির জায়গায় নতুন আবেদনটি পেন্ডিং হিসেবে জমা হয়েছে — অ্যাডমিনের কাছে নোটিফিকেশন গেছে। এখন পুরো স্ক্রিনে বড় করে পেন্ডিং নোটিফিকেশন দেখা যাচ্ছে; অ্যাপ্রুভ হলেই লগইন করতে পারবেন।', 'success');
+                showToast('রেজিস্ট্রেশন সম্পন্ন! এই নাম্বারে আগের আবেদনটির জায়গায় নতুন আবেদনটি পেন্ডিং হিসেবে জমা হয়েছে — অ্যাডমিনের কাছে নোটিফিকেশন গেছে। এখন লগইন পেজের উপরে সবুজ বক্সে আপনার পেন্ডিং আবেদনটি দেখা যাচ্ছে; অ্যাপ্রুভ হলেই লগইন করতে পারবেন।', 'success');
             } else {
-                showToast('রেজিস্ট্রেশন সম্পন্ন! অ্যাডমিনের কাছে নোটিফিকেশন গেছে — এখন পুরো স্ক্রিনে বড় করে পেন্ডিং নোটিফিকেশন দেখা যাচ্ছে। মেইন অ্যাডমিন অ্যাপ্রুভ না করা পর্যন্ত এটি থাকবে; অ্যাপ্রুভ হলেই লগইন করতে পারবেন।', 'success');
+                showToast('রেজিস্ট্রেশন সম্পন্ন! অ্যাডমিনের কাছে নোটিফিকেশন গেছে — এখন লগইন পেজের উপরে সবুজ বক্সে আপনার পেন্ডিং আবেদনটি দেখা যাচ্ছে। মেইন অ্যাডমিন অ্যাপ্রুভ না করা পর্যন্ত এটি থাকবে; অ্যাপ্রুভ হলেই লগইন করতে পারবেন।', 'success');
             }
             render();
         }
@@ -10833,13 +10730,14 @@
                             </div>` : ''}
                         </div>
 
-                        <!-- অ্যাপ্রুভ-নোটিফিকেশন ব্যানার: মেইন অ্যাডমিন অ্যাপ্রুভ
-                             করলে লগইন কার্ডের একদম উপরে বড় করে দেখায় এবং
-                             মেম্বার লগইন না করা পর্যন্ত থেকেই যায়; লগইন করা
-                             মাত্রই চলে যায় (renderApprovalBanner)। এই স্লটের
-                             ভেতরের ব্যানার লগইন ঘরে নাম্বার লেখার সাথে সাথেও
-                             হালনাগাদ হয় (onLoginMobileInput) -->
-                        <div id="approval-banner-slot">${renderApprovalBanner()}</div>
+                        <!-- লগইন কার্ডের উপরের সবুজ বক্স: নিজের আবেদন পেন্ডিং
+                             থাকলে পেন্ডিং বক্স (শিরোনাম, আবেদনের কার্ড,
+                             অপেক্ষার ডট/বার, বাতিল বাটন), অ্যাপ্রুভ হলে
+                             অ্যাপ্রুভ বক্স (অভিনন্দন + তারিখ) — দুটোর একটাই
+                             দেখায়, লগইন করা মাত্রই চলে যায় (renderTopBanner)।
+                             এই স্লটের ভেতরের ব্যানার লগইন ঘরে নাম্বার লেখার
+                             সাথে সাথেও হালনাগাদ হয় (onLoginMobileInput) -->
+                        <div id="approval-banner-slot">${renderTopBanner()}</div>
 
                         <!-- Auth Card -->
                         <div class="bg-white rounded-3xl shadow-2xl shadow-black/40 border border-white/60 ring-1 ring-gold-200/50 p-6 space-y-5">
@@ -10985,18 +10883,13 @@
                                  ওই লিংকে সেশন সেভ থেকে যাবে। -->
                         </div>
 
-                        <!-- নিজের রেজিস্ট্রেশন আবেদনের অবস্থা: রেজিস্ট্রেশন করা মেম্বার
-                             লগইন কার্ডের নিচে নিজের আবেদনটি দেখতে পাবেন — অ্যাডমিন
-                             অ্যাপ্রুভ না করা পর্যন্ত পেন্ডিং, অ্যাপ্রুভ হলে সবুজ,
-                             বাতিল হলে লাল নোটিশ (renderMyRequestCard) -->
+                        <!-- নিজের রেজিস্ট্রেশন আবেদনের অবস্থা: অ্যাপ্রুভ হলে সবুজ,
+                             বাতিল হলে লাল নোটিশ লগইন কার্ডের নিচে দেখায় —
+                             পেন্ডিং অবস্থাটা উপরের সবুজ বক্সেই থাকে
+                             (renderMyRequestCard) -->
                         ${renderMyRequestCard()}
                     </div>
 
-                    <!-- পেন্ডিং-রিকোয়েস্ট ফুল-স্ক্রিন নোটিফিকেশন: নিজের আবেদন
-                         পেন্ডিং থাকলে পুরো স্ক্রিনজুড়ে বড় করে দেখায় এবং
-                         মেইন অ্যাডমিন অ্যাপ্রুভ না করা পর্যন্ত থেকে যায়
-                         (renderPendingOverlay) -->
-                    ${renderPendingOverlay()}
                 </div>
             `;
         }
@@ -15107,7 +15000,6 @@ ${viewerIsMain ? `
             handleAdminSetup: handleAdminSetup,
             handleLogin: handleLogin,
             handleRegister: handleRegister,
-            hidePendingOverlay: hidePendingOverlay,
             onLoginMobileInput: onLoginMobileInput,
             togglePasswordVisibility: togglePasswordVisibility,
             logout: logout,

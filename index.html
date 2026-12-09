@@ -10562,7 +10562,76 @@
             }
             saveData();
             showToast('হিস্ট্রি মুছে ফেলা হয়েছে — ব্যালেন্স ও হিসাব আপডেট হয়েছে।', 'info');
-            if (state.memberDetailModal) openMemberDetailModal(userId, state.memberDetailModal.year, state.memberDetailModal.month);
+            if (state.memberDetailModal) openMemberHistoryModal(userId, state.memberDetailModal.year, state.memberDetailModal.month);
+        }
+
+        // মেম্বার হিস্ট্রির ফুল-স্ক্রিন পেজ (2026-12-10): ডিটেইল মোডালের
+        // "হিস্টোরি" বাটন থেকে খোলে — ডিটেইল মোডালের মতোই ডিজাইন ও মাপের
+        // মোডাল; ভেতরে ওই মাসের ব্যালেন্স স্ট্রিপ + সারাংশ + পুরো তালিকা
+        // (উচ্চতার সীমা নেই)। ফিরুন/X চাপলে আবার ডিটেইল মোডাল খোলে।
+        function openMemberHistoryModal(userId, year = state.selectedYear, month = state.selectedMonth) {
+            const user = getUserById(userId);
+            if (!user) return;
+            state.memberDetailModal = { userId, year, month };
+            openModal(buildMemberHistoryModalHtml());
+        }
+
+        function buildMemberHistoryModalHtml() {
+            const modal = state.memberDetailModal;
+            if (!modal) return '';
+            const user = getUserById(modal.userId);
+            if (!user) return '';
+            const viewer = getCurrentUser();
+            const viewerIsMain = isMainAdmin(viewer);
+            const summary = getMemberMonthSummary(user.id, modal.year, modal.month);
+            const modalMonthNet = summary.monthNet;
+            return `
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${renderAvatar(user, 'w-12 h-12', 'text-lg')}
+                            <div class="min-w-0">
+                                <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHtml(user.name)}</h3>
+                                <p class="text-xs text-slate-500">${escapeHtml(user.room)} • ${escapeHtml(user.mobile)}</p>
+                            </div>
+                        </div>
+                        <button data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
+                    </div>
+
+                    <button type="button" data-fn-click="openMemberDetailModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-xs font-extrabold transition">← ফিরুন</button>
+
+                    <!-- এই মাসের ব্যালেন্স (জমা/ফেরত − খরচ) -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl ${modalMonthNet >= 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white">
+                        <span class="text-xs font-bold">${MONTHS_BN[modal.month]} ${modal.year} — এই মাসের ব্যালেন্স</span>
+                        <span class="text-sm font-extrabold">${modalMonthNet >= 0 ? `জমা ৳${modalMonthNet}` : `বাকি ৳${Math.abs(modalMonthNet)}`}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 -mt-1">এই মাসে মোট জমা/ফেরত: +৳${summary.totalAdded} • মোট খরচ: −৳${summary.totalSpent}</p>
+
+                    <div class="space-y-2">
+                        ${summary.txs.length === 0 ? `
+                            <div class="text-center py-6 bg-slate-50 rounded-2xl text-xs text-slate-500">
+                                ${MONTHS_BN[modal.month]} ${modal.year} মাসে কোনো লেনদেন নেই।
+                            </div>
+                        ` : groupLedgerTxs(summary.txs).map(row => { const canDeleteRow = hasAdminAccess(viewer) && ((row.kind === 'meal' || row.kind === 'guest_fee') ? viewerIsMain : true); return `
+                            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    ${ledgerRowIconHtml(row.kind)}
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-bold text-slate-800">${escapeHtml(row.title)}</div>
+                                        <div class="text-[10px] text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-xs font-extrabold ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                                        ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
+                                    </span>
+                                    ${canDeleteRow ? `<button type="button" data-fn-click="askDeleteLedgerRow" data-args-click="s:${user.id}|s:${row.date}|s:${row.kind}|s:${(row.txIds || []).join(',')}" title="এই হিস্ট্রি মুছুন" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">${ICONS.trash}</button>` : ''}
+                                </div>
+                            </div>
+                        `; }).join('')}
+                    </div>
+                </div>
+            `;
         }
 
         function buildMemberDetailModalHtml() {
@@ -10578,7 +10647,6 @@
             const targetIsSubAdmin = !targetIsClosed && hasCurrentSubAdminGrant(user);
             const subDaysLeft = getSubAdminDaysLeft(user);
             const summary = getMemberMonthSummary(user.id, modal.year, modal.month);
-            const modalMonthNet = summary.monthNet;
             const years = [];
             for (let y = INITIAL_YEAR - 5; y <= INITIAL_YEAR + 5; y++) years.push(y);
 
@@ -10601,8 +10669,7 @@
                     <!-- যোগাযোগ: অ্যাডমিন এক টিপে কল / নাম্বার কপি করতে পারবেন -->
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
                         <span class="text-xs font-extrabold text-emerald-900">যোগাযোগের নাম্বার:</span>
-                        ${renderMobileContact(user)}
-                        <span class="text-[11px] text-emerald-800 leading-relaxed">কল করতে পাশের "কল" বাটনে চাপ দিন — নাম্বারটি অন্য কোথাও ব্যবহার করতে চাইলে "কপি" চাপলেই এক টিপে কপি হয়ে যাবে।</span>
+                        ${renderMobileContact(user, true)}
                     </div>
 
                     ${viewerIsMain ? `
@@ -10782,36 +10849,13 @@
                             </div>
                         </div>
 
-                        <!-- এই মাসের ব্যালেন্স (জমা/ফেরত − খরচ) -->
-                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl ${modalMonthNet >= 0 ? 'bg-emerald-600' : 'bg-rose-600'} text-white">
-                            <span class="text-xs font-bold">${MONTHS_BN[modal.month]} ${modal.year} — এই মাসের ব্যালেন্স</span>
-                            <span class="text-sm font-extrabold">${modalMonthNet >= 0 ? `জমা ৳${modalMonthNet}` : `বাকি ৳${Math.abs(modalMonthNet)}`}</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 -mt-1">এই মাসে মোট জমা/ফেরত: +৳${summary.totalAdded} • মোট খরচ: −৳${summary.totalSpent}</p>
+                        <!-- হিস্ট্রি — পুরো তালিকা নতুন ফুল-স্ক্রিন পেজে (2026-12-10) -->
+                        <button type="button" data-fn-click="openMemberHistoryModal" data-args-click="s:${user.id}|n:${modal.year}|n:${modal.month}"
+                            class="w-full flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white transition">
+                            <span class="text-xs font-bold">হিস্টোরি</span>
+                            <span class="text-sm font-extrabold">${groupLedgerTxs(summary.txs).length}টি লেনদেন</span>
+                        </button>
 
-                        <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
-                            ${summary.txs.length === 0 ? `
-                                <div class="text-center py-6 bg-slate-50 rounded-2xl text-xs text-slate-500">
-                                    ${MONTHS_BN[modal.month]} ${modal.year} মাসে কোনো লেনদেন নেই।
-                                </div>
-                            ` : groupLedgerTxs(summary.txs).map(row => { const canDeleteRow = hasAdminAccess(viewer) && ((row.kind === 'meal' || row.kind === 'guest_fee') ? viewerIsMain : true); return `
-                                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        ${ledgerRowIconHtml(row.kind)}
-                                        <div class="min-w-0">
-                                            <div class="text-xs font-bold text-slate-800">${escapeHtml(row.title)}</div>
-                                            <div class="text-[10px] text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <span class="text-xs font-extrabold ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
-                                            ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
-                                        </span>
-                                        ${canDeleteRow ? `<button type="button" data-fn-click="askDeleteLedgerRow" data-args-click="s:${user.id}|s:${row.date}|s:${row.kind}|s:${(row.txIds || []).join(',')}" title="এই হিস্ট্রি মুছুন" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">${ICONS.trash}</button>` : ''}
-                                    </div>
-                                </div>
-                            `; }).join('')}
-                        </div>
                     </div>
                 </div>
             `;
@@ -15171,6 +15215,7 @@ ${viewerIsMain ? `
             openEditMessNameModal: openEditMessNameModal,
             openMealHistoryDetail: openMealHistoryDetail,
             openMemberDetailModal: openMemberDetailModal,
+            openMemberHistoryModal: openMemberHistoryModal,
             openSideMenu: openSideMenu,
             prefillDailyBazarFromSchedule: prefillDailyBazarFromSchedule,
             rejectMember: rejectMember,

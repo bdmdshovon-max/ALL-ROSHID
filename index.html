@@ -3520,6 +3520,14 @@
         /* মাসের পিল একটা একটা করে ভেসে ওঠা (2026-12-09): অ্যাপে ঢুকলে বা রিফ্রেশ করলে জানুয়ারি থেকে ডিসেম্বর পর্যন্ত পিলগুলো একটার পর একটা ওঠে; শুধু প্রথম লোডেই চলে। */
         @keyframes month-btn-enter { from { opacity: 0; transform: translateY(4px); } }
         #app .month-bar .month-btn-enter { animation: month-btn-enter 0.4s ease-out both; }
+        /* মেম্বার হোমের মেনু বাটন একটা একটা করে ভেসে ওঠা (2026-12-10) */
+        @keyframes member-menu-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        #app .member-menu-anim { animation: member-menu-enter 0.4s ease-out backwards; }
+        /* আমার বাজার ডেটের দিনের ব্যাজ পপ করে ওঠা (2026-12-10) */
+        @keyframes bazar-badge-pop { 0% { transform: scale(0.5); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        #app .my-bazar-badge-anim { animation: bazar-badge-pop 0.5s ease-out 0.25s backwards; }
+        /* চাপ দিলে বোতাম একটু দেবে যাওয়া (2026-12-10) — মেম্বার প্যানেলের বোতামে */
+        #app .member-panel-main button:active, #app .member-panel-main [role="button"]:active { transform: scale(0.97); transition: transform 0.12s ease; }
         /* হোমের গড় খাবারের মান বক্স (2026-12-09): হালকা নীল, পিন করা — থিম যেন বদলাতে না পারে। */
         #app .home-food-quality-avg-box { background-color: #EFF6FF !important; border-color: #BFDBFE !important; }
         #app .home-food-quality-avg-box:hover { background-color: #DBEAFE !important; }
@@ -4511,6 +4519,10 @@
         // আবার চলবে — setActiveTab/togglePanelMode ফ্ল্যাগ রিসেট করে;
         // ফ্ল্যাগটি render()-এর শেষে সেট হয়।
         let monthBarAnimPlayed = false;
+        // মেম্বার হোমের অ্যানিমেশন (2026-12-10): হিরোর সংখ্যা গোনা,
+        // মেনু গ্রিডের বাটন একটা একটা করে ওঠা, বাজার ডেটের ব্যাজ পপ —
+        // নতুন পেজে ঢুকলে আবার চলবে; ফ্ল্যাগটি render()-এর শেষে সেট হয়।
+        let memberHomeAnimPlayed = false;
         function headerBellEnterAnimClass() {
             return headerEnterPlayed ? '' : ' header-bell-enter-anim';
         }
@@ -8044,6 +8056,8 @@
             monthBarAnimPlayed = false;
             // গড় খাবারের মানের অ্যানিমেশনও ভিউ বদলে আবার চলবে (2026-12-09)
             foodQualityAvgAnimPlayed = false;
+            // মেম্বার হোমের অ্যানিমেশনও ভিউ বদলে আবার চলবে (2026-12-10)
+            memberHomeAnimPlayed = false;
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -8065,6 +8079,8 @@
             monthBarAnimPlayed = false;
             // গড় খাবারের মানের বার + সংখ্যা গোনাও নতুন পেজে আবার চলবে (2026-12-09)
             foodQualityAvgAnimPlayed = false;
+            // মেম্বার হোমের অ্যানিমেশনও নতুন পেজে আবার চলবে (2026-12-10)
+            memberHomeAnimPlayed = false;
             render();
             // মেম্বার প্যানেলের মেনু বাটনে টিপ দিলে খোলা হিস্ট্রি সেকশনটাই
             // সাথে সাথে চোখের সামনে আনা হয় — পেজ একদম উপরে স্ক্রল হয়ে
@@ -11990,7 +12006,7 @@
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 <span class="text-xs font-bold text-slate-500">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
-                                <span class="my-bazar-count-badge px-2 py-0.5 rounded-lg bg-yellow-300 text-yellow-900 text-[11px] font-extrabold">${myBazar.length} দিন</span>
+                                <span class="my-bazar-count-badge${!memberHomeAnimPlayed ? ' my-bazar-badge-anim' : ''} px-2 py-0.5 rounded-lg bg-yellow-300 text-yellow-900 text-[11px] font-extrabold">${myBazar.length} দিন</span>
                             </div>
                         </div>
                         ${myBazar.length === 0 ? `
@@ -14551,10 +14567,10 @@
                         </p>
                         <div class="grid grid-cols-2 gap-2 mt-2.5">
                             <div class="hero-total-box hero-total-box--added bg-white rounded-xl px-2.5 py-1.5 text-center whitespace-nowrap">
-                                <span class="text-[11px] font-bold">সর্বমোট জমা</span> <span class="text-sm font-extrabold">৳${heroMonthSummary.totalAdded}</span>
+                                <span class="text-[11px] font-bold">সর্বমোট জমা</span> <span class="text-sm font-extrabold${!memberHomeAnimPlayed ? ' hero-count-anim' : ''}"${!memberHomeAnimPlayed ? ' data-amount="' + heroMonthSummary.totalAdded + '"' : ''}>${!memberHomeAnimPlayed ? '৳0' : '৳' + heroMonthSummary.totalAdded}</span>
                             </div>
                             <div class="hero-total-box hero-total-box--spent bg-white rounded-xl px-2.5 py-1.5 text-center whitespace-nowrap">
-                                <span class="text-[11px] font-bold">সর্বমোট খরচ</span> <span class="text-sm font-extrabold">৳${heroMonthSummary.totalSpent}</span>
+                                <span class="text-[11px] font-bold">সর্বমোট খরচ</span> <span class="text-sm font-extrabold${!memberHomeAnimPlayed ? ' hero-count-anim' : ''}"${!memberHomeAnimPlayed ? ' data-amount="' + heroMonthSummary.totalSpent + '"' : ''}>${!memberHomeAnimPlayed ? '৳0' : '৳' + heroMonthSummary.totalSpent}</span>
                             </div>
                         </div>
                     </div>` : ''}
@@ -14573,9 +14589,9 @@
                     ${isMemberHome ? `
                     <!-- Inline Tab Switcher -->
                     <div class="member-nav-grid grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
-                        ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'emergencycontacts' && item.id !== 'monthlyincome').map(item => `
-                            <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
-                                class="member-nav-btn member-nav-btn--${item.id} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'meals' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
+                        ${navItems.filter(item => item.id !== 'memberinfo' && item.id !== 'emergencycontacts' && item.id !== 'monthlyincome').map((item, idx) => `
+                            <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"${!memberHomeAnimPlayed ? ' style="animation-delay: ' + (idx * 60) + 'ms"' : ''}
+                                class="member-nav-btn member-nav-btn--${item.id}${!memberHomeAnimPlayed ? ' member-menu-anim' : ''} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'meals' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
                                     activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
                                 }">
                                 <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
@@ -15103,6 +15119,21 @@ ${viewerIsMain ? `
                     const step = function (now) {
                         const p = Math.min(1, (now - startedAt) / 1000);
                         el.textContent = Math.round(target * p) + '%';
+                        if (p < 1) requestAnimationFrame(step);
+                    };
+                    requestAnimationFrame(step);
+                });
+            }
+            // হিরোর সর্বমোট জমা/খরচের সংখ্যা গোনা (2026-12-10): ০ থেকে
+            // গুনে আসল সংখ্যায় ওঠে; নতুন পেজে ঢুকলে আবার চলবে
+            if (!memberHomeAnimPlayed) {
+                memberHomeAnimPlayed = true;
+                document.querySelectorAll('.hero-count-anim').forEach(function (el) {
+                    const target = parseInt(el.getAttribute('data-amount'), 10) || 0;
+                    const startedAt = performance.now();
+                    const step = function (now) {
+                        const p = Math.min(1, (now - startedAt) / 1000);
+                        el.textContent = '৳' + Math.round(target * p);
                         if (p < 1) requestAnimationFrame(step);
                     };
                     requestAnimationFrame(step);

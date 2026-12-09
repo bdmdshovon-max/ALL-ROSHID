@@ -15185,55 +15185,35 @@
             return state.memberMealDraft;
         }
 
-        // মেম্বার মিল হিস্ট্রি পেজের এন্ট্রি কার্ড — স্ট্যাট গ্রিডের নিচে।
-        // অ্যাক্সেস ON হলে চাপ দিলে এডিটর খোলে; OFF হলেও কার্ড দেখা যায়,
-        // শুধু ধূসর (চাপ দেওয়া যায় না) আর নিচে বন্ধের নোট থাকে।
-        function renderMemberMealAccessCard() {
-            const on = Boolean(state.memberMealAccess);
-            const inner = `
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">${ICONS.utensils}</span>
-                    <div class="min-w-0">
-                        <div class="font-extrabold text-slate-900 text-sm">আমার মিল অন/অফ করুন</div>
-                        <div class="text-xs text-slate-500 font-semibold">আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে</div>
-                        ${on ? '' : `<div class="text-xs text-slate-400 font-bold mt-0.5">এই ফিচারটি এখন বন্ধ আছে।</div>`}
-                    </div>
-                </div>
-            `;
-            if (!on) {
-                return `
-                    <div class="member-meal-access-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 opacity-60">
-                        ${inner}
-                    </div>
-                `;
-            }
-            return `
-                <button type="button" data-fn-click="openMemberMealEditor" class="member-meal-access-card w-full bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 text-left hover:bg-emerald-50/40 transition">
-                    ${inner}
-                </button>
-            `;
-        }
 
-        // মেম্বার এডিটর মোডালের ভেতরের HTML — অ্যাডমিনের মিল এন্ট্রির
-        // স্লট বক্স + গেস্ট স্টেপারের মতোই, শুধু একজন মেম্বারের জন্য,
-        // রেট ইনপুট ছাড়া (রেট অ্যাডমিনের)।
+        // মেম্বার মিল অন/অফ ইনলাইন এডিটর (2026-12-10) — মেম্বার মিল
+        // হিস্ট্রি পেজে স্ট্যাট গ্রিডের নিচে সরাসরি বসে; কোনো বোতাম,
+        // মোডাল বা নতুন পেজ নেই। অ্যাডমিনের মিল এন্ট্রির স্লট বক্স +
+        // গেস্ট স্টেপারের মতোই, শুধু একজন মেম্বারের জন্য, রেট ইনপুট
+        // ছাড়া (রেট অ্যাডমিনের)। খসড়া না থাকলে আগামীকালের জন্য
+        // নিজে থেকে তৈরি হয় (closeModal খসড়া মোছে না, তবুও
+        // সেলফ-হিলিং রাখা হয়েছে)। সুইচ OFF থাকলে এডিটর দেখা যায়,
+        // কিন্তু সব কন্ট্রোল বন্ধ থাকে।
         function buildMemberMealEditorHtml() {
+            if (!state.memberMealDraft) {
+                initMemberMealDraft(memberMealAddDays(getTodayStr(), 1));
+            }
             const draft = state.memberMealDraft;
             if (!draft) return '';
+            const off = !state.memberMealAccess;
             const locked = isMemberMealDateLocked(draft.date);
             const lockState = getMemberMealDateLockState(draft.date);
-            const dis = locked ? 'disabled' : '';
-            const disCls = locked ? ' opacity-50' : '';
+            const dis = (locked || off) ? 'disabled' : '';
+            const disCls = (locked || off) ? ' opacity-50' : '';
+            const disDate = off ? 'disabled' : '';
             return `
-                <div class="p-5 sm:p-6 space-y-5">
-                    <div class="flex items-start justify-between gap-3">
-                        <h3 class="text-lg font-bold text-slate-900">আমার মিল অন/অফ করুন</h3>
-                        <button data-fn-click="closeModal" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
-                    </div>
+                <div class="member-meal-inline-editor bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                    <h3 class="text-lg font-bold text-slate-900">আমার মিল অন/অফ করুন</h3>
+                    ${off ? `<p class="text-xs text-slate-400 font-bold">এই ফিচারটি এখন বন্ধ আছে।</p>` : ''}
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
-                        <input type="date" value="${draft.date}" data-fn-change="setMemberMealEditorDate" data-args-change="tv"
-                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
+                        <input type="date" value="${draft.date}" data-fn-change="setMemberMealEditorDate" data-args-change="tv" ${disDate}
+                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800${off ? ' opacity-50' : ''}">
                     </div>
                     <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2">
                         <span class="mt-0.5 text-amber-600 shrink-0">${ICONS.guest}</span>
@@ -15289,27 +15269,13 @@
             `;
         }
 
-        // এডিটর খোলা — সুইচ OFF থাকলে খোলেই না (টোস্ট দেখিয়ে ফেরত)।
-        // ডিফল্ট তারিখ আগামীকাল: আজকের মিল লক করা, তাই আজ কখনোই
-        // ডিফল্ট নয়। মোডাল খোলা অবস্থায় খসড়া বদলালে মোডাল আবার
-        // আঁকা হয় (openModal(build...)), render() নয় — render() শুধু
-        // #app আঁকে, মোডাল #modal-root-এ থাকে।
-        function openMemberMealEditor() {
-            if (!state.memberMealAccess) {
-                showToast('এই ফিচারটি এখন বন্ধ আছে।', 'error');
-                return;
-            }
-            if (!getCurrentUser()) return;
-            initMemberMealDraft(memberMealAddDays(getTodayStr(), 1));
-            openModal(buildMemberMealEditorHtml());
-        }
 
         // তারিখ বদলালে খসড়া নতুন তারিখের কার্যকর অবস্থা থেকে আবার
         // তৈরি হয় (অপেক্ষমাণ পছন্দ → বিলড রেকর্ড → অফ/০)।
         function setMemberMealEditorDate(dateStr) {
             if (!dateStr) return;
             initMemberMealDraft(dateStr);
-            openModal(buildMemberMealEditorHtml());
+            render();
         }
 
         function toggleMemberMealEditorSlot(slot) {
@@ -15317,7 +15283,7 @@
             if (!draft || !draft.slots[slot]) return;
             if (!state.memberMealAccess || isMemberMealDateLocked(draft.date)) return;
             draft.slots[slot].on = !draft.slots[slot].on;
-            openModal(buildMemberMealEditorHtml());
+            render();
         }
 
         function setMemberMealEditorGuests(slot, delta) {
@@ -15325,12 +15291,12 @@
             if (!draft || !draft.slots[slot]) return;
             if (!state.memberMealAccess || isMemberMealDateLocked(draft.date)) return;
             draft.slots[slot].guests = sanitizeGuestCount(draft.slots[slot].guests + delta);
-            openModal(buildMemberMealEditorHtml());
+            render();
         }
 
         // কনফার্ম: অ্যাক্সেস/লক নিজে যাচাই করে (কোরের সেভও যাচাই করে,
         // কিন্তু UI একা তার উপর ভরসা করে না)। ব্যর্থ হলে কোর ইতিমধ্যে
-        // টোস্ট দেখিয়েছে — মোডাল খোলা থাকে।
+        // টোস্ট দেখিয়েছে — ইনলাইন এডিটর পেজেই থাকে।
         function confirmMemberMealChoice() {
             const draft = state.memberMealDraft;
             if (!draft) return;
@@ -15347,8 +15313,7 @@
             const res = saveMemberMealChoices(user.id, draft.date, draft.slots);
             if (res === false) return;
             showToast('আপনার মিলের পছন্দ সেভ হয়েছে। অ্যাডমিন কনফার্ম করলে টাকা কাটবে।');
-            state.memberMealDraft = null;
-            closeModal();
+            initMemberMealDraft(draft.date);
             render();
         }
 
@@ -15393,18 +15358,22 @@
 
             return `
                 <div class="space-y-4 animate-fade-up">
-                    <div class="member-stats-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <div class="member-stat-card member-stat-card--on bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                            <div class="box-head-strip" style="background-color:#059669">নিজস্ব মিল অন</div>
-                            <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.onCount} বেলা`)}</div>
-                        </div>
-                        <div class="member-stat-card member-stat-card--off bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                            <div class="box-head-strip" style="background-color:#E11D48">মিল অফ ছিল</div>
-                            <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.offCount} বেলা`)}</div>
-                        </div>
-                        <div class="member-stat-card member-stat-card--guest bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                            <div class="box-head-strip" style="background-color:#D97706">গেস্ট মিল</div>
-                            <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.guestMealCount}টি`)}</div>
+                    <div class="member-stats-grid grid grid-cols-2 gap-2.5">
+                        <div class="member-stat-card member-stat-card--meal bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
+                            <div class="space-y-2.5">
+                                <div class="member-stat-card member-stat-card--on bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
+                                    <div class="box-head-strip" style="background-color:#059669">নিজস্ব মিল অন</div>
+                                    <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.onCount} বেলা`)}</div>
+                                </div>
+                                <div class="member-stat-card member-stat-card--off bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
+                                    <div class="box-head-strip" style="background-color:#E11D48">মিল অফ ছিল</div>
+                                    <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.offCount} বেলা`)}</div>
+                                </div>
+                                <div class="member-stat-card member-stat-card--guest bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
+                                    <div class="box-head-strip" style="background-color:#D97706">গেস্ট মিল</div>
+                                    <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.guestMealCount}টি`)}</div>
+                                </div>
+                            </div>
                         </div>
                         <div class="member-stat-card member-stat-card--cost bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="box-head-strip" style="background-color:#4F46E5">খরচের হিসাব</div>
@@ -15418,7 +15387,7 @@
                         </div>
                     </div>
 
-                    ${renderMemberMealAccessCard()}
+                    ${buildMemberMealEditorHtml()}
 
                     <div class="member-meal-list-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — আপনার মিল ও গেস্ট তালিকা</h3>
@@ -15445,9 +15414,9 @@
                                                     const pendingChoice = getMemberMealChoice(dateKey, sk, user.id);
                                                     if (!m) {
                                                         return `
-                                                            <div class="p-2.5 rounded-xl bg-white border border-slate-200/60 text-center">
-                                                                <div class="text-[11px] font-bold text-slate-400">${MEAL_SLOTS[sk].label}</div>
-                                                                ${pendingChoice ? `<div class="text-xs font-extrabold mt-0.5 ${pendingChoice.on ? 'text-emerald-700' : 'text-rose-600'}">${pendingChoice.on ? 'অন' : 'অফ'}</div>${sanitizeGuestCount(pendingChoice.guests) > 0 ? `<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">+${sanitizeGuestCount(pendingChoice.guests)} গেস্ট</div>` : '' }<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold inline-block">অপেক্ষমাণ</div>` : `<div class="text-[11px] text-slate-400 mt-0.5">—</div>`}
+                                                            <div class="p-2 rounded-xl bg-white border border-slate-200/60 text-center">
+                                                                <div class="text-[10px] font-bold text-slate-400">${MEAL_SLOTS[sk].label}</div>
+                                                                ${pendingChoice ? `<div class="text-[11px] font-extrabold mt-0.5 ${pendingChoice.on ? 'text-emerald-700' : 'text-rose-600'}">${pendingChoice.on ? 'অন' : 'অফ'}</div>${sanitizeGuestCount(pendingChoice.guests) > 0 ? `<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">+${sanitizeGuestCount(pendingChoice.guests)} গেস্ট</div>` : '' }<div class="mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-block" style="background-color:#FEF3C7;color:#B45309">অপেক্ষমাণ</div>` : `<div class="text-[11px] text-slate-400 mt-0.5">—</div>`}
                                                             </div>
                                                         `;
                                                     }
@@ -15459,11 +15428,11 @@
                                                     const dispOn = hasPendingDiff ? pendingOn : isOn;
                                                     const dispGuests = hasPendingDiff ? pendingGuests : gCount;
                                                     return `
-                                                        <div class="p-2.5 rounded-xl border text-center ${
+                                                        <div class="p-2 rounded-xl border text-center ${
                                                             dispOn ? 'bg-emerald-50 border-emerald-200' : (dispGuests > 0 ? 'bg-amber-50 border-amber-200' : 'bg-rose-50/70 border-rose-200')
                                                         }">
-                                                            <div class="text-[11px] font-bold text-slate-700">${MEAL_SLOTS[sk].label}</div>
-                                                            <div class="text-xs font-extrabold mt-0.5 ${dispOn ? 'text-emerald-700' : 'text-rose-600'}">
+                                                            <div class="text-[10px] font-bold text-slate-700">${MEAL_SLOTS[sk].label}</div>
+                                                            <div class="text-[11px] font-extrabold mt-0.5 ${dispOn ? 'text-emerald-700' : 'text-rose-600'}">
                                                                 ${dispOn ? `অন (৳${m.rate})` : 'অফ ছিল'}
                                                             </div>
                                                             ${dispGuests > 0 ? `
@@ -15472,7 +15441,7 @@
                                                                 </div>
                                                             ` : ''}
                                                             ${hasPendingDiff ? `
-                                                                <div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold inline-block">অপেক্ষমাণ</div>
+                                                                <div class="mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-block" style="background-color:#FEF3C7;color:#B45309">অপেক্ষমাণ</div>
                                                             ` : ''}
                                                         </div>
                                                     `;
@@ -16166,7 +16135,7 @@
                                 class="member-nav-btn member-nav-btn--${item.id}${!memberHomeAnimPlayed ? ' member-menu-anim' : ''} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'meals' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
                                     activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
                                 }">
-                                <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
+                                <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.id === 'meals' ? 'মিল হিস্ট্রি / অন অফ' : item.label}</span>
                             </button>
                         `).join('')}
                     </div>
@@ -16212,7 +16181,7 @@
         // বাংলা → ইংরেজি অভিধান — মেনু, বাটন, শিরোনাম, ফর্ম, মেসেজের লেখা।
         const I18N = {
             'জানুয়ারি': 'January', 'ফেব্রুয়ারি': 'February', 'মার্চ': 'March', 'এপ্রিল': 'April', 'মে': 'May', 'জুন': 'June', 'জুলাই': 'July', 'আগস্ট': 'August', 'সেপ্টেম্বর': 'September', 'অক্টোবর': 'October', 'নভেম্বর': 'November', 'ডিসেম্বর': 'December',
-            'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'পুরো মাসের আয় ব্যয়': 'Monthly income & expense', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
+            'মিল হিস্ট্রি': 'Meal History', 'মিল হিস্ট্রি / অন অফ': 'Meal History / On-Off', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'পুরো মাসের আয় ব্যয়': 'Monthly income & expense', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View',
             'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'মিল এক্সেস': 'Meal Access', 'মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।': 'Choose whether members can turn their own meals on or off.', 'চালু আছে': 'Turned on', 'বন্ধ আছে': 'Turned off', 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।': 'Members can use the meal on/off feature (including the midnight-to-11-PM rule).', 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।': 'Members can see the feature but cannot use it.', 'মিল এক্সেস চালু করা হয়েছে।': 'Meal access turned on.', 'মিল এক্সেস বন্ধ করা হয়েছে।': 'Meal access turned off.', 'দুঃখিত, মিল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change meal access.', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
@@ -16958,7 +16927,6 @@ ${viewerIsMain ? `
             toggleLanguage: toggleLanguage,
             toggleMealDraftSlotMember: toggleMealDraftSlotMember,
             toggleAllMealDraftSlots: toggleAllMealDraftSlots,
-            openMemberMealEditor: openMemberMealEditor,
             setMemberMealEditorDate: setMemberMealEditorDate,
             toggleMemberMealEditorSlot: toggleMemberMealEditorSlot,
             setMemberMealEditorGuests: setMemberMealEditorGuests,

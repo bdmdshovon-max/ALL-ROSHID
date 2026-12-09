@@ -3579,7 +3579,25 @@
 #app .member-accounts-spent .ma-spent-amount { color: #2563EB !important; }
 /* — মিল কার্ডের সিরিয়াল ব্যাজ: নীল — জমা ব্যাজের সবুজ থেকে আলাদা (শুধু মিল কার্ডে; অন্য জায়গার সিরিয়াল ব্যাজ আগের মতোই; warm গ্রেডিয়েন্ট থিমে সবুজ হয়ে যায় বলে পিন করা) — */
 #app .meal-serial-badge.meal-serial-badge { background: #2563EB !important; background-image: none !important; box-shadow: none !important; }
-</style>
+        /* — বক্সের হেডলাইন স্ট্রিপ (2026-12-10) — রেফারেন্স কার্ডের মতো:
+           বক্সের উপরে পুরো চওড়া রঙিন বার, সাদা মোটা লেখা মাঝখানে;
+           বক্সের হালকা রং ও ভেতরের ডিজাইন আগের মতোই, শুধু হেডলাইন
+           বদলেছে। রং ইনলাইন style-এ পিন করা — থিম যেন বদলাতে না পারে। */
+        #app .box-head-strip {
+            display: block;
+            margin: -1.125rem -0.75rem 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.75rem 0.75rem 0 0;
+            color: #FFFFFF !important;
+            font-size: 12px;
+            font-weight: 800;
+            text-align: center;
+        }
+        #app .box-head-strip--admin {
+            margin: -1rem -1rem 0.5rem;
+            font-size: 13px;
+        }
+    </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
 
@@ -3893,7 +3911,7 @@
                             <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${escapeHtml(u.mobile)}</div>
                             ${u.joinedAt ? `<div class="text-[11px] text-slate-400">আবেদনের তারিখ: ${escapeHtml(formatDateBN(u.joinedAt))}</div>` : ''}
                         </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-amber-950 text-[11px] font-extrabold shrink-0">অপেক্ষমাণ (পেন্ডিং)</span>
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0" style="background-color:#FACC15;color:#78350F">অপেক্ষমাণ (পেন্ডিং)</span>
                     </div>
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-center gap-1.5 text-sm font-extrabold" style="color:#FACC15">
@@ -10366,16 +10384,24 @@
             }
 
             const signedAmount = direction === 'add' ? amountVal : -amountVal;
+            // লেনদেনের তারিখ মডালে দেখানো মাসের ভেতরেই থাকে — চলতি মাসে
+            // আজকের তারিখ, আগের মাসে ওই মাসের শেষ দিন (পরিশোধের নিয়মেই)।
+            // আগে সবসময় আজকের তারিখ বসত বলে নভেম্বরে অ্যাড করলেও সেটা
+            // ডিসেম্বরে চলে যেত।
+            const modal = state.memberDetailModal;
             const today = getTodayStr();
-            const [y, m] = today.split('-').map(Number);
+            const [ty, tm] = today.split('-').map(Number);
+            const date = (modal.year === ty && modal.month === tm - 1)
+                ? today
+                : `${modal.year}-${pad2(modal.month + 1)}-${pad2(new Date(modal.year, modal.month + 1, 0).getDate())}`;
 
             user.balance += signedAmount;
             state.transactions.unshift({
                 id: generateId('tx'),
                 userId: user.id,
-                year: y,
-                month: m - 1,
-                date: today,
+                year: modal.year,
+                month: modal.month,
+                date,
                 type: direction === 'add' ? 'deposit' : 'deduct',
                 amount: signedAmount,
                 description: noteVal || (direction === 'add' ? 'অ্যাডমিন ব্যালেন্স অ্যাড' : 'অ্যাডমিন ব্যালেন্স মাইনাস')
@@ -10384,12 +10410,12 @@
             saveData();
             showToast(
                 direction === 'add'
-                    ? `${user.name}-এর ব্যালেন্সে +৳${amountVal} অ্যাড হয়েছে।`
-                    : `${user.name}-এর ব্যালেন্স থেকে -৳${amountVal} মাইনাস হয়েছে।`,
+                    ? `${user.name}-এর ${MONTHS_BN[modal.month]} ${modal.year} মাসের ব্যালেন্সে +৳${amountVal} অ্যাড হয়েছে।`
+                    : `${user.name}-এর ${MONTHS_BN[modal.month]} ${modal.year} মাসের ব্যালেন্স থেকে -৳${amountVal} মাইনাস হয়েছে।`,
                 'success'
             );
             render();
-            openMemberDetailModal(user.id, state.memberDetailModal.year, state.memberDetailModal.month);
+            openMemberDetailModal(user.id, modal.year, modal.month);
         }
 
         // মেম্বারের সিরিয়াল নাম্বার সেভ — অ্যাডমিন প্যানেল থেকেই ম্যানুয়ালি দেওয়া/বদলানো হয়
@@ -10609,7 +10635,7 @@
                     ${!targetIsClosed ? `
                     <!-- Balance Add / Minus Form -->
                     <form class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                        <div class="text-xs font-extrabold text-slate-700">ব্যালেন্স অ্যাড / মাইনাস করুন</div>
+                        <div class="text-xs font-extrabold text-slate-700">ব্যালেন্স অ্যাড / মাইনাস করুন — ${MONTHS_BN[modal.month]} ${modal.year}</div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <input id="adj-amount" type="number" min="1" placeholder="টাকার পরিমাণ (যেমন: ৫০০)"
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 outline-none text-sm font-bold">
@@ -11213,23 +11239,23 @@
                     <!-- Quick Summary Cards -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                         <div class="admin-stat-card admin-stat-card--members bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                            <div class="text-xs text-slate-500 font-medium">মোট মেম্বার</div>
+                            <div class="box-head-strip box-head-strip--admin" style="background-color:#4F46E5">মোট মেম্বার</div>
                             <div class="text-2xl font-extrabold text-slate-900 mt-1">${approved.length} জন</div>
                             <div class="text-[11px] text-emerald-600 font-bold mt-1">অনুমোদিত</div>
                         </div>
                         <div class="admin-stat-card admin-stat-card--balance bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                            <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মেস ব্যালেন্স</div>
+                            <div class="box-head-strip box-head-strip--admin" style="background-color:#059669">${MONTHS_BN[state.selectedMonth]} মেস ব্যালেন্স</div>
                             <div class="text-2xl font-extrabold ${monthBalance.balance >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">৳${monthBalance.balance}</div>
                             <div class="text-[11px] text-slate-500 mt-1">এই মাসে জমা ৳${monthBalance.totalDeposits} • খরচ ৳${monthBalance.totalCharges}</div>
                             <div class="text-[11px] text-slate-400 mt-0.5">সব মাস মিলিয়ে মোট ব্যালেন্স: ৳${totalBalance}</div>
                         </div>
                         <div class="admin-stat-card admin-stat-card--meals bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                            <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মিল এন্ট্রি</div>
+                            <div class="box-head-strip box-head-strip--admin" style="background-color:#D97706">${MONTHS_BN[state.selectedMonth]} মিল এন্ট্রি</div>
                             <div class="text-2xl font-extrabold text-indigo-700 mt-1">${monthMeals.length} বেলা</div>
                             <div class="text-[11px] text-slate-500 mt-1">সকাল/দুপুর/রাত</div>
                         </div>
                         <div class="admin-stat-card admin-stat-card--due bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
-                            <div class="text-xs text-slate-500 font-medium">বকেয়া আছে</div>
+                            <div class="box-head-strip box-head-strip--admin" style="background-color:#E11D48">বকেয়া আছে</div>
                             <div class="text-2xl font-extrabold text-rose-600 mt-1">${dueMembers.length} জন</div>
                             <div class="text-[11px] text-rose-500 font-bold mt-1">টাকা বাকি</div>
                         </div>
@@ -13597,19 +13623,19 @@
                 <div class="space-y-4 animate-fade-up">
                     <div class="member-stats-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         <div class="member-stat-card member-stat-card--on bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                            <div class="text-[11px] text-slate-500 pb-1.5 border-b border-slate-200">নিজস্ব মিল অন</div>
+                            <div class="box-head-strip" style="background-color:#059669">নিজস্ব মিল অন</div>
                             <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.onCount} বেলা`)}</div>
                         </div>
                         <div class="member-stat-card member-stat-card--off bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                            <div class="text-[11px] text-slate-500 pb-1.5 border-b border-slate-200">মিল অফ ছিল</div>
+                            <div class="box-head-strip" style="background-color:#E11D48">মিল অফ ছিল</div>
                             <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.offCount} বেলা`)}</div>
                         </div>
                         <div class="member-stat-card member-stat-card--guest bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                            <div class="text-[11px] text-slate-500 pb-1.5 border-b border-slate-200">গেস্ট মিল</div>
+                            <div class="box-head-strip" style="background-color:#D97706">গেস্ট মিল</div>
                             <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.guestMealCount}টি`)}</div>
                         </div>
                         <div class="member-stat-card member-stat-card--cost bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                            <div class="text-[11px] text-slate-500 pb-1.5 border-b border-slate-200">খরচের হিসাব</div>
+                            <div class="box-head-strip" style="background-color:#4F46E5">খরচের হিসাব</div>
                             <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-white">
                                 ${statLine(ICONS.utensils, 'মিল বাবদ', 'w-16', `৳${summary.mealBaseCost}`)}
                                 ${statLine(ICONS.guest, 'গেস্ট অতিরিক্ত', 'w-16', `৳${summary.guestExtraTotal}`)}

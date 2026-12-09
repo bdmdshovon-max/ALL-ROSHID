@@ -3594,7 +3594,10 @@
             text-align: center;
         }
         #app .box-head-strip--admin {
-            margin: -1rem -1rem 0.5rem;
+            /* অ্যাডমিন কার্ডের আসল প্যাডিং 10px — p-4 এখানে 0.625rem-এ
+               ছোট করা আছে (কমপ্যাক্ট-প্যাডিং লেয়ার), তাই -1rem দিলে
+               স্ট্রিপ বক্সের বাইরে বেরিয়ে যেত। */
+            margin: -0.625rem -0.625rem 0.5rem;
             font-size: 13px;
         }
     </style>
@@ -4749,8 +4752,9 @@
         // সারা জীবনের (সব মাস মিলিয়ে) জমা-খরচের সারাংশ — হিসাব ক্লোজের সেটেলমেন্টে লাগে
         function getMemberLifetimeSummary(userId) {
             const txs = state.transactions.filter(tx => tx.userId === userId);
+            // মাইনাস (deduct) খরচে যায় না; জমা মোট জমাই থাকে, ব্যালেন্স কমে (2026-12-10)
             const totalAdded = txs.filter(tx => tx.amount > 0).reduce((s, tx) => s + tx.amount, 0);
-            const totalSpent = txs.filter(tx => tx.amount < 0).reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            const totalSpent = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
             const mealCount = state.meals.reduce((cnt, m) => cnt + (m.records && m.records[userId] ? 1 : 0), 0);
             return { txs, totalAdded, totalSpent, mealCount, txCount: txs.length };
         }
@@ -5009,7 +5013,7 @@
                 .filter(tx => tx.amount > 0)
                 .reduce((s, tx) => s + tx.amount, 0);
             const totalCharges = state.transactions
-                .filter(tx => tx.amount < 0)
+                .filter(tx => tx.amount < 0 && tx.type !== 'deduct')
                 .reduce((s, tx) => s + Math.abs(tx.amount), 0);
             const totalBalance = state.users
                 .filter(u => u.role === 'member')
@@ -7499,8 +7503,9 @@
             const fines = state.fines.filter(inMonth);
             const gasPurchases = state.gasPurchases.filter(inMonth);
             const txs = state.transactions.filter(inMonth);
+            // মাইনাস (deduct) খরচে যায় না; জমা মোট জমাই থাকে, ব্যালেন্স কমে (2026-12-10)
             const totalDeposits = txs.filter(tx => tx.amount > 0).reduce((s, tx) => s + tx.amount, 0);
-            const totalCharges = txs.filter(tx => tx.amount < 0).reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            const totalCharges = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
             const totalEntries = meals.length + bazarSchedule.length + dailyBazarLogs.length
                 + otherExpenses.length + otherBills.length + fines.length + gasPurchases.length + txs.length;
             return {
@@ -10246,9 +10251,11 @@
            ========================================================================= */
         function getMessMonthBalance(year, month) {
             const txs = state.transactions.filter(tx => tx.year === year && tx.month === month);
+            // মাইনাস (deduct) খরচে যায় না; জমা মোট জমাই থাকে, ব্যালেন্স কমে (2026-12-10)
             const totalDeposits = txs.filter(tx => tx.amount > 0).reduce((s, tx) => s + tx.amount, 0);
-            const totalCharges = txs.filter(tx => tx.amount < 0).reduce((s, tx) => s + Math.abs(tx.amount), 0);
-            return { totalDeposits, totalCharges, balance: totalDeposits - totalCharges, txCount: txs.length };
+            const totalCharges = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            return { totalDeposits, totalCharges, deductTotal, balance: totalDeposits - totalCharges - deductTotal, txCount: txs.length };
         }
 
         // নির্বাচিত মাসের গ্যাস / অন্যান্য খরচ / গেস্ট সারচার্জ / জরিমানার মোট
@@ -10336,8 +10343,11 @@
                 .filter(tx => tx.userId === userId && tx.year === year && tx.month === month)
                 .sort((a, b) => a.date.localeCompare(b.date));
 
+            // মাইনাস (deduct) খরচে যায় না; জমা মোট জমাই থাকে, ব্যালেন্স কমে (2026-12-10)
             const totalAdded = txs.filter(tx => tx.amount > 0).reduce((s, tx) => s + tx.amount, 0);
-            const totalSpent = txs.filter(tx => tx.amount < 0).reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            const totalSpent = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            const monthNet = totalAdded - totalSpent - deductTotal;
 
             // খরচের হিসাব (2026-12-08): গ্যাস বিল = এই মাসে এই মেম্বারের
             // উপর কাটা অন্যান্য বিল (গ্যাস বিল পেজের বিল), জরিমানা = এই
@@ -10353,7 +10363,7 @@
             const mealBaseCost = mealCost - guestExtraTotal;
             const totalCost = mealCost + billCost + fineCost;
 
-            return { onCount, offCount, guestMealCount, guestExtraTotal, mealCost, txs, totalAdded, totalSpent, onBySlot, offBySlot, guestBySlot, billCost, fineCost, mealBaseCost, totalCost };
+            return { onCount, offCount, guestMealCount, guestExtraTotal, mealCost, txs, totalAdded, totalSpent, deductTotal, monthNet, onBySlot, offBySlot, guestBySlot, billCost, fineCost, mealBaseCost, totalCost };
         }
 
         function openMemberDetailModal(userId, year = state.selectedYear, month = state.selectedMonth) {
@@ -10473,6 +10483,88 @@
             openMemberDetailModal(user.id, state.memberDetailModal.year, state.memberDetailModal.month);
         }
 
+        // মেম্বার ডিটেইল মোডালের মাসভিত্তিক হিস্ট্রির সারি ডিলিট (2026-12-10):
+        // ভুল করে অ্যাড/মাইনাস/চার্জ হয়ে গেলে অ্যাডমিন ওই সারিটা মুছে ফেলতে
+        // পারেন — সারির লেনদেনগুলো মুছে যায়, মেম্বারের ব্যালেন্স উল্টোদিকে
+        // ঠিক হয়, আর জমা/খরচের সব হিসাব লেনদেন থেকেই বানানো বলে সব জায়গায়
+        // আপনাআপনি বদলে যায়। মিল/গেস্ট সারি শুধু মেইন অ্যাডমিন মুছতে পারেন
+        // (মিল ডিলিটের পুরনো নিয়ম); বাকি সারি মেইন ও সাব-অ্যাডমিন দুজনেই।
+        function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
+            const user = getUserById(userId);
+            if (!user) return;
+            const viewer = getCurrentUser();
+            if (!hasAdminAccess(viewer)) {
+                showToast('দুঃখিত, হিস্ট্রি মুছে ফেলার অনুমতি আপনার নেই।', 'error');
+                return;
+            }
+            if ((kind === 'meal' || kind === 'guest_fee') && !isMainAdmin(viewer)) {
+                showToast('দুঃখিত, মিলের হিসাব মুছে ফেলার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            const ids = String(txIdsCsv || '').split(',').filter(Boolean);
+            const txs = ids.map(id => state.transactions.find(tx => tx.id === id)).filter(Boolean);
+            if (txs.length === 0) {
+                showToast('এই লেনদেনটি আর পাওয়া যায়নি।', 'error');
+                return;
+            }
+            const total = txs.reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+            const rowTitle = kind === 'meal' ? 'মিল' : kind === 'guest_fee' ? 'গেস্ট মিল অতিরিক্ত চার্জ' : kind === 'deposit' ? 'জমা' : (txs[0].description || kind);
+            const balanceNote = total < 0 ? `ব্যালেন্সে ৳${Math.abs(total)} ফেরত যাবে` : total > 0 ? `ব্যালেন্স থেকে ৳${total} বাদ যাবে` : 'ব্যালেন্সে কোনো পরিবর্তন হবে না';
+            const extraNote = kind === 'meal' ? ' এই দিনের মিল ও গেস্ট হিসাবও মুছে যাবে।' : '';
+            openConfirmModal(
+                'এই হিস্ট্রি মুছে ফেলবেন?',
+                `"${rowTitle}" (${formatDateBN(date)} \u2022 ${total >= 0 ? `+৳${total}` : `\u2212৳${Math.abs(total)}`}) মুছে ফেললে ${balanceNote}।${extraNote}`,
+                'হ্যাঁ, মুছুন',
+                'bg-rose-600 hover:bg-rose-700',
+                () => deleteLedgerRow(userId, date, kind, ids)
+            );
+        }
+
+        function deleteLedgerRow(userId, date, kind, ids) {
+            const user = getUserById(userId);
+            if (!user) return;
+            const viewer = getCurrentUser();
+            if (!hasAdminAccess(viewer)) return;
+            if ((kind === 'meal' || kind === 'guest_fee') && !isMainAdmin(viewer)) return;
+            const idList = Array.isArray(ids) ? ids : String(ids || '').split(',').filter(Boolean);
+            const txs = idList.map(id => state.transactions.find(tx => tx.id === id)).filter(Boolean);
+            if (txs.length === 0) return;
+            // লেনদেনের উল্টো প্রভাব ব্যালেন্সে: চার্জ মুছলে টাকা ফেরত, জমা মুছলে জমা কমে
+            txs.forEach(tx => { user.balance -= (Number(tx.amount) || 0); });
+            const idSet = new Set(idList);
+            state.transactions = state.transactions.filter(tx => !idSet.has(tx.id));
+            if (kind === 'meal') {
+                // এই দিনের মিল ও গেস্ট চার্জও মুছে যায় (গেস্ট সারচার্জের লেনদেনসহ)
+                const feeTxs = state.transactions.filter(tx => tx.userId === userId && tx.date === date && tx.type === 'guest_fee');
+                feeTxs.forEach(tx => { user.balance -= (Number(tx.amount) || 0); });
+                state.transactions = state.transactions.filter(tx => !(tx.userId === userId && tx.date === date && tx.type === 'guest_fee'));
+                state.meals.forEach(m => {
+                    if (m.date !== date) return;
+                    if (m.records) m.records[userId] = false;
+                    if (m.guestRecords) m.guestRecords[userId] = 0;
+                });
+            }
+            if (kind === 'other_bill' || kind === 'fine') {
+                // এই মেম্বারকে ওই বিল/জরিমানার তালিকা থেকে বাদ দেওয়া হয়, যাতে
+                // পরে বিল/জরিমানা এডিট করলে আবার চার্জ না হয়; শুধু একটাই
+                // রেকর্ড মিললে তবেই — একাধিক মিললে শুধু লেনদেন মুছে যায়
+                const list = kind === 'other_bill' ? state.otherBills : state.fines;
+                const prefix = kind === 'other_bill' ? 'অন্যান্য বিল: ' : 'জরিমানা: ';
+                const matches = (list || []).filter(r => r.date === date && (r.memberIds || []).includes(userId) && txs.some(tx => tx.description === prefix + r.title && Math.abs(Number(tx.amount) || 0) === Number(r.amount)));
+                if (matches.length === 1) {
+                    const rec = matches[0];
+                    rec.memberIds = (rec.memberIds || []).filter(id => id !== userId);
+                    if (rec.memberIds.length === 0) {
+                        if (kind === 'other_bill') state.otherBills = state.otherBills.filter(b => b.id !== rec.id);
+                        else state.fines = state.fines.filter(f => f.id !== rec.id);
+                    }
+                }
+            }
+            saveData();
+            showToast('হিস্ট্রি মুছে ফেলা হয়েছে — ব্যালেন্স ও হিসাব আপডেট হয়েছে।', 'info');
+            if (state.memberDetailModal) openMemberDetailModal(userId, state.memberDetailModal.year, state.memberDetailModal.month);
+        }
+
         function buildMemberDetailModalHtml() {
             const modal = state.memberDetailModal;
             if (!modal) return '';
@@ -10486,7 +10578,7 @@
             const targetIsSubAdmin = !targetIsClosed && hasCurrentSubAdminGrant(user);
             const subDaysLeft = getSubAdminDaysLeft(user);
             const summary = getMemberMonthSummary(user.id, modal.year, modal.month);
-            const modalMonthNet = summary.totalAdded - summary.totalSpent;
+            const modalMonthNet = summary.monthNet;
             const years = [];
             for (let y = INITIAL_YEAR - 5; y <= INITIAL_YEAR + 5; y++) years.push(y);
 
@@ -10702,7 +10794,7 @@
                                 <div class="text-center py-6 bg-slate-50 rounded-2xl text-xs text-slate-500">
                                     ${MONTHS_BN[modal.month]} ${modal.year} মাসে কোনো লেনদেন নেই।
                                 </div>
-                            ` : groupLedgerTxs(summary.txs).map(row => `
+                            ` : groupLedgerTxs(summary.txs).map(row => { const canDeleteRow = hasAdminAccess(viewer) && ((row.kind === 'meal' || row.kind === 'guest_fee') ? viewerIsMain : true); return `
                                 <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                                     <div class="flex items-center gap-2 min-w-0">
                                         ${ledgerRowIconHtml(row.kind)}
@@ -10711,11 +10803,14 @@
                                             <div class="text-[10px] text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
                                         </div>
                                     </div>
-                                    <span class="shrink-0 text-xs font-extrabold ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
-                                        ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
-                                    </span>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span class="text-xs font-extrabold ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                                            ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
+                                        </span>
+                                        ${canDeleteRow ? `<button type="button" data-fn-click="askDeleteLedgerRow" data-args-click="s:${user.id}|s:${row.date}|s:${row.kind}|s:${(row.txIds || []).join(',')}" title="এই হিস্ট্রি মুছুন" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">${ICONS.trash}</button>` : ''}
+                                    </div>
                                 </div>
-                            `).join('')}
+                            `; }).join('')}
                         </div>
                     </div>
                 </div>
@@ -12096,7 +12191,7 @@
                                     ${approved.map(u => {
                                         const anyOn = ['lunch', 'dinner', 'morning'].some(sk => mealSlots[sk].toggles[u.id]);
                                         const mealMonthSummary = getMemberMonthSummary(u.id, state.selectedYear, state.selectedMonth);
-                                        const mealMonthBalance = mealMonthSummary.totalAdded - mealMonthSummary.totalSpent;
+                                        const mealMonthBalance = mealMonthSummary.monthNet;
                                         const lunchG = sanitizeGuestCount(mealSlots.lunch.guests[u.id]);
                                         const dinnerG = sanitizeGuestCount(mealSlots.dinner.guests[u.id]);
                                         const morningG = sanitizeGuestCount(mealSlots.morning.guests[u.id]);
@@ -12241,7 +12336,7 @@
         }
         function isMemberSettled(userId, year, month) {
             const s = getMemberMonthSummary(userId, year, month);
-            return (s.totalAdded - s.totalSpent) === 0 && hasSettledDue(userId, year, month);
+            return s.monthNet === 0 && hasSettledDue(userId, year, month);
         }
 
         // অ্যাডমিনের 'মেম্বার হিসাব' পেজ (2026-12-09): মেইন ও সাব-অ্যাডমিন
@@ -12272,7 +12367,7 @@
 
         function buildMemberAccountRowHtml(u) {
             const s = getMemberMonthSummary(u.id, state.selectedYear, state.selectedMonth);
-            const net = s.totalAdded - s.totalSpent;
+            const net = s.monthNet;
             const settled = isMemberSettled(u.id, state.selectedYear, state.selectedMonth);
             const netBox = net < 0
                 ? { label: 'বাকি', text: `৳${Math.abs(net)}`, box: 'bg-rose-50 border-rose-200', val: 'text-rose-600' }
@@ -12327,7 +12422,7 @@
             const u = getUserById(userId);
             if (!u) return;
             const s = getMemberMonthSummary(userId, state.selectedYear, state.selectedMonth);
-            const net = s.totalAdded - s.totalSpent;
+            const net = s.monthNet;
             if (net === 0) { showToast('এই মাসে এই মেম্বারের কোনো বাকি বা জমা নেই।', 'error'); return; }
             const monthLabel = `${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}`;
             const desc = net < 0
@@ -12339,7 +12434,7 @@
             const u = getUserById(userId);
             if (!u) return;
             const s = getMemberMonthSummary(userId, state.selectedYear, state.selectedMonth);
-            const net = s.totalAdded - s.totalSpent;
+            const net = s.monthNet;
             if (net === 0) return;
             // লেনদেনের তারিখ ওই মাসের ভেতরেই থাকে — চলতি মাসে আজকের
             // তারিখ, আগের মাসে ওই মাসের শেষ দিন — যাতে ওই মাসের হিসাব
@@ -12417,9 +12512,11 @@
             const txs = (state.transactions || [])
                 .filter(tx => tx.year === state.selectedYear && tx.month === state.selectedMonth)
                 .sort((a, b) => a.date.localeCompare(b.date));
+            // মাইনাস (deduct) খরচে যায় না; জমা মোট জমাই থাকে, ব্যালেন্স কমে (2026-12-10)
             const totalAdded = txs.filter(tx => tx.amount > 0).reduce((sum, tx) => sum + tx.amount, 0);
-            const totalSpent = txs.filter(tx => tx.amount < 0).reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
-            const monthNet = totalAdded - totalSpent;
+            const totalSpent = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+            const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+            const monthNet = totalAdded - totalSpent - deductTotal;
             return `
                 <div class="space-y-4 animate-fade-up">
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
@@ -13374,7 +13471,7 @@
                                     // স্ক্রিনের মতোই)। আগের মাসের বাকি এখানে দেখাবে না —
                                     // u.balance (সব মাসের মোট) এখানে ব্যবহার হয় না।
                                     const cardMonthSummary = getMemberMonthSummary(u.id, state.selectedYear, state.selectedMonth);
-                                    const cardMonthBalance = cardMonthSummary.totalAdded - cardMonthSummary.totalSpent;
+                                    const cardMonthBalance = cardMonthSummary.monthNet;
                                     return `
                                     <div role="button" tabindex="0" data-fn-click="openMemberDetailModal" data-args-click="s:${u.id}"
                                         class="member-card cursor-pointer group p-1 rounded-lg border ${isSubAdminActive(u) ? 'border-violet-300 bg-violet-50/40' : 'border-slate-200'} hover:border-emerald-500 hover:bg-emerald-50/30 transition">
@@ -13967,15 +14064,18 @@
             const rows = [];
             for (const date of [...byDate.keys()].sort()) {
                 const dayTxs = byDate.get(date);
-                const mealSum = dayTxs.filter(tx => tx.type === 'meal').reduce((sum, tx) => sum + tx.amount, 0);
-                if (mealSum !== 0) rows.push({ title: 'মিল', date, amount: mealSum, kind: 'meal' });
-                const feeSum = dayTxs.filter(tx => tx.type === 'guest_fee').reduce((sum, tx) => sum + tx.amount, 0);
-                if (feeSum !== 0) rows.push({ title: 'গেস্ট মিল অতিরিক্ত চার্জ', date, amount: feeSum, kind: 'guest_fee' });
-                const depSum = dayTxs.filter(tx => tx.type === 'deposit').reduce((sum, tx) => sum + tx.amount, 0);
-                if (depSum !== 0) rows.push({ title: 'জমা', date, amount: depSum, kind: 'deposit' });
+                const mealTxs = dayTxs.filter(tx => tx.type === 'meal');
+                const mealSum = mealTxs.reduce((sum, tx) => sum + tx.amount, 0);
+                if (mealSum !== 0) rows.push({ title: 'মিল', date, amount: mealSum, kind: 'meal', txIds: mealTxs.map(tx => tx.id) });
+                const feeTxs = dayTxs.filter(tx => tx.type === 'guest_fee');
+                const feeSum = feeTxs.reduce((sum, tx) => sum + tx.amount, 0);
+                if (feeSum !== 0) rows.push({ title: 'গেস্ট মিল অতিরিক্ত চার্জ', date, amount: feeSum, kind: 'guest_fee', txIds: feeTxs.map(tx => tx.id) });
+                const depTxs = dayTxs.filter(tx => tx.type === 'deposit');
+                const depSum = depTxs.reduce((sum, tx) => sum + tx.amount, 0);
+                if (depSum !== 0) rows.push({ title: 'জমা', date, amount: depSum, kind: 'deposit', txIds: depTxs.map(tx => tx.id) });
                 for (const tx of dayTxs) {
                     if (tx.type === 'meal' || tx.type === 'guest_fee' || tx.type === 'deposit') continue;
-                    rows.push({ title: tx.description, date, amount: tx.amount, kind: tx.type });
+                    rows.push({ title: tx.description, date, amount: tx.amount, kind: tx.type, txIds: [tx.id] });
                 }
             }
             return rows;
@@ -14001,7 +14101,7 @@
 
         function renderMemberLedger(user) {
             const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
-            const monthNet = summary.totalAdded - summary.totalSpent;
+            const monthNet = summary.monthNet;
 
             return `
                 <div class="space-y-4 animate-fade-up">
@@ -14281,7 +14381,7 @@
             }
 
             const heroMonthSummary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
-            const heroMonthNet = heroMonthSummary.totalAdded - heroMonthSummary.totalSpent;
+            const heroMonthNet = heroMonthSummary.monthNet;
             // পরিশোধ (2026-12-09): নির্বাচিত মাসের হিসাব মিটে গেলে (মাসের
             // নিট ৳০ + ওই মাসে পরিশোধ লেনদেন আছে) হিরো সবুজ হয়ে 'পরিশোধ'
             // দেখায়; নতুন খরচ হলে মাসের নিট আবার বাকি/জমা হয়, তাই এই
@@ -14988,6 +15088,7 @@ ${viewerIsMain ? `
             askDeleteDailyBazarLog: askDeleteDailyBazarLog,
             askDeleteGasPurchase: askDeleteGasPurchase,
             askDeleteMealSlot: askDeleteMealSlot,
+            askDeleteLedgerRow: askDeleteLedgerRow,
             askDeleteOtherBill: askDeleteOtherBill,
             askDeleteOtherExpense: askDeleteOtherExpense,
             askDeleteFine: askDeleteFine,

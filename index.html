@@ -3778,9 +3778,16 @@
         .announcement-track { display: inline-flex; white-space: nowrap; will-change: transform; animation: announcement-scroll 20s linear infinite; }
         @keyframes announcement-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     
-        /* মেম্বার ভিউ বক্স — বেগুনি আইকন ও টাইটেল (থিম violet-কে সবুজ করে দেয়, তাই !important) */
+        /* মেম্বার ভিউ বক্স — বেগুনি আইকন ও টাইটেল (থিম violet-কে সবুজ করে দেয়, তাই !important); বক্সটা হালকা বেগুনি (2026-12-09) যাতে নিচের সাদা কার্ডগুলো থেকে আলাদা মনে হয়; লেখার রঙ আগের মতোই */
+        #app .member-view-card { background-color: #F5F3FF !important; background-image: none !important; border-color: #DDD6FE !important; }
         #app .member-view-card .mv-icon { color: #7C3AED !important; }
         #app .member-view-card .mv-title { color: #7C3AED !important; }
+
+        /* জরুরি যোগাযোগের কার্ড — সাদা বক্স, চারদিকে সবুজ বর্ডার (2026-12-09); আগে গোটা বক্স গোলাপি ছিল */
+        #app .emergency-contact-card { background-color: #FFFFFF !important; background-image: none !important; border-color: #059669 !important; }
+
+        /* মেম্বার ড্রয়ারের ভাষা/লগআউটের উপরের লাইন — পিলের ঠিক উপরে (2026-12-09); পিল দুটো আগের জায়গাতেই থাকে, শুধু লাইনটা নিচে নেমেছে */
+        #app .drawer-lang-divider { margin-top: 156px !important; margin-bottom: 8px !important; }
 
         /* মাসের বক্সগুলো সব সমান মাপের (নাম ছোট-বড় হলেও বক্স এক মাপের) */
         #app .month-bar .month-btn { width: 96px !important; text-align: center !important; }
@@ -3802,6 +3809,12 @@
         #app .header-bell-enter-anim.header-bell-anim svg { animation: header-bell-ring 2.5s ease-in-out 0.8s infinite, header-bell-ring-once 0.8s ease-in-out 1; transform-origin: top center; }
         @keyframes header-menu-shake { 0% { transform: translateX(0); } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } 100% { transform: translateX(0); } }
         #app .header-menu-enter-anim { animation: header-menu-shake 0.8s ease-in-out 1; }
+        /* গড় খাবারের মানের বার ভরা + সংখ্যা গোনা (2026-12-09): অ্যাপে ঢুকলে বা রিফ্রেশ করলে বারটা ০ থেকে ভরে ওঠে; শুধু প্রথম লোডেই চলে। */
+        @keyframes food-quality-avg-fill { from { width: 0%; } }
+        #app .food-quality-avg-fill-anim { animation: food-quality-avg-fill 1s ease-out; }
+        /* মাসের পিল একটা একটা করে ভেসে ওঠা (2026-12-09): অ্যাপে ঢুকলে বা রিফ্রেশ করলে জানুয়ারি থেকে ডিসেম্বর পর্যন্ত পিলগুলো একটার পর একটা ওঠে; শুধু প্রথম লোডেই চলে। */
+        @keyframes month-btn-enter { from { opacity: 0; transform: translateY(4px); } }
+        #app .month-bar .month-btn-enter { animation: month-btn-enter 0.4s ease-out both; }
         /* হোমের গড় খাবারের মান বক্স (2026-12-09): হালকা নীল, পিন করা — থিম যেন বদলাতে না পারে। */
         #app .home-food-quality-avg-box { background-color: #EFF6FF !important; border-color: #BFDBFE !important; }
         #app .home-food-quality-avg-box:hover { background-color: #DBEAFE !important; }
@@ -4820,6 +4833,12 @@
         // প্রবেশ অ্যানিমেশন (বেল + মেনু): শুধু প্রথম লোডে একবার —
         // ফ্ল্যাগটি render()-এর শেষে সেট হয়, হেল্পারের ভেতরে নয়।
         let headerEnterPlayed = false;
+        // গড় খাবারের মানের বার + সংখ্যা গোনা (2026-12-09): শুধু প্রথম
+        // লোডে একবার — ফ্ল্যাগটি render()-এর শেষে সেট হয়, হেল্পারের ভেতরে নয়।
+        let foodQualityAvgAnimPlayed = false;
+        // মাসের পিল একটা একটা করে ওঠা (2026-12-09): শুধু প্রথম
+        // লোডে একবার — ফ্ল্যাগটি render()-এর শেষে সেট হয়।
+        let monthBarAnimPlayed = false;
         function headerBellEnterAnimClass() {
             return headerEnterPlayed ? '' : ' header-bell-enter-anim';
         }
@@ -8336,6 +8355,8 @@
                 state.activeTab = 'meals';
             }
             // 'home' আর বদলায় না — মেম্বারেরও এখন হোম আছে, অ্যাডমিন হোম থেকে মেম্বার ভিউতে গেলে মেম্বার হোমই খোলে
+            // ভিউ বদলালেও নতুন পেজ — মাসের পিলের অ্যানিমেশন আবার চলবে (2026-12-09)
+            monthBarAnimPlayed = false;
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -8353,6 +8374,8 @@
                     applyDailyBazarAutoWho();
                 }
             }
+            // নতুন পেজে ঢুকলে মাসের পিলের অ্যানিমেশন আবার চলবে (2026-12-09)
+            monthBarAnimPlayed = false;
             render();
             // মেম্বার প্যানেলের মেনু বাটনে টিপ দিলে খোলা হিস্ট্রি সেকশনটাই
             // সাথে সাথে চোখের সামনে আনা হয় — পেজ একদম উপরে স্ক্রল হয়ে
@@ -11260,11 +11283,11 @@
                             const active = idx === state.selectedMonth;
                             return `
                                 <button data-fn-click="selectMonth" data-args-click="n:${idx}"
-                                    class="month-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold transition ${
+                                    class="month-btn shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold transition ${!monthBarAnimPlayed ? 'month-btn-enter' : ''} ${
                                         active
                                         ? 'month-btn-active bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
                                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                    }">
+                                    }"${!monthBarAnimPlayed ? ' style="animation-delay: ' + (idx * 60) + 'ms"' : ''}>
                                     ${mName}
                                 </button>
                             `;
@@ -12083,7 +12106,7 @@
                     ${contacts.map(c => {
                         const tel = String(c.mobile || '').replace(/[^0-9+]/g, '');
                         return `
-                        <div class="flex items-center gap-3 p-3 rounded-2xl bg-rose-50 border border-rose-100">
+                        <div class="emergency-contact-card flex items-center gap-3 p-3 rounded-2xl bg-white border">
                             <div class="min-w-0 flex-1">
                                 <div class="font-bold text-sm text-slate-900">${escapeHtml(c.name || '')}</div>
                                 <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.title || '')}${c.title ? ' • ' : ''}${escapeHtml(c.mobile || '')}</div>
@@ -12136,6 +12159,7 @@
         function renderFoodQualityAvgBoxInner() {
             const monthAvg = getFoodQualityMonthAvg(state.selectedYear, state.selectedMonth);
             const bandColor = monthAvg ? foodQualityBandColor(monthAvg.avg) : '#059669';
+            const fqAnim = monthAvg && !foodQualityAvgAnimPlayed;
             return `
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 min-w-0">
@@ -12148,8 +12172,8 @@
                         </div>
                         ${monthAvg ? `
                         <div class="flex items-center gap-2">
-                            <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full" style="background:${bandColor};width: ${monthAvg.avg}%"></div></div>
-                            <span class="px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-[11px] font-extrabold" style="color:${bandColor}">${monthAvg.avg}%</span>
+                            <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden"><div class="h-full rounded-full${fqAnim ? ' food-quality-avg-fill-anim' : ''}" style="background:${bandColor};width: ${monthAvg.avg}%"></div></div>
+                            <span class="px-2 py-0.5 rounded-lg bg-white border border-blue-200 text-[11px] font-extrabold${fqAnim ? ' food-quality-avg-badge-anim' : ''}" style="color:${bandColor}"${fqAnim ? ' data-avg="' + monthAvg.avg + '"' : ''}>${fqAnim ? '0' : monthAvg.avg}%</span>
                         </div>` : `
                         <p class="text-xs text-slate-500">এই মাসে এখনো কোনো ভোট পড়েনি।</p>`}
             `;
@@ -14761,7 +14785,7 @@
                             <button data-fn-click="menuGoMonthlyIncome" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="drawer-nav-icon text-blue-600">${ICONS.wallet}</span> পুরো মাসের আয় ব্যয়
                             </button>
-                            <div class="border-t border-blue-100 mt-2 mb-40"></div>
+                            <div class="drawer-lang-divider border-t border-blue-100"></div>
                             <button data-fn-click="menuToggleLanguage" class="w-full flex items-center justify-center gap-2 mt-8 px-3 py-1.5 rounded-full bg-white border border-blue-300 text-blue-700 text-xs font-bold shadow-sm hover:bg-blue-50 transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> English / বাংলা
                             </button>
@@ -14818,7 +14842,7 @@
                                     </div>
                                 </div>
                             </button>
-                            <div class="border-t border-blue-100 my-3"></div>` : ''}
+                            <div class="border-t border-blue-100 my-5"></div>` : ''}
                     <!-- Quick Action Shortcuts — মেনুতে ছোট কার্ড (দুই লাইন, ক্লিক করলেই পেজ খুলবে) -->
                     <div class="grid grid-cols-1 gap-2">
 <button data-fn-click="menuGoAdminMealHistory" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealhistory">
@@ -15047,10 +15071,32 @@ ${viewerIsMain ? `
             // পপআপে দেখানো হলো (কোথা থেকে এসেছে তা কোথাও লেখা থাকে না)
             maybeShowUserMessages(user);
             // মাসের বারের স্ক্রল ঠিক করা — সিলেক্ট করা মাসটি বারের মধ্যে
-            // দৃশ্যমান থাকে, ক্লিকের পর বার আর জানুয়ারিতে ফিরে যায় না
-            restoreMonthBarScroll();
+            // দৃশ্যমান থাকে, ক্লিকের পর বার আর জানুয়ারিতে ফিরে যায় না;
+            // rAF-এ চালানো হয়, যাতে লেআউট বসার পরে মাপা হয় — প্রথম
+            // লোডে বার জানুয়ারিতে আটকে থাকত, এতে সব পেজেই সিলেক্ট করা
+            // মাসটা সামনে চলে আসে
+            requestAnimationFrame(function () { restoreMonthBarScroll(); });
             // ভাষা: ইংলিশ সিলেক্ট থাকলে পুরো পেজের লেখা ইংলিশে বদলে দেওয়া হয়
             applyLanguage();
+            // গড় খাবারের মানের সংখ্যা গোনা (2026-12-09): বার ভরার সঙ্গে
+            // % সংখ্যাটা ০ থেকে গুনে ওঠে; শুধু প্রথম লোডেই চলবে —
+            // এরপর প্রত্যেক ট্যাপে render() চললেও আর চলবে না
+            if (!foodQualityAvgAnimPlayed) {
+                foodQualityAvgAnimPlayed = true;
+                document.querySelectorAll('.food-quality-avg-badge-anim').forEach(function (el) {
+                    const target = parseInt(el.getAttribute('data-avg'), 10) || 0;
+                    const startedAt = performance.now();
+                    const step = function (now) {
+                        const p = Math.min(1, (now - startedAt) / 1000);
+                        el.textContent = Math.round(target * p) + '%';
+                        if (p < 1) requestAnimationFrame(step);
+                    };
+                    requestAnimationFrame(step);
+                });
+            }
+            // মাসের পিলের অ্যানিমেশন শুধু প্রথম লোডেই চলবে —
+            // এরপর প্রত্যেক ট্যাপে render() চললেও আর চলবে না
+            monthBarAnimPlayed = true;
             // প্রবেশ অ্যানিমেশন (বেল + মেনু) শুধু প্রথম লোডেই চলবে —
             // এরপর প্রত্যেক ট্যাপে render() চললেও আর নড়বে না
             headerEnterPlayed = true;

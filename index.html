@@ -33,10 +33,7 @@
         }
     </script>
     <style>
-        body {
-            font-family: 'Hind Siliguri', 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
+        
         /* Hide scrollbars cleanly for horizontal month pills */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -83,10 +80,7 @@
         .approval-ring {
             animation: approvalRing 1.6s ease-out infinite;
         }
-        @keyframes approvalGlow {
-            0%, 100% { box-shadow: 0 16px 38px -12px rgba(5, 150, 105, 0.55); }
-            50% { box-shadow: 0 22px 54px -10px rgba(5, 150, 105, 0.85); }
-        }
+        
         .approval-glow {
             animation: approvalGlow 2.2s ease-in-out infinite;
         }
@@ -109,10 +103,7 @@
         .pending-ring-delay {
             animation: approvalRing 1.8s ease-out 0.9s infinite;
         }
-        @keyframes pendingGlow {
-            0%, 100% { box-shadow: 0 18px 44px -12px rgba(120, 53, 15, 0.45); }
-            50% { box-shadow: 0 26px 60px -10px rgba(120, 53, 15, 0.7); }
-        }
+        
         .pending-glow {
             animation: pendingGlow 2.4s ease-in-out infinite;
         }
@@ -144,12 +135,6 @@
            নিচে সোনালি হেয়ারলাইন-আভা, আর লগইন/লোডিং স্ক্রিনের জন্য গভীর
            এমারাল্ড প্রিমিয়াম ব্যাকগ্রাউন্ড (auth-premium-bg)।
            ===================================================================== */
-        body {
-            background-image:
-                radial-gradient(1100px 520px at 88% -10%, rgba(201, 162, 39, 0.10), rgba(201, 162, 39, 0) 60%),
-                radial-gradient(900px 500px at -12% 0%, rgba(5, 150, 105, 0.10), rgba(5, 150, 105, 0) 55%);
-            background-attachment: fixed;
-        }
         
         
         
@@ -161,7 +146,8 @@
         
         
         
-        .hover\:bg-indigo-400:hover { background-image: linear-gradient(135deg, #c7d2fe 0%, #818cf8 55%, #6366f1 100%); }
+        
+        
         
         
         
@@ -177,11 +163,7 @@
         /* স্ক্রলবারেও প্রিমিয়াম এমারাল্ড ছোঁয়া */
         ::-webkit-scrollbar { width: 10px; height: 10px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #10b981, #065f46);
-            border-radius: 999px;
-            border: 2px solid #f5f2ea;
-        }
+        
         /* =====================================================================
            ডিপ-কালার বাটন লেয়ার — মেম্বার কার্ডের ব্যালেন্স/হিস্ট্রি বাটনের মতো
            সব বাটনেই গাঢ় রঙ: যেসব বাটন এতদিন ফ্যাকাশে হালকা রঙে ছিল
@@ -193,35 +175,11 @@
            bg-slate-900), সেগুলোতেও মিলিয়ে হালকা গ্লো শ্যাডো যোগ হয়।
            ===================================================================== */
         /* — এমারাল্ড — */
-        #app button.bg-emerald-50, #app button.bg-emerald-100,
-        #modal-root button.bg-emerald-50, #modal-root button.bg-emerald-100,
-        #app button.bg-white.text-emerald-700, #modal-root button.bg-white.text-emerald-700 {
-            background-color: #059669;
-            background-image: linear-gradient(135deg, #34d399 0%, #059669 48%, #065f46 100%);
-            color: #ffffff; border-color: transparent;
-            box-shadow: 0 8px 18px -8px rgba(5, 150, 105, 0.65);
-        }
-        #app button.bg-emerald-50:hover, #app button.bg-emerald-100:hover,
-        #modal-root button.bg-emerald-50:hover, #modal-root button.bg-emerald-100:hover,
-        #app button.bg-white.text-emerald-700:hover, #modal-root button.bg-white.text-emerald-700:hover {
-            background-image: linear-gradient(135deg, #10b981 0%, #047857 48%, #064e3b 100%);
-        }
+        
+        
         /* — টিল — */
-        #app button.bg-teal-50, #app button.bg-teal-100,
-        #modal-root button.bg-teal-50, #modal-root button.bg-teal-100,
-        #app button.bg-white.text-teal-800, #modal-root button.bg-white.text-teal-800,
-        #app button.bg-white.text-teal-700, #modal-root button.bg-white.text-teal-700 {
-            background-color: #0d9488;
-            background-image: linear-gradient(135deg, #2dd4bf 0%, #0d9488 55%, #115e59 100%);
-            color: #ffffff; border-color: transparent;
-            box-shadow: 0 8px 18px -8px rgba(13, 148, 136, 0.6);
-        }
-        #app button.bg-teal-50:hover, #app button.bg-teal-100:hover,
-        #modal-root button.bg-teal-50:hover, #modal-root button.bg-teal-100:hover,
-        #app button.bg-white.text-teal-800:hover, #modal-root button.bg-white.text-teal-800:hover,
-        #app button.bg-white.text-teal-700:hover, #modal-root button.bg-white.text-teal-700:hover {
-            background-image: linear-gradient(135deg, #14b8a6 0%, #0f766e 55%, #134e4a 100%);
-        }
+        
+        
         /* — ইনডিগো — */
         #app button.bg-indigo-50, #app button.bg-indigo-100,
         #modal-root button.bg-indigo-50, #modal-root button.bg-indigo-100,
@@ -251,15 +209,7 @@
             background-image: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 55%, #4c1d95 100%);
         }
         /* — রোজ — */
-        #app button.bg-rose-50, #app button.bg-rose-100,
-        #modal-root button.bg-rose-50, #modal-root button.bg-rose-100,
-        #app button.bg-white.text-rose-600, #modal-root button.bg-white.text-rose-600,
-        #app button.bg-white.text-rose-700, #modal-root button.bg-white.text-rose-700 {
-            background-color: #e11d48;
-            background-image: linear-gradient(135deg, #fb7185 0%, #e11d48 55%, #9f1239 100%);
-            color: #ffffff; border-color: transparent;
-            box-shadow: 0 8px 18px -8px rgba(225, 29, 72, 0.55);
-        }
+        
         #app button.bg-rose-50:hover, #app button.bg-rose-100:hover,
         #modal-root button.bg-rose-50:hover, #modal-root button.bg-rose-100:hover,
         #app button.bg-white.text-rose-600:hover, #modal-root button.bg-white.text-rose-600:hover,
@@ -295,34 +245,20 @@
             background-image: linear-gradient(135deg, #fb923c 0%, #ea580c 55%, #9a3412 100%);
         }
         /* — স্লেট (ধূসর ফ্যাকাশে বাটন → গাঢ় স্লেট) — */
-        #app button.bg-slate-100, #app button.bg-slate-200,
-        #app button.bg-stone-100, #app button.bg-stone-200,
-        #modal-root button.bg-slate-100, #modal-root button.bg-slate-200,
-        #modal-root button.bg-stone-100, #modal-root button.bg-stone-200 {
-            background-color: #334155;
-            background-image: linear-gradient(135deg, #64748b 0%, #334155 55%, #0f172a 100%);
-            color: #ffffff; border-color: transparent;
-            box-shadow: 0 8px 18px -8px rgba(51, 65, 85, 0.55);
-        }
-        #app button.bg-slate-100:hover, #app button.bg-slate-200:hover,
-        #app button.bg-stone-100:hover, #app button.bg-stone-200:hover,
-        #modal-root button.bg-slate-100:hover, #modal-root button.bg-slate-200:hover,
-        #modal-root button.bg-stone-100:hover, #modal-root button.bg-stone-200:hover {
-            background-image: linear-gradient(135deg, #475569 0%, #1e293b 55%, #020617 100%);
-        }
+        
+        
         /* — আগে থেকেই গাঢ় বাটনগুলোতে মিলিয়ে হালকা গ্লো — */
-        #app button.bg-emerald-600, #modal-root button.bg-emerald-600 { box-shadow: 0 8px 18px -8px rgba(5, 150, 105, 0.6); }
-        #app button.bg-emerald-500, #modal-root button.bg-emerald-500 { box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.65); }
-        #app button.bg-teal-600, #modal-root button.bg-teal-600 { box-shadow: 0 8px 18px -8px rgba(13, 148, 136, 0.6); }
+        
+        
+        
         #app button.bg-rose-600, #modal-root button.bg-rose-600 { box-shadow: 0 8px 18px -8px rgba(225, 29, 72, 0.55); }
         #app button.bg-rose-500, #modal-root button.bg-rose-500 { box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.6); }
-        #app button.bg-indigo-600, #app button.bg-indigo-500,
-        #modal-root button.bg-indigo-600, #modal-root button.bg-indigo-500 { box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.55); }
-        #app button.bg-violet-600, #modal-root button.bg-violet-600 { box-shadow: 0 8px 18px -8px rgba(124, 58, 237, 0.55); }
+        
+        
         #app button.bg-amber-500, #app button.bg-amber-600,
         #modal-root button.bg-amber-500, #modal-root button.bg-amber-600 { box-shadow: 0 8px 18px -8px rgba(217, 119, 6, 0.55); }
         #app button.bg-orange-500, #modal-root button.bg-orange-500 { box-shadow: 0 8px 18px -8px rgba(234, 88, 12, 0.55); }
-        #app button.bg-slate-900, #modal-root button.bg-slate-900 { box-shadow: 0 8px 18px -8px rgba(15, 23, 42, 0.55); }
+        
         /* =====================================================================
            কমপ্যাক্ট স্পেসিং লেয়ার — কার্ডগুলোর ভেতরের ফাঁকা জায়গা (প্যাডিং),
            উপাদানগুলোর মাঝের গ্যাপ আর বড় গোল কোণ (border-radius) সব জায়গায়
@@ -332,32 +268,32 @@
            লেআউট, বাটনের অবস্থান, হিসাবের নিয়ম বা কোনো ফিচার বদলায় না।
            ===================================================================== */
         /* — কোণ: বড় গোল কোণগুলো ছোট — */
-        #app .rounded-3xl, #modal-root .rounded-3xl { border-radius: 1rem; }
-        #app .rounded-2xl, #modal-root .rounded-2xl { border-radius: 0.75rem; }
-        /* — কার্ডের ভেতরের প্যাডিং ছোট — */
-        #app .p-8, #modal-root .p-8 { padding: 1.25rem; }
-        #app .p-6, #modal-root .p-6 { padding: 1rem; }
-        #app .p-5, #modal-root .p-5 { padding: 0.875rem; }
-        #app .p-4, #modal-root .p-4 { padding: 0.75rem; }
-        #app .p-3\.5, #modal-root .p-3\.5 { padding: 0.625rem; }
-        #app .px-6, #modal-root .px-6 { padding-left: 1.125rem; padding-right: 1.125rem; }
-        #app .px-5, #modal-root .px-5 { padding-left: 1rem; padding-right: 1rem; }
-        #app .py-8, #modal-root .py-8 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
-        #app .py-6, #modal-root .py-6 { padding-top: 1rem; padding-bottom: 1rem; }
-        #app .py-5, #modal-root .py-5 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-        /* — উপাদানের মাঝের ফাঁক (space-y) ছোট — */
-        #app .space-y-5 > :not([hidden]) ~ :not([hidden]), #modal-root .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
-        #app .space-y-4 > :not([hidden]) ~ :not([hidden]), #modal-root .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
-        #app .space-y-3 > :not([hidden]) ~ :not([hidden]), #modal-root .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
-        #app .space-y-2\.5 > :not([hidden]) ~ :not([hidden]), #modal-root .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.4375rem; }
-        /* — ফ্লেক্স/গ্রিডের গ্যাপ ছোট — */
-        #app .gap-4, #modal-root .gap-4 { gap: 0.75rem; }
-        #app .gap-3\.5, #modal-root .gap-3\.5 { gap: 0.625rem; }
-        #app .gap-3, #modal-root .gap-3 { gap: 0.5rem; }
-        /* — বড় মার্জিনগুলো কিছুটা ছোট — */
-        #app .mt-4, #modal-root .mt-4 { margin-top: 0.625rem; }
         
-        #app .mt-3, #modal-root .mt-3 { margin-top: 0.5rem; }
+        
+        /* — কার্ডের ভেতরের প্যাডিং ছোট — */
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        /* — উপাদানের মাঝের ফাঁক (space-y) ছোট — */
+        
+        
+        
+        
+        /* — ফ্লেক্স/গ্রিডের গ্যাপ ছোট — */
+        
+        
+        
+        /* — বড় মার্জিনগুলো কিছুটা ছোট — */
+        
+        
+        
         
         /* =====================================================================
            প্রিমিয়াম থিম রিফ্রেশ + আরও কমপ্যাক্ট লেয়ার — বক্স/কার্ডগুলো আগের
@@ -369,12 +305,7 @@
            শুধু আকার (প্যাডিং/গ্যাপ/কোণ) আর রঙের গভীরতা বদলেছে।
            ===================================================================== */
         /* — পেজ ব্যাকগ্রাউন্ড: নরম মিন্ট-আইভরি + হালকা এমারাল্ড/শ্যাম্পেন আভা — */
-        body {
-            background-color: #edf3ee;
-            background-image:
-                radial-gradient(1100px 520px at 88% -10%, rgba(217, 178, 60, 0.13), rgba(217, 178, 60, 0) 60%),
-                radial-gradient(900px 500px at -12% 0%, rgba(4, 120, 87, 0.13), rgba(4, 120, 87, 0) 55%);
-        }
+        
         /* — মূল গ্রেডিয়েন্টগুলো আরও গভীর ও সমৃদ্ধ — */
         
         
@@ -432,11 +363,7 @@
            ===================================================================== */
         /* — পেজ ব্যাকগ্রাউন্ড: #ecfeff + হালকা সায়ান/হলুদ আভা — */
         
-        body {
-            background-image:
-                radial-gradient(1100px 520px at 88% -10%, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0) 60%),
-                radial-gradient(900px 500px at -12% 0%, rgba(8, 145, 178, 0.14), rgba(8, 145, 178, 0) 55%);
-        }
+        
         
         /* — সলিড ব্র্যান্ড ব্যাকগ্রাউন্ড: এমারাল্ড/টিল → ওশান সায়ান — */
         
@@ -560,40 +487,15 @@
         /* — স্ক্রলবার → ওশান — */
         
         /* — ডিপ-কালার বাটন (এমারাল্ড/টিল) → ওশান গ্রেডিয়েন্ট + সায়ান গ্লো — */
-        #app button.bg-emerald-50, #app button.bg-emerald-100,
-        #modal-root button.bg-emerald-50, #modal-root button.bg-emerald-100,
-        #app button.bg-white.text-emerald-700, #modal-root button.bg-white.text-emerald-700 {
-            background-color: #0e7490;
-            background-image: linear-gradient(135deg, #22d3ee 0%, #0891b2 48%, #0e7490 100%);
-            box-shadow: 0 8px 18px -8px rgba(8, 145, 178, 0.65);
-        }
-        #app button.bg-emerald-50:hover, #app button.bg-emerald-100:hover,
-        #modal-root button.bg-emerald-50:hover, #modal-root button.bg-emerald-100:hover,
-        #app button.bg-white.text-emerald-700:hover, #modal-root button.bg-white.text-emerald-700:hover {
-            background-image: linear-gradient(135deg, #06b6d4 0%, #0e7490 48%, #155e75 100%);
-        }
-        #app button.bg-teal-50, #app button.bg-teal-100,
-        #modal-root button.bg-teal-50, #modal-root button.bg-teal-100,
-        #app button.bg-white.text-teal-800, #modal-root button.bg-white.text-teal-800,
-        #app button.bg-white.text-teal-700, #modal-root button.bg-white.text-teal-700 {
-            background-color: #0891b2;
-            background-image: linear-gradient(135deg, #22d3ee 0%, #0891b2 55%, #155e75 100%);
-            box-shadow: 0 8px 18px -8px rgba(8, 145, 178, 0.6);
-        }
-        #app button.bg-teal-50:hover, #app button.bg-teal-100:hover,
-        #modal-root button.bg-teal-50:hover, #modal-root button.bg-teal-100:hover,
-        #app button.bg-white.text-teal-800:hover, #modal-root button.bg-white.text-teal-800:hover,
-        #app button.bg-white.text-teal-700:hover, #modal-root button.bg-white.text-teal-700:hover {
-            background-image: linear-gradient(135deg, #06b6d4 0%, #0e7490 55%, #164e63 100%);
-        }
-        #app button.bg-emerald-600, #modal-root button.bg-emerald-600 { box-shadow: 0 8px 18px -8px rgba(8, 145, 178, 0.6); }
-        #app button.bg-emerald-500, #modal-root button.bg-emerald-500 { box-shadow: 0 8px 20px -6px rgba(6, 182, 212, 0.65); }
-        #app button.bg-teal-600, #modal-root button.bg-teal-600 { box-shadow: 0 8px 18px -8px rgba(8, 145, 178, 0.6); }
+        
+        
+        
+        
+        
+        
+        
         /* — অ্যাপ্রুভ ব্যানারের গ্লো → ওশান সায়ান — */
-        @keyframes approvalGlow {
-            0%, 100% { box-shadow: 0 16px 38px -12px rgba(8, 145, 178, 0.55); }
-            50% { box-shadow: 0 22px 54px -10px rgba(8, 145, 178, 0.85); }
-        }
+        
         /* =====================================================================
            ডার্ক অরেঞ্জ থিম — ব্যবহারকারীর বেছে দেওয়া থিম: ব্যাকগ্রাউন্ড
            #18181B, কার্ড #27272A, প্রাইমারি #EA580C, সেকেন্ডারি #FB923C,
@@ -610,12 +512,7 @@
         
         /* — পেজ ব্যাকগ্রাউন্ড: #18181B + হালকা অরেঞ্জ আভা — */
         
-        body {
-            background-color: #18181B;
-            background-image:
-                radial-gradient(1100px 520px at 88% -10%, rgba(234, 88, 12, 0.14), rgba(234, 88, 12, 0) 60%),
-                radial-gradient(900px 500px at -12% 0%, rgba(251, 146, 60, 0.08), rgba(251, 146, 60, 0) 55%);
-        }
+        
         
         
         /* — কার্ড ও সাদা সারফেস → কার্ড রঙ #27272A (টগল ডট সাদাই থাকবে) — */
@@ -833,12 +730,7 @@
         
         
         /* — মেম্বার কার্ডের সিরিয়াল/এডিট/জমা গ্রেডিয়েন্ট → ডার্ক অরেঞ্জ — */
-        .from-red-600.via-orange-500.to-amber-500 {
-            --tw-gradient-from: #EA580C var(--tw-gradient-via-position);
-            --tw-gradient-stops: var(--tw-gradient-from), #F97316 var(--tw-gradient-via-position), var(--tw-gradient-to);
-            --tw-gradient-to: #FB923C var(--tw-gradient-to-position);
-            --tw-shadow-color: rgb(234 88 12 / 0.45);
-        }
+        
         .from-red-600.via-orange-500.to-amber-500:hover {
             --tw-gradient-from: #C2410C var(--tw-gradient-via-position);
             --tw-gradient-stops: var(--tw-gradient-from), #EA580C var(--tw-gradient-via-position), var(--tw-gradient-to);
@@ -856,17 +748,8 @@
         /* — স্ক্রলবার → অরেঞ্জ — */
         
         /* — ফর্ম ইনপুট/সিলেক্ট/টেক্সটএরিয়া: কার্ডের চেয়ে গাঢ় ঘর, সাদা লেখা — */
-        #app input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-        #app select, #app textarea,
-        #modal-root input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-        #modal-root select, #modal-root textarea {
-            background-color: #1B1B1E;
-            color: #FFFFFF;
-        }
-        #app input::placeholder, #app textarea::placeholder,
-        #modal-root input::placeholder, #modal-root textarea::placeholder {
-            color: #71717A;
-        }
+        
+        
         /* — ডিপ-কালার বাটন (এমারাল্ড/টিল) → অরেঞ্জ গ্রেডিয়েন্ট + অরেঞ্জ গ্লো — */
         #app button.bg-emerald-50, #app button.bg-emerald-100,
         #modal-root button.bg-emerald-50, #modal-root button.bg-emerald-100,
@@ -895,34 +778,16 @@
             background-image: linear-gradient(135deg, #F97316 0%, #C2410C 55%, #7C2D12 100%);
         }
         /* — ফ্যাকাশে স্লেট বাটন → জিংক গ্রেডিয়েন্ট (আগের নেভি-স্লেটের বদলে) — */
-        #app button.bg-slate-100, #app button.bg-slate-200,
-        #app button.bg-stone-100, #app button.bg-stone-200,
-        #modal-root button.bg-slate-100, #modal-root button.bg-slate-200,
-        #modal-root button.bg-stone-100, #modal-root button.bg-stone-200 {
-            background-color: #3F3F46;
-            background-image: linear-gradient(135deg, #52525B 0%, #3F3F46 55%, #27272A 100%);
-            box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.6);
-        }
-        #app button.bg-slate-100:hover, #app button.bg-slate-200:hover,
-        #app button.bg-stone-100:hover, #app button.bg-stone-200:hover,
-        #modal-root button.bg-slate-100:hover, #modal-root button.bg-slate-200:hover,
-        #modal-root button.bg-stone-100:hover, #modal-root button.bg-stone-200:hover {
-            background-image: linear-gradient(135deg, #63636B 0%, #46464E 55%, #2E2E33 100%);
-        }
-        #app button.bg-emerald-600, #modal-root button.bg-emerald-600 { box-shadow: 0 8px 18px -8px rgba(234, 88, 12, 0.6); }
-        #app button.bg-emerald-500, #modal-root button.bg-emerald-500 { box-shadow: 0 8px 20px -6px rgba(249, 115, 22, 0.65); }
-        #app button.bg-teal-600, #modal-root button.bg-teal-600 { box-shadow: 0 8px 18px -8px rgba(234, 88, 12, 0.6); }
-        #app button.bg-slate-900, #modal-root button.bg-slate-900 { box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.6); }
+        
+        
+        
+        
+        
+        
         /* — অ্যাপ্রুভ ব্যানারের গ্লো → অরেঞ্জ — */
-        @keyframes approvalGlow {
-            0%, 100% { box-shadow: 0 16px 38px -12px rgba(234, 88, 12, 0.55); }
-            50% { box-shadow: 0 22px 54px -10px rgba(234, 88, 12, 0.85); }
-        }
+        
         /* — পেন্ডিং নোটিফিকেশনের গ্লো → গাঢ় অরেঞ্জ — */
-        @keyframes pendingGlow {
-            0%, 100% { box-shadow: 0 18px 44px -12px rgba(154, 52, 18, 0.55); }
-            50% { box-shadow: 0 26px 60px -10px rgba(234, 88, 12, 0.75); }
-        }
+        
         /* — বাকি থাকা opacity-variant ও হালকা বর্ডারগুলো → ডার্ক টিন্ট — */
         
         
@@ -992,13 +857,7 @@
         /* — লোডিং কার্ডের স্পিনার → অরেঞ্জ — */
         
         /* — প্রাইমারি বাটন (সেটআপ/লগইন/রেজিস্ট্রেশনের সাবমিট + ছবি-বাছাই) → ডার্ক অরেঞ্জ — */
-        .auth-premium-bg .bg-white.rounded-3xl.shadow-2xl button[type="submit"],
-        .auth-premium-bg .bg-white.rounded-3xl.shadow-2xl .bg-emerald-600 {
-            background-color: #EA580C !important;
-            background-image: linear-gradient(135deg, #FB923C 0%, #EA580C 48%, #9A3412 100%) !important;
-            color: #FFFFFF !important;
-            box-shadow: 0 10px 22px -10px rgba(234, 88, 12, 0.65) !important;
-        }
+        
         
         /* =====================================================================
            কনট্রাস্ট ফিক্স (শেষ লেয়ার) — ডার্ক অরেঞ্জ থিমে কিছু লেখা পড়া
@@ -1125,10 +984,7 @@
         
         
         /* — সার্চ বক্সসহ সব ইনপুটের প্লেসহোল্ডার → আরেকটু উজ্জ্বল — */
-        #app input::placeholder, #app textarea::placeholder,
-        #modal-root input::placeholder, #modal-root textarea::placeholder {
-            color: #9F9FAA !important;
-        }
+        
         /* =====================================================================
            ডার্ক রয়্যাল ইন্ডিগো + গোল্ড প্রিমিয়াম থিম (সর্বশেষ লেয়ার) —
            ব্যাকগ্রাউন্ড গাঢ় নেভি #0F172A, কার্ড #1E293B, প্রাইমারি
@@ -1463,17 +1319,8 @@
         /* — স্ক্রলবার → ইন্ডিগো→ভায়োলেট — */
         
         /* — ফর্ম ইনপুট/সিলেক্ট/টেক্সটএরিয়া: কার্ডের চেয়ে গাঢ় ঘর, সাদা লেখা — */
-        #app input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-        #app select, #app textarea,
-        #modal-root input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-        #modal-root select, #modal-root textarea {
-            background-color: #0B1220 !important;
-            color: #FFFFFF !important;
-        }
-        #app input::placeholder, #app textarea::placeholder,
-        #modal-root input::placeholder, #modal-root textarea::placeholder {
-            color: #94A3B8 !important;
-        }
+        
+        
         /* — ডিপ-কালার বাটন → ইন্ডিগো→ভায়োলেট গ্রেডিয়েন্ট + শাইন + গ্লো — */
         #app button.bg-emerald-50, #app button.bg-emerald-100,
         #modal-root button.bg-emerald-50, #modal-root button.bg-emerald-100,
@@ -1497,14 +1344,7 @@
             background-image: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%) !important;
         }
         /* — ফ্যাকাশে স্লেট বাটন → স্লেট গ্রেডিয়েন্ট — */
-        #app button.bg-slate-100, #app button.bg-slate-200,
-        #app button.bg-stone-100, #app button.bg-stone-200,
-        #modal-root button.bg-slate-100, #modal-root button.bg-slate-200,
-        #modal-root button.bg-stone-100, #modal-root button.bg-stone-200 {
-            background-color: #334155 !important;
-            background-image: linear-gradient(135deg, #475569 0%, #334155 55%, #1E293B 100%) !important;
-            box-shadow: 0 8px 18px -8px rgba(2, 6, 23, 0.65) !important;
-        }
+        
         #app button.bg-slate-100:hover, #app button.bg-slate-200:hover,
         #app button.bg-stone-100:hover, #app button.bg-stone-200:hover,
         #modal-root button.bg-slate-100:hover, #modal-root button.bg-slate-200:hover,
@@ -1519,14 +1359,8 @@
         #modal-root button.bg-indigo-600, #modal-root button.bg-indigo-500 { box-shadow: 0 8px 18px -8px rgba(99, 102, 241, 0.6) !important; }
         #app button.bg-violet-600, #modal-root button.bg-violet-600 { box-shadow: 0 8px 18px -8px rgba(139, 92, 246, 0.6) !important; }
         /* — অ্যাপ্রুভ ব্যানারের গ্লো → ইন্ডিগো, পেন্ডিং গ্লো → সোনালি — */
-        @keyframes approvalGlow {
-            0%, 100% { box-shadow: 0 16px 38px -12px rgba(99, 102, 241, 0.55); }
-            50% { box-shadow: 0 22px 54px -10px rgba(139, 92, 246, 0.85); }
-        }
-        @keyframes pendingGlow {
-            0%, 100% { box-shadow: 0 18px 44px -12px rgba(180, 83, 9, 0.55); }
-            50% { box-shadow: 0 26px 60px -10px rgba(245, 158, 11, 0.75); }
-        }
+        
+        
         /* — সেটআপ/লগইন স্ক্রিনের মূল কার্ড → নেভি কার্ড + সোনালি বর্ডার আভা — */
         
         
@@ -1546,13 +1380,7 @@
         
         
         
-        .auth-premium-bg .bg-white.rounded-3xl.shadow-2xl button[type="submit"],
-        .auth-premium-bg .bg-white.rounded-3xl.shadow-2xl .bg-emerald-600 {
-            background-color: #6366F1 !important;
-            background-image: linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 45%), linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%) !important;
-            color: #FFFFFF !important;
-            box-shadow: 0 10px 22px -10px rgba(99, 102, 241, 0.65) !important;
-        }
+        
         
         /* — বাকি থাকা অরেঞ্জ ক্লাসগুলো → ইন্ডিগো/ভায়োলেট (কোথাও অরেঞ্জ নয়) — */
         
@@ -1603,10 +1431,6 @@
             box-shadow: 0 12px 26px -14px rgba(2, 6, 23, 0.75), 0 0 20px -10px rgba(99, 102, 241, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
         }
         /* — প্রোফাইল কার্ডে সোনালি আভা আরেকটু বেশি — */
-        #app .member-panel-main .member-profile-card {
-            border-color: rgba(245, 158, 11, 0.50) !important;
-            background-image: linear-gradient(140deg, #31436E 0%, #1E293B 55%, #332A63 100%) !important;
-        }
         /* — ব্যালেন্স হিরো কার্ড: সোনালি বর্ডার + ভায়োলেট গ্লো — */
         .member-balance-hero {
             border: 1px solid rgba(245, 158, 11, 0.55) !important;
@@ -1866,15 +1690,7 @@
         /* — সিলেক্ট করা মাস: ইন্ডিগো → ভায়োলেট গ্রেডিয়েন্ট + গ্লো — */
         
         /* — বছরের ড্রপডাউন: মিলিয়ে ইন্ডিগো → ভায়োলেট গ্রেডিয়েন্ট — */
-        #app .month-bar select.month-year-select {
-            color: #FFFFFF !important;
-            background-color: #6366F1 !important;
-            background-image: linear-gradient(135deg, #6366F1 0%, #8B5CF6 58%, #7C3AED 100%) !important;
-            border: 1px solid rgba(167, 139, 250, 0.70) !important;
-            box-shadow: 0 8px 18px -8px rgba(99, 102, 241, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
-            cursor: pointer;
-        }
+        
         
         /* — অন্যান্য গ্রিডের ৪টি সাব-ট্যাব বোতাম: প্রতিটিতে আলাদা কালার থিম — */
         #app button.other-subtab-btn {
@@ -1978,14 +1794,7 @@
         /* — বাতিল বাটন (এডিট মোডে): হালকা ইন্ডিগো টিন্ট — */
         
         /* — (২) ইনপুট/সিলেক্ট ঘর: হালকা রঙিন টিন্ট, কালো নয়; লেখা সাদা — */
-        #app .daily-bazar-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
-        #app .daily-bazar-form select {
-            background-color: rgba(99, 102, 241, 0.16) !important;
-            background-image: linear-gradient(135deg, rgba(99, 102, 241, 0.20) 0%, rgba(139, 92, 246, 0.14) 100%) !important;
-            border-color: rgba(129, 140, 248, 0.50) !important;
-            color: #FFFFFF !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
-        }
+        
         /* — টাকার ঘর দুটিতে (বাজেট ও প্রকৃত খরচ) হালকা ভায়োলেট টিন্ট — সূক্ষ্ম ভিন্নতা — */
         #app .daily-bazar-form input[type="number"] {
             background-image: linear-gradient(135deg, rgba(139, 92, 246, 0.22) 0%, rgba(99, 102, 241, 0.14) 100%) !important;
@@ -1995,12 +1804,7 @@
         /* — ৳ চিহ্ন: হালকা ইন্ডিগো — */
         
         /* — ফোকাসে ইন্ডিগো বর্ডার + নরম ইন্ডিগো রিং — */
-        #app .daily-bazar-form input:focus,
-        #app .daily-bazar-form select:focus {
-            border-color: #818CF8 !important;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
-            background-color: rgba(99, 102, 241, 0.24) !important;
-        }
+        
         /* — (৩) সারাংশের লাইন: নরম টিন্টেড ব্যাকগ্রাউন্ড (গ্লোবাল গাঢ় bg-slate-900 গ্রেডিয়েন্টের বদলে) — */
         
         
@@ -2220,17 +2024,6 @@
             margin-top: 0.3rem !important;
         }
         /* — নিচের সারাংশ লাইন: কমপ্যাক্ট, নরম সোনালি টিন্টেড ব্যাকগ্রাউন্ড, সাদা লেখা — */
-        #app .member-balance-hero--deposit .member-balance-summary {
-            background-color: rgba(245, 158, 11, 0.30) !important;
-            border: 1px solid rgba(251, 191, 36, 0.55) !important;
-            color: #FFFFFF !important;
-            font-size: 0.65rem !important;
-            line-height: 1.35 !important;
-            padding: 0.3rem 0.55rem !important;
-            margin-top: 0.5rem !important;
-            border-radius: 0.5rem !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
-        }
 
         /* =====================================================================
            মেম্বার লিস্ট কার্ডের ডানদিকের ৩ বাটন (সর্বশেষ লেয়ার) — শুধুমাত্র
@@ -2305,7 +2098,6 @@
         .text-emerald-50\/90 { color: rgba(236, 253, 245, 0.92) !important; }
         .hover\:text-emerald-600:hover { color: #059669 !important; }
         .hover\:text-emerald-700:hover { color: #047857 !important; }
-        .hover\:text-emerald-800:hover { color: #065F46 !important; }
         
         
         .text-teal-700 { color: #059669 !important; }
@@ -2385,7 +2177,6 @@
         .hover\:bg-emerald-50:hover { background-color: #ECFDF5 !important; }
         .hover\:bg-emerald-100:hover { background-color: #D1FAE5 !important; }
         .hover\:bg-indigo-100:hover { background-color: #D1FAE5 !important; }
-        .hover\:bg-violet-100:hover { background-color: #D1FAE5 !important; }
         .hover\:bg-rose-50:hover { background-color: #FEF2F2 !important; }
         .hover\:bg-rose-100:hover { background-color: #FEE2E2 !important; }
         .hover\:bg-slate-100:hover { background-color: #F3F4F6 !important; }
@@ -2443,10 +2234,8 @@
         .hover\:bg-emerald-700:hover { background-color: #047857 !important; background-image: linear-gradient(135deg, #059669 0%, #047857 100%) !important; }
         .hover\:bg-teal-700:hover { background-color: #047857 !important; background-image: linear-gradient(135deg, #059669 0%, #047857 100%) !important; }
         .hover\:bg-indigo-400:hover { background-color: #34D399 !important; }
-        .hover\:bg-indigo-700:hover { background-color: #047857 !important; background-image: linear-gradient(135deg, #059669 0%, #047857 100%) !important; }
         .hover\:bg-violet-700:hover { background-color: #047857 !important; background-image: linear-gradient(135deg, #059669 0%, #047857 100%) !important; }
         .hover\:bg-orange-400:hover { background-color: #34D399 !important; }
-        .hover\:bg-orange-700:hover { background-color: #047857 !important; background-image: linear-gradient(135deg, #059669 0%, #047857 100%) !important; }
         .hover\:bg-rose-700:hover { background-color: #B91C1C !important; background-image: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%) !important; }
         .hover\:bg-slate-700:hover { background-color: #374151 !important; }
         .hover\:bg-slate-800:hover { background-color: #1F2937 !important; background-image: none !important; }
@@ -2612,8 +2401,7 @@
             border-color: #E5E7EB !important;
             box-shadow: 0 1px 2px rgba(31, 41, 55, 0.05), 0 10px 22px -14px rgba(5, 150, 105, 0.18) !important;
         }
-        #app .member-panel-main .bg-white.rounded-3xl,
-        #app .member-panel-main .member-profile-card {
+        #app .member-panel-main .bg-white.rounded-3xl {
             background-color: #FFFFFF !important;
             background-image: none !important;
             border-color: #E5E7EB !important;
@@ -2848,12 +2636,6 @@
             text-shadow: none !important;
         }
         #app .member-balance-hero--deposit .member-balance-amount { color: #FFFFFF !important; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important; }
-        #app .member-balance-hero--deposit .member-balance-summary {
-            background-color: rgba(255, 255, 255, 0.20) !important;
-            border: 1px solid rgba(255, 255, 255, 0.45) !important;
-            color: #FFFFFF !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
-        }
         /* — হিরোর নিচের ২ সাদা বক্স: সর্বমোট জমা (সবুজ লেখা) / সর্বমোট খরচ (লাল লেখা) (2026-12-08) —
            আগের এক লাইনের পিলের বদলে দুটো আলাদা বক্স; বক্স সাদা, লেখা
            সবুজ/লাল — থিমের রঙ-বদল যাতে না ধরে তাই সরাসরি রঙ দেওয়া হলো। */
@@ -3241,35 +3023,6 @@
            টিন্ট (সিরিয়াল হালকা সোনালি/অ্যাম্বার, এডিট হালকা সবুজ, জমা হালকা
            কমলা-রোজ), প্রতিটায় গাঢ় রঙের মোটা লেখা, হালকা বর্ডার, নরম ছায়া — */
         
-        #app .member-card .member-list-actions .ml-serial-badge {
-            background-color: #FEF3C7 !important;
-            background-image: linear-gradient(to right, #FEF3C7 0%, #FDE68A 100%) !important;
-            color: #92400E !important;
-            border: 1px solid #FCD34D !important;
-            box-shadow: 0 2px 6px -2px rgba(245, 158, 11, 0.30) !important;
-            text-shadow: none;
-        }
-        #app .member-card .member-list-actions .ml-edit-btn {
-            background-color: #D1FAE5 !important;
-            background-image: linear-gradient(to right, #D1FAE5 0%, #A7F3D0 100%) !important;
-            color: #065F46 !important;
-            border: 1px solid #6EE7B7 !important;
-            box-shadow: 0 2px 6px -2px rgba(16, 185, 129, 0.30) !important;
-            text-shadow: none;
-        }
-        #app .member-card .member-list-actions .ml-edit-btn:hover {
-            background-color: #A7F3D0 !important;
-            background-image: linear-gradient(to right, #A7F3D0 0%, #6EE7B7 100%) !important;
-            color: #065F46 !important;
-        }
-        #app .member-card .member-list-actions .ml-joma-badge {
-            background-color: #FFEDD5 !important;
-            background-image: linear-gradient(to right, #FFEDD5 0%, #FFE4E6 100%) !important;
-            color: #9A3412 !important;
-            border: 1px solid #FDBA74 !important;
-            box-shadow: 0 2px 6px -2px rgba(249, 115, 22, 0.30) !important;
-            text-shadow: none;
-        }
         /* — প্রোফাইল ছবি না থাকলে (বা ছবি লোড না হলে) ডিফল্ট অ্যাভাটার:
            সবুজ গ্রেডিয়েন্ট গোল টাইল + সাদা মানুষের সিলুয়েট। সরাসরি
            background-image দেওয়া হয়েছে যাতে টেইলউইন্ড গ্রেডিয়েন্ট
@@ -3480,9 +3233,6 @@
            এডিট, জমা/বাকি) বড় — প্যাডিং 1px 4px → 5px 9px, লেখা 10px → 12.5px,
            যাতে সহজে পড়া যায় ও টিপ দেওয়া যায়; হালকা প্যাস্টেল রঙ আগের মতোই — */
         #app .member-card .member-list-actions { gap: 4px !important; }
-        #app .member-card .member-list-actions .ml-serial-badge,
-        #app .member-card .member-list-actions .ml-edit-btn,
-        #app .member-card .member-list-actions .ml-joma-badge,
         #app .member-card .member-list-actions > span {
             padding: 5px 9px !important;
             font-size: 12.5px !important;
@@ -4833,11 +4583,13 @@
         // প্রবেশ অ্যানিমেশন (বেল + মেনু): শুধু প্রথম লোডে একবার —
         // ফ্ল্যাগটি render()-এর শেষে সেট হয়, হেল্পারের ভেতরে নয়।
         let headerEnterPlayed = false;
-        // গড় খাবারের মানের বার + সংখ্যা গোনা (2026-12-09): শুধু প্রথম
-        // লোডে একবার — ফ্ল্যাগটি render()-এর শেষে সেট হয়, হেল্পারের ভেতরে নয়।
+        // গড় খাবারের মানের বার + সংখ্যা গোনা (2026-12-09): নতুন পেজে
+        // ঢুকলে আবার চলবে — setActiveTab/togglePanelMode ফ্ল্যাগ রিসেট করে;
+        // ফ্ল্যাগটি render()-এর শেষে সেট হয়, হেল্পারের ভেতরে নয়।
         let foodQualityAvgAnimPlayed = false;
-        // মাসের পিল একটা একটা করে ওঠা (2026-12-09): শুধু প্রথম
-        // লোডে একবার — ফ্ল্যাগটি render()-এর শেষে সেট হয়।
+        // মাসের পিল একটা একটা করে ওঠা (2026-12-09): নতুন পেজে ঢুকলে
+        // আবার চলবে — setActiveTab/togglePanelMode ফ্ল্যাগ রিসেট করে;
+        // ফ্ল্যাগটি render()-এর শেষে সেট হয়।
         let monthBarAnimPlayed = false;
         function headerBellEnterAnimClass() {
             return headerEnterPlayed ? '' : ' header-bell-enter-anim';
@@ -7700,6 +7452,8 @@
                     });
                     state.bazarSchedule = state.bazarSchedule.filter(b => b.userId !== userId);
                     state.dailyBazarLogs = state.dailyBazarLogs.filter(l => l.userId !== userId);
+                    // অডিট ঠিক (2026-12-09, m2): মেম্বারের খাবারের মানের ভোটও মুছে যাবে
+                    state.foodQualityVotes = state.foodQualityVotes.filter(v => v.userId !== userId);
                     ['lunch', 'dinner', 'morning'].forEach(sk => {
                         if (state.mealDraft.slots[sk]) {
                             delete state.mealDraft.slots[sk].toggles[userId];
@@ -7774,6 +7528,7 @@
             state.fines = [];
             state.gasPurchases = [];
             state.transactions = [];
+            state.foodQualityVotes = [];
             state.historyEditDraft = null;
             // সবার ব্যালেন্স শূন্য; বন্ধ হিসাবের পুরনো সেটেলমেন্টের অঙ্কও হিস্ট্রির অংশ, তাই শূন্য করা হলো
             state.users.forEach(u => {
@@ -7887,10 +7642,12 @@
             const inMonth = (it) => it && it.year === year && it.month === month;
             // ওই মাসের জমা-খরচের নিট প্রভাব উল্টে সক্রিয় মেম্বারদের ব্যালেন্স ঠিক করা
             // (বন্ধ হিসাবের সেটেলমেন্টে হাত দেওয়া হয় না — সেটা আগেই নগদে মেটানো)
+            // অডিট ঠিক (2026-12-09, m3): সেটেলমেন্ট রেকর্ড রাখা হয়, তাই নিট
+            // হিসাবেও সেটা বাদ — নইলে আবার খোলা মেম্বারের ব্যালেন্সে ভুতুড়ে টাকা আসে
             state.users.forEach(u => {
                 if (u.role !== 'member' || u.status === 'closed') return;
                 const monthNet = (state.transactions || [])
-                    .filter(tx => tx.userId === u.id && inMonth(tx))
+                    .filter(tx => tx.userId === u.id && inMonth(tx) && tx.type !== 'settlement')
                     .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
                 u.balance -= monthNet;
             });
@@ -7902,6 +7659,9 @@
             state.otherBills = state.otherBills.filter(b => !inMonth(b));
             state.fines = state.fines.filter(b => !inMonth(b));
             state.gasPurchases = state.gasPurchases.filter(b => !inMonth(b));
+            // অডিট ঠিক (2026-12-09, m1): ওই মাসের খাবারের মানের ভোটও যাবে —
+            // ভোট তো ওই মাসের মিলেরই, মিল মুছে গেলে ভোট থাকার মানে নেই
+            state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
             // সেটেলমেন্ট (বন্ধ হিসাবের নগদ মেটানো) কখনো মোছা হয় না — নিজের মন্তব্য অনুযায়ীই রাখা হলো
             state.transactions = state.transactions.filter(tx => !inMonth(tx) || tx.type === 'settlement');
             state.historyEditDraft = null;
@@ -8026,11 +7786,12 @@
                 state.transactions = state.transactions.filter(tx => !(inMonth(tx) && match(tx)));
             };
             const desc = (tx) => (tx.description || '');
-            // মিলের সব ফেরত (এডিটের ফেরতসহ — বিবরণে ' মিল ' থাকে) — বিল/জরিমানার
-            // ফেরতের বিবরণে ' মিল ' থাকে না, তবে বিলের শিরোনামে থাকতে পারে বলে
-            // সেই দুই ধরনের ফেরত স্পষ্টভাবে বাদ দেওয়া হলো
+            // মিলের সব ফেরত (এডিটের ফেরতসহ — বিবরণে ' মিল' থাকে, 'মিল/গেস্ট'
+            // এডিটের মতো স্ল্যাশ থাকলেও ধরা পড়ে; অডিট ঠিক 2026-12-09, E1) —
+            // বিল/জরিমানার ফেরতের বিবরণে ' মিল' থাকে না, তবে বিলের শিরোনামে
+            // থাকতে পারে বলে সেই দুই ধরনের ফেরত স্পষ্টভাবে বাদ দেওয়া হলো
             const mealTx = (tx) => tx.type === 'meal' || tx.type === 'guest_fee'
-                || (tx.type === 'refund' && desc(tx).includes(' মিল ')
+                || (tx.type === 'refund' && desc(tx).includes(' মিল')
                     && !desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত')
                     && !desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'));
             const billTx = (tx) => tx.type === 'other_bill'
@@ -8045,6 +7806,8 @@
             if (catKey === 'meal') {
                 reverseTxs(mealTx);
                 state.meals = state.meals.filter(m => !inMonth(m));
+                // অডিট ঠিক (2026-12-09, m1): মিলের ভোটও যাবে (শুধু মিল ক্যাটাগরিতেই)
+                state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
                 syncMealDraftWithExisting();
             } else if (catKey === 'bazar') {
                 state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
@@ -8401,7 +8164,7 @@
             state.billDraft.date = defDate;
             if (!state.gasDraft.editId) state.gasDraft.date = defDate;
             if (!state.bazarDraft.editId) state.bazarDraft.date = defDate;
-            if (!state.dailyBazarDraft.editId) { state.dailyBazarDraft.date = defDate; applyDailyBazarAutoWho(); }
+            if (!state.dailyBazarDraft.editId) { state.dailyBazarDraft.date = defDate; if (!applyDailyBazarAutoWho()) { state.dailyBazarDraft.userId = ''; state.dailyBazarDraft.userIds = []; } }
             syncMealDraftWithExisting();
             render();
         }
@@ -8414,7 +8177,7 @@
             state.billDraft.date = defDate;
             if (!state.gasDraft.editId) state.gasDraft.date = defDate;
             if (!state.bazarDraft.editId) state.bazarDraft.date = defDate;
-            if (!state.dailyBazarDraft.editId) { state.dailyBazarDraft.date = defDate; applyDailyBazarAutoWho(); }
+            if (!state.dailyBazarDraft.editId) { state.dailyBazarDraft.date = defDate; if (!applyDailyBazarAutoWho()) { state.dailyBazarDraft.userId = ''; state.dailyBazarDraft.userIds = []; } }
             syncMealDraftWithExisting();
             render();
         }
@@ -8422,13 +8185,6 @@
         function setAdminOtherSubTab(subTab) {
             state.adminOtherSubTab = subTab;
             render();
-        }
-
-        function goToAdminGas() {
-            state.activeTab = 'other';
-            state.adminOtherSubTab = 'gas';
-            render();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         /* =========================================================================
@@ -8621,6 +8377,7 @@
             const onCount = Object.values(newRecords).filter(Boolean).length;
             const totalGuestMeals = Object.values(newGuestRecords).reduce((s, v) => s + v, 0);
             let adjustedUsers = 0;
+            let balanceDelta = 0; // এই বেলায় ব্যালেন্সের নিট পরিবর্তন (ধনাত্মক = ফেরত)
 
             const oldFeeCountMap = {};
             approved.forEach(u => {
@@ -8656,6 +8413,7 @@
 
                     if (mealDiff !== 0) {
                         u.balance += mealDiff;
+                        balanceDelta += mealDiff;
                         let desc = `${MEAL_SLOTS[slot].label} মিল এডিট সমন্বয় (${formatDateBN(dateStr)})`;
                         if (oldG !== newG) {
                             desc = `${MEAL_SLOTS[slot].label} মিল/গেস্ট এডিট (গেস্ট ${oldG}→${newG}) — ${formatDateBN(dateStr)}`;
@@ -8680,6 +8438,7 @@
 
                     if (extraDiff !== 0) {
                         u.balance += extraDiff;
+                        balanceDelta += extraDiff;
                         const extraDesc = extraDiff < 0
                             ? `গেস্ট মিল অতিরিক্ত চার্জ (দৈনিক — প্রতি গেস্ট প্রতিদিন একবার) (${oldFeeCount}→${newFeeCount} জন) — ${formatDateBN(dateStr)}`
                             : `গেস্ট মিল অতিরিক্ত চার্জ (দৈনিক — প্রতি গেস্ট প্রতিদিন একবার) ফেরত (${oldFeeCount}→${newFeeCount} জন) — ${formatDateBN(dateStr)}`;
@@ -8724,6 +8483,7 @@
                     if (totalMealsForUser > 0) {
                         const mealCost = totalMealsForUser * numRate;
                         u.balance -= mealCost;
+                        balanceDelta -= mealCost;
 
                         let desc = `${MEAL_SLOTS[slot].label} মিল (${formatDateBN(dateStr)})`;
                         if (isOn && gCount > 0) {
@@ -8751,6 +8511,7 @@
                     if (addedFeeGuests > 0) {
                         const extraCharge = addedFeeGuests * GUEST_MEAL_EXTRA_FEE;
                         u.balance -= extraCharge;
+                        balanceDelta -= extraCharge;
                         state.transactions.unshift({
                             id: generateId('tx'),
                             userId: u.id,
@@ -8771,7 +8532,7 @@
                 );
             }
 
-            return { onCount, totalGuestMeals, adjustedUsers };
+            return { onCount, totalGuestMeals, adjustedUsers, balanceDelta };
         }
 
         function confirmMealSession() {
@@ -8798,7 +8559,7 @@
             let applied = 0;
             let totalOn = 0;
             let totalGuests = 0;
-            let totalBill = 0;
+            let totalDelta = 0; // সব বেলার নিট ব্যালেন্স পরিবর্তন (ঋণাত্মক = কাটা হয়েছে)
             let anyChanged = false;
 
             for (const sk of order) {
@@ -8814,12 +8575,10 @@
                 applied += 1;
                 totalOn += res.onCount;
                 totalGuests += res.totalGuestMeals;
-                totalBill += (res.onCount + res.totalGuestMeals) * (Number(d.rate) || 0);
+                totalDelta += res.balanceDelta || 0;
                 if (res.adjustedUsers > 0) anyChanged = true;
             }
 
-            // গেস্ট চার্জ (৳10/দিন) মিল বিলেরই অংশ — টোস্টে মিল বিলের সাথে যোগ করা হলো
-            const totalSurcharge = approved.reduce((s, u) => s + getUserGuestFeeCount(date, u.id), 0) * GUEST_MEAL_EXTRA_FEE;
             if (applied === 0) {
                 // সব বেলা অফ: দিনটিকে "সব মিল অফ" হিসেবে সেভ করা, যাতে
                 // হিস্ট্রিতে দিনটা দেখায় (অন: 0) এবং পরে ঢুকলে অফই থাকে।
@@ -8846,8 +8605,12 @@
                 return;
             }
             saveData();
+            // অডিট ঠিক (2026-12-09, E5): টোস্টে দিনের মোট বিল নয়, আসলে যত
+            // কাটা/ফেরত হলো সেটাই দেখাবে — আপডেটে শুধু পার্থক্যটুকুই যায়
+            const totalDeducted = -totalDelta;
+            const billTxt = totalDeducted > 0 ? `মিল বিল ৳${totalDeducted}` : totalDeducted < 0 ? `ফেরত ৳${-totalDeducted}` : 'কোনো পরিবর্তন হয়নি';
             showToast(
-                `মিল কনফার্ম! নিজস্ব ${totalOn} জন${totalGuests > 0 ? ` + গেস্ট ${totalGuests}টি` : ''} • মিল বিল ৳${totalBill + totalSurcharge}${anyChanged ? ' • ব্যালেন্স সমন্বয় করা হলো' : ''}`,
+                `মিল কনফার্ম! নিজস্ব ${totalOn} জন${totalGuests > 0 ? ` + গেস্ট ${totalGuests}টি` : ''} • ${billTxt}${anyChanged ? ' • ব্যালেন্স সমন্বয় করা হলো' : ''}`,
                 'success'
             );
             syncMealDraftWithExisting();
@@ -9713,7 +9476,9 @@
         function setDailyBazarDraftField(field, value) {
             state.dailyBazarDraft[field] = value;
             if (field === 'date' && !state.dailyBazarDraft.editId) {
-                applyDailyBazarAutoWho();
+                // অডিট ঠিক (2026-12-09, M-A): নতুন তারিখে কারো ডিউটি না থাকলে
+                // আগের তারিখের নির্বাচন মুছে যাবে, নইলে ভুল লোকের নামে সেভ হয়
+                if (!applyDailyBazarAutoWho()) { state.dailyBazarDraft.userId = ''; state.dailyBazarDraft.userIds = []; }
                 const whoBtn = document.getElementById('daily-bazar-who-btn');
                 if (whoBtn) whoBtn.innerHTML = bazarPickerButtonLabel(state.dailyBazarDraft, 'মেস যৌথ বাজার', false) + '<span class="text-slate-400 text-xs shrink-0">▼</span>';
             }
@@ -9792,12 +9557,13 @@
                 showToast(ids.length > 1 ? `${formatDateBN(date)}-এর ${ids.length} জনের দৈনিক বাজার হিসাব সেভ করা হয়েছে।` : `${formatDateBN(date)}-এর দৈনিক বাজার হিসাব সেভ করা হয়েছে।`, 'success');
             }
 
-            const firstId = getApprovedMembers()[0]?.id || '';
+            // অডিট ঠিক (2026-12-09, M-A): সেভের পর ফর্ম খালি থাকবে — প্রথম
+            // মেম্বার বসানো যাবে না; ডিউটি থাকলে নিচের অটো-সিলেকশনই বসাবে
             state.dailyBazarDraft = {
                 editId: null,
                 date: getDefaultDateForMonth(year, month),
-                userId: firstId,
-                userIds: firstId ? [firstId] : [],
+                userId: '',
+                userIds: [],
                 budget: '',
                 spent: '',
                 note: ''
@@ -9825,10 +9591,11 @@
         }
 
         function cancelDailyBazarEdit() {
+            // অডিট ঠিক (2026-12-09, M-A): বাতিলে ফর্ম খালি থাকবে, প্রথম মেম্বার নয়
             state.dailyBazarDraft = {
                 editId: null,
                 date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth),
-                userId: getApprovedMembers()[0]?.id || '',
+                userId: '',
                 userIds: [],
                 budget: '',
                 spent: '',
@@ -9896,11 +9663,16 @@
                 .filter(b => b.year === year && b.month === month)
                 .sort((a, b) => a.date.localeCompare(b.date));
 
-            const totalBudget = logs.reduce((s, b) => s + (Number(b.budget) || 0), 0);
-            const totalSpent = logs.reduce((s, b) => s + (Number(b.spent) || 0), 0);
+            // অডিট ঠিক (2026-12-09, E3): একই দিনে একাধিক মেম্বার বাজার
+            // করলে লগ একজন প্রতি একটা করে থাকে — মাসের মোটে একদিনের
+            // বাজেট/খরচ একবারই গুনতে হবে (প্রতি তারিখের প্রথম লগটাই ধরা হলো)
+            const seenDates = new Set();
+            const dayLogs = logs.filter(b => { if (seenDates.has(b.date)) return false; seenDates.add(b.date); return true; });
+            const totalBudget = dayLogs.reduce((s, b) => s + (Number(b.budget) || 0), 0);
+            const totalSpent = dayLogs.reduce((s, b) => s + (Number(b.spent) || 0), 0);
             const diff = totalBudget - totalSpent;
 
-            return { logs, totalBudget, totalSpent, diff };
+            return { logs, days: dayLogs.length, totalBudget, totalSpent, diff };
         }
 
         function renderDailyBazarSummaryAndList(isAdmin = false) {
@@ -9913,7 +9685,7 @@
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মোট বাজেট</div>
                         <div class="text-2xl font-extrabold text-slate-900 mt-1">৳${stats.totalBudget}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">বাজার করার কথা ছিল (${stats.logs.length} দিন)</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">বাজার করার কথা ছিল (${stats.days} দিন)</div>
                     </div>
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মোট বাজার খরচ</div>
@@ -10096,14 +9868,6 @@
             render();
         }
 
-        function toggleAllBillDraftMembers(val) {
-            if (!state.billDraft.memberToggles) state.billDraft.memberToggles = {};
-            getApprovedMembers().forEach(u => {
-                state.billDraft.memberToggles[u.id] = Boolean(val);
-            });
-            render();
-        }
-
         // বিলের সবার টগল — একটাই সুইচ (2026-12-07): "সব অন" / "সব অফ"
         // দুটো আলাদা বাটনের বদলে এখন একটা টগল সুইচ। অন করলে সবার থেকে
         // বিল কাটা হবে, অফ করলে কারো থেকেই কাটা হবে না।
@@ -10245,14 +10009,6 @@
         function toggleFineDraftMember(userId) {
             if (!state.fineDraft.memberToggles) state.fineDraft.memberToggles = {};
             state.fineDraft.memberToggles[userId] = !state.fineDraft.memberToggles[userId];
-            render();
-        }
-
-        function toggleAllFineDraftMembers(val) {
-            if (!state.fineDraft.memberToggles) state.fineDraft.memberToggles = {};
-            getApprovedMembers().forEach(u => {
-                state.fineDraft.memberToggles[u.id] = Boolean(val);
-            });
             render();
         }
 
@@ -10584,9 +10340,15 @@
             const otherTotal = state.otherExpenses
                 .filter(e => e.year === year && e.month === month)
                 .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-            const guestFeeTotal = state.transactions
+            // অডিট ঠিক (2026-12-09, E2): গেস্ট চার্জ নিট — এডিট/ডিলিটের
+            // ফেরত বাদ দিয়ে দেখানো হয়, জরিমানার মতোই
+            const guestFeeCharges = state.transactions
                 .filter(tx => tx.year === year && tx.month === month && tx.type === 'guest_fee' && tx.amount < 0)
                 .reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            const guestFeeRefunds = state.transactions
+                .filter(tx => tx.year === year && tx.month === month && tx.type === 'refund' && (tx.description || '').startsWith('গেস্ট মিল অতিরিক্ত চার্জ') && (tx.description || '').includes('ফেরত'))
+                .reduce((sum, tx) => sum + tx.amount, 0);
+            const guestFeeTotal = Math.max(0, guestFeeCharges - guestFeeRefunds);
             const fineCharges = state.transactions
                 .filter(tx => tx.year === year && tx.month === month && tx.type === 'fine')
                 .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
@@ -10615,15 +10377,6 @@
         }
 
         // একটি বছরের যেসব মাসে লেনদেন হয়েছে, সেগুলোর মাসভিত্তিক মেস ব্যালেন্সের তালিকা
-        function getMessYearMonthlyBalances(year) {
-            const rows = [];
-            for (let m = 0; m < 12; m++) {
-                const r = getMessMonthBalance(year, m);
-                if (r.txCount > 0) rows.push({ month: m, totalDeposits: r.totalDeposits, totalCharges: r.totalCharges, balance: r.balance, txCount: r.txCount });
-            }
-            return rows;
-        }
-
         function getMemberMonthSummary(userId, year, month) {
             const monthMeals = state.meals.filter(m => m.year === year && m.month === month);
             let onCount = 0;
@@ -10691,11 +10444,6 @@
         }
 
         // মেম্বার কার্ডের "এডিট" বাটন — কার্ডের নিজের ক্লিকের সঙ্গে ডাবল না হয়ে একই প্রোফাইল/এডিট মডাল খোলে
-        function openMemberEditFromCard(event, userId) {
-            if (event) { event.stopPropagation(); event.preventDefault(); }
-            openMemberDetailModal(userId);
-        }
-
         function setMemberDetailPeriod(year, month) {
             if (!state.memberDetailModal) return;
             state.memberDetailModal.year = Number(year);
@@ -11986,18 +11734,6 @@
         }
 
         // জরুরি যোগাযোগ — মেম্বার হোম পেজের নিচে দেখায়; নাম, পদবি, মোবাইল; কল বাটনে সরাসরি কল
-
-        /* নোটিফিকেশন — শুধু নিজের দৈনিক মিল খরচ আর নিজের জমা; নতুনটা উপরে */
-        function getMemberDayMealCost(userId, dateStr) {
-            let cost = 0;
-            state.meals.filter(m => m.date === dateStr).forEach(m => {
-                if (m.records && m.records[userId]) cost += m.rate;
-                const g = m.guestRecords ? sanitizeGuestCount(m.guestRecords[userId]) : 0;
-                if (g > 0) cost += g * m.rate;
-            });
-            cost += getUserGuestFeeCount(dateStr, userId) * GUEST_MEAL_EXTRA_FEE;
-            return cost;
-        }
 
         // নোটিফিকেশন ব্যাজ: শেষবার প্যানেল খোলার সময় যেগুলো ছিল, সেগুলো "দেখা" ধরা হয়;
         // নতুনগুলোই অপঠিত। চিহ্নটি শুধু এই ফোনের localStorage-এ থাকে (ক্লাউডে যায় না)
@@ -14328,7 +14064,7 @@
             return Object.keys(byDate).sort().map(date => {
                 const votes = byDate[date];
                 const total = votes.reduce((sum, v) => sum + (Number(v.score) || 0), 0);
-                return { date, count: votes.length, avg: Math.round(total / votes.length) };
+                return { date, count: votes.length, avg: Math.round(total / votes.length), rawAvg: total / votes.length };
             });
         }
 
@@ -14336,7 +14072,9 @@
             const days = getFoodQualityDayStats(year, month);
             if (!days.length) return null;
             const votes = days.reduce((sum, d) => sum + d.count, 0);
-            const avg = Math.round(days.reduce((sum, d) => sum + d.avg, 0) / days.length);
+            // অডিট ঠিক (2026-12-09, E4): দিনের গড় রাউন্ড করে মাসের গড় বের
+            // করলে ১ পয়েন্ট সরে যায় — কাঁচা গড় দিয়ে হিসাব, রাউন্ড শুধু শেষে একবার
+            const avg = Math.round(days.reduce((sum, d) => sum + (typeof d.rawAvg === 'number' ? d.rawAvg : d.avg), 0) / days.length);
             return { avg, days: days.length, votes };
         }
 
@@ -14631,7 +14369,7 @@
             'জমা টাকা': 'Deposited Money', 'মোট জমা': 'Total Deposit', 'সর্বমোট জমা': 'Total Deposit', 'মোট খরচ': 'Total Expense', 'সর্বমোট খরচ': 'Total Expense', 'জমা:': 'Deposit:', 'বাকি:': 'Due:', 'এই মাসে আপনার জমা টাকা': 'Your deposit for this month', 'এই মাসে আপনার বকেয়া (বাকি)': 'Your due for this month', 'এই মাসে আপনার হিসাবে জমা আছে।': 'You have a deposit in your account this month.', 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।': 'Please deposit this month’s due amount to the mess admin.', 'এই মাসে জমা': 'Deposited this month', 'এই মাসে': 'This month', 'মোট মেম্বার': 'Total Members', 'মেস ব্যালেন্স': 'Mess Balance', 'মিল এন্ট্রি': 'Meal Entries', 'বকেয়া আছে': 'Due Amount',
             'মেম্বার লিংক': 'Member Link', 'অ্যাডমিন লিংক': 'Admin Link', 'মেম্বার সিরিয়াল নাম্বার': 'Member Serial Number', 'সিরিয়াল সেভ করুন': 'Save Serial', 'সিরিয়াল মুছুন': 'Clear Serial', 'রেজিস্ট্রেশনের পূর্ণ তথ্য': 'Full Registration Info', 'রেজিস্ট্রেশনের তারিখ': 'Registration Date', 'প্রোফাইল এডিট করুন': 'Edit Profile', 'প্রোফাইল': 'Profile', 'নতুন পাসওয়ার্ড': 'New Password', 'পাসওয়ার্ড দেখান বা লুকান': 'Show or hide password', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে': 'Password must be at least 4 characters', 'সঠিক মোবাইল নাম্বার লিখুন': 'Enter a valid mobile number', 'সঠিক টাকার পরিমাণ লিখুন': 'Enter a valid amount', 'মেম্বার ডিলিট': 'Delete Member', 'হিসাব বন্ধ': 'Close Account', 'মেম্বার পাওয়া যায়নি': 'No member found', 'কোনো অনুমোদিত মেম্বার নেই': 'No approved members', 'মেস ছেড়ে বাড়ি চলে গেছেন': 'Left the mess', 'মেয়াদ শেষ:': 'Expires:', 'মেয়াদ শুরু:': 'Starts:', 'মেয়াদহীন': 'No expiry', 'মেয়াদ শেষ': 'Expired', 'আর': '', 'অপেক্ষমাণ (পেন্ডিং)': 'Pending', 'অপেক্ষমাণ': 'Pending', 'অ্যাপ্রুভ হয়েছে': 'Approved', 'বাতিল হয়েছে': 'Cancelled', 'অ্যাপ্রুভ হয়েছে — অ্যাকাউন্ট সক্রিয়': 'Approved — account active', 'আপনার রেজিস্ট্রেশন আবেদন': 'Your registration request', 'রেজিস্ট্রেশন বাতিল করুন': 'Cancel registration', 'অ্যাপ্রুভ করেননি': 'Not approved', 'আবেদনের তারিখ:': 'Applied on:', 'লগইন পেজটি দেখুন': 'View login page', 'মেম্বার লিংক — শুধু মেম্বারদের জন্য': 'Member link — for members only', 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য': 'Admin link — for admins only', 'রেজিস্ট্রেশন সম্পন্ন': 'Registration complete', 'সব মেম্বার': 'All members', 'অনুমোদিত': 'Approved', 'সক্রিয়': 'Active',
             'বছর ও মাস নির্বাচন করুন (জানুয়ারি – ডিসেম্বর)': 'Select year & month (January – December)', 'থেকে': 'from', 'শুধু': 'only', 'ক্লিক করুন': 'Click here', 'নোটিফিকেশন': 'Notifications', 'তথ্য': 'Info', 'কারণ:': 'Reason:', 'কারণ': 'Reason', 'লাইসেন্স দিন': 'Give Licence', 'লাইসেন্স বাড়ান / বদলান': 'Extend / Change Licence', 'লাইসেন্স নেই': 'No licence', 'লাইসেন্সের মেয়াদ শেষ': 'Licence expired', 'মেসেজ পাঠান': 'Send Message', 'ব্লক': 'Block', 'খুঁজুন': 'Search', 'লোড হচ্ছে': 'Loading', 'প্যানেল খুলছে': 'Opening panel', 'অন্য একটি ছবি চেষ্টা করুন': 'Try another photo', 'নিয়ম:': 'Rules:', 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট': 'School & College Mess Management', 'আদর্শ ছাত্রাবাস': 'Adarsha Chhatrabas', 'যেমন: ১২০০': 'e.g. 1200', 'মেসের নাম ও লোগো': 'Mess name & logo', 'মেসের নাম': 'Mess name', 'লোগো': 'Logo', 'ছবি': 'Photo',
-            'স্বাগতম,': 'Welcome,', 'অভিনন্দন,': 'Congratulations,', 'দুঃখিত, এই কাজটি করার অনুমতি আপনার নেই': 'Sorry, you do not have permission to do this', 'সেভ হয়েছে': 'Saved', 'মুছে ফেলা হয়েছে': 'Deleted', 'এই মাসে এখনো কোনো মিলের হিসাব যুক্ত হয়নি।': 'No meal records added for this month yet.', 'এই মাসে কোনো লেনদেন পাওয়া যায়নি।': 'No transactions found this month.', 'এখনো কারো হিসাব বন্ধ করা হয়নি।': 'No accounts closed yet.', 'আপনার মিল ও গেস্ট তালিকা': 'Your meal & guest list', 'জমা ও খরচের বিস্তারিত': 'Deposit & expense details', 'মাসভিত্তিক মেস ব্যালেন্স': 'Month-wise mess balance', 'মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব': 'Month-wise total income and expense account of the mess', 'নির্বাচিত মাস': 'Selected month', 'এই মাসে সর্বমোট বাজার হিসাব': "This month's total bazar account", 'এই মাসে সর্বমোট গ্যাস হিসাব': "This month's total gas account", 'এই মাসে সর্বমোট অন্যান্য খরচের হিসাব': "This month's total other expenses account", 'এই মাসে সর্বমোট গেস্ট মিল হিসাব': "This month's total guest meal account", 'এই মাসে সর্বমোট জরিমানা হিসাব': "This month's total fine account", 'পার হয়ে গেছে': 'Date has passed', 'গেস্ট মিল অতিরিক্ত চার্জ': 'Guest meal extra charge', 'গ্যাস ক্রয় (খরচ)': 'Gas purchase (expense)', 'অন্যান্য বাবদ (খরচ)': 'Other items (expense)', 'গেস্ট মিল অতিরিক্ত চার্জ (আদায়)': 'Guest meal extra charge (collected)', 'জরিমানা (আদায়)': 'Fine (collected)', 'বাজেট': 'Budget', 'বাজার হয়েছে': 'Bazar done', 'এই মাসে সব মেম্বার মিলে সর্বমোট হিসাব': "This month's total account of all members", 'বাজারের বাজেট': 'Bazar budget', 'সব মেম্বার মিলে': 'All members together', 'মোট বাকি (মেম্বারদের দিতে হবে)': 'Total due (members have to pay)', 'মোট জমা (মেম্বারদের জমা আছে)': 'Total deposited (members have deposited)', 'বাজারের খরচ': 'Bazar expense', 'বাড়তি লাগছে': 'Extra needed', 'অবশিষ্ট রয়েছে': 'Remaining', 'অবশিষ্ট': 'Remaining', 'ব্লক করা ব্যক্তিদের তালিকা': 'Blocked people list', 'বন্ধ করা হিসাব — মেস ছেড়ে যাওয়া মেম্বার': 'Closed accounts — members who left the mess'
+            'স্বাগতম,': 'Welcome,', 'অভিনন্দন,': 'Congratulations,', 'দুঃখিত, এই কাজটি করার অনুমতি আপনার নেই': 'Sorry, you do not have permission to do this', 'সেভ হয়েছে': 'Saved', 'মুছে ফেলা হয়েছে': 'Deleted', 'এই মাসে এখনো কোনো মিলের হিসাব যুক্ত হয়নি।': 'No meal records added for this month yet.', 'এই মাসে কোনো লেনদেন পাওয়া যায়নি।': 'No transactions found this month.', 'এখনো কারো হিসাব বন্ধ করা হয়নি।': 'No accounts closed yet.', 'আপনার মিল ও গেস্ট তালিকা': 'Your meal & guest list', 'জমা ও খরচের বিস্তারিত': 'Deposit & expense details', 'মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব': 'Month-wise total income and expense account of the mess', 'নির্বাচিত মাস': 'Selected month', 'এই মাসে সর্বমোট বাজার হিসাব': "This month's total bazar account", 'এই মাসে সর্বমোট গ্যাস হিসাব': "This month's total gas account", 'এই মাসে সর্বমোট অন্যান্য খরচের হিসাব': "This month's total other expenses account", 'এই মাসে সর্বমোট গেস্ট মিল হিসাব': "This month's total guest meal account", 'এই মাসে সর্বমোট জরিমানা হিসাব': "This month's total fine account", 'পার হয়ে গেছে': 'Date has passed', 'গেস্ট মিল অতিরিক্ত চার্জ': 'Guest meal extra charge', 'গ্যাস ক্রয় (খরচ)': 'Gas purchase (expense)', 'অন্যান্য বাবদ (খরচ)': 'Other items (expense)', 'গেস্ট মিল অতিরিক্ত চার্জ (আদায়)': 'Guest meal extra charge (collected)', 'জরিমানা (আদায়)': 'Fine (collected)', 'বাজেট': 'Budget', 'বাজার হয়েছে': 'Bazar done', 'এই মাসে সব মেম্বার মিলে সর্বমোট হিসাব': "This month's total account of all members", 'বাজারের বাজেট': 'Bazar budget', 'সব মেম্বার মিলে': 'All members together', 'মোট বাকি (মেম্বারদের দিতে হবে)': 'Total due (members have to pay)', 'মোট জমা (মেম্বারদের জমা আছে)': 'Total deposited (members have deposited)', 'বাজারের খরচ': 'Bazar expense', 'বাড়তি লাগছে': 'Extra needed', 'অবশিষ্ট রয়েছে': 'Remaining', 'অবশিষ্ট': 'Remaining', 'ব্লক করা ব্যক্তিদের তালিকা': 'Blocked people list', 'বন্ধ করা হিসাব — মেস ছেড়ে যাওয়া মেম্বার': 'Closed accounts — members who left the mess'
         };
         const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
         // লম্বা লেখা আগে (যেমন "মোট মিল খরচ" আগে, "মোট" পরে) — ছোট লেখা
@@ -14705,7 +14443,6 @@
         function menuGoMemberInfo() { sideMenuOpen = false; setActiveTab('memberinfo'); }
         function menuGoHome() { sideMenuOpen = false; setActiveTab('home'); }
         function getDaysLeftInMonth() { const now = new Date(); return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate(); }
-        function menuGoFoodQuality() { sideMenuOpen = false; setActiveTab('foodquality'); }
         function menuGoClaimBazar() { sideMenuOpen = false; setActiveTab('bazar'); }
         function menuGoEmergencyContacts() { sideMenuOpen = false; setActiveTab('emergencycontacts'); }
         function menuGoMonthlyIncome() { sideMenuOpen = false; setActiveTab('monthlyincome'); }
@@ -14720,8 +14457,6 @@
         function menuGoAdminSubAdmins() { sideMenuOpen = false; setActiveTab('subadmins'); }
         function menuGoAdminDeleteHistory() { sideMenuOpen = false; setActiveTab('deletehistory'); }
         function menuGoAdminAnnouncement() { sideMenuOpen = false; setActiveTab('announcement'); }
-        function menuOpenMessNameModal() { sideMenuOpen = false; render(); openEditMessNameModal(); }
-        function menuAskDeleteAllHistory() { sideMenuOpen = false; render(); askDeleteAllHistory(); }
         function renderSideMenu(user) {
             return `
                 <div class="fixed inset-0 z-50">
@@ -15083,8 +14818,8 @@ ${viewerIsMain ? `
             // ভাষা: ইংলিশ সিলেক্ট থাকলে পুরো পেজের লেখা ইংলিশে বদলে দেওয়া হয়
             applyLanguage();
             // গড় খাবারের মানের সংখ্যা গোনা (2026-12-09): বার ভরার সঙ্গে
-            // % সংখ্যাটা ০ থেকে গুনে ওঠে; শুধু প্রথম লোডেই চলবে —
-            // এরপর প্রত্যেক ট্যাপে render() চললেও আর চলবে না
+            // % সংখ্যাটা ০ থেকে গুনে ওঠে; নতুন পেজে ঢুকলে আবার চলবে —
+            // সাধারণ ট্যাপে (মাস বদল, মিল অন/অফ) render() চললেও আর চলবে না
             if (!foodQualityAvgAnimPlayed) {
                 foodQualityAvgAnimPlayed = true;
                 document.querySelectorAll('.food-quality-avg-badge-anim').forEach(function (el) {
@@ -15098,8 +14833,8 @@ ${viewerIsMain ? `
                     requestAnimationFrame(step);
                 });
             }
-            // মাসের পিলের অ্যানিমেশন শুধু প্রথম লোডেই চলবে —
-            // এরপর প্রত্যেক ট্যাপে render() চললেও আর চলবে না
+            // মাসের পিলের অ্যানিমেশন নতুন পেজে ঢুকলে আবার চলবে —
+            // সাধারণ ট্যাপে render() চললেও আর চলবে না
             monthBarAnimPlayed = true;
             // প্রবেশ অ্যানিমেশন (বেল + মেনু) শুধু প্রথম লোডেই চলবে —
             // এরপর প্রত্যেক ট্যাপে render() চললেও আর নড়বে না
@@ -15253,7 +14988,6 @@ ${viewerIsMain ? `
             menuToggleLanguage: menuToggleLanguage,
             menuGoMemberInfo: menuGoMemberInfo,
             menuGoHome: menuGoHome,
-            menuGoFoodQuality: menuGoFoodQuality,
             menuGoClaimBazar: menuGoClaimBazar,
             setFoodQualityScore: setFoodQualityScore,
             submitFoodQualityVote: submitFoodQualityVote,

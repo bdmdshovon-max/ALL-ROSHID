@@ -3528,6 +3528,12 @@
         #app .my-bazar-badge-anim { animation: bazar-badge-pop 0.5s ease-out 0.25s backwards; }
         /* চাপ দিলে বোতাম একটু দেবে যাওয়া (2026-12-10) — মেম্বার প্যানেলের বোতামে */
         #app .member-panel-main button:active, #app .member-panel-main [role="button"]:active { transform: scale(0.97); transition: transform 0.12s ease; }
+        /* হিরোর দুই ছোট বক্স (জমা + খরচ) একইভাবে পপ করে ওঠা (2026-12-10) */
+        @keyframes hero-total-box-pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        #app .hero-total-box-anim { animation: hero-total-box-pop 0.4s ease-out 0.1s backwards; }
+        /* বাজার ডেটের সারি বাম দিক থেকে সরে আসা (2026-12-10, মার্ক করা) */
+        @keyframes my-bazar-date-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+        #app .my-bazar-date-anim { animation: my-bazar-date-in 0.35s ease-out backwards; }
         /* হোমের গড় খাবারের মান বক্স (2026-12-09): হালকা নীল, পিন করা — থিম যেন বদলাতে না পারে। */
         #app .home-food-quality-avg-box { background-color: #EFF6FF !important; border-color: #BFDBFE !important; }
         #app .home-food-quality-avg-box:hover { background-color: #DBEAFE !important; }
@@ -12013,8 +12019,8 @@
                             <p class="text-xs text-slate-500">এই মাসে আপনার কোনো বাজার ডেট নেই।</p>
                         ` : `
                             <div class="space-y-2">
-                                ${myBazar.map(b => `
-                                    <div class="my-bazar-date-row flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white border border-emerald-200">
+                                ${myBazar.map((b, idx) => `
+                                    <div class="my-bazar-date-row${!memberHomeAnimPlayed ? ' my-bazar-date-anim' : ''} flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white border border-emerald-200"${!memberHomeAnimPlayed ? ' style="animation-delay: ' + (idx * 80) + 'ms"' : ''}>
                                         <div class="font-bold text-sm text-emerald-900">${formatDateBN(b.date)}</div>
                                         <div class="text-xs text-emerald-700">${escapeHtml(b.note || 'মেস বাজার')}</div>
                                     </div>
@@ -14559,17 +14565,17 @@
                             </span>
                             <span class="member-balance-badge px-2.5 py-1 rounded-xl bg-gold-400 text-emerald-950 shadow-sm text-xs font-bold">মেম্বার প্যানেল</span>
                         </div>
-                        <div class="member-balance-amount text-3xl sm:text-4xl font-extrabold mt-2">${heroIsSettled ? 'পরিশোধ' : `৳${Math.abs(heroMonthNet)}`}</div>
+                        <div class="member-balance-amount text-3xl sm:text-4xl font-extrabold mt-2${!heroIsSettled && !memberHomeAnimPlayed ? ' hero-count-anim' : ''}"${!heroIsSettled && !memberHomeAnimPlayed ? ' data-amount="' + Math.abs(heroMonthNet) + '"' : ''}>${heroIsSettled ? 'পরিশোধ' : (!memberHomeAnimPlayed ? '৳0' : '৳' + Math.abs(heroMonthNet))}</div>
                         <p class="text-xs opacity-90 mt-1.5">
                             ${heroIsSettled ? 'আপনার সব বকেয়া পরিশোধ হয়েছে।' : (isPositive
                                 ? 'এই মাসে আপনার হিসাবে জমা আছে।'
                                 : 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।')}
                         </p>
                         <div class="grid grid-cols-2 gap-2 mt-2.5">
-                            <div class="hero-total-box hero-total-box--added bg-white rounded-xl px-2.5 py-1.5 text-center whitespace-nowrap">
+                            <div class="hero-total-box hero-total-box--added${!memberHomeAnimPlayed ? ' hero-total-box-anim' : ''} bg-white rounded-xl px-2.5 py-1.5 text-center whitespace-nowrap">
                                 <span class="text-[11px] font-bold">সর্বমোট জমা</span> <span class="text-sm font-extrabold${!memberHomeAnimPlayed ? ' hero-count-anim' : ''}"${!memberHomeAnimPlayed ? ' data-amount="' + heroMonthSummary.totalAdded + '"' : ''}>${!memberHomeAnimPlayed ? '৳0' : '৳' + heroMonthSummary.totalAdded}</span>
                             </div>
-                            <div class="hero-total-box hero-total-box--spent bg-white rounded-xl px-2.5 py-1.5 text-center whitespace-nowrap">
+                            <div class="hero-total-box hero-total-box--spent${!memberHomeAnimPlayed ? ' hero-total-box-anim' : ''} bg-white rounded-xl px-2.5 py-1.5 text-center whitespace-nowrap">
                                 <span class="text-[11px] font-bold">সর্বমোট খরচ</span> <span class="text-sm font-extrabold${!memberHomeAnimPlayed ? ' hero-count-anim' : ''}"${!memberHomeAnimPlayed ? ' data-amount="' + heroMonthSummary.totalSpent + '"' : ''}>${!memberHomeAnimPlayed ? '৳0' : '৳' + heroMonthSummary.totalSpent}</span>
                             </div>
                         </div>

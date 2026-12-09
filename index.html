@@ -4447,7 +4447,9 @@
             fines: [],
             gasPurchases: [],
             transactions: [],
-            foodQualityVotes: []
+            foodQualityVotes: [],
+            memberMealAccess: false, // মেম্বার মিল অন/অফ ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
+            memberMealChoices: [] // মেম্বারদের আগাম জানানো মিলের পছন্দ — মাসভিত্তিক ডেটা (আকার MONTH_FIELDS-এর মন্তব্যে)
         };
 
         function getCurrentUser() {
@@ -4892,7 +4894,7 @@
         // ডেটা-স্প্লিট (2026-12-10): পেলোড এখন দুই ভাগে —
         // (১) শেয়ার করা ডেটা (ইউজার/মেসের নাম-লোগো/ঘোষণা/জরুরি যোগাযোগ/
         // ব্লক/লাইসেন্স/মালিকের মেসেজ/মুছে ফেলা নোটিফিকেশন + months[] ইনডেক্স)
-        // messApp/main ডকুমেন্টে, (২) প্রতিটি মাসের ৯টি অ্যারে messApp/YYYY-MM
+        // messApp/main ডকুমেন্টে, (২) প্রতিটি মাসের ১০টি অ্যারে messApp/YYYY-MM
         // ডকুমেন্টে। buildDataPayload() শুধু পুরনো (legacy) ফলব্যাক/মার্জের
         // জন্য রাখা হলো — নতুন কোনো রেন্ডার বা সেভ পথ এটিকে ডাকে না।
         function buildDataPayload() {
@@ -4921,9 +4923,13 @@
         }
 
         // শেয়ার করা (মাস-নিরপেক্ষ) ফিল্ড — messApp/main-এ থাকে
-        const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages'];
+        const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess'];
         // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
-        const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes'];
+        const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices'];
+        // মেম্বার মিল অন/অফের পছন্দ (2026-12-10) — রেকর্ডের আকার:
+        // { id, userId, year, month, date, slot, on, guests }
+        // id = generateId('mmc'), slot = 'lunch' | 'dinner' | 'morning',
+        // on = বুলিয়ান, guests = sanitizeGuestCount করা পূর্ণসংখ্যা।
         // মাসের পরিসংখ্যানের লোকাল ক্যাশের চাবি (ক্লাউডে যায় না)
         const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
 
@@ -5039,7 +5045,7 @@
             return MONTH_FIELDS.some(k => Array.isArray(payload[k]) && payload[k].length > 0);
         }
 
-        // এক মাসের পেলোড থেকে শুধু ৯টি অ্যারে (updateTime ছাড়া)
+        // এক মাসের পেলোড থেকে শুধু ১০টি অ্যারে (updateTime ছাড়া)
         function monthPayloadArraysOnly(payload) {
             const out = {};
             MONTH_FIELDS.forEach(k => { out[k] = Array.isArray(payload[k]) ? payload[k] : []; });
@@ -5709,7 +5715,7 @@
                 let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload,
                     ['users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'emergencyContacts', 'dismissedNotifications']);
                 // মেসের নাম/সাবটাইটেল/লোগো/ঘোষণা — লোকালে বদলে থাকলে লোকালটাই থাকবে
-                ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement'].forEach(key => {
+                ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess'].forEach(key => {
                     const baseVal = basePayload ? basePayload[key] : undefined;
                     if (localPayload[key] !== baseVal && localPayload[key] !== cloudPayload[key]) {
                         cloudPayload[key] = localPayload[key];
@@ -5733,7 +5739,7 @@
             }
         }
 
-        // একটি মাসের মার্জ — ৯টি মাসের কালেকশন
+        // একটি মাসের মার্জ — ১০টি মাসের কালেকশন
         function mergeMonthLocalChanges(cloudJson, localJson, baseJson) {
             try {
                 const cloudPayload = JSON.parse(cloudJson);
@@ -6297,6 +6303,7 @@
             state.blockedUsers = Array.isArray(parsed.blockedUsers) ? parsed.blockedUsers : [];
             state.userLicenses = Array.isArray(parsed.userLicenses) ? parsed.userLicenses : [];
             state.ownerMessages = Array.isArray(parsed.ownerMessages) ? parsed.ownerMessages : [];
+            state.memberMealAccess = parsed.memberMealAccess === true;
             // পুরনো (schemaVersion 1) পেলোডে months[] নেই — তখন আগের জানা
             // ইনডেক্সটাই থাকে, নইলে মাসের তালিকা হারিয়ে যেত
             if (Array.isArray(parsed.months)) state.monthsIndex = parsed.months.slice();
@@ -6389,9 +6396,11 @@
             state.gasPurchases = Array.isArray(parsed.gasPurchases) ? parsed.gasPurchases : [];
             state.transactions = parsed.transactions || [];
             state.foodQualityVotes = Array.isArray(parsed.foodQualityVotes) ? parsed.foodQualityVotes : [];
+            state.memberMealChoices = Array.isArray(parsed.memberMealChoices) ? parsed.memberMealChoices : [];
             state.blockedUsers = Array.isArray(parsed.blockedUsers) ? parsed.blockedUsers : [];
             state.userLicenses = Array.isArray(parsed.userLicenses) ? parsed.userLicenses : [];
             state.ownerMessages = Array.isArray(parsed.ownerMessages) ? parsed.ownerMessages : [];
+            state.memberMealAccess = parsed.memberMealAccess === true;
             // পুরনো ভার্সনের ডেটা মাইগ্রেশন: আগে 'অন্যান্য খরচ' সিলেক্ট করা
             // মেম্বারদের ব্যালেন্স থেকে কাটত — সেসব এন্ট্রি আসলে বিল, তাই
             // 'অন্যান্য বিল'-এ সরিয়ে নেওয়া হলো (ব্যালেন্স আগেই কাটা আছে,
@@ -6505,6 +6514,8 @@
             state.messName = 'আদর্শ ছাত্রাবাস';
             state.messSubtitle = 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট';
             state.messLogo = '';
+            state.memberMealAccess = false; // ডেমোতে মেম্বার মিল অন/অফ ফিচার বন্ধ থাকে
+            state.memberMealChoices = []; // ডেমোতে কোনো আগাম মিলের পছন্দ থাকে না
 
             // দ্রষ্টব্য: কোনো সিড করা মেইন অ্যাডমিন অ্যাকাউন্ট রাখা হয়নি — কোনো
             // অ্যাডমিন নাম্বার/পাসওয়ার্ড অ্যাপের কোডে থাকে না। অ্যাডমিন লিংক
@@ -8425,6 +8436,7 @@
             // অডিট ঠিক (2026-12-09, m1): ওই মাসের খাবারের মানের ভোটও যাবে —
             // ভোট তো ওই মাসের মিলেরই, মিল মুছে গেলে ভোট থাকার মানে নেই
             state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
+            state.memberMealChoices = state.memberMealChoices.filter(c => !inMonth(c));
             // সেটেলমেন্ট (বন্ধ হিসাবের নগদ মেটানো) কখনো মোছা হয় না — নিজের মন্তব্য অনুযায়ীই রাখা হলো
             state.transactions = state.transactions.filter(tx => !inMonth(tx) || tx.type === 'settlement');
             // অডিট ঠিক (2026-12-10, P-15.6): ওই মাসের মুছে ফেলা
@@ -8594,6 +8606,7 @@
                 state.meals = state.meals.filter(m => !inMonth(m));
                 // অডিট ঠিক (2026-12-09, m1): মিলের ভোটও যাবে (শুধু মিল ক্যাটাগরিতেই)
                 state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
+                state.memberMealChoices = state.memberMealChoices.filter(c => !inMonth(c));
                 syncMealDraftWithExisting();
             } else if (catKey === 'bazar') {
                 state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
@@ -9104,10 +9117,160 @@
                         guests[u.id] = 0;
                     });
                 }
+                // মেম্বার মিল অন/অফ (2026-12-10): মেম্বারের আগাম জানানো পছন্দ
+                // থাকলে সেটাই ড্রাফটে বসবে — অ্যাডমিন চাইলে এখান থেকে বদলাতে
+                // পারবেন (অ্যাডমিনের বদলানো সংস্করণই চূড়ান্ত)। রেট ছোঁয়া হয় না।
+                approved.forEach(u => {
+                    const choice = getMemberMealChoice(date, sk, u.id);
+                    if (choice) {
+                        toggles[u.id] = Boolean(choice.on);
+                        guests[u.id] = sanitizeGuestCount(choice.guests);
+                    }
+                });
                 d.toggles = toggles;
                 d.guests = guests;
             });
         }
+        // মেম্বার মিল অন/অফ — কোর লজিক (2026-12-10, ওয়ার্কস্ট্রিম ১; UI নেই)।
+        // memberMealAccess (শেয়ার করা সেটিং, ডিফল্ট বন্ধ) চালু থাকলে মেম্বার
+        // নিজের মিলের পছন্দ আগাম জানাতে পারে; পছন্দ মাসভিত্তিক ডেটা।
+        // রেকর্ডের আকার: { id, userId, year, month, date, slot, on, guests }
+        // (id = generateId('mmc'), slot = 'lunch' | 'dinner' | 'morning',
+        // on = বুলিয়ান, guests = sanitizeGuestCount করা পূর্ণসংখ্যা)।
+        // বিল শুধু applyMealUpdate-ই করে — পছন্দ জানানোয় কোনো টাকা কাটে না।
+        // অ্যাডমিন মিল কনফার্ম করলে ওই তারিখের সব পছন্দ খরচ হয়ে যায়
+        // (consumeMemberMealChoices, confirmMealSession থেকে ডাকা হয়)।
+        function getMemberMealChoice(dateStr, slot, userId) {
+            if (!dateStr || !slot || !userId) return null;
+            const parts = String(dateStr).split('-').map(Number);
+            const sources = [state.memberMealChoices || []];
+            if (parts.length === 3 && parts[0] && parts[1]) {
+                const cached = monthCache[monthKey(parts[0], parts[1] - 1)];
+                if (cached && Array.isArray(cached.memberMealChoices)) sources.push(cached.memberMealChoices);
+            }
+            for (let i = 0; i < sources.length; i++) {
+                const found = (sources[i] || []).find(c => c && c.date === dateStr && c.slot === slot && c.userId === userId);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        // ওই তারিখের মিল বদলানোর সময়সীমা — তারিখের আগের দিন রাত ১২টা
+        // (০০:০০) থেকে সেদিনই রাত ১১টা (২৩:০০) পর্যন্ত (লোকাল ফোনের
+        // সময়)। যেমন ১০ তারিখের মিল ৯ তারিখ রাত ১২টা থেকে রাত ১১টা
+        // পর্যন্ত বদলানো যাবে; এর আগে এখনো খোলেনি, পরে সময় শেষ।
+        // আজকের তারিখের সময়সীমা গতকাল রাত ১১টায় পেরিয়ে গেছে, তাই
+        // আজ লকড; আগের তারিখও লকড। অ্যাডমিনের জন্য কোনো ব্যতিক্রম এখানে নেই —
+        // লক শুধু মেম্বারের কল-সাইটে (saveMemberMealChoices)
+        // প্রয়োগ হয়, applyMealUpdate বা confirmMealSession-এ নয়।
+        function getMemberMealDateLockState(dateStr) {
+            if (!dateStr) return 'expired';
+            const parts = String(dateStr).split('-').map(Number);
+            if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return 'expired';
+            const now = new Date();
+            const open = new Date(parts[0], parts[1] - 1, parts[2] - 1, 0, 0, 0, 0);
+            const deadline = new Date(parts[0], parts[1] - 1, parts[2] - 1, 23, 0, 0, 0);
+            if (now < open) return 'notyet';
+            if (now >= deadline) return 'expired';
+            return 'open';
+        }
+        function isMemberMealDateLocked(dateStr) {
+            return getMemberMealDateLockState(dateStr) !== 'open';
+        }
+
+        // ওই তারিখের মিল এখনো বদলানো যাবে না — কবে থেকে যাবে, সেই নোট।
+        // আগের দিনের তারিখ formatDateBN দিয়ে সাজানো হয়, যাতে বাংলা/
+        // ইংরেজি মোডে সংখ্যা ও মাসের নাম ঠিক থাকে।
+        function memberMealNotYetText(dateStr) {
+            return 'এই তারিখের মিল ' + formatDateBN(memberMealAddDays(dateStr, -1)) + ' রাত ১২টা থেকে করা যাবে।';
+        }
+
+        function getMemberMealChoicesForDate(dateStr, userId) {
+            const out = {};
+            ['lunch', 'dinner', 'morning'].forEach(sk => {
+                const c = getMemberMealChoice(dateStr, sk, userId);
+                out[sk] = c ? { on: Boolean(c.on), guests: sanitizeGuestCount(c.guests) } : { on: false, guests: 0 };
+            });
+            return out;
+        }
+
+        // মেম্বারের নিজের পছন্দ সেভ করা — true = গৃহীত (এখনই সেভ হয়েছে,
+        // বা ওই মাস লোড হওয়ার পর সেভ হবে), false = প্রত্যাখ্যাত।
+        // (ক) শুধু নিজের পছন্দই সেভ করা যায় — লগইন করা ইউজারের id-র সাথে
+        // না মিললে প্রত্যাখ্যান; (খ) ফিচার বন্ধ থাকলে প্রত্যাখ্যান;
+        // (গ) সময়সীমার বাইরে হলে প্রত্যাখ্যান (এখনো খোলেনি বা সময় শেষ)। পছন্দ সবসময় সংরক্ষণ করা
+        // হয় (বিল করা রেকর্ডের সাথে মিললেও মোছা হয় না) — কনফার্মের সময়
+        // consumeMemberMealChoices তা সরিয়ে দেয়। লেখা শুধু ওই পছন্দের
+        // মাসের ডকুমেন্টেই যায় (saveData({ months: [key], shared: false })),
+        // শেয়ার করা ডকুমেন্ট ছোঁয়া হয় না। ওই মাস এখনো লোড না হয়ে থাকলে
+        // loadMonthDoc দিয়ে লোড করে তারপর একবার রিট্রাই করা হয়; লোড ব্যর্থ
+        // হলে দ্বিতীয়বারে ভুল টোস্ট দেখিয়ে থামা হয় (অসীম লুপ নয়)।
+        function saveMemberMealChoices(userId, dateStr, slots, _isRetry) {
+            const me = getCurrentUser();
+            if (!me || !userId || me.id !== userId) {
+                showToast('দুঃখিত, এই কাজটি করার অনুমতি আপনার নেই।', 'error');
+                return false;
+            }
+            if (!state.memberMealAccess) {
+                showToast('এই ফিচারটি এখন বন্ধ আছে।', 'error');
+                return false;
+            }
+            if (isMemberMealDateLocked(dateStr)) {
+                showToast(getMemberMealDateLockState(dateStr) === 'notyet' ? memberMealNotYetText(dateStr) : 'এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।', 'error');
+                return false;
+            }
+            const parts = String(dateStr).split('-').map(Number);
+            if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return false;
+            const year = parts[0];
+            const month = parts[1] - 1;
+            const key = monthKey(year, month);
+            const isSelected = (year === state.selectedYear && month === state.selectedMonth);
+            if (!isSelected && !monthCache[key]) {
+                if (_isRetry) {
+                    showToast('মাসের ডেটা লোড করা গেল না। আবার চেষ্টা করুন।', 'error');
+                    return false;
+                }
+                showToast('লোড হচ্ছে', 'info');
+                loadMonthDoc(year, month).then(function () { saveMemberMealChoices(userId, dateStr, slots, true); });
+                return true;
+            }
+            const target = isSelected ? state : monthCache[key];
+            if (!Array.isArray(target.memberMealChoices)) target.memberMealChoices = [];
+            const arr = target.memberMealChoices;
+            ['lunch', 'dinner', 'morning'].forEach(sk => {
+                const want = (slots && slots[sk]) || {};
+                const on = Boolean(want.on);
+                const guests = sanitizeGuestCount(want.guests);
+                const existing = arr.find(c => c && c.date === dateStr && c.slot === sk && c.userId === userId);
+                if (existing) {
+                    existing.on = on;
+                    existing.guests = guests;
+                } else {
+                    arr.push({ id: generateId('mmc'), userId: userId, year: year, month: month, date: dateStr, slot: sk, on: on, guests: guests });
+                }
+            });
+            saveData({ months: [key], shared: false });
+            return true;
+        }
+
+        // অ্যাডমিনের কনফার্মের পর ওই তারিখের সব পছন্দ সরিয়ে দেওয়া (সব
+        // ইউজার, সব বেলা) — state + ক্যাশে দুই জায়গা থেকেই। confirmMealSession
+        // থেকে সব applyMealUpdate সফল হওয়ার পর, saveData()-র আগে ডাকা হয়;
+        // applyMealUpdate ব্যর্থ হলে (null) ডাকা হয় না, পছন্দ থেকে যায়।
+        function consumeMemberMealChoices(dateStr) {
+            if (!dateStr) return;
+            if (Array.isArray(state.memberMealChoices)) {
+                state.memberMealChoices = state.memberMealChoices.filter(c => !c || c.date !== dateStr);
+            }
+            const parts = String(dateStr).split('-').map(Number);
+            if (parts.length === 3 && parts[0] && parts[1]) {
+                const cached = monthCache[monthKey(parts[0], parts[1] - 1)];
+                if (cached && Array.isArray(cached.memberMealChoices)) {
+                    cached.memberMealChoices = cached.memberMealChoices.filter(c => !c || c.date !== dateStr);
+                }
+            }
+        }
+
         function setMealDraftDate(dateStr) {
             if (!dateStr) return;
             state.mealDraft.date = dateStr;
@@ -9504,6 +9667,7 @@
                     if (!res) return;
                     if (res.adjustedUsers > 0) anyOffChanged = true;
                 }
+                consumeMemberMealChoices(date);
                 saveData();
                 showToast(
                     anyOffChanged
@@ -9515,6 +9679,7 @@
                 render();
                 return;
             }
+            consumeMemberMealChoices(date);
             saveData();
             // অডিট ঠিক (2026-12-09, E5): টোস্টে দিনের মোট বিল নয়, আসলে যত
             // কাটা/ফেরত হলো সেটাই দেখাবে — আপডেটে শুধু পার্থক্যটুকুই যায়
@@ -13351,6 +13516,41 @@
                     </div>`}
                 </div>
             `;
+        function renderAdminMealAccess() {
+            const viewer = getCurrentUser();
+            const viewerIsMain = isMainAdmin(viewer);
+            if (!viewerIsMain) {
+                return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
+                </div>`;
+            }
+            const on = state.memberMealAccess === true;
+            return `
+                <div class="space-y-5 animate-fade-up">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        ← হোমে ফিরুন
+                    </button>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                            <span class="text-emerald-600">${ICONS.utensils}</span> মিল এক্সেস
+                        </h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।</p>
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <span class="text-xs font-bold ${on ? 'text-emerald-700' : 'text-rose-600'}">${on ? 'চালু আছে' : 'বন্ধ আছে'}</span>
+                            <button type="button" role="switch" aria-checked="${on}" aria-label="মিল এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleMemberMealAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${on ? 'bg-emerald-600' : 'bg-rose-500'}">
+                                <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${on ? 'translate-x-5' : 'translate-x-0'}"></div>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">${on ? 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।' : 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।'}</p>
+                    </div>
+                </div>
+            `;
+        }
+
         }
 
         function renderAdminMeal() {
@@ -14842,6 +15042,7 @@
             else if (state.activeTab === 'subadmins') content = renderAdminSubAdmins();
             else if (state.activeTab === 'deletehistory') content = renderAdminDeleteHistory();
             else if (state.activeTab === 'announcement') content = renderAdminAnnouncement();
+            else if (state.activeTab === 'mealaccess') content = renderAdminMealAccess();
             else if (state.activeTab === 'emergencycontacts') content = renderAdminEmergencyContacts();
             else if (state.activeTab === 'pendingrequests') content = renderAdminPendingRequests();
             else content = renderAdminUsers();
@@ -14952,6 +15153,206 @@
         /* =========================================================================
            13. MEMBER PANEL VIEWS (MEALS + GUESTS, BAZAR LOG, BAZAR DATE, LEDGER)
            ========================================================================= */
+        // মেম্বার মিল অন/অফ (2026-12-10, ওয়ার্কস্ট্রিম ২): মেম্বার নিজে
+        // তার মিলের পছন্দ জানায় — অ্যাডমিন কনফার্ম না করা পর্যন্ত টাকা
+        // কাটে না। পছন্দ state.memberMealChoices-এ থাকে (কোর
+        // ওয়ার্কস্ট্রিমের saveMemberMealChoices সেভ করে); বিলড রেকর্ড
+        // (state.meals) অপরিবর্তিত থাকে।
+        function memberMealAddDays(dateStr, days) {
+            const parts = String(dateStr || '').split('-').map(Number);
+            if (parts.length !== 3 || !parts[0]) return getTodayStr();
+            const d = new Date(parts[0], parts[1] - 1, parts[2] + days);
+            return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        }
+
+        // এডিটরের খসড়া তৈরি: অপেক্ষমাণ পছন্দ থাকলে সেটাই, না থাকলে ওই
+        // তারিখ/বেলার বিলড মিল রেকর্ড, না থাকলে অফ/০ গেস্ট।
+        function initMemberMealDraft(dateStr) {
+            const user = getCurrentUser();
+            const slots = {};
+            ['lunch', 'dinner', 'morning'].forEach(sk => {
+                const pending = user ? getMemberMealChoice(dateStr, sk, user.id) : null;
+                if (pending) {
+                    slots[sk] = { on: Boolean(pending.on), guests: sanitizeGuestCount(pending.guests) };
+                    return;
+                }
+                const m = (state.meals || []).find(r => r.date === dateStr && r.slot === sk);
+                slots[sk] = {
+                    on: Boolean(m && m.records && user && m.records[user.id]),
+                    guests: (m && m.guestRecords && user) ? sanitizeGuestCount(m.guestRecords[user.id]) : 0
+                };
+            });
+            state.memberMealDraft = { date: dateStr, slots: slots };
+            return state.memberMealDraft;
+        }
+
+        // মেম্বার মিল হিস্ট্রি পেজের এন্ট্রি কার্ড — স্ট্যাট গ্রিডের নিচে।
+        // অ্যাক্সেস ON হলে চাপ দিলে এডিটর খোলে; OFF হলেও কার্ড দেখা যায়,
+        // শুধু ধূসর (চাপ দেওয়া যায় না) আর নিচে বন্ধের নোট থাকে।
+        function renderMemberMealAccessCard() {
+            const on = Boolean(state.memberMealAccess);
+            const inner = `
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">${ICONS.utensils}</span>
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-slate-900 text-sm">আমার মিল অন/অফ করুন</div>
+                        <div class="text-xs text-slate-500 font-semibold">আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে</div>
+                        ${on ? '' : `<div class="text-xs text-slate-400 font-bold mt-0.5">এই ফিচারটি এখন বন্ধ আছে।</div>`}
+                    </div>
+                </div>
+            `;
+            if (!on) {
+                return `
+                    <div class="member-meal-access-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 opacity-60">
+                        ${inner}
+                    </div>
+                `;
+            }
+            return `
+                <button type="button" data-fn-click="openMemberMealEditor" class="member-meal-access-card w-full bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 text-left hover:bg-emerald-50/40 transition">
+                    ${inner}
+                </button>
+            `;
+        }
+
+        // মেম্বার এডিটর মোডালের ভেতরের HTML — অ্যাডমিনের মিল এন্ট্রির
+        // স্লট বক্স + গেস্ট স্টেপারের মতোই, শুধু একজন মেম্বারের জন্য,
+        // রেট ইনপুট ছাড়া (রেট অ্যাডমিনের)।
+        function buildMemberMealEditorHtml() {
+            const draft = state.memberMealDraft;
+            if (!draft) return '';
+            const locked = isMemberMealDateLocked(draft.date);
+            const lockState = getMemberMealDateLockState(draft.date);
+            const dis = locked ? 'disabled' : '';
+            const disCls = locked ? ' opacity-50' : '';
+            return `
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="text-lg font-bold text-slate-900">আমার মিল অন/অফ করুন</h3>
+                        <button data-fn-click="closeModal" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
+                        <input type="date" value="${draft.date}" data-fn-change="setMemberMealEditorDate" data-args-change="tv"
+                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2">
+                        <span class="mt-0.5 text-amber-600 shrink-0">${ICONS.guest}</span>
+                        <div><strong>গেস্ট মিলের নিয়ম:</strong> সকালের গেস্ট মিলে কোনো অতিরিক্ত চার্জ নেই; দুপুর/রাতের গেস্টে প্রতি গেস্টে দিনে একবার ৳${GUEST_MEAL_EXTRA_FEE} অতিরিক্ত চার্জ কাটবে (অ্যাডমিন কনফার্ম করলে)।</div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        ${['lunch', 'dinner', 'morning'].map(sk => {
+                            const on = Boolean(draft.slots[sk] && draft.slots[sk].on);
+                            return `
+                                <button type="button" ${dis} data-fn-click="toggleMemberMealEditorSlot" data-args-click="s:${sk}"
+                                    class="py-1.5 px-1 rounded-lg border-2 text-center transition${disCls} ${
+                                        on
+                                        ? 'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/40'
+                                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                    }">
+                                    <div class="font-extrabold text-sm leading-tight">${MEAL_SLOTS[sk].label}</div>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/80 space-y-2">
+                        ${['lunch', 'dinner', 'morning'].some(sk => draft.slots[sk] && draft.slots[sk].on) ? `
+                            ${['lunch', 'dinner', 'morning'].filter(sk => draft.slots[sk] && draft.slots[sk].on).map(sk => {
+                                const sg = sanitizeGuestCount(draft.slots[sk].guests);
+                                return `
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-1.5 text-xs font-bold ${sg > 0 ? 'text-amber-800' : 'text-slate-600'} min-w-0">
+                                            ${ICONS.guest}
+                                            <span>${MEAL_SLOTS[sk].label} গেস্ট মিল</span>
+                                            ${sg > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px]">${sg}টি</span>` : ''}
+                                        </div>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            <button type="button" ${dis} aria-label="গেস্ট কমান" data-fn-click="setMemberMealEditorGuests" data-args-click="s:${sk}|n:-1"
+                                                class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-rose-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition${disCls}">−</button>
+                                            <span class="w-11 text-center py-1 rounded-lg border ${sg > 0 ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-800'} text-xs font-extrabold">${sg}</span>
+                                            <button type="button" ${dis} aria-label="গেস্ট বাড়ান" data-fn-click="setMemberMealEditorGuests" data-args-click="s:${sk}|n:1"
+                                                class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-emerald-600 font-extrabold text-xs flex items-center justify-center shadow-sm transition${disCls}">+</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        ` : `
+                            <div class="text-[11px] font-semibold text-slate-400">কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন</div>
+                        `}
+                    </div>
+                    <p class="text-xs text-slate-500 font-semibold">যেকোনো তারিখের মিল তার আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে।</p>
+                    ${lockState === 'notyet' ? `<p class="text-xs font-bold" style="color:#D97706">${memberMealNotYetText(draft.date)}</p>` : lockState === 'expired' ? `<p class="text-xs font-bold text-rose-600">এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।</p>` : ''}
+                    <button type="button" ${dis} data-fn-click="confirmMemberMealChoice"
+                        class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition${disCls}">
+                        কনফার্ম করুন
+                    </button>
+                </div>
+            `;
+        }
+
+        // এডিটর খোলা — সুইচ OFF থাকলে খোলেই না (টোস্ট দেখিয়ে ফেরত)।
+        // ডিফল্ট তারিখ আগামীকাল: আজকের মিল লক করা, তাই আজ কখনোই
+        // ডিফল্ট নয়। মোডাল খোলা অবস্থায় খসড়া বদলালে মোডাল আবার
+        // আঁকা হয় (openModal(build...)), render() নয় — render() শুধু
+        // #app আঁকে, মোডাল #modal-root-এ থাকে।
+        function openMemberMealEditor() {
+            if (!state.memberMealAccess) {
+                showToast('এই ফিচারটি এখন বন্ধ আছে।', 'error');
+                return;
+            }
+            if (!getCurrentUser()) return;
+            initMemberMealDraft(memberMealAddDays(getTodayStr(), 1));
+            openModal(buildMemberMealEditorHtml());
+        }
+
+        // তারিখ বদলালে খসড়া নতুন তারিখের কার্যকর অবস্থা থেকে আবার
+        // তৈরি হয় (অপেক্ষমাণ পছন্দ → বিলড রেকর্ড → অফ/০)।
+        function setMemberMealEditorDate(dateStr) {
+            if (!dateStr) return;
+            initMemberMealDraft(dateStr);
+            openModal(buildMemberMealEditorHtml());
+        }
+
+        function toggleMemberMealEditorSlot(slot) {
+            const draft = state.memberMealDraft;
+            if (!draft || !draft.slots[slot]) return;
+            if (!state.memberMealAccess || isMemberMealDateLocked(draft.date)) return;
+            draft.slots[slot].on = !draft.slots[slot].on;
+            openModal(buildMemberMealEditorHtml());
+        }
+
+        function setMemberMealEditorGuests(slot, delta) {
+            const draft = state.memberMealDraft;
+            if (!draft || !draft.slots[slot]) return;
+            if (!state.memberMealAccess || isMemberMealDateLocked(draft.date)) return;
+            draft.slots[slot].guests = sanitizeGuestCount(draft.slots[slot].guests + delta);
+            openModal(buildMemberMealEditorHtml());
+        }
+
+        // কনফার্ম: অ্যাক্সেস/লক নিজে যাচাই করে (কোরের সেভও যাচাই করে,
+        // কিন্তু UI একা তার উপর ভরসা করে না)। ব্যর্থ হলে কোর ইতিমধ্যে
+        // টোস্ট দেখিয়েছে — মোডাল খোলা থাকে।
+        function confirmMemberMealChoice() {
+            const draft = state.memberMealDraft;
+            if (!draft) return;
+            if (!state.memberMealAccess) {
+                showToast('এই ফিচারটি এখন বন্ধ আছে।', 'error');
+                return;
+            }
+            if (isMemberMealDateLocked(draft.date)) {
+                showToast(getMemberMealDateLockState(draft.date) === 'notyet' ? memberMealNotYetText(draft.date) : 'এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।', 'error');
+                return;
+            }
+            const user = getCurrentUser();
+            if (!user) return;
+            const res = saveMemberMealChoices(user.id, draft.date, draft.slots);
+            if (res === false) return;
+            showToast('আপনার মিলের পছন্দ সেভ হয়েছে। অ্যাডমিন কনফার্ম করলে টাকা কাটবে।');
+            state.memberMealDraft = null;
+            closeModal();
+            render();
+        }
+
         function renderMemberMeals(user) {
             const monthMeals = state.meals
                 .filter(m => m.year === state.selectedYear && m.month === state.selectedMonth)
@@ -14964,6 +15365,18 @@
             });
 
             const dates = Object.keys(byDate).sort((a, b) => a.localeCompare(b));
+            // মেম্বার মিল অন/অফ (2026-12-10): শুধু অপেক্ষমাণ পছন্দ
+            // আছে এমন তারিখও তালিকায় আসে — ওই তারিখে এখনো কোনো
+            // বিলড মিল রেকর্ড না থাকলেও মেম্বার তার পছন্দ দেখতে পায়।
+            if (typeof getMemberMealChoice === 'function') {
+                const daysInMonth = new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const ds = state.selectedYear + '-' + pad2(state.selectedMonth + 1) + '-' + pad2(d);
+                    if (dates.indexOf(ds) !== -1) continue;
+                    if (['lunch', 'dinner', 'morning'].some(sk => getMemberMealChoice(ds, sk, user.id))) dates.push(ds);
+                }
+                dates.sort((a, b) => a.localeCompare(b));
+            }
             const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
             // তিনটি স্ট্যাট বক্সে বেলাভিত্তিক হিসাব — দুপুর / রাত / সকাল আলাদা করে,
             // নিচে মোট (2026-12-08). প্রতিটা লাইন নিজের সাদা চিকন বক্সে:
@@ -15006,6 +15419,8 @@
                         </div>
                     </div>
 
+                    ${renderMemberMealAccessCard()}
+
                     <div class="member-meal-list-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — আপনার মিল ও গেস্ট তালিকা</h3>
                         ${dates.length === 0 ? `
@@ -15013,7 +15428,7 @@
                         ` : `
                             <div class="space-y-3">
                                 ${dates.map(dateKey => {
-                                    const slots = byDate[dateKey];
+                                    const slots = byDate[dateKey] || {};
                                     const dayFeeCount = getUserGuestFeeCount(dateKey, user.id);
                                     return `
                                         <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2.5">
@@ -15028,28 +15443,37 @@
                                             <div class="grid grid-cols-3 gap-2">
                                                 ${['lunch', 'dinner', 'morning'].map(sk => {
                                                     const m = slots[sk];
+                                                    const pendingChoice = getMemberMealChoice(dateKey, sk, user.id);
                                                     if (!m) {
                                                         return `
                                                             <div class="p-2.5 rounded-xl bg-white border border-slate-200/60 text-center">
                                                                 <div class="text-[11px] font-bold text-slate-400">${MEAL_SLOTS[sk].label}</div>
-                                                                <div class="text-[11px] text-slate-400 mt-0.5">—</div>
+                                                                ${pendingChoice ? `<div class="text-xs font-extrabold mt-0.5 ${pendingChoice.on ? 'text-emerald-700' : 'text-rose-600'}">${pendingChoice.on ? 'অন' : 'অফ'}</div>${sanitizeGuestCount(pendingChoice.guests) > 0 ? `<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">+${sanitizeGuestCount(pendingChoice.guests)} গেস্ট</div>` : '' }<div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold inline-block">অপেক্ষমাণ</div>` : `<div class="text-[11px] text-slate-400 mt-0.5">—</div>`}
                                                             </div>
                                                         `;
                                                     }
                                                     const isOn = Boolean(m.records && m.records[user.id]);
                                                     const gCount = m.guestRecords ? sanitizeGuestCount(m.guestRecords[user.id]) : 0;
+                                                    const pendingOn = pendingChoice ? Boolean(pendingChoice.on) : null;
+                                                    const pendingGuests = pendingChoice ? sanitizeGuestCount(pendingChoice.guests) : null;
+                                                    const hasPendingDiff = !!pendingChoice && (pendingOn !== isOn || pendingGuests !== gCount);
+                                                    const dispOn = hasPendingDiff ? pendingOn : isOn;
+                                                    const dispGuests = hasPendingDiff ? pendingGuests : gCount;
                                                     return `
                                                         <div class="p-2.5 rounded-xl border text-center ${
-                                                            isOn ? 'bg-emerald-50 border-emerald-200' : (gCount > 0 ? 'bg-amber-50 border-amber-200' : 'bg-rose-50/70 border-rose-200')
+                                                            dispOn ? 'bg-emerald-50 border-emerald-200' : (dispGuests > 0 ? 'bg-amber-50 border-amber-200' : 'bg-rose-50/70 border-rose-200')
                                                         }">
                                                             <div class="text-[11px] font-bold text-slate-700">${MEAL_SLOTS[sk].label}</div>
-                                                            <div class="text-xs font-extrabold mt-0.5 ${isOn ? 'text-emerald-700' : 'text-rose-600'}">
-                                                                ${isOn ? `অন (৳${m.rate})` : 'অফ ছিল'}
+                                                            <div class="text-xs font-extrabold mt-0.5 ${dispOn ? 'text-emerald-700' : 'text-rose-600'}">
+                                                                ${dispOn ? `অন (৳${m.rate})` : 'অফ ছিল'}
                                                             </div>
-                                                            ${gCount > 0 ? `
+                                                            ${dispGuests > 0 ? `
                                                                 <div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold inline-block">
-                                                                    +${gCount} গেস্ট (৳${gCount * m.rate})
+                                                                    +${dispGuests} গেস্ট (৳${dispGuests * m.rate})
                                                                 </div>
+                                                            ` : ''}
+                                                            ${hasPendingDiff ? `
+                                                                <div class="mt-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold inline-block">অপেক্ষমাণ</div>
                                                             ` : ''}
                                                         </div>
                                                     `;
@@ -15792,14 +16216,15 @@
             'মিল হিস্ট্রি': 'Meal History', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'পুরো মাসের আয় ব্যয়': 'Monthly income & expense', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View',
-            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
+            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'মিল এক্সেস': 'Meal Access', 'মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।': 'Choose whether members can turn their own meals on or off.', 'চালু আছে': 'Turned on', 'বন্ধ আছে': 'Turned off', 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।': 'Members can use the meal on/off feature (including the midnight-to-11-PM rule).', 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।': 'Members can see the feature but cannot use it.', 'মিল এক্সেস চালু করা হয়েছে।': 'Meal access turned on.', 'মিল এক্সেস বন্ধ করা হয়েছে।': 'Meal access turned off.', 'দুঃখিত, মিল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change meal access.', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের একজন সদস্য': 'You are a member of this mess', 'এই মাসের আর বাকি': 'Days left this month', 'আজকের তারিখ:': 'Today:', 'হোম পেজে যান': 'Go to Home Page', 'রেজিস্ট্রেশন:': 'Registration:', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
-            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'জন নির্বাচিত': 'members selected', 'সবাইকে নির্বাচন করুন': 'Select all', 'সবার নির্বাচন বাতিল করুন': 'Deselect all', 'নির্বাচন করুন': 'Select', 'অন্তত একজন মেম্বার নির্বাচন করুন।': 'Select at least one member.', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
+            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'এই ফিচারটি এখন বন্ধ আছে।': 'This feature is currently off.', 'এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।': 'The deadline to change meals for this date has passed.', 'মাসের ডেটা লোড করা গেল না। আবার চেষ্টা করুন।': 'Could not load the month data. Please try again.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'জন নির্বাচিত': 'members selected', 'সবাইকে নির্বাচন করুন': 'Select all', 'সবার নির্বাচন বাতিল করুন': 'Deselect all', 'নির্বাচন করুন': 'Select', 'অন্তত একজন মেম্বার নির্বাচন করুন।': 'Select at least one member.', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
             'জমা টাকা': 'Deposited Money', 'মোট জমা': 'Total Deposit', 'সর্বমোট জমা': 'Total Deposit', 'মোট খরচ': 'Total Expense', 'সর্বমোট খরচ': 'Total Expense', 'মেম্বার হিসাব': 'Member Accounts', 'সবার মোট জমা, খরচ ও বাকি দেখুন': 'See everyone’s total deposits, expenses and dues', 'মাসের সর্বমোট জমা, খরচ ও বাকি/জমা — বাকি বা জমা থাকলে পরিশোধ করুন।': 'This month’s total deposits, expenses and due or credit — settle it if there is a due or a credit.', 'এই মাসে এই মেম্বারের কোনো বাকি বা জমা নেই।': 'This member has no due or credit this month.', 'মাসের হিসাব পরিশোধ হয়েছে।': 'month’s account has been settled.', 'পরিশোধ': 'Paid', 'পরিশোধ করুন': 'Settle Payment', 'বকেয়া পরিশোধ': 'Due Payment', 'পরিশোধ হয়েছে': 'Paid', 'আপনার সব বকেয়া পরিশোধ হয়েছে।': 'All your dues have been paid.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'জমা:': 'Deposit:', 'বাকি:': 'Due:', 'এই মাসে আপনার জমা টাকা': 'Your deposit for this month', 'এই মাসে আপনার বকেয়া (বাকি)': 'Your due for this month', 'এই মাসে আপনার হিসাবে জমা আছে।': 'You have a deposit in your account this month.', 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।': 'Please deposit this month’s due amount to the mess admin.', 'এই মাসে জমা': 'Deposited this month', 'এই মাসে': 'This month', 'মোট মেম্বার': 'Total Members', 'মেস ব্যালেন্স': 'Mess Balance', 'মিল এন্ট্রি': 'Meal Entries', 'বকেয়া আছে': 'Due Amount',
             'মেম্বার লিংক': 'Member Link', 'অ্যাডমিন লিংক': 'Admin Link', 'মেম্বার সিরিয়াল নাম্বার': 'Member Serial Number', 'রেজিস্ট্রেশনের পূর্ণ তথ্য': 'Full Registration Info', 'রেজিস্ট্রেশনের তারিখ': 'Registration Date', 'প্রোফাইল এডিট করুন': 'Edit Profile', 'প্রোফাইল': 'Profile', 'নতুন পাসওয়ার্ড': 'New Password', 'পাসওয়ার্ড দেখান বা লুকান': 'Show or hide password', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে': 'Password must be at least 4 characters', 'সঠিক মোবাইল নাম্বার লিখুন': 'Enter a valid mobile number', 'সঠিক টাকার পরিমাণ লিখুন': 'Enter a valid amount', 'মেম্বার ডিলিট': 'Delete Member', 'হিসাব বন্ধ': 'Close Account', 'মেম্বার পাওয়া যায়নি': 'No member found', 'কোনো অনুমোদিত মেম্বার নেই': 'No approved members', 'মেস ছেড়ে বাড়ি চলে গেছেন': 'Left the mess', 'মেয়াদ শেষ:': 'Expires:', 'মেয়াদ শুরু:': 'Starts:', 'মেয়াদহীন': 'No expiry', 'মেয়াদ শেষ': 'Expired', 'আর': '', 'অপেক্ষমাণ (পেন্ডিং)': 'Pending', 'অপেক্ষমাণ': 'Pending', 'অ্যাপ্রুভ হয়েছে': 'Approved', 'বাতিল হয়েছে': 'Cancelled', 'আপনার রেজিস্ট্রেশন আবেদন': 'Your registration request', 'রেজিস্ট্রেশন বাতিল করুন': 'Cancel registration', 'অ্যাপ্রুভ করেননি': 'Not approved', 'আবেদনের তারিখ:': 'Applied on:', 'মেম্বার লিংক — শুধু মেম্বারদের জন্য': 'Member link — for members only', 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য': 'Admin link — for admins only', 'রেজিস্ট্রেশন সম্পন্ন': 'Registration complete', 'সব মেম্বার': 'All members', 'অনুমোদিত': 'Approved', 'সক্রিয়': 'Active',
             'বছর ও মাস নির্বাচন করুন (জানুয়ারি – ডিসেম্বর)': 'Select year & month (January – December)', 'থেকে': 'from', 'শুধু': 'only', 'ক্লিক করুন': 'Click here', 'নোটিফিকেশন': 'Notifications', 'তথ্য': 'Info', 'কারণ:': 'Reason:', 'কারণ': 'Reason', 'লাইসেন্স দিন': 'Give Licence', 'লাইসেন্স বাড়ান / বদলান': 'Extend / Change Licence', 'লাইসেন্স নেই': 'No licence', 'লাইসেন্সের মেয়াদ শেষ': 'Licence expired', 'মেসেজ পাঠান': 'Send Message', 'ব্লক': 'Block', 'খুঁজুন': 'Search', 'লোড হচ্ছে': 'Loading', 'প্যানেল খুলছে': 'Opening panel', 'অন্য একটি ছবি চেষ্টা করুন': 'Try another photo', 'নিয়ম:': 'Rules:', 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট': 'School & College Mess Management', 'আদর্শ ছাত্রাবাস': 'Adarsha Chhatrabas', 'যেমন: ১২০০': 'e.g. 1200', 'মেসের নাম ও লোগো': 'Mess name & logo', 'মেসের নাম': 'Mess name', 'লোগো': 'Logo', 'ছবি': 'Photo',
-            'স্বাগতম,': 'Welcome,', 'অভিনন্দন,': 'Congratulations,', 'দুঃখিত, এই কাজটি করার অনুমতি আপনার নেই': 'Sorry, you do not have permission to do this', 'সেভ হয়েছে': 'Saved', 'মুছে ফেলা হয়েছে': 'Deleted', 'এই মাসে এখনো কোনো মিলের হিসাব যুক্ত হয়নি।': 'No meal records added for this month yet.', 'এই মাসে কোনো লেনদেন পাওয়া যায়নি।': 'No transactions found this month.', 'এখনো কারো হিসাব বন্ধ করা হয়নি।': 'No accounts closed yet.', 'আপনার মিল ও গেস্ট তালিকা': 'Your meal & guest list', 'জমা ও খরচের বিস্তারিত': 'Deposit & expense details', 'মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব': 'Month-wise total income and expense account of the mess', 'নির্বাচিত মাস': 'Selected month', 'এই মাসে সর্বমোট বাজার হিসাব': "This month's total bazar account", 'এই মাসে সর্বমোট গ্যাস হিসাব': "This month's total gas account", 'এই মাসে সর্বমোট অন্যান্য খরচের হিসাব': "This month's total other expenses account", 'এই মাসে সর্বমোট গেস্ট মিল হিসাব': "This month's total guest meal account", 'এই মাসে সর্বমোট জরিমানা হিসাব': "This month's total fine account", 'পার হয়ে গেছে': 'Date has passed', 'গেস্ট মিল অতিরিক্ত চার্জ': 'Guest meal extra charge', 'গ্যাস ক্রয় (খরচ)': 'Gas purchase (expense)', 'অন্যান্য বাবদ (খরচ)': 'Other items (expense)', 'গেস্ট মিল অতিরিক্ত চার্জ (আদায়)': 'Guest meal extra charge (collected)', 'জরিমানা (আদায়)': 'Fine (collected)', 'বাজেট': 'Budget', 'বাজার হয়েছে': 'Bazar done', 'এই মাসে সব মেম্বার মিলে সর্বমোট হিসাব': "This month's total account of all members", 'বাজারের বাজেট': 'Bazar budget', 'সব মেম্বার মিলে': 'All members together', 'মোট বাকি (মেম্বারদের দিতে হবে)': 'Total due (members have to pay)', 'মোট জমা (মেম্বারদের জমা আছে)': 'Total deposited (members have deposited)', 'বাজারের খরচ': 'Bazar expense', 'বাড়তি লাগছে': 'Extra needed', 'অবশিষ্ট রয়েছে': 'Remaining', 'অবশিষ্ট': 'Remaining', 'ব্লক করা ব্যক্তিদের তালিকা': 'Blocked people list', 'বন্ধ করা হিসাব — মেস ছেড়ে যাওয়া মেম্বার': 'Closed accounts — members who left the mess'
+            'স্বাগতম,': 'Welcome,', 'অভিনন্দন,': 'Congratulations,', 'দুঃখিত, এই কাজটি করার অনুমতি আপনার নেই': 'Sorry, you do not have permission to do this', 'সেভ হয়েছে': 'Saved', 'মুছে ফেলা হয়েছে': 'Deleted', 'এই মাসে এখনো কোনো মিলের হিসাব যুক্ত হয়নি।': 'No meal records added for this month yet.', 'এই মাসে কোনো লেনদেন পাওয়া যায়নি।': 'No transactions found this month.', 'এখনো কারো হিসাব বন্ধ করা হয়নি।': 'No accounts closed yet.', 'আপনার মিল ও গেস্ট তালিকা': 'Your meal & guest list',
+            'আমার মিল অন/অফ করুন': 'Set My Meals On/Off', 'আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে': 'Can be changed from midnight to 11 PM the previous day', 'এই ফিচারটি এখন বন্ধ আছে।': 'This feature is currently off.', 'যেকোনো তারিখের মিল তার আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে।': 'Meals for any date can be changed from midnight to 11 PM the previous day.', 'এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।': 'The time to change meals for this date has passed.', 'এই তারিখের মিল': 'Meals for this date can be set from', 'রাত ১২টা থেকে করা যাবে।': 'midnight onwards.', 'আপনার মিলের পছন্দ সেভ হয়েছে। অ্যাডমিন কনফার্ম করলে টাকা কাটবে।': 'Your meal choices have been saved. Money will be deducted once the admin confirms.', 'কনফার্ম করুন': 'Confirm', 'সকালের গেস্ট মিলে কোনো অতিরিক্ত চার্জ নেই': 'No extra charge for morning guests', 'জমা ও খরচের বিস্তারিত': 'Deposit & expense details', 'মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব': 'Month-wise total income and expense account of the mess', 'নির্বাচিত মাস': 'Selected month', 'এই মাসে সর্বমোট বাজার হিসাব': "This month's total bazar account", 'এই মাসে সর্বমোট গ্যাস হিসাব': "This month's total gas account", 'এই মাসে সর্বমোট অন্যান্য খরচের হিসাব': "This month's total other expenses account", 'এই মাসে সর্বমোট গেস্ট মিল হিসাব': "This month's total guest meal account", 'এই মাসে সর্বমোট জরিমানা হিসাব': "This month's total fine account", 'পার হয়ে গেছে': 'Date has passed', 'গেস্ট মিল অতিরিক্ত চার্জ': 'Guest meal extra charge', 'গ্যাস ক্রয় (খরচ)': 'Gas purchase (expense)', 'অন্যান্য বাবদ (খরচ)': 'Other items (expense)', 'গেস্ট মিল অতিরিক্ত চার্জ (আদায়)': 'Guest meal extra charge (collected)', 'জরিমানা (আদায়)': 'Fine (collected)', 'বাজেট': 'Budget', 'বাজার হয়েছে': 'Bazar done', 'এই মাসে সব মেম্বার মিলে সর্বমোট হিসাব': "This month's total account of all members", 'বাজারের বাজেট': 'Bazar budget', 'সব মেম্বার মিলে': 'All members together', 'মোট বাকি (মেম্বারদের দিতে হবে)': 'Total due (members have to pay)', 'মোট জমা (মেম্বারদের জমা আছে)': 'Total deposited (members have deposited)', 'বাজারের খরচ': 'Bazar expense', 'বাড়তি লাগছে': 'Extra needed', 'অবশিষ্ট রয়েছে': 'Remaining', 'অবশিষ্ট': 'Remaining', 'ব্লক করা ব্যক্তিদের তালিকা': 'Blocked people list', 'বন্ধ করা হিসাব — মেস ছেড়ে যাওয়া মেম্বার': 'Closed accounts — members who left the mess'
         };
         const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
         // লম্বা লেখা আগে (যেমন "মোট মিল খরচ" আগে, "মোট" পরে) — ছোট লেখা
@@ -15889,6 +16314,22 @@
         function menuGoAdminSubAdmins() { sideMenuOpen = false; setActiveTab('subadmins'); }
         function menuGoAdminDeleteHistory() { sideMenuOpen = false; setActiveTab('deletehistory'); }
         function menuGoAdminAnnouncement() { sideMenuOpen = false; setActiveTab('announcement'); }
+        function menuGoAdminMealAccess() { sideMenuOpen = false; setActiveTab('mealaccess'); }
+
+        // মিল এক্সেস মাস্টার সুইচ (শুধুমাত্র মেইন অ্যাডমিন) — শেয়ার করা
+        // সেটিং state.memberMealAccess উল্টে saveData() ডাকা হয়; মাসের
+        // ডেটা বদলায়নি বলে মাসের ডক ক্লাউডে আবার লেখা হয় না, শুধু
+        // শেয়ার করা (main) ডক আপডেট হয়।
+        function toggleMemberMealAccess() {
+            if (!isMainAdmin(getCurrentUser())) {
+                showToast('দুঃখিত, মিল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            state.memberMealAccess = !state.memberMealAccess;
+            saveData();
+            showToast(state.memberMealAccess ? 'মিল এক্সেস চালু করা হয়েছে।' : 'মিল এক্সেস বন্ধ করা হয়েছে।', 'success');
+            render();
+        }
         function renderSideMenu(user) {
             return `
                 <div class="fixed inset-0 z-50">
@@ -16080,6 +16521,9 @@ ${viewerIsMain ? `
                                 </button>
                                 <button data-fn-click="menuGoAdminAnnouncement" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                     <span class="text-amber-600">${ICONS.bell}</span> ঘোষণা
+                                </button>
+                                <button data-fn-click="menuGoAdminMealAccess" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                                    <span class="text-emerald-600">${ICONS.utensils}</span> মিল এক্সেস
                                 </button>
                                 <button data-fn-click="menuGoAdminEmergencyContacts" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                     <span class="text-rose-600">${ICONS.phone}</span> জরুরি যোগাযোগ
@@ -16438,7 +16882,9 @@ ${viewerIsMain ? `
             menuGoAdminSubAdmins: menuGoAdminSubAdmins,
             menuGoAdminDeleteHistory: menuGoAdminDeleteHistory,
             menuGoAdminAnnouncement: menuGoAdminAnnouncement,
+            menuGoAdminMealAccess: menuGoAdminMealAccess,
             saveAnnouncement: saveAnnouncement,
+            toggleMemberMealAccess: toggleMemberMealAccess,
             clearAnnouncement: clearAnnouncement,
             saveUrgentAnnouncement: saveUrgentAnnouncement,
             clearUrgentAnnouncement: clearUrgentAnnouncement,
@@ -16512,7 +16958,12 @@ ${viewerIsMain ? `
             toggleHistoryMember: toggleHistoryMember,
             toggleLanguage: toggleLanguage,
             toggleMealDraftSlotMember: toggleMealDraftSlotMember,
-            toggleAllMealDraftSlots: toggleAllMealDraftSlots
+            toggleAllMealDraftSlots: toggleAllMealDraftSlots,
+            openMemberMealEditor: openMemberMealEditor,
+            setMemberMealEditorDate: setMemberMealEditorDate,
+            toggleMemberMealEditorSlot: toggleMemberMealEditorSlot,
+            setMemberMealEditorGuests: setMemberMealEditorGuests,
+            confirmMemberMealChoice: confirmMemberMealChoice
         };
 
         // Toast close button: removes the toast element that contains the button.

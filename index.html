@@ -4437,6 +4437,7 @@
             userLicenses: [], // [{ id, userId, endsAt, createdAt }] — সময়ভিত্তিক লাইসেন্স; endsAt = epoch ms
             ownerMessages: [], // [{ id, userId, text, sentAt, seen }] — নির্দিষ্ট ব্যক্তিকে পাঠানো নোটিফিকেশন-মেসেজ
 
+            monthsIndex: [], // ডেটা-স্প্লিট (2026-12-10): কোন কোন মাসের ডকুমেন্ট (messApp/YYYY-MM) আছে — শেয়ার করা ডকুমেন্টের months[]-এর আয়না
             users: [],
             meals: [],
             bazarSchedule: [],
@@ -4557,12 +4558,15 @@
 
         // সারা জীবনের (সব মাস মিলিয়ে) জমা-খরচের সারাংশ — হিসাব ক্লোজের সেটেলমেন্টে লাগে
         function getMemberLifetimeSummary(userId) {
-            const txs = state.transactions.filter(tx => tx.userId === userId);
+            // ডেটা-স্প্লিট (2026-12-10): সব মাসের রেকর্ড — state (চলতি মাস)
+            // + ক্যাশে থাকা অন্য মাসগুলো, id ধরে ডুপ্লিকেট বাদ দিয়ে
+            const all = collectAllMonthRecords();
+            const txs = all.transactions.filter(tx => tx.userId === userId);
             // মাইনাস (deduct) খরচে যায় না; জমা মোট জমাই থাকে, ব্যালেন্স কমে (2026-12-10)
             const totalAdded = txs.filter(tx => tx.amount > 0).reduce((s, tx) => s + tx.amount, 0);
             const totalSpent = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
             const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
-            const mealCount = state.meals.reduce((cnt, m) => cnt + (m.records && m.records[userId] ? 1 : 0), 0);
+            const mealCount = all.meals.reduce((cnt, m) => cnt + (m.records && m.records[userId] ? 1 : 0), 0);
             return { txs, totalAdded, totalSpent, deductTotal, mealCount, txCount: txs.length };
         }
 
@@ -4802,54 +4806,37 @@
 
         // সব মাস মিলিয়ে পুরো হিস্ট্রির সারাংশ — ডিলিটের আগে সতর্কবার্তায় দেখাতে লাগে
         function getAllHistoryStats() {
-            const monthKeys = new Set();
-            const collectMonths = (arr) => (arr || []).forEach(it => {
-                if (it && typeof it.year === 'number' && typeof it.month === 'number') {
-                    monthKeys.add(`${it.year}-${it.month}`);
-                }
+            // ডেটা-স্প্লিট (2026-12-10): state + ক্যাশে থাকা মাসগুলোর রেকর্ড
+            // (id ধরে ডুপ্লিকেট বাদ) + এখনো না-খোলা মাসগুলোর ক্যাশে করা
+            // পরিসংখ্যান — কোনো মাসের ডকুমেন্ট প্রতি রেন্ডারে ফেচ করা হয় না
+            const all = collectAllMonthRecords();
+            const coveredMonths = new Set();
+            MONTH_FIELDS.forEach(k => (all[k] || []).forEach(it => {
+                if (it && typeof it.year === 'number' && typeof it.month === 'number') coveredMonths.add(monthKey(it.year, it.month));
+            }));
+            const stats = computeMonthStatsFromArrays(all);
+            getMonthsIndex().forEach(key => {
+                if (coveredMonths.has(key)) return;
+                const cached = monthStatsCache[key];
+                if (!cached) return;
+                stats.mealCount += cached.mealCount || 0;
+                stats.bazarScheduleCount += cached.bazarScheduleCount || 0;
+                stats.dailyBazarCount += cached.dailyBazarCount || 0;
+                stats.otherExpenseCount += cached.otherExpenseCount || 0;
+                stats.otherBillCount += cached.otherBillCount || 0;
+                stats.fineCount += cached.fineCount || 0;
+                stats.gasCount += cached.gasCount || 0;
+                stats.txCount += cached.txCount || 0;
+                stats.totalEntries += cached.totalEntries || 0;
+                stats.totalDeposits += cached.totalDeposits || 0;
+                stats.totalCharges += cached.totalCharges || 0;
+                stats.deductTotal += cached.deductTotal || 0;
+                coveredMonths.add(key);
             });
-            collectMonths(state.meals);
-            collectMonths(state.bazarSchedule);
-            collectMonths(state.dailyBazarLogs);
-            collectMonths(state.otherExpenses);
-            collectMonths(state.otherBills);
-            collectMonths(state.fines);
-            collectMonths(state.gasPurchases);
-            collectMonths(state.transactions);
-            const totalDeposits = state.transactions
-                .filter(tx => tx.amount > 0)
-                .reduce((s, tx) => s + tx.amount, 0);
-            const totalCharges = state.transactions
-                .filter(tx => tx.amount < 0 && tx.type !== 'deduct')
-                .reduce((s, tx) => s + Math.abs(tx.amount), 0);
-            // অডিট ঠিক (2026-12-10, F3): মাইনাসও ফেরত দেওয়া হলো —
-            // ডিলিটের কনফার্মে জমা/খরচের পাশে দেখানো হয়
-            const deductTotal = state.transactions
-                .filter(tx => tx.type === 'deduct')
-                .reduce((s, tx) => s + Math.abs(tx.amount), 0);
             const totalBalance = state.users
                 .filter(u => u.role === 'member')
                 .reduce((s, u) => s + (Number(u.balance) || 0), 0);
-            const totalEntries = state.meals.length + state.bazarSchedule.length
-                + state.dailyBazarLogs.length + state.otherExpenses.length
-                + state.otherBills.length + state.fines.length + state.gasPurchases.length
-                + state.transactions.length;
-            return {
-                mealCount: state.meals.length,
-                bazarScheduleCount: state.bazarSchedule.length,
-                dailyBazarCount: new Set(state.dailyBazarLogs.map(b => b.date)).size,
-                otherExpenseCount: state.otherExpenses.length,
-                otherBillCount: state.otherBills.length,
-                fineCount: state.fines.length,
-                gasCount: state.gasPurchases.length,
-                txCount: state.transactions.length,
-                totalEntries,
-                monthCount: monthKeys.size,
-                totalDeposits,
-                totalCharges,
-                deductTotal,
-                totalBalance
-            };
+            return { ...stats, monthCount: coveredMonths.size, totalBalance };
         }
 
         function getActiveSubAdmins() {
@@ -4902,8 +4889,12 @@
         // মাইগ্রেশন/মার্জের সময় ডেমো ডেটা যেন আসল ক্লাউড ডেটার সাথে মিশে না যায়
         let bootSeededFresh = false;
 
-        // অ্যাপের সব ডেটার একটাই পেলোড — লোকাল ক্যাশে (localStorage) আর ক্লাউডে
-        // (Firestore) ঠিক এই একই আকারে সেভ হয়
+        // ডেটা-স্প্লিট (2026-12-10): পেলোড এখন দুই ভাগে —
+        // (১) শেয়ার করা ডেটা (ইউজার/মেসের নাম-লোগো/ঘোষণা/জরুরি যোগাযোগ/
+        // ব্লক/লাইসেন্স/মালিকের মেসেজ/মুছে ফেলা নোটিফিকেশন + months[] ইনডেক্স)
+        // messApp/main ডকুমেন্টে, (২) প্রতিটি মাসের ৯টি অ্যারে messApp/YYYY-MM
+        // ডকুমেন্টে। buildDataPayload() শুধু পুরনো (legacy) ফলব্যাক/মার্জের
+        // জন্য রাখা হলো — নতুন কোনো রেন্ডার বা সেভ পথ এটিকে ডাকে না।
         function buildDataPayload() {
             return {
                 messName: state.messName,
@@ -4929,38 +4920,241 @@
             };
         }
 
-        // একবারের stringify: একই JSON লোকাল ক্যাশে ও ক্লাউড পুশে — দুবার stringify নয়
-        let pendingCloudJson = null;
-        function saveData() {
-            let json = null;
+        // শেয়ার করা (মাস-নিরপেক্ষ) ফিল্ড — messApp/main-এ থাকে
+        const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages'];
+        // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
+        const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes'];
+        // মাসের পরিসংখ্যানের লোকাল ক্যাশের চাবি (ক্লাউডে যায় না)
+        const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
+
+        function monthKey(year, month) { return year + '-' + pad2(month + 1); }
+        function parseMonthKey(key) { const p = String(key || '').split('-'); return [Number(p[0]) || 0, (Number(p[1]) || 1) - 1]; }
+        function monthLocalKey(key) { return STORAGE_KEY + '_month_' + key; }
+
+        // শেয়ার করা ডকুমেন্টের months[] ইনডেক্স (state.monthsIndex-এর আয়না)
+        function getMonthsIndex() {
+            if (!Array.isArray(state.monthsIndex)) state.monthsIndex = [];
+            return state.monthsIndex;
+        }
+        function setMonthsIndex(arr) { state.monthsIndex = Array.isArray(arr) ? arr.slice() : []; }
+
+        // কোনো পেলোড-আকৃতির অবজেক্ট থেকে ওই পেলোডে থাকা মাসগুলোর চাবি
+        function collectMonthKeys(payload) {
+            const keys = new Set();
+            if (!payload) return [];
+            MONTH_FIELDS.forEach(k => (payload[k] || []).forEach(it => {
+                if (it && typeof it.year === 'number' && typeof it.month === 'number') keys.add(monthKey(it.year, it.month));
+            }));
+            return Array.from(keys).sort();
+        }
+
+        // updateTime বাদ দিয়ে তুলনা — একই ডেটা নতুন সময়ে আবার লিখলেও "বদলায়নি" ধরা হয়
+        function stripUpdateTime(json) {
+            if (!json) return json;
             try {
-                json = JSON.stringify(buildDataPayload());
-                localStorage.setItem(STORAGE_KEY, json);
-            } catch (e) {
-                // Ignore storage errors in restricted iframe sandboxes
+                const p = JSON.parse(json);
+                if (p && typeof p === 'object') delete p.updateTime;
+                return JSON.stringify(p);
+            } catch (e) { return json; }
+        }
+
+        // যেকোনো অবজেক্ট থেকে শেয়ার করা পেলোড বানানো (ফিল্ডের ক্রম সবসময় এক —
+        // string তুলনায় ক্রম না মিললে একই ডেটাও "বদলে গেছে" মনে হবে)
+        function sharedPayloadFromObject(src) {
+            const p = { updateTime: (src && src.updateTime) || 0 };
+            SHARED_FIELDS.forEach(k => { p[k] = src ? src[k] : undefined; });
+            if (src && Array.isArray(src.months)) p.months = src.months.slice();
+            else if (src && Array.isArray(src.monthsIndex)) p.months = src.monthsIndex.slice();
+            else p.months = collectMonthKeys(src);
+            p.schemaVersion = 2;
+            return p;
+        }
+
+        function buildSharedPayload() {
+            const p = sharedPayloadFromObject(state);
+            p.updateTime = Date.now();
+            return p;
+        }
+
+        // যেকোনো অবজেক্ট থেকে একটি মাসের পেলোড বানানো (ওই মাসের রেকর্ডই শুধু)
+        function monthPayloadFromObject(src, year, month) {
+            const p = { updateTime: (src && src.updateTime) || 0 };
+            MONTH_FIELDS.forEach(k => {
+                let arr = (src && Array.isArray(src[k])) ? src[k].filter(it => it && it.year === year && it.month === month) : [];
+                if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
+                p[k] = arr;
+            });
+            return p;
+        }
+
+        // এই মাসের পেলোড — চলতি মাস হলে state থেকে, ক্যাশে থাকা অন্য মাস হলে
+        // ক্যাশে থেকে; ক্লাউডের জানা কপি থাকলে সেটাই ভিত্তি, আর state-এ পড়ে
+        // থাকা ওই মাসের "ছিটকে পড়া" রেকর্ড (অন্য মাস দেখার সময় লেখা লেনদেন)
+        // উপরে বসানো হয়। কোনো উৎস না থাকলে null — অর্থাৎ এই মাসের কিছুই
+        // জানা নেই, আন্দাজে খালি পেলোড লেখা হবে না।
+        function buildMonthPayload(year, month) {
+            const key = monthKey(year, month);
+            const isSelected = (year === state.selectedYear && month === state.selectedMonth);
+            let base = null;
+            if (isSelected) base = state;
+            else if (monthCache[key]) base = monthCache[key];
+            else if (lastCloudJsonByDoc[key]) {
+                try { base = JSON.parse(lastCloudJsonByDoc[key]); } catch (e) { base = null; }
             }
-            if (json !== null) pendingCloudJson = json;
+            if (!base) {
+                // ক্লাউডের জানা কপিও নেই, ক্যাশেও নেই — শুধু state-এর ছিটকে
+                // পড়া রেকর্ড থাকলে সেটাই উৎস (নতুন মাস), নইলে null
+                const strays = {};
+                let any = false;
+                MONTH_FIELDS.forEach(k => {
+                    strays[k] = (state[k] || []).filter(it => it && it.year === year && it.month === month);
+                    if (strays[k].length > 0) any = true;
+                });
+                if (!any) return null;
+                base = strays;
+            }
+            const out = { updateTime: Date.now() };
+            MONTH_FIELDS.forEach(k => {
+                let arr = Array.isArray(base[k]) ? base[k].slice() : [];
+                if (!isSelected) {
+                    // state-এর ছিটকে পড়া রেকর্ড এই মাসের হলে তা-ই চূড়ান্ত (id ধরে)
+                    (state[k] || []).forEach(it => {
+                        if (it && it.year === year && it.month === month) {
+                            const ix = arr.findIndex(x => x && x.id === it.id);
+                            if (ix >= 0) arr[ix] = it; else arr.push(it);
+                        }
+                    });
+                } else {
+                    arr = arr.filter(it => it && it.year === year && it.month === month);
+                }
+                if (k === 'meals') arr = arr.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
+                out[k] = arr;
+            });
+            return out;
+        }
+
+        // মাসের পেলোডে কিছু আছে কিনা (খালি মাস ইনডেক্সে ঢোকে না)
+        function monthPayloadHasContent(payload) {
+            if (!payload) return false;
+            return MONTH_FIELDS.some(k => Array.isArray(payload[k]) && payload[k].length > 0);
+        }
+
+        // এক মাসের পেলোড থেকে শুধু ৯টি অ্যারে (updateTime ছাড়া)
+        function monthPayloadArraysOnly(payload) {
+            const out = {};
+            MONTH_FIELDS.forEach(k => { out[k] = Array.isArray(payload[k]) ? payload[k] : []; });
+            return out;
+        }
+
+        // state থেকে একটি মাসের রেকর্ড সরানো (মাসটি ক্যাশে/ক্লাউডে চলে গেছে)
+        function removeStateRecordsForMonth(year, month) {
+            MONTH_FIELDS.forEach(k => {
+                state[k] = (state[k] || []).filter(it => !(it && it.year === year && it.month === month));
+            });
+        }
+
+        // ক্লাউডে পাঠানোর অপেক্ষায় থাকা JSON — ডকুমেন্ট প্রতি আলাদা স্লট
+        let pendingCloudJsonByDoc = {};
+        // কোনো ডকুমেন্টের লোকাল কপি বদলেছে বলে চিহ্ন দেওয়া (পুশের জন্য)
+        function markDocDirty(docId, json) {
+            pendingCloudJsonByDoc[docId] = json;
+            localDirtyByDoc[docId] = true;
+        }
+        // saveData() — একটাই ফানেল (আগের মতোই, আর্গুমেন্ট ছাড়াও ডাকা যায়)।
+        // কী লেখা হবে: চলতি মাস + state-এ ছিটকে পড়া অন্য মাস + ক্যাশে থাকা
+        // মাসগুলোর মধ্যে যেগুলো ক্লাউডের জানা কপি থেকে বদলেছে + options.months-এ
+        // স্পষ্ট করে দেওয়া মাস (options.emptyMonths-এর মাসগুলো খালি লেখা হয় —
+        // সব হিস্ট্রি ডিলিট / ডেমো রিসেটে লাগে)। শেয়ার করা ডেটা শুধু বদলালেই
+        // লেখা হয় — শুধু মাসের ডেটা বদলালে messApp/main ছোঁয়া হয় না।
+        function saveData(options) {
+            options = options || {};
+            const wanted = new Set();
+            wanted.add(monthKey(state.selectedYear, state.selectedMonth));
+            // state-এ ছিটকে পড়া অন্য মাসের রেকর্ড
+            MONTH_FIELDS.forEach(k => (state[k] || []).forEach(it => {
+                if (it && typeof it.year === 'number' && typeof it.month === 'number' &&
+                    (it.year !== state.selectedYear || it.month !== state.selectedMonth)) {
+                    wanted.add(monthKey(it.year, it.month));
+                }
+            }));
+            (options.months || []).forEach(item => {
+                if (typeof item === 'string') wanted.add(item);
+                else if (Array.isArray(item) && item.length >= 2) wanted.add(monthKey(item[0], item[1]));
+            });
+            Object.keys(monthCache).forEach(k => wanted.add(k));
+            const emptyMonths = new Set(options.emptyMonths || []);
+
+            wanted.forEach(key => {
+                const [y, m] = parseMonthKey(key);
+                let payload = null;
+                if (emptyMonths.has(key)) {
+                    payload = { updateTime: Date.now() };
+                    MONTH_FIELDS.forEach(k => { payload[k] = []; });
+                } else {
+                    payload = buildMonthPayload(y, m);
+                }
+                if (!payload) return;
+                let json = null;
+                try {
+                    json = JSON.stringify(payload);
+                    localStorage.setItem(monthLocalKey(key), json);
+                } catch (e) { /* ignore */ }
+                if (json === null) return;
+                // খালি হয়ে যাওয়া মাস ইনডেক্স থেকে বাদ যায়, আর কন্টেন্ট
+                // থাকা নতুন মাস ইনডেক্সে ঢোকে
+                const idx = getMonthsIndex();
+                if (monthPayloadHasContent(payload)) {
+                    if (idx.indexOf(key) === -1) idx.push(key);
+                } else {
+                    const ix = idx.indexOf(key);
+                    if (ix !== -1) idx.splice(ix, 1);
+                }
+                // লেখা পেলোডই ক্যাশের নতুন সত্য — পরে ডিফে এটাই মিলবে
+                if (monthCache[key]) monthCache[key] = monthPayloadArraysOnly(payload);
+                updateMonthStatsCache(y, m, monthPayloadArraysOnly(payload));
+                if (stripUpdateTime(json) !== stripUpdateTime(lastCloudJsonByDoc[key])) {
+                    pendingCloudJsonByDoc[key] = json;
+                    localDirtyByDoc[key] = true;
+                }
+                // এই মাসের ছিটকে পড়া রেকর্ড state থেকে সরে যায় — এখন
+                // সেগুলো মাসের নিজের ক্যাশে/ক্লাউড-সারিতে আছে
+                if (key !== monthKey(state.selectedYear, state.selectedMonth)) {
+                    removeStateRecordsForMonth(y, m);
+                }
+            });
+
+            if (options.shared !== false) {
+                let sharedJson = null;
+                try {
+                    sharedJson = JSON.stringify(buildSharedPayload());
+                    localStorage.setItem(STORAGE_KEY, sharedJson);
+                } catch (e) { /* ignore */ }
+                if (sharedJson !== null && stripUpdateTime(sharedJson) !== stripUpdateTime(lastCloudJsonByDoc['main'])) {
+                    pendingCloudJsonByDoc['main'] = sharedJson;
+                    localDirtyByDoc['main'] = true;
+                }
+            }
             // লোকাল ক্যাশে সেভের পাশাপাশি ক্লাউডেও (Firestore) সেভ শিডিউল করা হলো —
             // ক্লাউড সংযুক্ত না থাকলে এটি শুধু "লোকাল পরিবর্তন হয়েছে" নোট করে রাখে
             scheduleCloudPush();
         }
-
         /* =========================================================================
-           3C. FIREBASE / FIRESTORE — শেয়ার করা ক্লাউড ডাটাবেইজ
+           3C. FIREBASE / FIRESTORE — শেয়ার করা ক্লাউড ডাটাবেইজ (ডেটা-স্প্লিট)
            -------------------------------------------------------------------------
-           সব ডেটা (ইউজার/রেজিস্ট্রেশন, মিল, বাজার, অন্যান্য খরচ, অন্যান্য বিল,
-           গ্যাস, জমা-খরচ, ব্যালেন্স, মেসের নাম/লোগো, সাব-অ্যাডমিন অ্যাক্সেস,
-           বন্ধ হিসাব) Firestore-এর একটি ডকুমেন্টে (messApp/main) থাকে, তাই
-           প্রতিটি ফোন একই ডেটা দেখে। কোনো ফোনে কিছু বদলালেই saveData() হয়ে
-           ক্লাউডে পুশ হয়, আর অন্য সব ফোনে onSnapshot লিসেনার দিয়ে রিলোড
-           ছাড়াই লাইভ আপডেট পৌঁছে যায় — যেমন নতুন রেজিস্ট্রেশন এলে মেইন
-           অ্যাডমিনের প্যানেলে অপেক্ষমাণ ব্যাজ/কার্ড সাথে সাথে আপডেট হয় এবং
-           টোস্ট নোটিফিকেশন আসে।
-           localStorage এখন শুধু অফলাইন ক্যাশে: ক্লাউডে পৌঁছানো না গেলে অ্যাপ
-           লোকাল ডেটা দিয়েই চলতে থাকে, সংযোগ ফিরলেই আবার সিঙ্ক হয়।
-           মাইগ্রেশন: প্রথম যে ডিভাইস আপডেটেড অ্যাপ খুলবে, ক্লাউডে ডকুমেন্ট না
-           থাকলে তার লোকাল ডেটাই একবার ক্লাউডে উঠে যাবে; পরের সব ডিভাইস
-           ক্লাউড থেকেই ডেটা লোড করবে।
+           ডেটা এখন দুই ভাগে Firestore-এ থাকে: শেয়ার করা ডেটা (ইউজার/
+           রেজিস্ট্রেশন, মেসের নাম/লোগো, ঘোষণা, সাব-অ্যাডমিন অ্যাক্সেস, বন্ধ
+           হিসাব, months[] মাসের ইনডেক্স) messApp/main ডকুমেন্টে, আর প্রতিটি
+           মাসের হিসাব (মিল, বাজার, অন্যান্য খরচ/বিল, গ্যাস, জমা-খরচ, খাবারের
+           মানের ভোট) messApp/YYYY-MM ডকুমেন্টে — প্রতিটিতে একটাই `data`
+           স্ট্রিং ফিল্ড (আগের মতোই) + schemaVersion 2। তাই এক মাসের সেভে
+           শুধু ওই মাসের ডকুমেন্টই লেখা হয় (~১৭০ KB), পুরো ~৭৪১ KB আর নয়।
+           অ্যাপ চালু হলে শেয়ার করা ডকুমেন্ট + চলতি মাসের ডকুমেন্ট লোড হয়;
+           মাস বদলালে ওই মাসের ডকুমেন্ট চাহিদা অনুযায়ী লোড হয় (ক্যাশে থাকলে
+           সাথে সাথে)। পুরনো এক-ডকুমেন্টের (schemaVersion 1) ডেটা থাকলে
+           প্রথম হ্যান্ডশেকেই তা ভাগ করে মাসের ডকুমেন্টে তোলা হয় — তার আগে
+           main-এর পুরনো কপি messApp/main-backup-2026-12-10 ডকুমেন্টে রাখা
+           হয়। localStorage এখন শুধু অফলাইন ক্যাশে: ক্লাউডে পৌঁছানো না গেলে
+           অ্যাপ লোকাল ডেটা দিয়েই চলতে থাকে, সংযোগ ফিরলেই আবার সিঙ্ক হয়।
            ========================================================================= */
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyAnkont0qQTbiotkumNWmSuMlP8Lfa6E20",
@@ -4974,35 +5168,174 @@
         let cloudDb = null;
         let cloudReady = false;        // হ্যান্ডশেক (প্রথম লোড/মাইগ্রেশন) শেষ হয়েছে কিনা
         let cloudInitStarted = false;
-        let cloudListenerOn = false;
+        let sharedListenerOn = false;
+        let sharedListenerUnsub = null;
+        let monthListenerUnsub = {};   // মাসের চাবি -> onSnapshot আনসাবস্ক্রাইব ফাংশন
         let cloudApplying = false;     // ক্লাউড থেকে পাওয়া ডেটা প্রয়োগের সময় নিজের পুশ বন্ধ রাখতে
-        let pendingLocalPush = false;  // ক্লাউড তৈরি হওয়ার আগেই লোকাল পরিবর্তন হয়েছে কিনা
-        let lastCloudJson = null;      // ক্লাউডে আছে বলে জানা সর্বশেষ JSON
-        let cloudPushTimer = null;
-        let cloudPushRetryTimer = null;
+        let pendingLocalPushByDoc = {};
+        let forcePushByDoc = {}; // ডকুমেন্ট প্রতি: data একই হলেও লিখতে হবে (legacy -> v2 আকার বদল) // ডকুমেন্ট প্রতি: ক্লাউড তৈরি হওয়ার আগেই লোকাল পরিবর্তন হয়েছে কিনা
+        let lastCloudJsonByDoc = {};   // ডকুমেন্ট প্রতি: ক্লাউডে আছে বলে জানা সর্বশেষ JSON
+        let cloudPushTimerByDoc = {};
+        let cloudPushRetryTimerByDoc = {};
         let cloudPushErrorShown = false;
-        let deferredCloudJson = null;  // ফর্মে টাইপ/মোডাল খোলা থাকলে আপাতত ধরে রাখা ক্লাউড আপডেট
+        let deferredCloudJsonByDoc = {}; // ফর্মে টাইপ/মোডাল খোলা থাকলে আপাতত ধরে রাখা ক্লাউড আপডেট, ডকুমেন্ট প্রতি
         let cloudStatus = 'connecting'; // 'connecting' | 'online' | 'offline'
         // লোকালে এমন পরিবর্তন আছে যা এখনো ক্লাউডে পৌঁছায়নি (অফলাইনে করা
-        // অ্যাপ্রুভ, সাব-অ্যাডমিন অ্যাক্সেস, ব্যালেন্স বদল ইত্যাদি)। এই ফ্ল্যাগ
-        // থাকা অবস্থায় ক্লাউড থেকে আসা পুরনো ডেটা লোকাল পরিবর্তনকে মুছে
-        // ফেলতে পারবে না — আগে লোকাল পরিবর্তন ক্লাউডে উঠবে, তারপর সিঙ্ক হবে।
-        let localDirty = false;
+        // অ্যাপ্রুভ, সাব-অ্যাডমিন অ্যাক্সেস, ব্যালেন্স বদল ইত্যাদি) — এখন
+        // ডকুমেন্ট প্রতি আলাদা: এক মাসের পুশ আটকে থাকলেও শেয়ার করা ডেটার
+        // আপডেট আর আটকায় না, আর উল্টোটাও না
+        let localDirtyByDoc = {};
+
+        // এই সেশনে খোলা মাসগুলোর ক্যাশে — state-এ শুধু চলতি মাসের অ্যারে
+        // থাকে, বাকি মাসগুলো এখানে (আর localStorage-এর মাসভিত্তিক চাবিতে)
+        let monthCache = {};
+
+        // এক মাসের পরিসংখ্যান — getAllHistoryStats-এর হিসাবেরই মাসভিত্তিক রূপ
+        function computeMonthStatsFromArrays(arrs) {
+            const txs = arrs.transactions || [];
+            // মাইনাস (deduct) খরচে যায় না; জমা মোট জমাই থাকে, ব্যালেন্স কমে (2026-12-10)
+            const totalDeposits = txs.filter(tx => tx.amount > 0).reduce((s, tx) => s + tx.amount, 0);
+            const totalCharges = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            // অডিট ঠিক (2026-12-10, F3): মাইনাসও ফেরত দেওয়া হলো
+            const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
+            const totalEntries = (arrs.meals || []).length + (arrs.bazarSchedule || []).length
+                + (arrs.dailyBazarLogs || []).length + (arrs.otherExpenses || []).length
+                + (arrs.otherBills || []).length + (arrs.fines || []).length
+                + (arrs.gasPurchases || []).length + txs.length;
+            return {
+                mealCount: (arrs.meals || []).length,
+                bazarScheduleCount: (arrs.bazarSchedule || []).length,
+                dailyBazarCount: new Set((arrs.dailyBazarLogs || []).map(b => b.date)).size,
+                otherExpenseCount: (arrs.otherExpenses || []).length,
+                otherBillCount: (arrs.otherBills || []).length,
+                fineCount: (arrs.fines || []).length,
+                gasCount: (arrs.gasPurchases || []).length,
+                txCount: txs.length,
+                totalEntries,
+                totalDeposits,
+                totalCharges,
+                deductTotal
+            };
+        }
+
+        function computeMonthStatsFromJson(json) {
+            let parsed = null;
+            try { parsed = JSON.parse(json); } catch (e) { return computeMonthStatsFromArrays({}); }
+            return computeMonthStatsFromArrays(parsed || {});
+        }
+
+        // মাসের পরিসংখ্যানের ক্যাশে (মেমোরি + localStorage) — ডিলিটের আগের
+        // সতর্কবার্তায় সব মাসের সংখ্যা দেখাতে, কোনো মাসের ডকুমেন্ট ফেচ না করেই
+        let monthStatsCache = {};
+        function loadMonthStatsCache() {
+            try {
+                const raw = localStorage.getItem(MONTH_STATS_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && typeof parsed === 'object') monthStatsCache = parsed;
+            } catch (e) { /* ignore */ }
+        }
+        function persistMonthStatsCache() {
+            try { localStorage.setItem(MONTH_STATS_KEY, JSON.stringify(monthStatsCache)); } catch (e) { /* ignore */ }
+        }
+        function updateMonthStatsCache(year, month, arrs) {
+            monthStatsCache[monthKey(year, month)] = computeMonthStatsFromArrays(arrs);
+            persistMonthStatsCache();
+        }
+
+        // চলতি মাসের state অ্যারে ক্যাশে তুলে রাখা (মাস বদলের আগে)
+        function stashCurrentMonthToCache() {
+            const key = monthKey(state.selectedYear, state.selectedMonth);
+            const arrs = {};
+            MONTH_FIELDS.forEach(k => {
+                arrs[k] = (state[k] || []).filter(it => it && it.year === state.selectedYear && it.month === state.selectedMonth);
+            });
+            monthCache[key] = arrs;
+            updateMonthStatsCache(state.selectedYear, state.selectedMonth, arrs);
+            try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: Date.now(), ...arrs })); } catch (e) { /* ignore */ }
+        }
+
+        // ক্যাশে থাকা মাস state-এ বসানো (চলতি মাস হলে) — state-এ ওই মাসের
+        // কোনো রেকর্ড থাকলে (ছিটকে পড়া রেকর্ড) সেটাও থেকে যায়
+        function applyMonthFromCache(year, month) {
+            const cached = monthCache[monthKey(year, month)];
+            if (!cached) return false;
+            if (year === state.selectedYear && month === state.selectedMonth) {
+                MONTH_FIELDS.forEach(k => {
+                    const strays = (state[k] || []).filter(it => it && (it.year !== year || it.month !== month));
+                    const ownInState = (state[k] || []).filter(it => it && it.year === year && it.month === month);
+                    const merged = (cached[k] || []).slice();
+                    ownInState.forEach(it => { if (!merged.some(x => x && x.id === it.id)) merged.push(it); });
+                    state[k] = merged.concat(strays);
+                });
+                syncMealDraftWithExisting();
+            }
+            return true;
+        }
+
+        // একটি মাসের অ্যারে-অবজেক্ট: চলতি মাস হলে state, ক্যাশে থাকা মাস
+        // হলে ক্যাশে, state-এ ওই মাসের রেকর্ড পড়ে থাকলে state (পুরনো
+        // ফুল-পেলোড state / টেস্টের মতো) — নইলে null (মাসটি লোড হয়নি)
+        function monthArraysFor(year, month) {
+            if (year === state.selectedYear && month === state.selectedMonth) return state;
+            const cached = monthCache[monthKey(year, month)];
+            if (cached) return cached;
+            const hasInState = MONTH_FIELDS.some(k => (state[k] || []).some(it => it && it.year === year && it.month === month));
+            return hasInState ? state : null;
+        }
+
+        // পড়ার জন্য: উপরেরটাই, তবে না থাকলে খালি অ্যারে (পড়া কখনো ভাঙবে না)
+        function monthArraysOrEmpty(year, month) {
+            const found = monthArraysFor(year, month);
+            if (found) return found;
+            const empty = {};
+            MONTH_FIELDS.forEach(k => { empty[k] = []; });
+            return empty;
+        }
+
+        // সব লোড করা মাসের রেকর্ড একসাথে (id ধরে ডুপ্লিকেট বাদ) — লাইফটাইম
+        // হিসাব, সব মাসের পরিসংখ্যান ও নোটিফিকেশনে লাগে
+        function collectAllMonthRecords() {
+            const out = {};
+            const seen = {};
+            MONTH_FIELDS.forEach(k => { out[k] = []; seen[k] = new Set(); });
+            const add = (arrs) => {
+                MONTH_FIELDS.forEach(k => (arrs[k] || []).forEach(it => {
+                    if (!it || !it.id) { out[k].push(it); return; }
+                    if (seen[k].has(it.id)) return;
+                    seen[k].add(it.id);
+                    out[k].push(it);
+                }));
+            };
+            add(state);
+            Object.keys(monthCache).forEach(k => add(monthCache[k]));
+            return out;
+        }
+
+        // চলতি মাসের অ্যারে খালি করা (মাস বদলে নতুন মাস আসার আগে — পুরনো
+        // মাসের ডেটা নতুন মাসের নামে দেখাবে না; অন্য মাসের ছিটকে পড়া
+        // রেকর্ড থাকলে সেগুলো অক্ষত থাকে)
+        function clearSelectedMonthArrays(prevYear, prevMonth) {
+            MONTH_FIELDS.forEach(k => {
+                state[k] = (state[k] || []).filter(it => it && (it.year !== prevYear || it.month !== prevMonth) && (it.year !== state.selectedYear || it.month !== state.selectedMonth));
+            });
+        }
 
         // ক্লাউডে সর্বশেষ যে অবস্থা দেখা/পাঠানো হয়েছিল তা ডিভাইসে মনে রাখা হয় —
         // অ্যাপ আবার খোলার সময় এর সাথে মিলিয়ে বোঝা যায়, বন্ধ থাকা অবস্থায়
         // লোকালে কোনো পরিবর্তন হয়েছিল কিনা (যেমন অফলাইনে দেওয়া অ্যাপ্রুভ)।
+        // এখন ডকুমেন্ট প্রতি আলাদা চাবি (আগের একটাই _cloudjson চাবি প্রথম
+        // চালুর সময় ভাগ করে নেওয়া হয়, তারপর মোছা হয়)।
         const LAST_CLOUD_KEY = STORAGE_KEY + '_cloudjson';
-        function readStoredCloudJson() {
-            try { return localStorage.getItem(LAST_CLOUD_KEY); } catch (e) { return null; }
+        function cloudJsonKeyFor(docId) { return STORAGE_KEY + '_cloudjson_' + docId; }
+        function readStoredCloudJsonFor(docId) {
+            try { return localStorage.getItem(cloudJsonKeyFor(docId)); } catch (e) { return null; }
         }
-        function storeCloudJson(json) {
-            lastCloudJson = json;
+        function storeCloudJsonFor(docId, json) {
+            lastCloudJsonByDoc[docId] = json;
             try {
-                if (json) localStorage.setItem(LAST_CLOUD_KEY, json);
+                if (json) localStorage.setItem(cloudJsonKeyFor(docId), json);
             } catch (e) { /* ignore */ }
         }
-
         function cloudStatusText() {
             if (cloudStatus === 'online') return 'ক্লাউড ডাটাবেইজ (Firebase) সংযুক্ত — সব ফোনে একই ডেটা ও লাইভ আপডেট চলছে';
             if (cloudStatus === 'offline') return 'ক্লাউডে সংযোগ নেই — ডেটা আপাতত এই ফোনে সেভ হচ্ছে, সংযোগ ফিরলেই সিঙ্ক হবে';
@@ -5020,53 +5353,85 @@
             });
         }
 
-        function cloudDocRef() {
-            return cloudDb.collection('messApp').doc('main');
+        function cloudDocRef(docId) {
+            return cloudDb.collection('messApp').doc(docId || 'main');
         }
 
-        function cloudDocData(json) {
-            return {
+        function sharedDocRef() { return cloudDocRef('main'); }
+
+        function monthDocRef(year, month) { return cloudDocRef(monthKey(year, month)); }
+
+        function cloudDocDataFor(docId, json) {
+            const doc = {
                 data: json,
                 updatedBy: CLOUD_CLIENT_ID,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                pendingRegistrations: state.users.filter(u => u.role === 'member' && u.status === 'pending').length,
-                schemaVersion: 1
+                schemaVersion: 2,
+                updateTimeMs: Date.now()
             };
+            if (docId === 'main') {
+                doc.pendingRegistrations = state.users.filter(u => u.role === 'member' && u.status === 'pending').length;
+            } else {
+                try { doc.stats = computeMonthStatsFromJson(json); } catch (e) { /* ignore */ }
+            }
+            return doc;
+        }
+
+        // পুরনো নাম — শেয়ার করা ডকুমেন্টের জন্য
+        function cloudDocData(json) {
+            return cloudDocDataFor('main', json);
         }
 
         // saveData() প্রতিবার এটিকে ডাকে — ক্লাউড তৈরি থাকলে একটু থেমে (ডিবাউন্স) পুশ হয়
-        function scheduleCloudPush() {
+        // (এখন ডকুমেন্ট প্রতি আলাদা টাইমার — এক মাসের পুশ অন্য ডকুমেন্টকে আটকায় না)
+        function scheduleCloudPush(docIds) {
             if (cloudApplying) return;
-            // লোকাল পরিবর্তনটি এখন থেকে "ক্লাউডে পৌঁছানো বাকি" — পুশ সফল
-            // না হওয়া পর্যন্ত ক্লাউডের পুরনো ডেটা একে মুছতে পারবে না
-            localDirty = true;
-            if (!cloudReady || !cloudDb) { pendingLocalPush = true; return; }
-            if (cloudPushTimer) clearTimeout(cloudPushTimer);
-            cloudPushTimer = setTimeout(pushToCloud, 700);
+            const ids = docIds || Object.keys(localDirtyByDoc).filter(k => localDirtyByDoc[k]);
+            ids.forEach(docId => {
+                localDirtyByDoc[docId] = true;
+                if (!cloudReady || !cloudDb) { pendingLocalPushByDoc[docId] = true; return; }
+                if (cloudPushTimerByDoc[docId]) clearTimeout(cloudPushTimerByDoc[docId]);
+                cloudPushTimerByDoc[docId] = setTimeout(() => pushToCloud(docId), 700);
+            });
         }
 
-        function pushToCloud() {
-            cloudPushTimer = null;
-            if (!cloudReady || !cloudDb) { pendingLocalPush = true; return; }
+        function pushToCloud(docId) {
+            cloudPushTimerByDoc[docId] = null;
+            if (!cloudReady || !cloudDb) { pendingLocalPushByDoc[docId] = true; return; }
             // saveData() থেকে আসা JSON থাকলে সেটাই ব্যবহার — আবার stringify নয়;
             // রিট্রাই/হ্যান্ডশেকের পুশে (saveData ছাড়া) নতুন করে stringify হবে
-            const json = pendingCloudJson !== null ? pendingCloudJson : JSON.stringify(buildDataPayload());
-            pendingCloudJson = null;
-            if (json === lastCloudJson) { localDirty = false; return; }
-            cloudDocRef().set(cloudDocData(json)).then(() => {
-                storeCloudJson(json);
-                localDirty = false;
+            let json = (pendingCloudJsonByDoc[docId] !== null && pendingCloudJsonByDoc[docId] !== undefined)
+                ? pendingCloudJsonByDoc[docId] : null;
+            if (json === null) {
+                if (docId === 'main') json = JSON.stringify(buildSharedPayload());
+                else {
+                    const [y, m] = parseMonthKey(docId);
+                    const payload = buildMonthPayload(y, m);
+                    json = payload ? JSON.stringify(payload) : null;
+                }
+            }
+            pendingCloudJsonByDoc[docId] = null;
+            if (json === null) { localDirtyByDoc[docId] = false; return; }
+            // data একই হলেও লিখতে হয় যখন ডকুমেন্টের আকার বদলেছে (legacy
+            // মাইগ্রেশনের প্রথম v2 লেখা) — নইলে main কখনো v2 হতো না
+            const forcePush = !!forcePushByDoc[docId];
+            forcePushByDoc[docId] = false;
+            if (!forcePush && stripUpdateTime(json) === stripUpdateTime(lastCloudJsonByDoc[docId])) { localDirtyByDoc[docId] = false; return; }
+            const ref = docId === 'main' ? sharedDocRef() : monthDocRef(parseMonthKey(docId)[0], parseMonthKey(docId)[1]);
+            ref.set(cloudDocDataFor(docId, json)).then(() => {
+                storeCloudJsonFor(docId, json);
+                localDirtyByDoc[docId] = false;
                 cloudPushErrorShown = false;
-                if (cloudPushRetryTimer) { clearTimeout(cloudPushRetryTimer); cloudPushRetryTimer = null; }
+                if (cloudPushRetryTimerByDoc[docId]) { clearTimeout(cloudPushRetryTimerByDoc[docId]); cloudPushRetryTimerByDoc[docId] = null; }
                 setCloudStatus('online');
             }).catch(err => {
                 console.warn('Firestore-এ সেভ করা যায়নি:', err);
                 setCloudStatus('offline');
                 // পুশ ব্যর্থ হলে লোকাল পরিবর্তন ধরে রেখে আবার চেষ্টা করা হবে —
                 // পরিবর্তনটি (অ্যাপ্রুভ/সাব-অ্যাডমিন অ্যাক্সেস ইত্যাদি) হারাবে না
-                pendingLocalPush = true;
-                if (!cloudPushRetryTimer) {
-                    cloudPushRetryTimer = setTimeout(() => { cloudPushRetryTimer = null; pushToCloud(); }, 5000);
+                pendingLocalPushByDoc[docId] = true;
+                if (!cloudPushRetryTimerByDoc[docId]) {
+                    cloudPushRetryTimerByDoc[docId] = setTimeout(() => { cloudPushRetryTimerByDoc[docId] = null; pushToCloud(docId); }, 5000);
                 }
                 if (!cloudPushErrorShown) {
                     cloudPushErrorShown = true;
@@ -5075,9 +5440,17 @@
             });
         }
 
+        // বাকি থাকা সব ডার্টি ডকুমেন্ট পাঠানো (হ্যান্ডশেকের শেষে, সংযোগ ফিরলে)
+        function flushPendingPushes() {
+            const ids = Object.keys(localDirtyByDoc).filter(k => localDirtyByDoc[k]);
+            if (ids.length > 0) scheduleCloudPush(ids);
+        }
         // ক্লাউড থেকে পাওয়া পেলোড state-এ বসানো, লোকাল ক্যাশে আপডেট, সেশন
         // পুনরায় যাচাই এবং (অ্যাডমিন হলে) নতুন রেজিস্ট্রেশনের টোস্ট নোটিফিকেশন
-        function applyCloudPayload(json, opts) {
+        // ক্লাউড থেকে পাওয়া শেয়ার করা পেলোড state-এ বসানো, লোকাল ক্যাশে
+        // আপডেট, সেশন পুনরায় যাচাই এবং (অ্যাডমিন হলে) নতুন রেজিস্ট্রেশনের টোস্ট
+        // নোটিফিকেশন — মাসের অ্যারে এখানে ছোঁয়া হয় না
+        function applySharedPayload(json, opts) {
             const notify = !opts || opts.notify !== false;
             let parsed = null;
             try { parsed = JSON.parse(json); } catch (e) { return; }
@@ -5091,37 +5464,12 @@
             const myReqUserBefore = getMyRequestUser();
             const myStatusBefore = myReqUserBefore ? myReqUserBefore.status : null;
 
-            // মিল এন্ট্রি ফর্মে কাজ চলমান থাকলে (বক্স/গেস্ট/রেট বদলানো হয়েছে,
-            // এখনো কনফার্ম হয়নি) ক্লাউড আপডেট প্রয়োগের সময় সেই ড্রাফট যেন
-            // মুছে না যায় — তাই ড্রাফট ও তার ভিত্তি তিন বেলার এন্ট্রিগুলো মনে রাখা হলো।
-            // অন্য ডিভাইসে একই দিনের কোনো বেলার এন্ট্রি বদলে গেলে অবশ্য
-            // নতুন সেভ করা অবস্থাটাই ড্রাফটে আসবে (নিচে তুলনা করে দেখা হয়)।
-            const draftSlotEntriesJson = (() => {
-                const d = state.mealDraft;
-                return ['lunch', 'dinner', 'morning'].map(sk => {
-                    const m = state.meals.find(x => x.date === d.date && x.slot === sk);
-                    return m ? JSON.stringify(m) : '';
-                }).join('|');
-            })();
-            const draftSnapshot = JSON.parse(JSON.stringify(state.mealDraft));
-
             cloudApplying = true;
-            const migrated = assignPayloadToState(parsed);
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildDataPayload())); } catch (e) { /* ignore */ }
+            assignSharedToState(parsed);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload())); } catch (e) { /* ignore */ }
             cloudApplying = false;
 
-            revalidateSessionAfterSync();
-
-            const draftSlotEntriesAfter = (() => {
-                const d = state.mealDraft;
-                return ['lunch', 'dinner', 'morning'].map(sk => {
-                    const m = state.meals.find(x => x.date === d.date && x.slot === sk);
-                    return m ? JSON.stringify(m) : '';
-                }).join('|');
-            })();
-            if (draftSlotEntriesJson === draftSlotEntriesAfter) {
-                state.mealDraft = draftSnapshot;
-            }
+            if (typeof revalidateSessionAfterSync === 'function') revalidateSessionAfterSync();
 
             if (notify) {
                 const me = getCurrentUser();
@@ -5143,13 +5491,55 @@
                     }
                 }
             }
-            if (migrated) scheduleCloudPush();
             render();
         }
 
-        // ক্লাউড ডেটা বদলে গেলে চলতি লগইন সেশন আবার যাচাই করা হয় — হিসাব
-        // মোছা/বন্ধ হলে বা লিংকের নিয়ম বদলালে লগআউট, আর আগে সেভ করা সেশন
-        // থাকলে (যেমন অন্য ডিভাইসে অ্যাপ্রুভ পাওয়া) সরাসরি প্যানেলে ঢোকা
+        // ক্লাউড থেকে পাওয়া একটি মাসের পেলোড state/ক্যাশে বসানো — শুধু ওই
+        // মাসের স্লাইস বদলায়। মাসের পেলোডে users ফিল্ড থাকে না, তাই খালি
+        // users গার্ড এখানে চলে না (T7) — খালি মাসও বৈধ মাস।
+        function applyMonthPayload(year, month, json, opts) {
+            const notify = !opts || opts.notify !== false;
+            let parsed = null;
+            try { parsed = JSON.parse(json); } catch (e) { return; }
+            if (!parsed) return;
+            const isSelected = (year === state.selectedYear && month === state.selectedMonth);
+            let draftSlotEntriesJson = '';
+            let draftSnapshot = null;
+            if (isSelected) {
+            draftSlotEntriesJson = (() => {
+                const d = state.mealDraft;
+                return ['lunch', 'dinner', 'morning'].map(sk => {
+                    const m = state.meals.find(x => x.date === d.date && x.slot === sk);
+                    return m ? JSON.stringify(m) : '';
+                }).join('|');
+            })();
+            draftSnapshot = JSON.parse(JSON.stringify(state.mealDraft));
+            }
+
+            cloudApplying = true;
+            const migrated = assignMonthToState(year, month, parsed);
+            cloudApplying = false;
+
+            if (isSelected) {
+            const draftSlotEntriesAfter = (() => {
+                const d = state.mealDraft;
+                return ['lunch', 'dinner', 'morning'].map(sk => {
+                    const m = state.meals.find(x => x.date === d.date && x.slot === sk);
+                    return m ? JSON.stringify(m) : '';
+                }).join('|');
+            })();
+            if (draftSlotEntriesJson === draftSlotEntriesAfter) {
+                state.mealDraft = draftSnapshot;
+            }
+                syncMealDraftWithExisting();
+            }
+            if (migrated || assignMonthExtrasMerged) {
+                assignMonthExtrasMerged = false;
+                saveData();
+            }
+            if (notify || isSelected) render();
+        }
+
         function revalidateSessionAfterSync() {
             if (state.currentUserId) {
                 const u = state.users.find(x => x.id === state.currentUserId);
@@ -5189,11 +5579,19 @@
 
         // ফর্মে টাইপ করা চলছে বা মোডাল খোলা থাকলে লাইভ আপডেট সাথে সাথে প্রয়োগ
         // করলে ফোকাস/লেখা নষ্ট হতে পারে — তখন আপডেটটি ধরে রেখে নিরাপদ মুহূর্তে প্রয়োগ হয়
-        function isCloudApplySafe() {
+        // ফর্মে টাইপ করা চলছে বা মোডাল খোলা থাকলে লাইভ আপডেট সাথে সাথে প্রয়োগ
+        // করলে ফোকাস/লেখা নষ্ট হতে পারে — তখন আপডেটটি ধরে রেখে নিরাপদ মুহূর্তে প্রয়োগ হয়
+        function isCloudApplySafe(docId) {
             // লোকাল পরিবর্তন এখনো ক্লাউডে ওঠেনি — এই অবস্থায় ক্লাউডের
             // পুরনো ডেটা প্রয়োগ করলে সেই পরিবর্তন (অ্যাপ্রুভ, সাব-অ্যাডমিন
             // অ্যাক্সেস ইত্যাদি) মুছে যাবে, তাই আপডেটটি ধরে রাখা হয়
-            if (localDirty) return false;
+            // (ডকুমেন্ট দিলে শুধু ওই ডকুমেন্টের ডার্টি দেখা হয় — এক মাসের
+            // পুশ আটকে থাকলে শেয়ার করা ডেটার আপডেট আর আটকায় না)
+            if (docId) {
+                if (localDirtyByDoc[docId]) return false;
+            } else if (Object.keys(localDirtyByDoc).some(k => localDirtyByDoc[k])) {
+                return false;
+            }
             const mr = document.getElementById('modal-root');
             if (mr && !mr.classList.contains('hidden')) return false;
             const ae = document.activeElement;
@@ -5202,121 +5600,132 @@
         }
 
         setInterval(() => {
-            if (deferredCloudJson && isCloudApplySafe()) {
-                const json = deferredCloudJson;
-                deferredCloudJson = null;
+            Object.keys(deferredCloudJsonByDoc).forEach(docId => {
+                const json = deferredCloudJsonByDoc[docId];
+                if (!json || !isCloudApplySafe(docId)) return;
+                delete deferredCloudJsonByDoc[docId];
                 // ধরে রাখা আপডেটটি প্রয়োগের আগে, এর আগের ক্লাউড অবস্থার
-                // (lastCloudJson) পর থেকে লোকালে বদলানো ইউজারদের লোকাল
-                // সংস্করণ মার্জ করে নেওয়া হয় — যাতে অন্য ফোনের আপডেট
-                // পেতে গিয়ে এই ফোনের সদ্য করা অ্যাপ্রুভ/সাব-অ্যাডমিন
-                // অ্যাক্সেস হারিয়ে না যায়
-                const localJson = JSON.stringify(buildDataPayload());
-                const merged = mergeLocalChanges(json, localJson, lastCloudJson);
-                if (merged && merged !== json) {
-                    applyCloudPayload(merged, { notify: true });
-                    scheduleCloudPush();
+                // পর থেকে লোকালে বদলানো জিনিস মার্জ করে নেওয়া হয় — যাতে অন্য
+                // ফোনের আপডেট পেতে গিয়ে এই ফোনের সদ্য করা পরিবর্তন হারিয়ে না যায়
+                let merged = null;
+                let toApply = json;
+                if (docId === 'main') {
+                    const localJson = JSON.stringify(buildSharedPayload());
+                    merged = mergeSharedLocalChanges(json, localJson, lastCloudJsonByDoc['main']);
+                    if (merged) toApply = merged;
+                    storeCloudJsonFor('main', json);
+                    applySharedPayload(toApply, { notify: true });
+                    if (merged) markDocDirty('main', JSON.stringify(buildSharedPayload()));
                 } else {
-                    storeCloudJson(json);
-                    applyCloudPayload(json, { notify: true });
+                    const [y, m] = parseMonthKey(docId);
+                    const payload = buildMonthPayload(y, m);
+                    const localJson = payload ? JSON.stringify(payload) : null;
+                    if (localJson) {
+                        merged = mergeMonthLocalChanges(json, localJson, lastCloudJsonByDoc[docId]);
+                        if (merged) toApply = merged;
+                    }
+                    storeCloudJsonFor(docId, json);
+                    applyMonthPayload(y, m, toApply, { notify: true });
+                    if (merged) {
+                        const payload2 = buildMonthPayload(y, m);
+                        if (payload2) markDocDirty(docId, JSON.stringify(payload2));
+                    }
                 }
-            }
+                if (merged) scheduleCloudPush([docId]);
+            });
         }, 1500);
 
-        // হ্যান্ডশেকের আগেই লোকালে তৈরি হওয়া ইউজার (যেমন সংযোগ আসার আগের
-        // মুহূর্তে করা রেজিস্ট্রেশন বা অ্যাডমিন সেটআপ) যেন হারিয়ে না যায় —
-        // শুধু ইউজার তালিকাটা আইডি ধরে ক্লাউডের সাথে মিলিয়ে নেওয়া হয়,
-        // বাকি সবকিছুতেই ক্লাউডই চূড়ান্ত
-        function mergeLocalOnlyUsers(cloudJson, localJson) {
-            try {
-                const cloudPayload = JSON.parse(cloudJson);
-                const localPayload = JSON.parse(localJson);
-                if (!cloudPayload || !Array.isArray(cloudPayload.users)) return null;
-                if (!localPayload || !Array.isArray(localPayload.users)) return null;
+        // তিন-মুখী মার্জের ভাগ করা নিয়ম (আগের mergeLocalChanges-এরই):
+        // base (শেষবার ক্লাউডে দেখা অবস্থা) থেকে লোকালে বদলানো আইটেম লোকালটাই
+        // থাকে, লোকালে ডিলিট করা আইটেম বাদ যায়, ক্লাউডে নতুন আসা আইটেম
+        // ক্লাউড থেকেই নেওয়া হয়। ডেটা-স্প্লিটে শেয়ার/মাস আলাদা করে মার্জ হয়।
+        function mergeCollectionsInto(cloudPayload, localPayload, basePayload, collections) {
+            let changed = false;
+            collections.forEach(key => {
+                const cloudArr = Array.isArray(cloudPayload[key]) ? cloudPayload[key] : [];
+                const localArr = Array.isArray(localPayload[key]) ? localPayload[key] : [];
+                const baseArr = basePayload && Array.isArray(basePayload[key]) ? basePayload[key] : [];
+                // আদিম মানের অ্যারে (যেমন dismissedNotifications-এর স্ট্রিং id) —
+                // id নেই, তাই মান ধরে ইউনিয়ন (মুছে ফেলা চিহ্ন আবার ফিরবে না)
+                const isPrimitive = (cloudArr.length > 0 && typeof cloudArr[0] !== 'object') || (localArr.length > 0 && typeof localArr[0] !== 'object');
+                if (isPrimitive) {
+                    const mergedArr = cloudArr.slice();
+                    localArr.forEach(v => { if (mergedArr.indexOf(v) === -1) { mergedArr.push(v); changed = true; } });
+                    cloudPayload[key] = mergedArr;
+                    return;
+                }
+                const baseById = {};
+                baseArr.forEach(it => { if (it && it.id) baseById[it.id] = JSON.stringify(it); });
+                const localById = {};
+                localArr.forEach(it => { if (it && it.id) localById[it.id] = it; });
                 const cloudIds = {};
-                cloudPayload.users.forEach(u => { cloudIds[u.id] = true; });
-                const extra = localPayload.users.filter(u => u && u.id && !cloudIds[u.id]);
-                if (extra.length === 0) return null;
-                cloudPayload.users = [...extra, ...cloudPayload.users];
-                return JSON.stringify(cloudPayload);
-            } catch (e) {
-                return null;
-            }
-        }
+                cloudArr.forEach(it => { if (it && it.id) cloudIds[it.id] = true; });
 
-        // অফলাইনে/সংযোগ আসার আগে লোকালে করা পরিবর্তন যেন ক্লাউডের পুরনো
-        // কপিতে মুছে না যায়: শেষবার ক্লাউডে দেখা অবস্থার (baseJson) সাথে
-        // তুলনা করে তিন-মুখী মার্জ করা হয় — শুধু ইউজার নয়, সব কালেকশনের
-        // (মিল, বাজারের ডেট, দৈনিক বাজার, অন্যান্য খরচ/বিল, গ্যাস, লেনদেন)
-        // প্রতিটি আইটেমেই লোকালে বদলানো সংস্করণটাই থাকে (যেমন পেন্ডিং →
-        // অ্যাপ্রুভ, সাব-অ্যাডমিন অ্যাক্সেস, ব্যালেন্স, মিল এডিট), লোকালে
-        // ডিলিট করা আইটেম বাদ যায়, আর ক্লাউডে নতুন আসা আইটেম ক্লাউড
-        // থেকেই নেওয়া হয়। আগে মার্জ শুধু ইউজার তালিকায় হতো বলে অন্য
-        // ফোনের আপডেট এলেই সাব-অ্যাডমিনের সদ্য সেভ করা মিল/বাজার এডিট
-        // পুরনো ক্লাউড কপিতে ফিরে যেত — এডিট "হচ্ছে না" মনে হতো।
-        // baseJson না থাকলে (নতুন কোডের প্রথম চালু) শুধু লোকাল-অনলি ইউজার
-        // যোগ করা হয় — আগের আচরণের মতোই।
-        function mergeLocalChanges(cloudJson, localJson, baseJson) {
-            try {
-                const cloudPayload = JSON.parse(cloudJson);
-                const localPayload = JSON.parse(localJson);
-                if (!cloudPayload || !Array.isArray(cloudPayload.users)) return null;
-                if (!localPayload || !Array.isArray(localPayload.users)) return null;
-                if (!baseJson) return mergeLocalOnlyUsers(cloudJson, localJson);
-                const basePayload = JSON.parse(baseJson);
-                if (!basePayload || !Array.isArray(basePayload.users)) return mergeLocalOnlyUsers(cloudJson, localJson);
-
-                let changed = false;
-                const COLLECTIONS = ['users', 'meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'blockedUsers', 'userLicenses', 'ownerMessages'];
-                COLLECTIONS.forEach(key => {
-                    const cloudArr = Array.isArray(cloudPayload[key]) ? cloudPayload[key] : [];
-                    const localArr = Array.isArray(localPayload[key]) ? localPayload[key] : [];
-                    const baseArr = Array.isArray(basePayload[key]) ? basePayload[key] : [];
-                    const baseById = {};
-                    baseArr.forEach(it => { if (it && it.id) baseById[it.id] = JSON.stringify(it); });
-                    const localById = {};
-                    localArr.forEach(it => { if (it && it.id) localById[it.id] = it; });
-                    const cloudIds = {};
-                    cloudArr.forEach(it => { if (it && it.id) cloudIds[it.id] = true; });
-
-                    const mergedArr = [];
-                    cloudArr.forEach(cu => {
-                        if (!cu || !cu.id) { mergedArr.push(cu); return; }
-                        const lu = localById[cu.id];
-                        if (!lu) {
-                            // লোকালে নেই: base-এ থাকলে এই ফোনে ডিলিট হয়েছে — বাদ;
-                            // base-এ না থাকলে ক্লাউডে নতুন এসেছে — রাখা হলো
-                            if (baseById[cu.id] !== undefined) { changed = true; return; }
-                            mergedArr.push(cu);
-                            return;
-                        }
-                        // লোকালে এই আইটেমটি শেষ ক্লাউড অবস্থা থেকে বদলেছে কিনা
-                        if (baseById[cu.id] !== undefined && JSON.stringify(lu) !== baseById[cu.id]) {
-                            changed = true;
-                            mergedArr.push(lu);
-                            return;
-                        }
+                const mergedArr = [];
+                cloudArr.forEach(cu => {
+                    if (!cu || !cu.id) { mergedArr.push(cu); return; }
+                    const lu = localById[cu.id];
+                    if (!lu) {
+                        // লোকালে নেই: base-এ থাকলে এই ফোনে ডিলিট হয়েছে — বাদ;
+                        // base-এ না থাকলে ক্লাউডে নতুন এসেছে — রাখা হলো
+                        if (baseById[cu.id] !== undefined) { changed = true; return; }
                         mergedArr.push(cu);
-                    });
-                    // লোকালে নতুন যোগ হওয়া (ক্লাউডে এখনো নেই) আইটেমগুলো রাখা হলো
-                    localArr.forEach(lu => {
-                        if (!lu || !lu.id || cloudIds[lu.id]) return;
-                        // base-এ ছিল কিন্তু ক্লাউডে নেই = অন্য ডিভাইসে ডিলিট হয়েছে;
-                        // লোকালে অপরিবর্তিত থাকলে বাদ, বদলে থাকলে লোকালটাই থাকবে
-                        if (baseById[lu.id] !== undefined && JSON.stringify(lu) === baseById[lu.id]) { changed = true; return; }
+                        return;
+                    }
+                    // লোকালে এই আইটেমটি শেষ ক্লাউড অবস্থা থেকে বদলেছে কিনা
+                    if (baseById[cu.id] !== undefined && JSON.stringify(lu) !== baseById[cu.id]) {
                         changed = true;
                         mergedArr.push(lu);
-                    });
-                    cloudPayload[key] = mergedArr;
+                        return;
+                    }
+                    mergedArr.push(cu);
                 });
+                // লোকালে নতুন যোগ হওয়া (ক্লাউডে এখনো নেই) আইটেমগুলো রাখা হলো
+                localArr.forEach(lu => {
+                    if (!lu || !lu.id || cloudIds[lu.id]) return;
+                    // base-এ ছিল কিন্তু ক্লাউডে নেই = অন্য ডিভাইসে ডিলিট হয়েছে;
+                    // লোকালে অপরিবর্তিত থাকলে বাদ, বদলে থাকলে লোকালটাই থাকবে
+                    if (baseById[lu.id] !== undefined && JSON.stringify(lu) === baseById[lu.id]) { changed = true; return; }
+                    changed = true;
+                    mergedArr.push(lu);
+                });
+                cloudPayload[key] = mergedArr;
+            });
+            return changed;
+        }
 
-                // মেসের নাম/সাবটাইটেল/লোগো — লোকালে বদলে থাকলে লোকালটাই থাকবে
-                ['messName', 'messSubtitle', 'messLogo'].forEach(key => {
-                    if (localPayload[key] !== basePayload[key] && localPayload[key] !== cloudPayload[key]) {
+        // শেয়ার করা ডেটার মার্জ — আগের mergeLocalChanges-এর ফাঁক বন্ধ করা হলো:
+        // foodQualityVotes মাসের ডেটা (mergeMonthLocalChanges-এ), আর
+        // emergencyContacts / dismissedNotifications / announcement /
+        // urgentAnnouncement এখন শেয়ার মার্জে আছে (আগে ছিল না, T6)
+        function mergeSharedLocalChanges(cloudJson, localJson, baseJson) {
+            try {
+                const cloudPayload = JSON.parse(cloudJson);
+                const localPayload = JSON.parse(localJson);
+                if (!cloudPayload || !Array.isArray(cloudPayload.users)) return null;
+                if (!localPayload || !Array.isArray(localPayload.users)) return null;
+                const basePayload = baseJson ? JSON.parse(baseJson) : null;
+                if (baseJson && (!basePayload || !Array.isArray(basePayload.users))) return null;
+                let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload,
+                    ['users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'emergencyContacts', 'dismissedNotifications']);
+                // মেসের নাম/সাবটাইটেল/লোগো/ঘোষণা — লোকালে বদলে থাকলে লোকালটাই থাকবে
+                ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement'].forEach(key => {
+                    const baseVal = basePayload ? basePayload[key] : undefined;
+                    if (localPayload[key] !== baseVal && localPayload[key] !== cloudPayload[key]) {
                         cloudPayload[key] = localPayload[key];
                         changed = true;
                     }
                 });
-
+                // months[] ইনডেক্স — তিন-মুখী নিয়মে: লোকালে নতুন যোগ হওয়া মাস
+                // থাকবে, ক্লাউডে মোছা মাস (যেমন সব হিস্ট্রি ডিলিট) ফিরবে না
+                const cloudMonths = Array.isArray(cloudPayload.months) ? cloudPayload.months : [];
+                const localMonths = Array.isArray(localPayload.months) ? localPayload.months : [];
+                const baseMonths = basePayload && Array.isArray(basePayload.months) ? basePayload.months : [];
+                const mergedMonths = cloudMonths.slice();
+                localMonths.forEach(m => {
+                    if (mergedMonths.indexOf(m) === -1 && baseMonths.indexOf(m) === -1) { mergedMonths.push(m); changed = true; }
+                });
+                cloudPayload.months = mergedMonths;
                 if (!changed) return null;
                 return JSON.stringify(cloudPayload);
             } catch (e) {
@@ -5324,25 +5733,44 @@
             }
         }
 
-        function startCloudListener() {
-            if (cloudListenerOn || !cloudDb) return;
-            cloudListenerOn = true;
-            cloudDocRef().onSnapshot(snap => {
+        // একটি মাসের মার্জ — ৯টি মাসের কালেকশন
+        function mergeMonthLocalChanges(cloudJson, localJson, baseJson) {
+            try {
+                const cloudPayload = JSON.parse(cloudJson);
+                const localPayload = JSON.parse(localJson);
+                if (!cloudPayload || !localPayload) return null;
+                const basePayload = baseJson ? JSON.parse(baseJson) : null;
+                const changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload, MONTH_FIELDS);
+                if (!changed) return null;
+                return JSON.stringify(cloudPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function startSharedListener() {
+            if (sharedListenerOn || !cloudDb) return;
+            sharedListenerOn = true;
+            sharedListenerUnsub = sharedDocRef().onSnapshot(snap => {
                 setCloudStatus('online');
                 if (!snap.exists) return;
                 const raw = snap.data();
                 if (!raw || typeof raw.data !== 'string') return;
-                if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJson(raw.data); return; } // নিজের লেখার প্রতিধ্বনি
-                if (raw.data === lastCloudJson) return;
-                if (isCloudApplySafe()) {
-                    storeCloudJson(raw.data);
-                    applyCloudPayload(raw.data, { notify: true });
+                // পুরনো ফাইলের (schemaVersion 1) লেখা শেয়ার করা ডকুমেন্টে এলে
+                // লিসেনার তা প্রয়োগ করে না — হ্যান্ডশেকের legacy শাখাই সেটা
+                // মাইগ্রেট করে; নইলে মাসের অ্যারে শূন্য হয়ে যেত
+                if (raw.schemaVersion !== 2) return;
+                if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor('main', raw.data); return; } // নিজের লেখার প্রতিধ্বনি
+                if (stripUpdateTime(raw.data) === stripUpdateTime(lastCloudJsonByDoc['main'])) return;
+                if (isCloudApplySafe('main')) {
+                    storeCloudJsonFor('main', raw.data);
+                    applySharedPayload(raw.data, { notify: true });
                 } else {
                     // এখন প্রয়োগ করা নিরাপদ নয় (মোডাল/ফর্ম খোলা, অথবা এই
                     // ফোনের লোকাল পরিবর্তন এখনো ক্লাউডে ওঠেনি) — আপডেটটি
                     // ধরে রাখা হলো। lastCloudJson আগের অবস্থাতেই থাকে, যাতে
                     // পরে মার্জের সময় লোকাল পরিবর্তনগুলো চেনা যায়।
-                    deferredCloudJson = raw.data;
+                    deferredCloudJsonByDoc['main'] = raw.data;
                 }
             }, err => {
                 console.warn('Firestore লিসেনারে সমস্যা:', err);
@@ -5350,65 +5778,408 @@
             });
         }
 
+        function startMonthListener(year, month) {
+            if (!cloudDb) return;
+            const key = monthKey(year, month);
+            if (monthListenerUnsub[key]) return;
+            monthListenerUnsub[key] = monthDocRef(year, month).onSnapshot(snap => {
+                setCloudStatus('online');
+                if (!snap.exists) return;
+                const raw = snap.data();
+                if (!raw || typeof raw.data !== 'string') return;
+                if (raw.updatedBy === CLOUD_CLIENT_ID) { storeCloudJsonFor(key, raw.data); return; }
+                if (stripUpdateTime(raw.data) === stripUpdateTime(lastCloudJsonByDoc[key])) return;
+                if (isCloudApplySafe(key)) {
+                    storeCloudJsonFor(key, raw.data);
+                    applyMonthPayload(year, month, raw.data, { notify: true });
+                } else {
+                    deferredCloudJsonByDoc[key] = raw.data;
+                }
+            }, err => {
+                console.warn('Firestore লিসেনারে সমস্যা:', err);
+                setCloudStatus('offline');
+            });
+        }
+
+        // মাস বদলে পুরনো মাসের লিসেনার বন্ধ করা হয় (T12) — নইলে প্রতিটি
+        // ঘোরা মাসের লিসেনার জীবিত থেকে পুরনো মাস state-এ বসাতে থাকত
+        function stopMonthListener(year, month) {
+            const key = monthKey(year, month);
+            if (monthListenerUnsub[key]) {
+                try { monthListenerUnsub[key](); } catch (e) { /* ignore */ }
+                delete monthListenerUnsub[key];
+            }
+        }
+
+        function switchMonthListener(prevYear, prevMonth, nextYear, nextMonth) {
+            if (prevYear !== undefined && prevMonth !== undefined) stopMonthListener(prevYear, prevMonth);
+            startMonthListener(nextYear, nextMonth);
+        }
+
+        // মাসের ডকুমেন্ট লোড — ডিডুপ: একই মাসে একসাথে একটাই get() চলে
+        let monthLoadPromises = {};
+        function loadMonthDoc(year, month, opts) {
+            const key = monthKey(year, month);
+            if (monthCache[key] && !(opts && opts.refresh)) {
+                applyMonthFromCache(year, month);
+                return Promise.resolve('cache');
+            }
+            if (monthLoadPromises[key]) return monthLoadPromises[key];
+            const p = loadMonthDocInner(year, month, opts);
+            monthLoadPromises[key] = p;
+            p.then(() => { delete monthLoadPromises[key]; }, () => { delete monthLoadPromises[key]; });
+            return p;
+        }
+
+        // এই ফোনে থাকা একটি মাসের লোকাল কপি (ক্যাশে / localStorage / state-এর
+        // ছিটকে পড়া রেকর্ড) — ক্লাউডের সাথে মার্জের "লোকাল" পক্ষ
+        function localMonthJson(year, month) {
+            const key = monthKey(year, month);
+            if (monthCache[key]) {
+                const payload = buildMonthPayload(year, month);
+                return payload ? JSON.stringify(payload) : null;
+            }
+            let localParsed = null;
+            try {
+                const raw = localStorage.getItem(monthLocalKey(key));
+                if (raw) localParsed = JSON.parse(raw);
+            } catch (e) { /* ignore */ }
+            if (localParsed) {
+                const payload = monthPayloadFromObject(localParsed, year, month);
+                // state-এর ছিটকে পড়া রেকর্ডও লোকাল পক্ষেই ধরা হয়
+                MONTH_FIELDS.forEach(k => (state[k] || []).forEach(it => {
+                    if (it && it.year === year && it.month === month) {
+                        const ix = payload[k].findIndex(x => x && x.id === it.id);
+                        if (ix >= 0) payload[k][ix] = it; else payload[k].push(it);
+                    }
+                }));
+                return JSON.stringify(payload);
+            }
+            const strays = monthPayloadFromObject(state, year, month);
+            return monthPayloadHasContent(strays) ? JSON.stringify(strays) : null;
+        }
+
+        function loadMonthDocInner(year, month, opts) {
+            const key = monthKey(year, month);
+            const isSelected = (year === state.selectedYear && month === state.selectedMonth);
+            if (!cloudDb) {
+                // অফলাইন: লোকাল ক্যাশেই ভরসা
+                const localJson = localMonthJson(year, month);
+                if (localJson) {
+                    let parsed = null;
+                    try { parsed = JSON.parse(localJson); } catch (e) { /* ignore */ }
+                    if (parsed) {
+                        assignMonthToState(year, month, parsed);
+                        if (isSelected) render();
+                        return Promise.resolve('local');
+                    }
+                }
+                if (isSelected) applyEmptyMonth(year, month);
+                return Promise.resolve('empty');
+            }
+            const docId = key;
+            const storedBase = readStoredCloudJsonFor(docId);
+            const localJson = localMonthJson(year, month);
+            return monthDocRef(year, month).get().then(snap => {
+                if (snap.exists && typeof snap.data().data === 'string') {
+                    const cloudJson = snap.data().data;
+                    const localEditedOffline = !bootSeededFresh && storedBase !== null && localJson !== null &&
+                        stripUpdateTime(localJson) !== stripUpdateTime(storedBase);
+                    let toApply = cloudJson;
+                    let merged = null;
+                    if (localEditedOffline || pendingLocalPushByDoc[docId]) {
+                        merged = mergeMonthLocalChanges(cloudJson, localJson, storedBase);
+                        if (merged) toApply = merged;
+                    }
+                    storeCloudJsonFor(docId, cloudJson);
+                    applyMonthPayload(year, month, toApply, { notify: false });
+                    if (merged) {
+                        const payload = buildMonthPayload(year, month);
+                        if (payload) markDocDirty(docId, JSON.stringify(payload));
+                        scheduleCloudPush([docId]);
+                    }
+                    return 'cloud';
+                }
+                // মাসের ডকুমেন্ট নেই — পুরনো এক-ডকুমেন্টের (legacy) ডেটা থেকে
+                // ওই মাসের অংশটুকু নেওয়া হয় (ফলব্যাক); পেলে মাসের ডকুমেন্ট
+                // এখনই লিখে দেওয়া হয়, যাতে legacy অংশের নতুন ঠিকানা হয়
+                return getLegacyMainPayload().then(legacy => {
+                    if (!legacy) { applyEmptyMonth(year, month); return 'empty'; }
+                    const slice = monthPayloadFromObject(legacy, year, month);
+                    if (!monthPayloadHasContent(slice)) { applyEmptyMonth(year, month); return 'empty'; }
+                    let toApply = slice;
+                    if (localJson) {
+                        const merged = mergeMonthLocalChanges(JSON.stringify(slice), localJson, storedBase);
+                        if (merged) { try { toApply = JSON.parse(merged); } catch (e) { /* ignore */ } }
+                    }
+                    applyMonthPayload(year, month, JSON.stringify(toApply), { notify: false });
+                    markDocDirty(docId, JSON.stringify(toApply));
+                    scheduleCloudPush([docId]);
+                    return 'legacy';
+                });
+            }).catch(err => {
+                console.warn('মাসের ডেটা লোড করা যায়নি:', err);
+                const localJson2 = localMonthJson(year, month);
+                if (localJson2) {
+                    try {
+                        assignMonthToState(year, month, JSON.parse(localJson2));
+                        if (isSelected) render();
+                        return 'local-fallback';
+                    } catch (e) { /* ignore */ }
+                }
+                return 'error';
+            });
+        }
+
+        // খালি মাস — কোনো উৎসেই ওই মাসের রেকর্ড নেই
+        function applyEmptyMonth(year, month) {
+            const empty = {};
+            MONTH_FIELDS.forEach(k => { empty[k] = []; });
+            assignMonthToState(year, month, empty);
+            if (year === state.selectedYear && month === state.selectedMonth) render();
+        }
+
+        // পুরনো এক-ডকুমেন্টের (schemaVersion 1) পেলোড — এই সেশনে একবারই
+        // পড়া হয়; main v2 হয়ে গেলে ব্যাকআপ ডকুমেন্টটাই শেষ ভরসা
+        let legacyMainPayloadCache = null;
+        let legacyMainPayloadLoaded = false;
+        const LEGACY_BACKUP_DOC_ID = 'main-backup-2026-12-10';
+        function getLegacyMainPayload() {
+            if (legacyMainPayloadLoaded) return Promise.resolve(legacyMainPayloadCache);
+            if (!cloudDb) return Promise.resolve(null);
+            return sharedDocRef().get().then(snap => {
+                if (snap.exists) {
+                    const raw = snap.data();
+                    if (raw && typeof raw.data === 'string' && raw.schemaVersion !== 2) {
+                        try {
+                            legacyMainPayloadCache = JSON.parse(raw.data);
+                            legacyMainPayloadLoaded = true;
+                            return legacyMainPayloadCache;
+                        } catch (e) { /* ignore */ }
+                    }
+                }
+                // main v2 — ব্যাকআপ ডকুমেন্টে পুরনো পেলোড আছে কিনা দেখা হয়
+                return cloudDb.collection('messApp').doc(LEGACY_BACKUP_DOC_ID).get().then(bsnap => {
+                    legacyMainPayloadLoaded = true;
+                    if (bsnap.exists) {
+                        const braw = bsnap.data();
+                        if (braw && typeof braw.data === 'string') {
+                            try { legacyMainPayloadCache = JSON.parse(braw.data); } catch (e) { /* ignore */ }
+                        }
+                    }
+                    return legacyMainPayloadCache;
+                });
+            }).catch(() => {
+                legacyMainPayloadLoaded = true;
+                return legacyMainPayloadCache;
+            });
+        }
+
+        // হ্যান্ডশেকের legacy শাখায় main-এর পুরনো পেলোড ব্যাকআপ ডকুমেন্টে
+        // তুলে রাখা হয় — একবারই; main-এর নতুন আকারের লেখার আগে
+        function backupLegacyMainDoc(raw, cloudJson) {
+            const backupRef = cloudDb.collection('messApp').doc(LEGACY_BACKUP_DOC_ID);
+            return backupRef.get().then(snap => {
+                if (snap.exists) return 'exists';
+                return backupRef.set({
+                    data: cloudJson,
+                    schemaVersion: 1,
+                    updatedAt: raw.updatedAt || firebase.firestore.FieldValue.serverTimestamp(),
+                    updateTimeMs: raw.updateTimeMs || Date.now(),
+                    backedUpAt: Date.now(),
+                    note: 'legacy messApp/main before data-split migration (2026-12-10)'
+                }).then(() => 'written');
+            }).catch(err => {
+                console.warn('legacy ব্যাকআপ লেখা যায়নি:', err);
+                return 'backup-failed';
+            });
+        }
+
+        // legacy main-এর একটি মাসের ডকুমেন্ট বানানো (না থাকলে) — মাসের
+        // ডকুমেন্ট থাকলে সেটাই চূড়ান্ত, legacy অংশ অগ্রাহ্য করা হয়
+        function migrateLegacyMonthDoc(key, legacy) {
+            const [y, m] = parseMonthKey(key);
+            return monthDocRef(y, m).get().then(snap => {
+                if (snap.exists && typeof snap.data().data === 'string') return 'exists';
+                const legacyMonthJson = JSON.stringify(monthPayloadFromObject(legacy, y, m));
+                const localJson = localMonthJson(y, m);
+                const storedBase = readStoredCloudJsonFor(key);
+                let toWrite = legacyMonthJson;
+                if (localJson) {
+                    const merged = mergeMonthLocalChanges(legacyMonthJson, localJson, storedBase);
+                    if (merged) toWrite = merged;
+                }
+                let parsed = null;
+                try { parsed = JSON.parse(toWrite); } catch (e) { /* ignore */ }
+                if (!monthPayloadHasContent(parsed)) return 'empty';
+                return monthDocRef(y, m).set(cloudDocDataFor(key, toWrite)).then(() => {
+                    storeCloudJsonFor(key, toWrite);
+                    return 'written';
+                });
+            });
+        }
+
+        // ক্লাউডে কোনো ডকুমেন্টই নেই — এই ফোনের লোকাল ডেটাই প্রথমবার ওঠে
+        // (আগের মাইগ্রেশন-আপলোডেরই স্প্লিট রূপ: শেয়ার + চলতি মাস + লোকালে
+        // জানা বাকি মাসগুলো)
+        function uploadFreshCloudToDocs() {
+            const sharedJson = JSON.stringify(buildSharedPayload());
+            const monthPayload = buildMonthPayload(state.selectedYear, state.selectedMonth);
+            const monthJson = JSON.stringify(monthPayload || monthPayloadFromObject(state, state.selectedYear, state.selectedMonth));
+            const key = monthKey(state.selectedYear, state.selectedMonth);
+            return sharedDocRef().set(cloudDocDataFor('main', sharedJson)).then(() => {
+                storeCloudJsonFor('main', sharedJson);
+                localDirtyByDoc['main'] = false;
+                pendingLocalPushByDoc['main'] = false;
+                return monthDocRef(state.selectedYear, state.selectedMonth).set(cloudDocDataFor(key, monthJson));
+            }).then(() => {
+                storeCloudJsonFor(key, monthJson);
+                localDirtyByDoc[key] = false;
+                pendingLocalPushByDoc[key] = false;
+                const extraMonths = getMonthsIndex().filter(k => k !== key);
+                let chain = Promise.resolve();
+                extraMonths.forEach(k => {
+                    chain = chain.then(() => {
+                        let raw = null;
+                        try { raw = localStorage.getItem(monthLocalKey(k)); } catch (e) { /* ignore */ }
+                        if (!raw) return;
+                        let parsed = null;
+                        try { parsed = JSON.parse(raw); } catch (e) { return; }
+                        if (!monthPayloadHasContent(parsed)) return;
+                        const [y, m] = parseMonthKey(k);
+                        const mJson = JSON.stringify(monthPayloadFromObject(parsed, y, m));
+                        return monthDocRef(y, m).set(cloudDocDataFor(k, mJson)).then(() => {
+                            storeCloudJsonFor(k, mJson);
+                            localDirtyByDoc[k] = false;
+                            pendingLocalPushByDoc[k] = false;
+                        });
+                    });
+                });
+                return chain;
+            });
+        }
+
+        function handshakeSharedV2(raw, cloudJson) {
+            const storedShared = readStoredCloudJsonFor('main');
+            const localSharedJson = JSON.stringify(buildSharedPayload());
+            storeCloudJsonFor('main', cloudJson);
+            cloudReady = true;
+            setCloudStatus('online');
+            startSharedListener();
+            if (stripUpdateTime(cloudJson) !== stripUpdateTime(localSharedJson)) {
+                const localEditedOffline = !bootSeededFresh && storedShared !== null &&
+                    stripUpdateTime(localSharedJson) !== stripUpdateTime(storedShared);
+                if (localEditedOffline && storedShared !== null && stripUpdateTime(storedShared) === stripUpdateTime(cloudJson)) {
+                    // ক্লাউড আগের অবস্থাতেই আছে, শুধু লোকালেই পরিবর্তন
+                    // হয়েছে — ক্লাউড প্রয়োগ না করে লোকালটাই পাঠানো হলো
+                    markDocDirty('main', localSharedJson);
+                    scheduleCloudPush(['main']);
+                } else {
+                    let toApply = cloudJson;
+                    let merged = null;
+                    if (!bootSeededFresh && (localEditedOffline || pendingLocalPushByDoc['main'])) {
+                        merged = mergeSharedLocalChanges(cloudJson, localSharedJson, storedShared);
+                        if (merged) toApply = merged;
+                    }
+                    applySharedPayload(toApply, { notify: false });
+                    if (merged) {
+                        markDocDirty('main', JSON.stringify(buildSharedPayload()));
+                        scheduleCloudPush(['main']);
+                    }
+                }
+            } else {
+                localDirtyByDoc['main'] = false;
+            }
+            pendingLocalPushByDoc['main'] = false;
+            return loadMonthDoc(state.selectedYear, state.selectedMonth).then(() => {
+                startMonthListener(state.selectedYear, state.selectedMonth);
+                flushPendingPushes();
+                afterHandshakeReady();
+            });
+        }
+
+        function handshakeLegacyV1(raw, cloudJson) {
+            let legacy = null;
+            try { legacy = JSON.parse(cloudJson); } catch (e) { legacy = null; }
+            if (!legacy || !Array.isArray(legacy.users) || legacy.users.length === 0) {
+                // পড়া যায় না / খালি legacy ডকুমেন্ট — নতুন করে আপলোড
+                return uploadFreshCloudToDocs().then(() => {
+                    cloudReady = true;
+                    setCloudStatus('online');
+                    startSharedListener();
+                    return loadMonthDoc(state.selectedYear, state.selectedMonth);
+                }).then(() => {
+                    startMonthListener(state.selectedYear, state.selectedMonth);
+                    flushPendingPushes();
+                    afterHandshakeReady();
+                });
+            }
+            return backupLegacyMainDoc(raw, cloudJson).then(() => {
+                // শেয়ার করা অংশের মার্জ (লোকাল বনাম legacy) — লেখার আগেই
+                const legacySharedJson = JSON.stringify(sharedPayloadFromObject(legacy));
+                const localSharedJson = JSON.stringify(buildSharedPayload());
+                const storedShared = readStoredCloudJsonFor('main');
+                const localEditedOffline = !bootSeededFresh && storedShared !== null &&
+                    stripUpdateTime(localSharedJson) !== stripUpdateTime(storedShared);
+                let sharedToApply = legacySharedJson;
+                if (!bootSeededFresh && (localEditedOffline || pendingLocalPushByDoc['main'])) {
+                    const merged = mergeSharedLocalChanges(legacySharedJson, localSharedJson, storedShared);
+                    if (merged) sharedToApply = merged;
+                }
+                // মাসের ইনডেক্স: legacy মাস + লোকালে জানা মাস
+                const idx = getMonthsIndex();
+                collectMonthKeys(legacy).forEach(k => { if (idx.indexOf(k) === -1) idx.push(k); });
+                setMonthsIndex(idx);
+                storeCloudJsonFor('main', legacySharedJson);
+                applySharedPayload(sharedToApply, { notify: false });
+                // legacy মাসগুলোর ডকুমেন্ট (যেটা নেই, সেটাই বানানো হয়)
+                const jobs = collectMonthKeys(legacy).map(key => migrateLegacyMonthDoc(key, legacy));
+                return Promise.all(jobs);
+            }).then(() => {
+                // এখানেই প্রথমবার main নতুন আকারে (schemaVersion 2) লেখা হয় —
+                // তার আগে মার্জ + ব্যাকআপ + মাসের ডকুমেন্ট সব শেষ
+                cloudReady = true;
+                setCloudStatus('online');
+                startSharedListener();
+                // data স্ট্রিং legacy শেয়ার অংশের মতোই হতে পারে, তবু লিখতে
+                // হবে — schemaVersion 2 + months[] আকারটাই বদলাচ্ছে
+                forcePushByDoc['main'] = true;
+                markDocDirty('main', JSON.stringify(buildSharedPayload()));
+                scheduleCloudPush(['main']);
+                return loadMonthDoc(state.selectedYear, state.selectedMonth);
+            }).then(() => {
+                startMonthListener(state.selectedYear, state.selectedMonth);
+                flushPendingPushes();
+                afterHandshakeReady();
+            });
+        }
+
+        function afterHandshakeReady() {
+            try { localStorage.removeItem(STORAGE_KEY + '_legacy_v1'); } catch (e) { /* ignore */ }
+            if (isAdminEntry() && !state.currentUserId) { tryAdminLinkAutoEnter(); render(); }
+        }
+
         function attemptCloudHandshake(attempt) {
-            const ref = cloudDocRef();
+            const ref = sharedDocRef();
             ref.get().then(snap => {
-                const localJson = JSON.stringify(buildDataPayload());
                 const raw = snap.exists ? snap.data() : null;
                 const cloudJson = raw && typeof raw.data === 'string' ? raw.data : null;
-
                 if (!snap.exists || !cloudJson) {
                     // মাইগ্রেশন: ক্লাউডে এখনো কোনো ডেটা নেই — এই ডিভাইসের লোকাল
                     // ডেটাই প্রথমবার ক্লাউডে উঠবে (একবারই)
-                    return ref.set(cloudDocData(localJson)).then(() => {
-                        storeCloudJson(localJson);
-                        localDirty = false;
+                    return uploadFreshCloudToDocs().then(() => {
                         cloudReady = true;
-                        pendingLocalPush = false;
                         setCloudStatus('online');
-                        startCloudListener();
-                        // অ্যাডমিন লিংক হলে লগইন ছাড়াই সরাসরি প্যানেলে প্রবেশ
-                        if (isAdminEntry() && !state.currentUserId) { tryAdminLinkAutoEnter(); render(); }
+                        startSharedListener();
+                        return loadMonthDoc(state.selectedYear, state.selectedMonth);
+                    }).then(() => {
+                        startMonthListener(state.selectedYear, state.selectedMonth);
+                        flushPendingPushes();
+                        afterHandshakeReady();
                     });
                 }
-
-                // শেষবার ক্লাউডের যে অবস্থা এই ডিভাইস দেখেছিল/পাঠিয়েছিল —
-                // এর সাথে মিলিয়ে বোঝা যাবে, সংযোগ ছিল না এমন সময়ে লোকালে
-                // কোনো পরিবর্তন (অ্যাপ্রুভ, সাব-অ্যাডমিন অ্যাক্সেস ইত্যাদি)
-                // হয়েছে কিনা। আগে এই জায়গায় ক্লাউড ডেটা সরাসরি লোকালের
-                // উপর বসে যেত, তাই অফলাইনে করা অ্যাপ্রুভ/অ্যাক্সেস অ্যাপ
-                // আবার খুললেই হারিয়ে যেত।
-                const storedCloudJson = readStoredCloudJson();
-                storeCloudJson(cloudJson);
-                cloudReady = true;
-                setCloudStatus('online');
-                startCloudListener();
-
-                if (cloudJson !== localJson) {
-                    const localEditedOffline = !bootSeededFresh && storedCloudJson !== null && localJson !== storedCloudJson;
-                    if (localEditedOffline && storedCloudJson === cloudJson) {
-                        // ক্লাউড আগের অবস্থাতেই আছে, শুধু লোকালেই পরিবর্তন
-                        // হয়েছে — ক্লাউড প্রয়োগ না করে লোকালটাই ক্লাউডে
-                        // পাঠিয়ে দেওয়া হলো, পরিবর্তন হারাবে না
-                        scheduleCloudPush();
-                    } else {
-                        let toApply = cloudJson;
-                        let merged = null;
-                        // লোকালে পরিবর্তন থাকলে (বা সংযোগ আসার আগেই তৈরি
-                        // ইউজার থাকলে) সেগুলো ক্লাউড ডেটার সাথে মিলিয়ে নেওয়া হয়
-                        if (!bootSeededFresh && (localEditedOffline || pendingLocalPush)) {
-                            merged = mergeLocalChanges(cloudJson, localJson, storedCloudJson);
-                            if (merged) toApply = merged;
-                        }
-                        applyCloudPayload(toApply, { notify: false });
-                        if (merged) scheduleCloudPush();
-                    }
-                } else {
-                    localDirty = false;
-                }
-                pendingLocalPush = false;
-                // অ্যাডমিন লিংক হলে লগইন ছাড়াই সরাসরি প্যানেলে প্রবেশ
-                if (isAdminEntry() && !state.currentUserId) { tryAdminLinkAutoEnter(); render(); }
+                if (raw.schemaVersion === 2) return handshakeSharedV2(raw, cloudJson);
+                return handshakeLegacyV1(raw, cloudJson);
             }).catch(err => {
                 console.warn('Firestore-এ সংযোগ করা যায়নি (চেষ্টা ' + (attempt + 1) + '):', err);
                 setCloudStatus('offline');
@@ -5450,8 +6221,11 @@
             if (!cloudReady) {
                 cloudInitStarted = false;
                 initCloudSync();
-            } else if (pendingLocalPush || localDirty) {
-                scheduleCloudPush();
+            } else {
+                if (Object.keys(localDirtyByDoc).some(k => localDirtyByDoc[k]) || Object.keys(pendingLocalPushByDoc).some(k => pendingLocalPushByDoc[k])) {
+                    scheduleCloudPush();
+                }
+                loadMonthDoc(state.selectedYear, state.selectedMonth);
             }
         });
 
@@ -5464,8 +6238,9 @@
             if (!cloudReady) {
                 cloudInitStarted = false;
                 initCloudSync();
-            } else if (localDirty) {
-                scheduleCloudPush();
+            } else {
+                if (Object.keys(localDirtyByDoc).some(k => localDirtyByDoc[k])) scheduleCloudPush();
+                loadMonthDoc(state.selectedYear, state.selectedMonth);
             }
         });
 
@@ -5509,6 +6284,89 @@
         // একটি পেলোড (লোকাল ক্যাশে বা ক্লাউড থেকে পাওয়া) state-এ বসানো হয় —
         // লোকাল লোড আর ক্লাউড লাইভ আপডেট দুই জায়গাতেই একই নিয়ম চলে।
         // পুরনো ফরম্যাটের মাইগ্রেশন প্রয়োজন হলে true ফেরত দেয়।
+        // শেয়ার করা পেলোড state-এ বসানো (মাসের অ্যারে ছোঁয়া হয় না)
+        function assignSharedToState(parsed) {
+            state.messName = parsed.messName || 'আদর্শ ছাত্রাবাস';
+            state.messSubtitle = parsed.messSubtitle || 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট';
+            state.messLogo = typeof parsed.messLogo === 'string' ? parsed.messLogo : '';
+            state.announcement = typeof parsed.announcement === 'string' ? parsed.announcement : '';
+            state.urgentAnnouncement = typeof parsed.urgentAnnouncement === 'string' ? parsed.urgentAnnouncement : '';
+            state.emergencyContacts = Array.isArray(parsed.emergencyContacts) ? parsed.emergencyContacts : [];
+            state.dismissedNotifications = Array.isArray(parsed.dismissedNotifications) ? parsed.dismissedNotifications : [];
+            state.users = Array.isArray(parsed.users) ? parsed.users : [];
+            state.blockedUsers = Array.isArray(parsed.blockedUsers) ? parsed.blockedUsers : [];
+            state.userLicenses = Array.isArray(parsed.userLicenses) ? parsed.userLicenses : [];
+            state.ownerMessages = Array.isArray(parsed.ownerMessages) ? parsed.ownerMessages : [];
+            // পুরনো (schemaVersion 1) পেলোডে months[] নেই — তখন আগের জানা
+            // ইনডেক্সটাই থাকে, নইলে মাসের তালিকা হারিয়ে যেত
+            if (Array.isArray(parsed.months)) state.monthsIndex = parsed.months.slice();
+            syncDocumentTitle();
+        }
+
+        // assignMonthToState-এ state-এর ছিটকে পড়া রেকর্ড মিশলে (ক্লাউডের
+        // কপিতে ছিল না, কিন্তু এই ফোনে ছিল) — সেগুলোও ক্লাউডে পাঠাতে হয়
+        let assignMonthExtrasMerged = false;
+
+        // একটি মাসের পেলোড state/ক্যাশে বসানো — শুধু ওই মাসের স্লাইস বদলায়,
+        // অন্য মাস বা শেয়ার করা ডেটা ছোঁয়া হয় না। পুরনো ফরম্যাটের মাইগ্রেশন
+        // লাগলে true ফেরত দেয় (তখন saveData দিয়ে মাসটি আবার লেখা হয়)।
+        // মাসের পেলোডে users ফিল্ড থাকে না — খালি users গার্ড এখানে চলে না (T7)।
+        function assignMonthToState(year, month, parsed) {
+            const key = monthKey(year, month);
+            const arrs = {};
+            MONTH_FIELDS.forEach(k => { arrs[k] = Array.isArray(parsed[k]) ? parsed[k].slice() : []; });
+            arrs.meals = arrs.meals.map(m => ({ ...m, records: m.records || {}, guestRecords: m.guestRecords || {} }));
+            // পুরনো ভার্সনের ডেটা মাইগ্রেশন (assignPayloadToState-এর নিয়মেই):
+            // 'অন্যান্য খরচ'-এ array memberIds থাকলে সেটা আসলে বিল — 'অন্যান্য
+            // বিল'-এ সরানো হলো; গ্যাসের পুরনো ভাগের হিসাব বাদ দেওয়া হলো।
+            let migrated = false;
+            const legacyCharged = arrs.otherExpenses.filter(e => Array.isArray(e.memberIds));
+            if (legacyCharged.length > 0) {
+                arrs.otherBills = [...legacyCharged, ...arrs.otherBills];
+                arrs.otherExpenses = arrs.otherExpenses.filter(e => !Array.isArray(e.memberIds));
+                migrated = true;
+            }
+            arrs.gasPurchases = arrs.gasPurchases.map(g => {
+                if (g && (g.memberIds !== undefined || g.memberShares !== undefined)) {
+                    migrated = true;
+                    const clean = { ...g };
+                    delete clean.memberIds;
+                    delete clean.memberShares;
+                    return clean;
+                }
+                return g;
+            });
+            // state-এ এই মাসের কোনো রেকর্ড থাকলে (লোকাল লেখা, ক্লাউডের কপিতে
+            // নেই) সেটা হারাবে না — পেলোডে মিশিয়ে দেওয়া হয়, আর মাসটি
+            // ডার্টি চিহ্নিত হয় যাতে ক্লাউডেও ওঠে
+            const ownInState = {};
+            MONTH_FIELDS.forEach(k => {
+                ownInState[k] = (state[k] || []).filter(it => it && it.year === year && it.month === month);
+                ownInState[k].forEach(it => {
+                    if (!arrs[k].some(x => x && x.id === it.id)) {
+                        arrs[k].push(it);
+                        assignMonthExtrasMerged = true;
+                    }
+                });
+            });
+            const finalArrs = monthPayloadArraysOnly({ ...arrs });
+            monthCache[key] = finalArrs;
+            updateMonthStatsCache(year, month, finalArrs);
+            try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: (parsed && parsed.updateTime) || Date.now(), ...finalArrs })); } catch (e) { /* ignore */ }
+            if (assignMonthExtrasMerged) {
+                markDocDirty(key, JSON.stringify({ updateTime: Date.now(), ...finalArrs }));
+            }
+            if (year === state.selectedYear && month === state.selectedMonth) {
+                MONTH_FIELDS.forEach(k => {
+                    const strays = (state[k] || []).filter(it => it && (it.year !== year || it.month !== month));
+                    state[k] = finalArrs[k].concat(strays);
+                });
+            } else {
+                removeStateRecordsForMonth(year, month);
+            }
+            return migrated;
+        }
+
         function assignPayloadToState(parsed) {
             state.messName = parsed.messName || 'আদর্শ ছাত্রাবাস';
             state.messSubtitle = parsed.messSubtitle || 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট';
@@ -5560,14 +6418,72 @@
             return migrated;
         }
 
+        // পুরনো একটাই _cloudjson চাবি → ডকুমেন্ট প্রতি চাবি (একবারই) —
+        // মার্জের base হিসেবে লাগে (কোন ডকুমেন্টে লোকালে কী বদলেছে, তা চিনতে)
+        function migrateLegacyCloudJsonKeys() {
+            let raw = null;
+            try { raw = localStorage.getItem(LAST_CLOUD_KEY); } catch (e) { /* ignore */ }
+            if (!raw) return;
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    const sharedJson = JSON.stringify(sharedPayloadFromObject(parsed));
+                    try { localStorage.setItem(cloudJsonKeyFor('main'), sharedJson); } catch (e) { /* ignore */ }
+                    if (!lastCloudJsonByDoc['main']) lastCloudJsonByDoc['main'] = sharedJson;
+                    collectMonthKeys(parsed).forEach(key => {
+                        const [y, m] = parseMonthKey(key);
+                        const monthJson = JSON.stringify(monthPayloadFromObject(parsed, y, m));
+                        try { localStorage.setItem(cloudJsonKeyFor(key), monthJson); } catch (e) { /* ignore */ }
+                        if (!lastCloudJsonByDoc[key]) lastCloudJsonByDoc[key] = monthJson;
+                    });
+                }
+            } catch (e) { /* ignore */ }
+            try { localStorage.removeItem(LAST_CLOUD_KEY); } catch (e) { /* ignore */ }
+        }
+
+        function loadSelectedMonthFromLocal() {
+            const key = monthKey(state.selectedYear, state.selectedMonth);
+            try {
+                const raw = localStorage.getItem(monthLocalKey(key));
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') assignMonthToState(state.selectedYear, state.selectedMonth, parsed);
+                }
+            } catch (e) { /* ignore */ }
+        }
+
         function loadOrSeedData() {
+            loadMonthStatsCache();
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed.users) && parsed.users.length > 0) {
-                        const migrated = assignPayloadToState(parsed);
-                        if (migrated) saveData();
+                        if (parsed.schemaVersion === 2 && !Array.isArray(parsed.meals)) {
+                            // নতুন স্প্লিট আকার: শেয়ার করা ডেটা আলাদা চাবিতে,
+                            // মাসের ডেটা মাসভিত্তিক চাবিতে
+                            assignSharedToState(parsed);
+                            migrateLegacyCloudJsonKeys();
+                            loadSelectedMonthFromLocal();
+                            return;
+                        }
+                        // পুরনো ফুল পেলোড (আগের ফাইলের ক্যাশে): ভাগ করে নতুন
+                        // চাবিতে লেখা হয়; পুরনো পুরোটা _legacy_v1 চাবিতে থাকে —
+                        // হ্যান্ডশেকের মার্জে লাগলে সেখান থেকে নেওয়া হয়,
+                        // সফল হ্যান্ডশেকের পর মোছা হয়
+                        assignSharedToState(sharedPayloadFromObject(parsed));
+                        const sel = monthPayloadFromObject(parsed, state.selectedYear, state.selectedMonth);
+                        assignMonthToState(state.selectedYear, state.selectedMonth, sel);
+                        collectMonthKeys(parsed).forEach(key => {
+                            const [y, m] = parseMonthKey(key);
+                            if (key === monthKey(state.selectedYear, state.selectedMonth)) return;
+                            try { localStorage.setItem(monthLocalKey(key), JSON.stringify(monthPayloadFromObject(parsed, y, m))); } catch (e) { /* ignore */ }
+                        });
+                        try {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload()));
+                            localStorage.setItem(STORAGE_KEY + '_legacy_v1', raw);
+                        } catch (e) { /* ignore */ }
+                        migrateLegacyCloudJsonKeys();
                         return;
                     }
                 }
@@ -5577,6 +6493,9 @@
             bootSeededFresh = true;
             seedDemoData();
         }
+
+        // ডেমো রিসেটের সময় খালি করে দিতে হবে এমন মাসের চাবি
+        let pendingResetMonths = [];
 
         function seedDemoData() {
             const y = INITIAL_YEAR;
@@ -5768,7 +6687,12 @@
             ];
 
             syncDocumentTitle();
-            saveData();
+            // ডেমো রিসেট হলে পুরনো মাসের ডকুমেন্টগুলোও খালি লেখা হয় —
+            // নইলে পুরনো মাসের ডেটা ক্লাউডে থেকে যেত
+            saveData(pendingResetMonths.length > 0
+                ? { months: pendingResetMonths.concat([monthKey(y, m)]), emptyMonths: pendingResetMonths, shared: true }
+                : undefined);
+            pendingResetMonths = [];
         }
 
         function askResetDemoData() {
@@ -5778,6 +6702,13 @@
                 'হ্যাঁ, রিসেট করুন',
                 'bg-rose-600 hover:bg-rose-700',
                 () => {
+                    // রিসেট: সব মাসের ডকুমেন্ট খালি করা হবে — পুরনো মাসের
+                    // তালিকা মনে রাখা হলো, seedDemoData-র saveData() সেগুলো লিখবে
+                    pendingResetMonths = getMonthsIndex();
+                    Object.keys(monthCache).forEach(k => { MONTH_FIELDS.forEach(f => { monthCache[k][f] = []; }); });
+                    monthStatsCache = {};
+                    persistMonthStatsCache();
+                    setMonthsIndex([]);
                     seedDemoData();
                     // রিসেটের পর কোনো অ্যাডমিন অ্যাকাউন্ট থাকে না — লগআউট করে
                     // সেশন মুছে দেওয়া হলো, যাতে অ্যাডমিন সেটআপ স্ক্রিন থেকে
@@ -7176,6 +8107,63 @@
             render();
         }
 
+        // মেম্বারকে একটি মাসের অ্যারের কপি থেকে সরানো (মিল/বিল/জরিমানা থেকে
+        // শুধু তার নাম বাদ যায়, অন্য মেম্বারদের অংশ অক্ষত থাকে)
+        function scrubMemberFromArrays(A, userId) {
+            let changed = false;
+            (A.meals || []).forEach(m => {
+                if (m.records && m.records[userId] !== undefined) { delete m.records[userId]; changed = true; }
+                if (m.guestRecords && m.guestRecords[userId] !== undefined) { delete m.guestRecords[userId]; changed = true; }
+            });
+            const beforeMeals = (A.meals || []).length;
+            A.meals = (A.meals || []).filter(m => Object.keys(m.records || {}).length > 0 || Object.keys(m.guestRecords || {}).length > 0);
+            if (A.meals.length !== beforeMeals) changed = true;
+            const beforeTx = (A.transactions || []).length;
+            A.transactions = (A.transactions || []).filter(tx => tx.userId !== userId);
+            if (A.transactions.length !== beforeTx) changed = true;
+            (A.otherBills || []).forEach(b => {
+                if (Array.isArray(b.memberIds)) {
+                    const before = b.memberIds.length;
+                    b.memberIds = b.memberIds.filter(id => id !== userId);
+                    if (b.memberIds.length !== before) changed = true;
+                }
+            });
+            const beforeBills = (A.otherBills || []).length;
+            A.otherBills = (A.otherBills || []).filter(b => !Array.isArray(b.memberIds) || b.memberIds.length > 0);
+            if (A.otherBills.length !== beforeBills) changed = true;
+            (A.fines || []).forEach(f => {
+                if (Array.isArray(f.memberIds)) {
+                    const before = f.memberIds.length;
+                    f.memberIds = f.memberIds.filter(id => id !== userId);
+                    if (f.memberIds.length !== before) changed = true;
+                }
+            });
+            const beforeFines = (A.fines || []).length;
+            A.fines = (A.fines || []).filter(f => !Array.isArray(f.memberIds) || f.memberIds.length > 0);
+            if (A.fines.length !== beforeFines) changed = true;
+            const beforeBazar = (A.bazarSchedule || []).length;
+            A.bazarSchedule = (A.bazarSchedule || []).filter(b => b.userId !== userId);
+            if (A.bazarSchedule.length !== beforeBazar) changed = true;
+            const beforeLogs = (A.dailyBazarLogs || []).length;
+            A.dailyBazarLogs = (A.dailyBazarLogs || []).filter(l => l.userId !== userId);
+            if (A.dailyBazarLogs.length !== beforeLogs) changed = true;
+            const beforeVotes = (A.foodQualityVotes || []).length;
+            A.foodQualityVotes = (A.foodQualityVotes || []).filter(v => v.userId !== userId);
+            if (A.foodQualityVotes.length !== beforeVotes) changed = true;
+            return changed;
+        }
+
+        // ইনডেক্সের সব মাস লোড করা (ক্যাশে থাকলে সাথে সাথে) — মেম্বার ডিলিট /
+        // হিসাব ক্লোজের মতো সব মাস ছোঁয়া কাজে লাগে; লোড হওয়া মাসের চাবি ফেরত দেয়
+        function ensureAllMonthsLoaded() {
+            const keys = getMonthsIndex();
+            if (keys.length === 0) return Promise.resolve([]);
+            return Promise.all(keys.map(k => {
+                const [y, m] = parseMonthKey(k);
+                return loadMonthDoc(y, m).then(() => k).catch(() => k);
+            }));
+        }
+
         function deleteMember(userId) {
             if (!canDeleteMembers(getCurrentUser())) {
                 showToast('দুঃখিত, মেম্বার ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
@@ -7194,24 +8182,13 @@
                     // থেকে শুধু তার নামই বাদ যাবে, অন্য মেম্বারদের অংশ অক্ষত থাকবে;
                     // গ্যাস ও অন্যান্য খরচ মেস-লেভেল রেকর্ড (কোনো মেম্বার আইডি নেই),
                     // তাই সেখানে মুছার কিছু নেই
-                    state.meals.forEach(m => {
-                        if (m.records) delete m.records[userId];
-                        if (m.guestRecords) delete m.guestRecords[userId];
+                    // (ডেটা-স্প্লিট: চলতি মাস state-এ, ক্যাশে থাকা অন্য মাসগুলোও
+                    // একইভাবে পরিষ্কার হয়; এখনো না-খোলা মাসগুলো পেছনে লোড করে মুছা হয়)
+                    const affectedMonthKeys = new Set([monthKey(state.selectedYear, state.selectedMonth)]);
+                    scrubMemberFromArrays(state, userId);
+                    Object.keys(monthCache).forEach(k => {
+                        if (scrubMemberFromArrays(monthCache[k], userId)) affectedMonthKeys.add(k);
                     });
-                    state.meals = state.meals.filter(m => Object.keys(m.records || {}).length > 0 || Object.keys(m.guestRecords || {}).length > 0);
-                    state.transactions = state.transactions.filter(tx => tx.userId !== userId);
-                    state.otherBills = state.otherBills.filter(b => {
-                        if (Array.isArray(b.memberIds)) b.memberIds = b.memberIds.filter(id => id !== userId);
-                        return !Array.isArray(b.memberIds) || b.memberIds.length > 0;
-                    });
-                    state.fines = state.fines.filter(f => {
-                        if (Array.isArray(f.memberIds)) f.memberIds = f.memberIds.filter(id => id !== userId);
-                        return !Array.isArray(f.memberIds) || f.memberIds.length > 0;
-                    });
-                    state.bazarSchedule = state.bazarSchedule.filter(b => b.userId !== userId);
-                    state.dailyBazarLogs = state.dailyBazarLogs.filter(l => l.userId !== userId);
-                    // অডিট ঠিক (2026-12-09, m2): মেম্বারের খাবারের মানের ভোটও মুছে যাবে
-                    state.foodQualityVotes = state.foodQualityVotes.filter(v => v.userId !== userId);
                     // অডিট ঠিক (2026-12-10, P-15.3): ব্লক/লাইসেন্স/মালিকের
                     // মেসেজও যাবে — মেম্বার না থাকলে এগুলোর কোনো মানে নেই
                     state.blockedUsers = (state.blockedUsers || []).filter(b => b && b.userId !== userId);
@@ -7225,7 +8202,16 @@
                     });
                     if (state.billDraft.memberToggles) delete state.billDraft.memberToggles[userId];
                     if (state.fineDraft.memberToggles) delete state.fineDraft.memberToggles[userId];
-                    saveData();
+                    saveData({ months: Array.from(affectedMonthKeys), shared: true });
+                    // এখনো না-খোলা মাসগুলো পেছনে লোড করে সেখান থেকেও মুছা হয়
+                    ensureAllMonthsLoaded().then(loadedKeys => {
+                        const more = [];
+                        (loadedKeys || []).forEach(key => {
+                            if (affectedMonthKeys.has(key)) return;
+                            if (scrubMemberFromArrays(monthCache[key], userId)) more.push(key);
+                        });
+                        if (more.length > 0) saveData({ months: more, shared: false });
+                    });
                     showToast(`${u.name}-কে মেম্বার তালিকা থেকে ডিলিট করা হয়েছে।`, 'info');
                     render();
                 }
@@ -7282,16 +8268,15 @@
                 showToast('দুঃখিত, সব হিস্ট্রি ডিলিট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
                 return;
             }
-            // সব মাসের সব হিসাব-রেকর্ড মুছে ফেলা
-            state.meals = [];
-            state.bazarSchedule = [];
-            state.dailyBazarLogs = [];
-            state.otherExpenses = [];
-            state.otherBills = [];
-            state.fines = [];
-            state.gasPurchases = [];
-            state.transactions = [];
-            state.foodQualityVotes = [];
+            // সব মাসের সব হিসাব-রেকর্ড মুছে ফেলা (চলতি মাস + ক্যাশে থাকা মাস;
+            // এখনো না-খোলা মাসের ডকুমেন্ট saveData-র emptyMonths-এ খালি লেখা হয়,
+            // ডিলিট করা হয় না — নইলে ফলব্যাক থেকে পুরনো ডেটা ফিরে আসত)
+            const deletedMonths = getMonthsIndex();
+            MONTH_FIELDS.forEach(k => { state[k] = []; });
+            Object.keys(monthCache).forEach(k => { MONTH_FIELDS.forEach(f => { monthCache[k][f] = []; }); });
+            monthStatsCache = {};
+            persistMonthStatsCache();
+            setMonthsIndex([]);
             // অডিট ঠিক (2026-12-10, P-15.6): সব মুছে ফেললে নোটিফিকেশনও
             // নতুন করে শুরু — মুছে ফেলা নোটিফিকেশনের তালিকা খালি করা হলো
             state.dismissedNotifications = [];
@@ -7314,7 +8299,7 @@
             state.billDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
             state.fineDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
             syncMealDraftWithExisting();
-            saveData();
+            saveData({ months: deletedMonths, emptyMonths: deletedMonths, shared: true });
             showToast('সব মাসের সব হিস্ট্রি ডিলিট করা হয়েছে। সবার ব্যালেন্স ৳0 — হিসাব আবার নতুন করে শুরু হবে।', 'info');
             render();
         }
@@ -7339,14 +8324,15 @@
            ========================================================================= */
         function getMonthHistoryStats(year, month) {
             const inMonth = (it) => it && it.year === year && it.month === month;
-            const meals = state.meals.filter(inMonth);
-            const bazarSchedule = state.bazarSchedule.filter(inMonth);
-            const dailyBazarLogs = state.dailyBazarLogs.filter(inMonth);
-            const otherExpenses = state.otherExpenses.filter(inMonth);
-            const otherBills = state.otherBills.filter(inMonth);
-            const fines = state.fines.filter(inMonth);
-            const gasPurchases = state.gasPurchases.filter(inMonth);
-            const txs = state.transactions.filter(inMonth);
+            const slice = monthArraysOrEmpty(year, month);
+            const meals = slice.meals.filter(inMonth);
+            const bazarSchedule = slice.bazarSchedule.filter(inMonth);
+            const dailyBazarLogs = slice.dailyBazarLogs.filter(inMonth);
+            const otherExpenses = slice.otherExpenses.filter(inMonth);
+            const otherBills = slice.otherBills.filter(inMonth);
+            const fines = slice.fines.filter(inMonth);
+            const gasPurchases = slice.gasPurchases.filter(inMonth);
+            const txs = slice.transactions.filter(inMonth);
             // মাইনাস (deduct) খরচে যায় না; জমা মোট জমাই থাকে, ব্যালেন্স কমে (2026-12-10)
             const totalDeposits = txs.filter(tx => tx.amount > 0).reduce((s, tx) => s + tx.amount, 0);
             const totalCharges = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((s, tx) => s + Math.abs(tx.amount), 0);
@@ -7460,7 +8446,7 @@
                 state.fineDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
             }
             syncMealDraftWithExisting();
-            saveData();
+            saveData({ months: [monthKey(year, month)], shared: true });
             showToast(`${MONTHS_BN[month]} ${year} মাসের হিস্ট্রি ডিলিট করা হয়েছে। ওই মাসের জমা-খরচ অনুযায়ী ব্যালেন্স ঠিক করা হয়েছে — অন্য মাসের হিসাব অপরিবর্তিত আছে।`, 'info');
             render();
         }
@@ -7494,20 +8480,21 @@
 
         function getMonthCategoryCounts(year, month) {
             const inMonth = (it) => it && it.year === year && it.month === month;
-            const txs = state.transactions.filter(inMonth);
+            const slice = monthArraysOrEmpty(year, month);
+            const txs = slice.transactions.filter(inMonth);
             return {
-                meal: state.meals.filter(inMonth).length,
-                bazar: state.bazarSchedule.filter(inMonth).length,
-                dailybazar: state.dailyBazarLogs.filter(inMonth).length,
+                meal: slice.meals.filter(inMonth).length,
+                bazar: slice.bazarSchedule.filter(inMonth).length,
+                dailybazar: slice.dailyBazarLogs.filter(inMonth).length,
                 deposit: txs.filter(tx => tx.type === 'deposit' || tx.type === 'deduct').length,
                 // অডিট ঠিক (2026-12-10, F2/B1): পরিশোধের সংখ্যা/টাকা —
                 // কনফার্মে নাম ধরে জানানো হবে
                 settle: txs.filter(isSettleTx).length,
                 settleAmount: txs.filter(isSettleTx).reduce((s, tx) => s + Math.abs(Number(tx.amount) || 0), 0),
-                bill: state.otherBills.filter(inMonth).length,
-                fine: state.fines.filter(inMonth).length,
-                gas: state.gasPurchases.filter(inMonth).length,
-                expense: state.otherExpenses.filter(inMonth).length,
+                bill: slice.otherBills.filter(inMonth).length,
+                fine: slice.fines.filter(inMonth).length,
+                gas: slice.gasPurchases.filter(inMonth).length,
+                expense: slice.otherExpenses.filter(inMonth).length,
             };
         }
 
@@ -7636,7 +8623,7 @@
                 return;
             }
             state.historyEditDraft = null;
-            saveData();
+            saveData({ months: [monthKey(year, month)], shared: true });
             showToast(`${MONTHS_BN[month]} ${year} মাসের ${meta.label} ডিলিট হয়েছে। ${meta.balanceNote}`, 'info');
             render();
         }
@@ -7776,6 +8763,18 @@
                     </div>
                 </form>
             `);
+            // ডেটা-স্প্লিট: লাইফটাইম হিসাব সব মাস মিলিয়ে — না-খোলা মাস লোড হলে
+            // মোডাল আবার আঁকা হয়, তবে শুধু তখনই যখন অ্যাডমিন ড্রাফটে হাত দেননি
+            const draftAtOpen = { ...state.closeDraft };
+            const lifeAtOpen = life;
+            ensureAllMonthsLoaded().then(() => {
+                if (!state.closeDraft || state.closeDraft.userId !== userId) return;
+                if (state.closeDraft.amount !== draftAtOpen.amount || state.closeDraft.note !== draftAtOpen.note || state.closeDraft.date !== draftAtOpen.date) return;
+                const fresh = getMemberLifetimeSummary(userId);
+                if (fresh.totalAdded !== lifeAtOpen.totalAdded || fresh.totalSpent !== lifeAtOpen.totalSpent || fresh.mealCount !== lifeAtOpen.mealCount || fresh.txCount !== lifeAtOpen.txCount) {
+                    openCloseMemberModal(userId);
+                }
+            });
         }
 
         function handleCloseMember(event) {
@@ -7800,6 +8799,9 @@
             const [cy, cm] = closeDate.split('-').map(Number);
             const txYear = cy || state.selectedYear;
             const txMonth = (cm ? cm - 1 : state.selectedMonth);
+            // সেটেলমেন্ট লেনদেন ক্লোজের মাসের স্লাইসে যায় (চলতি মাস না হলেও)
+            let closeTxSlice = monthArraysFor(txYear, txMonth);
+            if (!closeTxSlice) { closeTxSlice = state; loadMonthDoc(txYear, txMonth); }
 
             // চূড়ান্ত সেটেলমেন্ট লেনদেন: জমা থাকলে ফেরত (-), বাকি থাকলে পরিশোধ (+)
             let signedSettlement = 0;
@@ -7807,7 +8809,7 @@
             else if (oldBalance < 0) signedSettlement = settleAmount;
             if (signedSettlement !== 0) {
                 u.balance += signedSettlement;
-                state.transactions.unshift({
+                closeTxSlice.transactions.unshift({
                     id: generateId('tx'),
                     userId: u.id,
                     year: txYear,
@@ -7820,7 +8822,7 @@
                         : `হিসাব ক্লোজ — বাকি টাকা পরিশোধ (৳${settleAmount}) • ${note}`
                 });
             } else if (oldBalance === 0) {
-                state.transactions.unshift({
+                closeTxSlice.transactions.unshift({
                     id: generateId('tx'),
                     userId: u.id,
                     year: txYear,
@@ -7846,15 +8848,30 @@
             // ক্লোজের তারিখের পরের বাজারের ডেট বাতিল (আগেরগুলো ইতিহাস হিসেবে থাকবে)
             // অডিট ঠিক (2026-12-10, P-15.4): বাতিল ডেটগুলো ইউজারের
             // রেকর্ডে রেখে দেওয়া হলো — আবার খুললে সেগুলো ফেরত আসবে
-            u.closedBazarDates = (state.bazarSchedule || []).filter(b => b.userId === u.id && b.date >= closeDate);
+            // ভবিষ্যতের বাজারের ডেট সব মাস থেকে জমা হয় (শেয়ার করা রেকর্ডে
+            // রাখা হয়) — চলতি মাস ও ক্যাশে থাকা মাস থেকে সরানো হয়
+            u.closedBazarDates = collectAllMonthRecords().bazarSchedule.filter(b => b.userId === u.id && b.date >= closeDate);
             state.bazarSchedule = state.bazarSchedule.filter(b => !(b.userId === u.id && b.date >= closeDate));
+            Object.keys(monthCache).forEach(k => { monthCache[k].bazarSchedule = (monthCache[k].bazarSchedule || []).filter(b => !(b.userId === u.id && b.date >= closeDate)); });
             ['lunch', 'dinner', 'morning'].forEach(sk => {
                 delete state.mealDraft.slots[sk].toggles[u.id];
                 delete state.mealDraft.slots[sk].guests[u.id];
             });
 
             state.closeDraft = null;
-            saveData();
+            saveData({ months: [monthKey(txYear, txMonth)], shared: true });
+            // এখনো না-খোলা মাসে জমা বাজারের ডেট থাকলে পেছনে লোড করে সরানো হয়
+            ensureAllMonthsLoaded().then(loadedKeys => {
+                const more = [];
+                (loadedKeys || []).forEach(key => {
+                    if (key === monthKey(txYear, txMonth)) return;
+                    if ((monthCache[key].bazarSchedule || []).some(b => b.userId === u.id && b.date >= closeDate)) {
+                        monthCache[key].bazarSchedule = (monthCache[key].bazarSchedule || []).filter(b => !(b.userId === u.id && b.date >= closeDate));
+                        more.push(key);
+                    }
+                });
+                if (more.length > 0) saveData({ months: more, shared: false });
+            });
             closeModal();
             showToast(
                 u.balance === 0
@@ -7895,10 +8912,32 @@
                     // তারিখে অন্য কারো ডেট থাকলে সেটা বাদ থাকবে (এক দিনে
                     // একজনই বাজার করেন)
                     if (Array.isArray(u.closedBazarDates) && u.closedBazarDates.length > 0) {
-                        const takenDates = new Set((state.bazarSchedule || []).map(b => b.date));
+                        // জমা বাজারের ডেট যার যার মাসের স্লাইসে ফেরে (চলতি মাস
+                        // state-এ, অন্য মাস ক্যাশে; এখনো না-খোলা মাস পেছনে)
+                        const takenDates = new Set(collectAllMonthRecords().bazarSchedule.map(b => b.date));
+                        const remaining = [];
                         u.closedBazarDates.forEach(b => {
-                            if (b && b.id && !takenDates.has(b.date)) { state.bazarSchedule.push(b); takenDates.add(b.date); }
+                            if (!b || !b.id || takenDates.has(b.date)) return;
+                            const [by, bm] = String(b.date || '').split('-').map(Number);
+                            const slice = monthArraysFor(by, (bm || 1) - 1);
+                            if (slice) { slice.bazarSchedule.push(b); takenDates.add(b.date); }
+                            else remaining.push(b);
                         });
+                        if (remaining.length > 0) {
+                            // এখনো না-খোলা মাসের ডেট পেছনে লোড করে ফেরানো হয়
+                            ensureAllMonthsLoaded().then(() => {
+                                const keys = new Set();
+                                remaining.forEach(b => {
+                                    const [by, bm] = String(b.date || '').split('-').map(Number);
+                                    const slice = monthArraysFor(by, (bm || 1) - 1);
+                                    if (slice && !(slice.bazarSchedule || []).some(x => x.date === b.date)) {
+                                        slice.bazarSchedule.push(b);
+                                        keys.add(monthKey(by, (bm || 1) - 1));
+                                    }
+                                });
+                                if (keys.size > 0) saveData({ months: Array.from(keys), shared: false });
+                            });
+                        }
                     }
                     u.closedBazarDates = [];
                     saveData();
@@ -7977,6 +9016,9 @@
         }
 
         function selectYear(year) {
+            stashCurrentMonthToCache();
+            const prevYear = state.selectedYear;
+            const prevMonth = state.selectedMonth;
             state.selectedYear = Number(year);
             const defDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth);
             state.mealDraft.date = defDate;
@@ -7991,10 +9033,22 @@
             memberHomeAnimPlayed = false;
             foodQualityAvgAnimPlayed = false;
             monthBarAnimPlayed = false;
+            // ডেটা-স্প্লিট: বছরের মাসের ডেটা ক্যাশে থাকলে সাথে সাথে, না থাকলে
+            // খালি দেখিয়ে লোড করা হয় (selectMonth-এর নিয়মেই)
+            switchMonthListener(prevYear, prevMonth, state.selectedYear, state.selectedMonth);
+            if (monthCache[monthKey(state.selectedYear, state.selectedMonth)]) {
+                applyMonthFromCache(state.selectedYear, state.selectedMonth);
+            } else {
+                clearSelectedMonthArrays(prevYear, prevMonth);
+                loadMonthDoc(state.selectedYear, state.selectedMonth).then(() => render());
+            }
             render();
         }
 
         function selectMonth(monthIndex) {
+            stashCurrentMonthToCache();
+            const prevYear = state.selectedYear;
+            const prevMonth = state.selectedMonth;
             state.selectedMonth = Number(monthIndex);
             const defDate = getDefaultDateForMonth(state.selectedYear, state.selectedMonth);
             state.mealDraft.date = defDate;
@@ -8009,6 +9063,15 @@
             memberHomeAnimPlayed = false;
             foodQualityAvgAnimPlayed = false;
             monthBarAnimPlayed = false;
+            // ডেটা-স্প্লিট: নতুন মাসের ডেটা ক্যাশে থাকলে সাথে সাথে দেখানো হয়,
+            // না থাকলে আগের মাসের ডেটা না দেখিয়ে খালি দেখিয়ে লোড করা হয়
+            switchMonthListener(prevYear, prevMonth, state.selectedYear, state.selectedMonth);
+            if (monthCache[monthKey(state.selectedYear, state.selectedMonth)]) {
+                applyMonthFromCache(state.selectedYear, state.selectedMonth);
+            } else {
+                clearSelectedMonthArrays(prevYear, prevMonth);
+                loadMonthDoc(state.selectedYear, state.selectedMonth).then(() => render());
+            }
             render();
         }
 
@@ -10239,7 +11302,8 @@
 
         // একটি বছরের যেসব মাসে লেনদেন হয়েছে, সেগুলোর মাসভিত্তিক মেস ব্যালেন্সের তালিকা
         function getMemberMonthSummary(userId, year, month) {
-            const monthMeals = state.meals.filter(m => m.year === year && m.month === month);
+            const slice = monthArraysOrEmpty(year, month);
+            const monthMeals = slice.meals.filter(m => m.year === year && m.month === month);
             let onCount = 0;
             let offCount = 0;
             let guestMealCount = 0;
@@ -10279,7 +11343,7 @@
             });
             mealCost += guestExtraTotal;
 
-            const txs = state.transactions
+            const txs = slice.transactions
                 .filter(tx => tx.userId === userId && tx.year === year && tx.month === month)
                 .sort((a, b) => a.date.localeCompare(b.date));
 
@@ -10309,14 +11373,25 @@
         function openMemberDetailModal(userId, year = state.selectedYear, month = state.selectedMonth) {
             state.memberDetailModal = { userId, year, month };
             openModal(buildMemberDetailModalHtml());
+            // ডেটা-স্প্লিট: মোডালের মাসের ডেটা এখনো না থাকলে লোড করে আবার আঁকা হয়
+            loadMonthDoc(year, month).then(() => {
+                if (state.memberDetailModal && state.memberDetailModal.userId === userId && state.memberDetailModal.year === year && state.memberDetailModal.month === month) {
+                    openModal(buildMemberDetailModalHtml());
+                }
+            });
         }
 
-        // মেম্বার কার্ডের "এডিট" বাটন — কার্ডের নিজের ক্লিকের সঙ্গে ডাবল না হয়ে একই প্রোফাইল/এডিট মডাল খোলে
         function setMemberDetailPeriod(year, month) {
             if (!state.memberDetailModal) return;
             state.memberDetailModal.year = Number(year);
             state.memberDetailModal.month = Number(month);
             openModal(buildMemberDetailModalHtml());
+            // ডেটা-স্প্লিট: ওই মাসের ডেটা এখনো না থাকলে লোড করে মোডাল আবার আঁকা হয়
+            loadMonthDoc(Number(year), Number(month)).then(() => {
+                if (state.memberDetailModal && state.memberDetailModal.year === Number(year) && state.memberDetailModal.month === Number(month)) {
+                    openModal(buildMemberDetailModalHtml());
+                }
+            });
         }
 
         function handleBalanceAdjust(event, direction) {
@@ -10357,8 +11432,12 @@
                 ? today
                 : `${modal.year}-${pad2(modal.month + 1)}-${pad2(new Date(modal.year, modal.month + 1, 0).getDate())}`;
 
+            // লেনদেন মোডালের মাসের স্লাইসে যায় (চলতি মাস না হলেও)
+            const adjSlice = monthArraysFor(modal.year, modal.month);
+            if (!adjSlice) loadMonthDoc(modal.year, modal.month);
+            const txSlice = adjSlice || state;
             user.balance += signedAmount;
-            state.transactions.unshift({
+            txSlice.transactions.unshift({
                 id: generateId('tx'),
                 userId: user.id,
                 year: modal.year,
@@ -10369,7 +11448,7 @@
                 description: noteVal || (direction === 'add' ? 'অ্যাডমিন ব্যালেন্স অ্যাড' : 'অ্যাডমিন ব্যালেন্স মাইনাস')
             });
 
-            saveData();
+            saveData({ months: [monthKey(modal.year, modal.month)], shared: true });
             showToast(
                 direction === 'add'
                     ? `${user.name}-এর ${MONTHS_BN[modal.month]} ${modal.year} মাসের ব্যালেন্সে +৳${amountVal} অ্যাড হয়েছে।`
@@ -10463,27 +11542,25 @@
         function getLedgerRowDeleteExtraTxs(userId, date, kind, excludeIds) {
             const excluded = excludeIds || new Set();
             const mine = (tx) => tx.userId === userId && tx.date === date && !excluded.has(tx.id);
+            // সারির তারিখের মাসের স্লাইস থেকে খোঁজা হয় (চলতি মাস হলে state-ই)
+            const y = Number(String(date || '').slice(0, 4));
+            const m = Number(String(date || '').slice(5, 7)) - 1;
+            const txs = monthArraysOrEmpty(y, m).transactions;
             if (kind === 'meal') {
-                return state.transactions.filter(tx => mine(tx) && (tx.type === 'guest_fee' || isMealRefundTx(tx)));
+                return txs.filter(tx => mine(tx) && (tx.type === 'guest_fee' || isMealRefundTx(tx)));
             }
             if (kind === 'guest_fee') {
-                return state.transactions.filter(tx => mine(tx) && isGuestFeeRefundTx(tx));
+                return txs.filter(tx => mine(tx) && isGuestFeeRefundTx(tx));
             }
             if (kind === 'other_bill') {
-                return state.transactions.filter(tx => mine(tx) && isOtherBillRefundTx(tx));
+                return txs.filter(tx => mine(tx) && isOtherBillRefundTx(tx));
             }
             if (kind === 'fine') {
-                return state.transactions.filter(tx => mine(tx) && isFineRefundTx(tx));
+                return txs.filter(tx => mine(tx) && isFineRefundTx(tx));
             }
             return [];
         }
 
-        // মেম্বার ডিটেইল মোডালের মাসভিত্তিক হিস্ট্রির সারি ডিলিট (2026-12-10):
-        // ভুল করে অ্যাড/মাইনাস/চার্জ হয়ে গেলে অ্যাডমিন ওই সারিটা মুছে ফেলতে
-        // পারেন — সারির লেনদেনগুলো মুছে যায়, মেম্বারের ব্যালেন্স উল্টোদিকে
-        // ঠিক হয়, আর জমা/খরচের সব হিসাব লেনদেন থেকেই বানানো বলে সব জায়গায়
-        // আপনাআপনি বদলে যায়। মিল/গেস্ট সারি শুধু মেইন অ্যাডমিন মুছতে পারেন
-        // (মিল ডিলিটের পুরনো নিয়ম); বাকি সারি মেইন ও সাব-অ্যাডমিন দুজনেই।
         function askDeleteLedgerRow(userId, date, kind, txIdsCsv) {
             const user = getUserById(userId);
             if (!user) return;
@@ -10503,7 +11580,10 @@
                 return;
             }
             const ids = String(txIdsCsv || '').split(',').filter(Boolean);
-            const txs = ids.map(id => state.transactions.find(tx => tx.id === id)).filter(Boolean);
+            const rowYear = Number(String(date || '').slice(0, 4));
+            const rowMonth = Number(String(date || '').slice(5, 7)) - 1;
+            const rowSlice = monthArraysFor(rowYear, rowMonth) || state;
+            const txs = ids.map(id => rowSlice.transactions.find(tx => tx.id === id)).filter(Boolean);
             if (txs.length === 0) {
                 showToast('এই লেনদেনটি আর পাওয়া যায়নি।', 'error');
                 return;
@@ -10535,13 +11615,18 @@
             // অডিট ঠিক (2026-12-10, B2 / P-15.5): বন্ধ হিসাবের সেটেলমেন্ট
             // আর ফেরতের সারি কখনো সারি-ডিলিটে মুছবে না
             if (kind === 'settlement' || kind === 'refund') return;
+            // সারির তারিখের মাসের স্লাইসে কাজ হয় (চলতি মাস হলে state-ই)
+            const rowYear = Number(String(date || '').slice(0, 4));
+            const rowMonth = Number(String(date || '').slice(5, 7)) - 1;
+            const slice = monthArraysFor(rowYear, rowMonth) || state;
+            if (!monthArraysFor(rowYear, rowMonth)) loadMonthDoc(rowYear, rowMonth);
             const idList = Array.isArray(ids) ? ids : String(ids || '').split(',').filter(Boolean);
-            const txs = idList.map(id => state.transactions.find(tx => tx.id === id)).filter(Boolean);
+            const txs = idList.map(id => slice.transactions.find(tx => tx.id === id)).filter(Boolean);
             if (txs.length === 0) return;
             // লেনদেনের উল্টো প্রভাব ব্যালেন্সে: চার্জ মুছলে টাকা ফেরত, জমা মুছলে জমা কমে
             txs.forEach(tx => { user.balance -= (Number(tx.amount) || 0); });
             const idSet = new Set(idList);
-            state.transactions = state.transactions.filter(tx => !idSet.has(tx.id));
+            slice.transactions = slice.transactions.filter(tx => !idSet.has(tx.id));
             // অডিট ঠিক (2026-12-10, F1): এই সারির সঙ্গে ওই দিনের ফেরতও
             // উল্টে মুছে যায় (মিলের ক্ষেত্রে গেস্ট চার্জসহ) — নইলে ফেরত
             // থেকে ব্যালেন্স বাড়তি থাকে
@@ -10549,35 +11634,35 @@
             extraTxs.forEach(tx => { user.balance -= (Number(tx.amount) || 0); });
             if (extraTxs.length > 0) {
                 const extraIds = new Set(extraTxs.map(tx => tx.id));
-                state.transactions = state.transactions.filter(tx => !extraIds.has(tx.id));
+                slice.transactions = slice.transactions.filter(tx => !extraIds.has(tx.id));
             }
             if (kind === 'meal') {
-                state.meals.forEach(m => {
+                slice.meals.forEach(m => {
                     if (m.date !== date) return;
                     if (m.records) m.records[userId] = false;
                     if (m.guestRecords) m.guestRecords[userId] = 0;
                 });
                 // অডিট ঠিক (2026-12-10, P-15.1): ওই দিনের মিল এন্ট্রি খালি
                 // শেল থাকলে মুছে ফেলা — deleteMember-এর নিয়মেরই মতো
-                state.meals = state.meals.filter(m => m.date !== date || Object.values(m.records || {}).some(Boolean) || Object.values(m.guestRecords || {}).some(g => (Number(g) || 0) > 0));
+                slice.meals = slice.meals.filter(m => m.date !== date || Object.values(m.records || {}).some(Boolean) || Object.values(m.guestRecords || {}).some(g => (Number(g) || 0) > 0));
             }
             if (kind === 'other_bill' || kind === 'fine') {
                 // এই মেম্বারকে ওই বিল/জরিমানার তালিকা থেকে বাদ দেওয়া হয়, যাতে
                 // পরে বিল/জরিমানা এডিট করলে আবার চার্জ না হয়; শুধু একটাই
                 // রেকর্ড মিললে তবেই — একাধিক মিললে শুধু লেনদেন মুছে যায়
-                const list = kind === 'other_bill' ? state.otherBills : state.fines;
+                const list = kind === 'other_bill' ? slice.otherBills : slice.fines;
                 const prefix = kind === 'other_bill' ? 'অন্যান্য বিল: ' : 'জরিমানা: ';
                 const matches = (list || []).filter(r => r.date === date && (r.memberIds || []).includes(userId) && txs.some(tx => tx.description === prefix + r.title && Math.abs(Number(tx.amount) || 0) === Number(r.amount)));
                 if (matches.length === 1) {
                     const rec = matches[0];
                     rec.memberIds = (rec.memberIds || []).filter(id => id !== userId);
                     if (rec.memberIds.length === 0) {
-                        if (kind === 'other_bill') state.otherBills = state.otherBills.filter(b => b.id !== rec.id);
-                        else state.fines = state.fines.filter(f => f.id !== rec.id);
+                        if (kind === 'other_bill') slice.otherBills = slice.otherBills.filter(b => b.id !== rec.id);
+                        else slice.fines = slice.fines.filter(f => f.id !== rec.id);
                     }
                 }
             }
-            saveData();
+            saveData({ months: [monthKey(rowYear, rowMonth)], shared: true });
             showToast('হিস্ট্রি মুছে ফেলা হয়েছে — ব্যালেন্স ও হিসাব আপডেট হয়েছে।', 'info');
             // কনফার্ম মোডালের closeModal() state.memberDetailModal মুছে দিয়েছে,
             // তাই বছর/মাস সারির তারিখ থেকেই নেওয়া হয় — হিস্ট্রি পেজ আবার খোলে
@@ -10591,10 +11676,14 @@
         // মোডাল; ভেতরে ওই মাসের ব্যালেন্স স্ট্রিপ + সারাংশ + পুরো তালিকা
         // (উচ্চতার সীমা নেই)। ফিরুন/X চাপলে আবার ডিটেইল মোডাল খোলে।
         function openMemberHistoryModal(userId, year = state.selectedYear, month = state.selectedMonth) {
-            const user = getUserById(userId);
-            if (!user) return;
-            state.memberDetailModal = { userId, year, month };
+            state.memberHistoryModal = { userId, year, month };
             openModal(buildMemberHistoryModalHtml());
+            // ডেটা-স্প্লিট: হিস্ট্রির মাসের ডেটা এখনো না থাকলে লোড করে আবার আঁকা হয়
+            loadMonthDoc(year, month).then(() => {
+                if (state.memberHistoryModal && state.memberHistoryModal.userId === userId && state.memberHistoryModal.year === year && state.memberHistoryModal.month === month) {
+                    openModal(buildMemberHistoryModalHtml());
+                }
+            });
         }
 
         function buildMemberHistoryModalHtml() {
@@ -11900,9 +12989,10 @@
             if (!me) return [];
             const userId = me.id;
             const order = ['lunch', 'dinner', 'morning'];
-            const dates = [...new Set(state.meals.filter(m => m.date).map(m => m.date))];
+            const allMeals = collectAllMonthRecords().meals;
+            const dates = [...new Set(allMeals.filter(m => m.date).map(m => m.date))];
             dates.forEach(d => {
-                const dayMeals = state.meals.filter(m => m.date === d);
+                const dayMeals = allMeals.filter(m => m.date === d);
                 if (!dayMeals.length) return;
                 if (!dayMeals.some(m => m.records && m.records[userId] !== undefined)) return;
                 const onSlots = [];
@@ -11929,6 +13019,10 @@
             const visible = items.filter(i => !dismissed.has(i.id));
             visible.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
             return visible.slice(0, 50);
+        }
+
+        function prevMonthOf(year, month) {
+            return month === 0 ? [year - 1, 11] : [year, month - 1];
         }
 
         function openNotifications() {
@@ -11959,6 +13053,13 @@
                     </button>
                 </div>` : ''}
             `);
+            // ডেটা-স্প্লিট: বেলের তালিকা চলতি + আগের মাসের — না-খোলা মাস লোড হলে
+            // প্যানেল আবার খোলা হয়, তবে শুধু তখনই যখন আইটেম আসলেই বদলেছে
+            const [prevY, prevM] = prevMonthOf(state.selectedYear, state.selectedMonth);
+            Promise.all([loadMonthDoc(state.selectedYear, state.selectedMonth), loadMonthDoc(prevY, prevM)]).then(() => {
+                const fresh = getNotifications();
+                if (fresh.map(n => n.id).join('|') !== items.map(n => n.id).join('|')) openNotifications();
+            });
         }
 
         function clearNotifications() {

@@ -3615,6 +3615,11 @@
    সবুজ হয়ে যায়, তাই #7C3AED পিন করা — */
 #app .apb-icon { color: #7C3AED !important; }
 #app .apb-icon svg { color: #7C3AED !important; }
+/* — মেম্বার হিসাবের 'সর্বমোট খরচ' বক্স নীল (2026-12-09) — থিমে নীল
+   বদলে যেতে পারে বলে পিন করা; জমা বক্স সবুজ, বাকি বক্স লালই থাকে — */
+#app .member-accounts-spent { background-color: #EFF6FF !important; border-color: #BFDBFE !important; }
+#app .member-accounts-spent .ma-spent-label { color: #1D4ED8 !important; }
+#app .member-accounts-spent .ma-spent-amount { color: #2563EB !important; }
 /* — মিল কার্ডের সিরিয়াল ব্যাজ: নীল — জমা ব্যাজের সবুজ থেকে আলাদা (শুধু মিল কার্ডে; অন্য জায়গার সিরিয়াল ব্যাজ আগের মতোই; warm গ্রেডিয়েন্ট থিমে সবুজ হয়ে যায় বলে পিন করা) — */
 #app .meal-serial-badge.meal-serial-badge { background: #2563EB !important; background-image: none !important; box-shadow: none !important; }
 </style>
@@ -12380,9 +12385,9 @@
                                                 <div class="text-[10px] font-bold text-emerald-700">সর্বমোট জমা</div>
                                                 <div class="text-sm font-extrabold text-emerald-700">৳${s.totalAdded}</div>
                                             </div>
-                                            <div class="flex-1 rounded-xl bg-rose-50 border border-rose-100 px-2 py-1.5">
-                                                <div class="text-[10px] font-bold text-rose-700">সর্বমোট খরচ</div>
-                                                <div class="text-sm font-extrabold text-rose-600">৳${s.totalSpent}</div>
+                                            <div class="flex-1 rounded-xl bg-blue-50 border border-blue-100 px-2 py-1.5 member-accounts-spent">
+                                                <div class="text-[10px] font-bold text-blue-700 ma-spent-label">সর্বমোট খরচ</div>
+                                                <div class="text-sm font-extrabold text-blue-600 ma-spent-amount">৳${s.totalSpent}</div>
                                             </div>
                                             <div class="flex-1 rounded-xl ${netBox.box} px-2 py-1.5">
                                                 <div class="text-[10px] font-bold ${netBox.val}">${netBox.label}</div>

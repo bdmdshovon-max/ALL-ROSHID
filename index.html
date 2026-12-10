@@ -3046,6 +3046,15 @@
         #app .member-panel-main .member-stat-card--on .text-emerald-700 { color: #065F46 !important; }
         #app .member-panel-main .member-stat-card--off .text-rose-600 { color: #BE123C !important; }
         #app .member-panel-main .member-stat-card--guest .text-amber-600 { color: #B45309 !important; }
+        /* — মার্জড একটাই মিল হিস্ট্রি বক্সের ভেতরের গ্রুপগুলোর লেখার রং
+           (2026-12-10): আগের --on/--off/--guest কার্ডগুলো উঠে যাওয়ায়
+           ওই ক্লাসের নিয়ম আর লাগে না; #app .member-stat-card নিয়মটি
+           এই তিন রং সাদা করে দেয় — সাদা লাইন-বক্সে লেখা অদৃশ্য হয়ে
+           যেত। তাই --meal বক্সের ভেতরে আগের গাঢ় রংগুলোই ফিরিয়ে
+           দেওয়া হলো। */
+        #app .member-panel-main .member-stat-card--meal .text-emerald-700 { color: #065F46 !important; }
+        #app .member-panel-main .member-stat-card--meal .text-rose-600 { color: #BE123C !important; }
+        #app .member-panel-main .member-stat-card--meal .text-amber-600 { color: #B45309 !important; }
         #app .member-panel-main .member-stat-card--cost .text-white { color: #4338CA !important; }
         /* — মিল হিস্ট্রির স্ট্যাট বক্সের ভেতরের সাদা চিকন লাইন-বক্স (2026-12-08) —
            প্রতিটা লাইন নিজের সাদা বক্সে, লেখার মাপেই চিকন; লেবেলের প্রস্থ
@@ -4363,7 +4372,8 @@
                     lunch:   { rate: 50, toggles: {}, guests: {} },
                     dinner:  { rate: 50, toggles: {}, guests: {} },
                     morning: { rate: 10, toggles: {}, guests: {} }
-                }
+                },
+                extras: { lunch: 0, dinner: 0, morning: 0 }
             },
 
             otherDraft: {
@@ -4449,7 +4459,9 @@
             transactions: [],
             foodQualityVotes: [],
             memberMealAccess: false, // মেম্বার মিল অন/অফ ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
-            memberMealChoices: [] // মেম্বারদের আগাম জানানো মিলের পছন্দ — মাসভিত্তিক ডেটা (আকার MONTH_FIELDS-এর মন্তব্যে)
+            memberMealChoices: [], // মেম্বারদের আগাম জানানো মিলের পছন্দ — মাসভিত্তিক ডেটা (আকার MONTH_FIELDS-এর মন্তব্যে)
+            memberMealEditingDate: null, // এডিট চলছে এমন তারিখ — ওই তারিখে অপেক্ষমাণ পছন্দ থাকলেও এডিটর এডিটযোগ্য দেখায় (কনফার্মে মুছে যায়)
+            extraMeals: [] // অতিরিক্ত মিল (2026-12-10) — মাসভিত্তিক ডেটা: { id, year, month, date, lunch, dinner, morning } (শুধু সংখ্যা, কোনো টাকা নয়)
         };
 
         function getCurrentUser() {
@@ -4894,7 +4906,7 @@
         // ডেটা-স্প্লিট (2026-12-10): পেলোড এখন দুই ভাগে —
         // (১) শেয়ার করা ডেটা (ইউজার/মেসের নাম-লোগো/ঘোষণা/জরুরি যোগাযোগ/
         // ব্লক/লাইসেন্স/মালিকের মেসেজ/মুছে ফেলা নোটিফিকেশন + months[] ইনডেক্স)
-        // messApp/main ডকুমেন্টে, (২) প্রতিটি মাসের ১০টি অ্যারে messApp/YYYY-MM
+        // messApp/main ডকুমেন্টে, (২) প্রতিটি মাসের ১১টি অ্যারে messApp/YYYY-MM
         // ডকুমেন্টে। buildDataPayload() শুধু পুরনো (legacy) ফলব্যাক/মার্জের
         // জন্য রাখা হলো — নতুন কোনো রেন্ডার বা সেভ পথ এটিকে ডাকে না।
         function buildDataPayload() {
@@ -4916,6 +4928,7 @@
                 gasPurchases: state.gasPurchases,
                 transactions: state.transactions,
                 foodQualityVotes: state.foodQualityVotes,
+                extraMeals: state.extraMeals,
                 blockedUsers: state.blockedUsers,
                 userLicenses: state.userLicenses,
                 ownerMessages: state.ownerMessages
@@ -4925,7 +4938,7 @@
         // শেয়ার করা (মাস-নিরপেক্ষ) ফিল্ড — messApp/main-এ থাকে
         const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess'];
         // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
-        const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices'];
+        const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals'];
         // মেম্বার মিল অন/অফের পছন্দ (2026-12-10) — রেকর্ডের আকার:
         // { id, userId, year, month, date, slot, on, guests }
         // id = generateId('mmc'), slot = 'lunch' | 'dinner' | 'morning',
@@ -5045,7 +5058,7 @@
             return MONTH_FIELDS.some(k => Array.isArray(payload[k]) && payload[k].length > 0);
         }
 
-        // এক মাসের পেলোড থেকে শুধু ১০টি অ্যারে (updateTime ছাড়া)
+        // এক মাসের পেলোড থেকে শুধু ১১টি অ্যারে (updateTime ছাড়া)
         function monthPayloadArraysOnly(payload) {
             const out = {};
             MONTH_FIELDS.forEach(k => { out[k] = Array.isArray(payload[k]) ? payload[k] : []; });
@@ -5739,7 +5752,7 @@
             }
         }
 
-        // একটি মাসের মার্জ — ১০টি মাসের কালেকশন
+        // একটি মাসের মার্জ — ১১টি মাসের কালেকশন
         function mergeMonthLocalChanges(cloudJson, localJson, baseJson) {
             try {
                 const cloudPayload = JSON.parse(cloudJson);
@@ -6397,6 +6410,7 @@
             state.transactions = parsed.transactions || [];
             state.foodQualityVotes = Array.isArray(parsed.foodQualityVotes) ? parsed.foodQualityVotes : [];
             state.memberMealChoices = Array.isArray(parsed.memberMealChoices) ? parsed.memberMealChoices : [];
+            state.extraMeals = Array.isArray(parsed.extraMeals) ? parsed.extraMeals : [];
             state.blockedUsers = Array.isArray(parsed.blockedUsers) ? parsed.blockedUsers : [];
             state.userLicenses = Array.isArray(parsed.userLicenses) ? parsed.userLicenses : [];
             state.ownerMessages = Array.isArray(parsed.ownerMessages) ? parsed.ownerMessages : [];
@@ -8437,6 +8451,7 @@
             // ভোট তো ওই মাসের মিলেরই, মিল মুছে গেলে ভোট থাকার মানে নেই
             state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
             state.memberMealChoices = state.memberMealChoices.filter(c => !inMonth(c));
+            state.extraMeals = state.extraMeals.filter(r => !inMonth(r));
             // সেটেলমেন্ট (বন্ধ হিসাবের নগদ মেটানো) কখনো মোছা হয় না — নিজের মন্তব্য অনুযায়ীই রাখা হলো
             state.transactions = state.transactions.filter(tx => !inMonth(tx) || tx.type === 'settlement');
             // অডিট ঠিক (2026-12-10, P-15.6): ওই মাসের মুছে ফেলা
@@ -8607,6 +8622,7 @@
                 // অডিট ঠিক (2026-12-09, m1): মিলের ভোটও যাবে (শুধু মিল ক্যাটাগরিতেই)
                 state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
                 state.memberMealChoices = state.memberMealChoices.filter(c => !inMonth(c));
+                state.extraMeals = state.extraMeals.filter(r => !inMonth(r));
                 syncMealDraftWithExisting();
             } else if (catKey === 'bazar') {
                 state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
@@ -9130,6 +9146,13 @@
                 d.toggles = toggles;
                 d.guests = guests;
             });
+            // অতিরিক্ত মিল (2026-12-10): এই তারিখের সেভ করা সংখ্যা ড্রাফটে
+            // বসবে; সেভ করা না থাকলে তিন বেলাই ০।
+            const savedExtra = getExtraMealRecord(date);
+            if (!state.mealDraft.extras) state.mealDraft.extras = { lunch: 0, dinner: 0, morning: 0 };
+            ['lunch', 'dinner', 'morning'].forEach(sk => {
+                state.mealDraft.extras[sk] = savedExtra ? sanitizeExtraMealCount(savedExtra[sk]) : 0;
+            });
         }
         // মেম্বার মিল অন/অফ — কোর লজিক (2026-12-10, ওয়ার্কস্ট্রিম ১; UI নেই)।
         // memberMealAccess (শেয়ার করা সেটিং, ডিফল্ট বন্ধ) চালু থাকলে মেম্বার
@@ -9192,6 +9215,28 @@
                 out[sk] = c ? { on: Boolean(c.on), guests: sanitizeGuestCount(c.guests) } : { on: false, guests: 0 };
             });
             return out;
+        }
+
+        // ওই তারিখে মেম্বারের অপেক্ষমাণ (এখনো বিল হয়নি এমন) পছন্দ আছে
+        // কিনা — হিস্ট্রি তালিকার ট্যাগের নিয়মই, প্রতি বেলা: বিলড রেকর্ড
+        // না থাকলে যেকোনো সেভ করা পছন্দই অপেক্ষমাণ; রেকর্ড থাকলে শুধু
+        // পার্থক্য থাকলেই অপেক্ষমাণ। বিলড রেকর্ডের সাথে হুবহু মিলে যাওয়া
+        // সেভ করা পছন্দ অপেক্ষমাণ নয় — অ্যাডমিন কনফার্মের সময় সেটা
+        // খরচ হয়ে যায় (consumeMemberMealChoices)।
+        function hasPendingMemberMealChoiceForDate(dateStr, userId) {
+            if (!dateStr || !userId) return false;
+            const slots = ['lunch', 'dinner', 'morning'];
+            for (let i = 0; i < slots.length; i++) {
+                const sk = slots[i];
+                const pending = getMemberMealChoice(dateStr, sk, userId);
+                if (!pending) continue;
+                const m = (state.meals || []).find(r => r.date === dateStr && r.slot === sk);
+                if (!m) return true;
+                const billedOn = Boolean(m.records && m.records[userId]);
+                const billedGuests = m.guestRecords ? sanitizeGuestCount(m.guestRecords[userId]) : 0;
+                if (Boolean(pending.on) !== billedOn || sanitizeGuestCount(pending.guests) !== billedGuests) return true;
+            }
+            return false;
         }
 
         // মেম্বারের নিজের পছন্দ সেভ করা — true = গৃহীত (এখনই সেভ হয়েছে,
@@ -9309,8 +9354,11 @@
                     if (d.toggles[u.id]) slotOn += 1;
                     slotGuests += sanitizeGuestCount(d.guests[u.id]);
                 });
+                // অতিরিক্ত মিল (2026-12-10): সর্বমোটে যোগ হয়, বিলে নয় —
+                // mealBill-এ (slotOn + slotGuests)-ই থাকে, extras-এর কোনো দাম নেই।
+                const extra = sanitizeExtraMealCount((state.mealDraft.extras || {})[sk]);
                 mealBill += (slotOn + slotGuests) * numRate;
-                slotStats[sk] = { on: slotOn, guests: slotGuests, total: slotOn + slotGuests };
+                slotStats[sk] = { on: slotOn, guests: slotGuests, extras: extra, total: slotOn + slotGuests + extra };
             });
 
             // অডিট ঠিক (2026-12-10, F7): প্রিভিউতে দিনের মোট বিল নয়,
@@ -9409,6 +9457,55 @@
             if (!d) return;
             d.guests[userId] = sanitizeGuestCount(val);
             render();
+        }
+
+        function sanitizeExtraMealCount(val) {
+            const num = parseInt(val, 10);
+            if (isNaN(num) || num < 0) return 0;
+            return Math.min(num, 50);
+        }
+
+        // অতিরিক্ত মিল (2026-12-10): শুধু সংখ্যা, কোনো টাকা নয় — ফুটারের
+        // সর্বমোটে যোগ হয়; বিল, গেস্ট চার্জ, ব্যালেন্স বা লেনদেনে কিছুই
+        // বদলায় না। রেকর্ডের আকার: { id, year, month, date, lunch, dinner, morning }
+        // (id = generateId('exm'))।
+        function getExtraMealRecord(date) {
+            if (!date) return null;
+            return (state.extraMeals || []).find(r => r && r.date === date) || null;
+        }
+
+        // অতিরিক্ত মিলের ইনপুট — রেটের মতোই শুধু ফুটারের প্রিভিউ বদলায়
+        // (setMealDraftRate-এর ধাঁচে), পুরো render() নয়, যাতে টাইপের সময়
+        // ফোকাস না হারায়। change ইভেন্টে চলে (blur/Enter), তাই ফোকাস
+        // হারানোর সমস্যা এমনিতেই নেই।
+        function setExtraMealCount(slot, val) {
+            if (!['lunch', 'dinner', 'morning'].includes(slot)) return;
+            if (!state.mealDraft.extras) state.mealDraft.extras = { lunch: 0, dinner: 0, morning: 0 };
+            state.mealDraft.extras[slot] = sanitizeExtraMealCount(val);
+            const previewEl = document.getElementById('meal-draft-summary');
+            if (previewEl) {
+                previewEl.innerHTML = renderMealDraftSummaryHtml(computeMealDraftSummaryStats());
+            }
+        }
+
+        // কনফার্মে ড্রাফটের সংখ্যা সেভ করা — তিন বেলাই ০ হলে রেকর্ড রাখা
+        // হয় না (আগের রেকর্ড থাকলে মুছে যায়); নইলে ওই তারিখের রেকর্ড
+        // আপসার্ট হয়। কোনো লেনদেন/ব্যালেন্স বদলায় না — শুধু সংখ্যার রেকর্ড।
+        function saveExtraMealsForDate(date) {
+            if (!date) return;
+            if (!Array.isArray(state.extraMeals)) state.extraMeals = [];
+            const extras = state.mealDraft.extras || {};
+            const lunch = sanitizeExtraMealCount(extras.lunch);
+            const dinner = sanitizeExtraMealCount(extras.dinner);
+            const morning = sanitizeExtraMealCount(extras.morning);
+            const idx = state.extraMeals.findIndex(r => r && r.date === date);
+            if (lunch === 0 && dinner === 0 && morning === 0) {
+                if (idx >= 0) state.extraMeals.splice(idx, 1);
+                return;
+            }
+            const parts = date.split('-').map(Number);
+            const rec = { id: idx >= 0 ? state.extraMeals[idx].id : generateId('exm'), year: parts[0], month: parts[1] - 1, date, lunch, dinner, morning };
+            if (idx >= 0) state.extraMeals[idx] = rec; else state.extraMeals.push(rec);
         }
 
         function applyMealUpdate(dateStr, slot, rate, toggleMap, guestMap = {}, opts = {}) {
@@ -9668,6 +9765,7 @@
                     if (res.adjustedUsers > 0) anyOffChanged = true;
                 }
                 consumeMemberMealChoices(date);
+                saveExtraMealsForDate(date);
                 saveData();
                 showToast(
                     anyOffChanged
@@ -9680,6 +9778,7 @@
                 return;
             }
             consumeMemberMealChoices(date);
+            saveExtraMealsForDate(date);
             saveData();
             // অডিট ঠিক (2026-12-09, E5): টোস্টে দিনের মোট বিল নয়, আসলে যত
             // কাটা/ফেরত হলো সেটাই দেখাবে — আপডেটে শুধু পার্থক্যটুকুই যায়
@@ -13724,6 +13823,23 @@
                             `}
                         </div>
 
+                        <!-- Extra Meals: অতিরিক্ত মিল (2026-12-10) — শুধু সংখ্যা, কোনো খরচ নয়; ফুটারের সর্বমোটে যোগ হয় -->
+                        <div class="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm space-y-3">
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-sm">অতিরিক্ত মিল</h3>
+                                <p class="text-xs text-slate-500">এই মিলগুলোর কোনো খরচ যোগ হবে না — শুধু সংখ্যা হিসেবে সর্বমোটে দেখাবে।</p>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                ${['lunch', 'dinner', 'morning'].map(sk => `
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1.5">${MEAL_SLOTS[sk].label}</label>
+                                        <input type="number" min="0" max="50" value="${sanitizeExtraMealCount((state.mealDraft.extras || {})[sk])}" data-fn-change="setExtraMealCount" data-args-change="s:${sk}|tv"
+                                            class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-extrabold text-slate-900">
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
                         <!-- Confirm Footer Bar -->
                         <div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div id="meal-draft-summary" class="text-xs sm:text-sm font-bold leading-relaxed space-y-1">
@@ -15203,9 +15319,16 @@
             const off = !state.memberMealAccess;
             const locked = isMemberMealDateLocked(draft.date);
             const lockState = getMemberMealDateLockState(draft.date);
-            const dis = (locked || off) ? 'disabled' : '';
-            const disCls = (locked || off) ? ' opacity-50' : '';
-            const disDate = off ? 'disabled' : '';
+            // অপেক্ষমাণ দেখানো: শুধু এডিটর ব্যবহারযোগ্য হলেই (লক নয়, সুইচ
+            // অন) আর ওই তারিখে অপেক্ষমাণ পছন্দ থাকলে — এডিট চাপা তারিখে
+            // নয় (তারিখ বদলালে ফ্ল্যাগ আর মেলে না, তাই নতুন তারিখে
+            // অপেক্ষমাণ থাকলে আবার অপেক্ষমাণ দেখায়)।
+            const editorUser = getCurrentUser();
+            const hasPendingChoice = !off && !locked && editorUser ? hasPendingMemberMealChoiceForDate(draft.date, editorUser.id) : false;
+            const showPending = hasPendingChoice && state.memberMealEditingDate !== draft.date;
+            const dis = (locked || off || showPending) ? 'disabled' : '';
+            const disCls = (locked || off || showPending) ? ' opacity-50' : '';
+            const disDate = (off || showPending) ? 'disabled' : '';
             return `
                 <div class="member-meal-inline-editor bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                     <h3 class="text-lg font-bold text-slate-900">আমার মিল অন/অফ করুন</h3>
@@ -15213,7 +15336,7 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
                         <input type="date" value="${draft.date}" data-fn-change="setMemberMealEditorDate" data-args-change="tv" ${disDate}
-                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800${off ? ' opacity-50' : ''}">
+                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800${(off || showPending) ? ' opacity-50' : ''}">
                     </div>
                     <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2">
                         <span class="mt-0.5 text-amber-600 shrink-0">${ICONS.guest}</span>
@@ -15261,10 +15384,23 @@
                     </div>
                     <p class="text-xs text-slate-500 font-semibold">যেকোনো তারিখের মিল তার আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে।</p>
                     ${lockState === 'notyet' ? `<p class="text-xs font-bold" style="color:#D97706">${memberMealNotYetText(draft.date)}</p>` : lockState === 'expired' ? `<p class="text-xs font-bold text-rose-600">এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।</p>` : ''}
+                    ${showPending ? `
+                    <div class="flex gap-2 w-full">
+                        <button type="button" disabled
+                            class="px-4 py-2.5 rounded-xl text-sm font-bold transition" style="flex:3 1 0%;background-color:#FEF3C7;color:#B45309">
+                            <span class="inline-flex items-center justify-center gap-1">অপেক্ষমাণ<span class="pending-dot inline-block w-1.5 h-1.5 rounded-full" style="background-color:#B45309"></span><span class="pending-dot inline-block w-1.5 h-1.5 rounded-full" style="background-color:#B45309;animation-delay:0.18s"></span><span class="pending-dot inline-block w-1.5 h-1.5 rounded-full" style="background-color:#B45309;animation-delay:0.36s"></span></span>
+                        </button>
+                        <button type="button" data-fn-click="editMemberMealChoice"
+                            class="px-4 py-2.5 rounded-xl text-white text-sm font-bold transition hover:opacity-90" style="flex:1 1 0%;background-color:#2563EB;color:#FFFFFF">
+                            এডিট
+                        </button>
+                    </div>
+                    ` : `
                     <button type="button" ${dis} data-fn-click="confirmMemberMealChoice"
                         class="w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition${disCls}">
                         কনফার্ম করুন
                     </button>
+                    `}
                 </div>
             `;
         }
@@ -15313,7 +15449,27 @@
             const res = saveMemberMealChoices(user.id, draft.date, draft.slots);
             if (res === false) return;
             showToast('আপনার মিলের পছন্দ সেভ হয়েছে। অ্যাডমিন কনফার্ম করলে টাকা কাটবে।');
+            state.memberMealEditingDate = null; // নতুন অপেক্ষমাণ পছন্দ সেভ হলো — এডিট মোড শেষ, আবার অপেক্ষমাণ দেখাবে
             initMemberMealDraft(draft.date);
+            render();
+        }
+
+        // এডিট: অপেক্ষমাণ পছন্দ থাকা তারিখের এডিটর আবার এডিটযোগ্য করা —
+        // লক/সুইচ নিজে যাচাই করে (বোতাম শুধু ব্যবহারযোগ্য অবস্থায় দেখায়,
+        // তবুও প্রতিরক্ষা হিসেবে)। খসড়া বদলায় না, শুধু ওই তারিখের
+        // অপেক্ষমাণ দেখানোটা বন্ধ হয়; আবার কনফার্ম করলে অপেক্ষমাণ ফিরে আসে।
+        function editMemberMealChoice() {
+            const draft = state.memberMealDraft;
+            if (!draft) return;
+            if (!state.memberMealAccess) {
+                showToast('এই ফিচারটি এখন বন্ধ আছে।', 'error');
+                return;
+            }
+            if (isMemberMealDateLocked(draft.date)) {
+                showToast(getMemberMealDateLockState(draft.date) === 'notyet' ? memberMealNotYetText(draft.date) : 'এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।', 'error');
+                return;
+            }
+            state.memberMealEditingDate = draft.date;
             render();
         }
 
@@ -15342,9 +15498,11 @@
                 dates.sort((a, b) => a.localeCompare(b));
             }
             const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
-            // তিনটি স্ট্যাট বক্সে বেলাভিত্তিক হিসাব — দুপুর / রাত / সকাল আলাদা করে,
-            // নিচে মোট (2026-12-08). প্রতিটা লাইন নিজের সাদা চিকন বক্সে:
-            // আইকন + নির্দিষ্ট প্রস্থের লেবেল, যাতে সব কোলন (:) এক লাইনে থাকে।
+            // একটাই মার্জড বক্সে তিন গ্রুপের বেলাভিত্তিক হিসাব (2026-12-10) —
+            // দুপুর / রাত / সকাল আলাদা করে, নিচে মোট। প্রতিটা লাইন নিজের
+            // সাদা চিকন বক্সে: আইকন + নির্দিষ্ট প্রস্থের লেবেল, যাতে সব
+            // কোলন (:) এক লাইনে থাকে। গ্রুপগুলো শুধু ছোট মোটা লেবেলে
+            // আলাদা (মিল অন / মিল অফ ছিল / গেস্ট মিল) — আলাদা স্ট্রিপ নেই।
             const statLine = (icon, label, labelW, valueHtml) => `
                 <div class="stat-line bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 flex items-center gap-1 whitespace-nowrap">
                     <span class="member-stat-row-icon shrink-0">${icon}</span>
@@ -15358,31 +15516,22 @@
 
             return `
                 <div class="space-y-4 animate-fade-up">
-                    <div class="member-stats-grid grid grid-cols-2 gap-2.5">
+                    <div class="member-stats-grid">
                         <div class="member-stat-card member-stat-card--meal bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                            <div class="space-y-2.5">
-                                <div class="member-stat-card member-stat-card--on bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                                    <div class="box-head-strip" style="background-color:#059669">নিজস্ব মিল অন</div>
-                                    <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.onCount} বেলা`)}</div>
+                            <div class="box-head-strip" style="background-color:#059669">মিল হিস্ট্রি</div>
+                            <div class="mt-1.5 space-y-2.5">
+                                <div>
+                                    <div class="text-left text-[12px] font-extrabold text-emerald-700 mb-1">মিল অন</div>
+                                    <div class="space-y-1 text-[11px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.onCount} বেলা`)}</div>
                                 </div>
-                                <div class="member-stat-card member-stat-card--off bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                                    <div class="box-head-strip" style="background-color:#E11D48">মিল অফ ছিল</div>
-                                    <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.offCount} বেলা`)}</div>
+                                <div>
+                                    <div class="text-left text-[12px] font-extrabold text-rose-600 mb-1">মিল অফ ছিল</div>
+                                    <div class="space-y-1 text-[11px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.offCount} বেলা`)}</div>
                                 </div>
-                                <div class="member-stat-card member-stat-card--guest bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                                    <div class="box-head-strip" style="background-color:#D97706">গেস্ট মিল</div>
-                                    <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.guestMealCount}টি`)}</div>
+                                <div>
+                                    <div class="text-left text-[12px] font-extrabold text-amber-600 mb-1">গেস্ট মিল</div>
+                                    <div class="space-y-1 text-[11px] font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.guestMealCount}টি`)}</div>
                                 </div>
-                            </div>
-                        </div>
-                        <div class="member-stat-card member-stat-card--cost bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
-                            <div class="box-head-strip" style="background-color:#4F46E5">খরচের হিসাব</div>
-                            <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-white">
-                                ${statLine(ICONS.utensils, 'মিল বাবদ', 'w-16', `৳${summary.mealBaseCost}`)}
-                                ${statLine(ICONS.guest, 'গেস্ট অতিরিক্ত', 'w-16', `৳${summary.guestExtraTotal}`)}
-                                ${statLine(ICONS.flame, 'গ্যাস বিল', 'w-16', `৳${summary.billCost}`)}
-                                ${statLine(ICONS.fine, 'জরিমানা', 'w-16', `৳${summary.fineCost}`)}
-                                ${statLine(ICONS.wallet, 'সর্বমোট', 'w-16', `৳${summary.totalCost}`)}
                             </div>
                         </div>
                     </div>
@@ -15764,6 +15913,16 @@
         function renderMemberLedger(user) {
             const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
             const monthNet = summary.monthNet;
+            // খরচের হিসাব বক্সের লাইন (2026-12-10: মিল হিস্ট্রি থেকে
+            // জমা-খরচ পেজে সরানো হলো) — renderMemberMeals-এর statLine-এর
+            // হুবহু একই মার্কআপ, যাতে বক্সটা দেখতে একই থাকে।
+            const statLine = (icon, label, labelW, valueHtml) => `
+                <div class="stat-line bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 flex items-center gap-1 whitespace-nowrap">
+                    <span class="member-stat-row-icon shrink-0">${icon}</span>
+                    <span class="shrink-0 ${labelW}">${label}</span><span class="shrink-0">:</span>
+                    <span class="font-extrabold">${valueHtml}</span>
+                </div>
+            `;
 
             return `
                 <div class="space-y-4 animate-fade-up">
@@ -15784,6 +15943,17 @@
                         <div>
                             <div class="text-xs opacity-85">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — এই মাসের ব্যালেন্স</div>
                             <div class="text-2xl font-extrabold mt-0.5">${monthNet >= 0 ? `জমা ৳${monthNet}` : `বাকি ৳${Math.abs(monthNet)}`}</div>
+                        </div>
+                    </div>
+
+                    <div class="member-stat-card member-stat-card--cost bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
+                        <div class="box-head-strip" style="background-color:#4F46E5">খরচের হিসাব</div>
+                        <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-white">
+                            ${statLine(ICONS.utensils, 'মিল বাবদ', 'w-16', `৳${summary.mealBaseCost}`)}
+                            ${statLine(ICONS.guest, 'গেস্ট অতিরিক্ত', 'w-16', `৳${summary.guestExtraTotal}`)}
+                            ${statLine(ICONS.flame, 'গ্যাস বিল', 'w-16', `৳${summary.billCost}`)}
+                            ${statLine(ICONS.fine, 'জরিমানা', 'w-16', `৳${summary.fineCost}`)}
+                            ${statLine(ICONS.wallet, 'সর্বমোট', 'w-16', `৳${summary.totalCost}`)}
                         </div>
                     </div>
 
@@ -16908,6 +17078,7 @@ ${viewerIsMain ? `
             setMealDraftDate: setMealDraftDate,
             setMealDraftGuestInput: setMealDraftGuestInput,
             setMealDraftRate: setMealDraftRate,
+            setExtraMealCount: setExtraMealCount,
             setMemberDetailPeriod: setMemberDetailPeriod,
             setMessBrandingField: setMessBrandingField,
             setAnnouncementDraft: setAnnouncementDraft,
@@ -16930,7 +17101,8 @@ ${viewerIsMain ? `
             setMemberMealEditorDate: setMemberMealEditorDate,
             toggleMemberMealEditorSlot: toggleMemberMealEditorSlot,
             setMemberMealEditorGuests: setMemberMealEditorGuests,
-            confirmMemberMealChoice: confirmMemberMealChoice
+            confirmMemberMealChoice: confirmMemberMealChoice,
+            editMemberMealChoice: editMemberMealChoice
         };
 
         // Toast close button: removes the toast element that contains the button.

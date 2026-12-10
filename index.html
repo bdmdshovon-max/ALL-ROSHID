@@ -1718,9 +1718,6 @@
         #app .app-links-card .link-box--admin .text-slate-900 { color: #FFFFFF !important; }
         #app .app-links-card .link-box--admin .text-slate-500 { color: rgba(254, 243, 199, 0.88) !important; }
         /* — অ্যাডমিন কপি বাটন: সোনালি গ্রেডিয়েন্ট — */
-                #app .app-links-card button.link-copy-btn--admin:hover {
-            background-image: linear-gradient(135deg, #D97706 0%, #B45309 58%, #92400E 100%) !important;
-        }
         /* — (১ঘ) Firebase লাইন: সবুজ ডট + হালকা সবুজ লেখা (সংযুক্ত থাকলে) — */
         #app .app-links-card .cloud-status-line .cloud-status-dot.bg-emerald-500 {
             background-color: #10B981 !important;
@@ -2418,14 +2415,7 @@
             color: #FFFFFF !important;
         }
         /* — মেম্বার প্যানেলের ৪টি স্ট্যাট কার্ড: সবগুলোই সবুজ — */
-        #app .member-panel-main .bg-white.member-stat-card--on,
-        #app .member-panel-main .bg-white.member-stat-card--off,
-        #app .member-panel-main .bg-white.member-stat-card--guest,
         #app .member-panel-main .bg-white.member-stat-card--cost {
-            background-color: #059669 !important;
-            background-image: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
-            border-color: rgba(52, 211, 153, 0.60) !important;
-            box-shadow: 0 12px 26px -12px rgba(5, 150, 105, 0.55), 0 0 22px -8px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
             color: #FFFFFF !important;
         }
         /* — মেম্বার ব্যালেন্স (জমা টাকার) কার্ড: আগের সবুজ গ্রেডিয়েন্টই ফিরল;
@@ -3035,33 +3025,12 @@
             box-shadow: 0 1px 2px rgba(31, 41, 55, 0.05), 0 10px 22px -14px rgba(5, 150, 105, 0.20) !important;
         }
         #app .member-stat-card .text-slate-500 { color: #64748B !important; font-weight: 600; }
-        #app .member-panel-main .bg-white.member-stat-card--on {
-            background-color: #D1FAE5 !important;
-            background-image: none !important;
-            border-color: #10B981 !important;
-            box-shadow: 0 6px 14px -8px rgba(5, 150, 105, 0.35) !important;
-        }
-        #app .member-panel-main .bg-white.member-stat-card--off {
-            background-color: #FFE4E6 !important;
-            background-image: none !important;
-            border-color: #FB7185 !important;
-            box-shadow: 0 6px 14px -8px rgba(225, 29, 72, 0.30) !important;
-        }
-        #app .member-panel-main .bg-white.member-stat-card--guest {
-            background-color: #FEF3C7 !important;
-            background-image: none !important;
-            border-color: #F59E0B !important;
-            box-shadow: 0 6px 14px -8px rgba(217, 119, 6, 0.30) !important;
-        }
         #app .member-panel-main .bg-white.member-stat-card--cost {
             background-color: #E0E7FF !important;
             background-image: none !important;
             border-color: #818CF8 !important;
             box-shadow: 0 6px 14px -8px rgba(99, 102, 241, 0.30) !important;
         }
-        #app .member-panel-main .member-stat-card--on .text-emerald-700 { color: #065F46 !important; }
-        #app .member-panel-main .member-stat-card--off .text-rose-600 { color: #BE123C !important; }
-        #app .member-panel-main .member-stat-card--guest .text-amber-600 { color: #B45309 !important; }
         /* — মার্জড একটাই মিল হিস্ট্রি বক্সের ভেতরের গ্রুপগুলোর লেখার রং
            (2026-12-10): আগের --on/--off/--guest কার্ডগুলো উঠে যাওয়ায়
            ওই ক্লাসের নিয়ম আর লাগে না; #app .member-stat-card নিয়মটি
@@ -5492,11 +5461,6 @@
                 try { doc.stats = computeMonthStatsFromJson(json); } catch (e) { /* ignore */ }
             }
             return doc;
-        }
-
-        // পুরনো নাম — শেয়ার করা ডকুমেন্টের জন্য
-        function cloudDocData(json) {
-            return cloudDocDataFor('main', json);
         }
 
         // saveData() প্রতিবার এটিকে ডাকে — ক্লাউড তৈরি থাকলে একটু থেমে (ডিবাউন্স) পুশ হয়
@@ -9304,15 +9268,6 @@
         // ইংরেজি মোডে সংখ্যা ও মাসের নাম ঠিক থাকে।
         function memberMealNotYetText(dateStr) {
             return 'এই তারিখের মিল ' + formatDateBN(memberMealAddDays(dateStr, -1)) + ' রাত ১২টা থেকে করা যাবে।';
-        }
-
-        function getMemberMealChoicesForDate(dateStr, userId) {
-            const out = {};
-            ['lunch', 'dinner', 'morning'].forEach(sk => {
-                const c = getMemberMealChoice(dateStr, sk, userId);
-                out[sk] = c ? { on: Boolean(c.on), guests: sanitizeGuestCount(c.guests) } : { on: false, guests: 0 };
-            });
-            return out;
         }
 
         // ওই তারিখে মেম্বারের অপেক্ষমাণ (এখনো বিল হয়নি এমন) পছন্দ আছে
@@ -16643,7 +16598,7 @@
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View',
             'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'মিল এক্সেস': 'Meal Access', 'মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।': 'Choose whether members can turn their own meals on or off.', 'চালু আছে': 'Turned on', 'বন্ধ আছে': 'Turned off', 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।': 'Members can use the meal on/off feature (including the midnight-to-11-PM rule).', 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।': 'Members can see the feature but cannot use it.', 'মিল এক্সেস চালু করা হয়েছে।': 'Meal access turned on.', 'মিল এক্সেস বন্ধ করা হয়েছে।': 'Meal access turned off.', 'দুঃখিত, মিল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change meal access.', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের দুইটি লিংক': 'Two App Links', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
             'আপনি এই মেসের একজন সদস্য': 'You are a member of this mess', 'এই মাসের আর বাকি': 'Days left this month', 'আজকের তারিখ:': 'Today:', 'হোম পেজে যান': 'Go to Home Page', 'রেজিস্ট্রেশন:': 'Registration:', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
-            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'এই ফিচারটি এখন বন্ধ আছে।': 'This feature is currently off.', 'এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।': 'The deadline to change meals for this date has passed.', 'মাসের ডেটা লোড করা গেল না। আবার চেষ্টা করুন।': 'Could not load the month data. Please try again.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'জন নির্বাচিত': 'members selected', 'সবাইকে নির্বাচন করুন': 'Select all', 'সবার নির্বাচন বাতিল করুন': 'Deselect all', 'নির্বাচন করুন': 'Select', 'অন্তত একজন মেম্বার নির্বাচন করুন।': 'Select at least one member.', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
+            'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'মাসের ডেটা লোড করা গেল না। আবার চেষ্টা করুন।': 'Could not load the month data. Please try again.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'জন নির্বাচিত': 'members selected', 'সবাইকে নির্বাচন করুন': 'Select all', 'সবার নির্বাচন বাতিল করুন': 'Deselect all', 'নির্বাচন করুন': 'Select', 'অন্তত একজন মেম্বার নির্বাচন করুন।': 'Select at least one member.', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
             'জমা টাকা': 'Deposited Money', 'মোট জমা': 'Total Deposit', 'সর্বমোট জমা': 'Total Deposit', 'মোট খরচ': 'Total Expense', 'সর্বমোট খরচ': 'Total Expense', 'মেম্বার হিসাব': 'Member Accounts', 'সবার মোট জমা, খরচ ও বাকি দেখুন': 'See everyone’s total deposits, expenses and dues', 'মাসের সর্বমোট জমা, খরচ ও বাকি/জমা — বাকি বা জমা থাকলে পরিশোধ করুন।': 'This month’s total deposits, expenses and due or credit — settle it if there is a due or a credit.', 'এই মাসে এই মেম্বারের কোনো বাকি বা জমা নেই।': 'This member has no due or credit this month.', 'মাসের হিসাব পরিশোধ হয়েছে।': 'month’s account has been settled.', 'পরিশোধ': 'Paid', 'পরিশোধ করুন': 'Settle Payment', 'বকেয়া পরিশোধ': 'Due Payment', 'পরিশোধ হয়েছে': 'Paid', 'আপনার সব বকেয়া পরিশোধ হয়েছে।': 'All your dues have been paid.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'জমা:': 'Deposit:', 'বাকি:': 'Due:', 'এই মাসে আপনার জমা টাকা': 'Your deposit for this month', 'এই মাসে আপনার বকেয়া (বাকি)': 'Your due for this month', 'এই মাসে আপনার হিসাবে জমা আছে।': 'You have a deposit in your account this month.', 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।': 'Please deposit this month’s due amount to the mess admin.', 'এই মাসে জমা': 'Deposited this month', 'এই মাসে': 'This month', 'মোট মেম্বার': 'Total Members', 'মেস ব্যালেন্স': 'Mess Balance', 'মিল এন্ট্রি': 'Meal Entries', 'বকেয়া আছে': 'Due Amount',
             'মেম্বার লিংক': 'Member Link', 'অ্যাডমিন লিংক': 'Admin Link', 'মেম্বার সিরিয়াল নাম্বার': 'Member Serial Number', 'রেজিস্ট্রেশনের পূর্ণ তথ্য': 'Full Registration Info', 'রেজিস্ট্রেশনের তারিখ': 'Registration Date', 'প্রোফাইল এডিট করুন': 'Edit Profile', 'প্রোফাইল': 'Profile', 'নতুন পাসওয়ার্ড': 'New Password', 'পাসওয়ার্ড দেখান বা লুকান': 'Show or hide password', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে': 'Password must be at least 4 characters', 'সঠিক মোবাইল নাম্বার লিখুন': 'Enter a valid mobile number', 'সঠিক টাকার পরিমাণ লিখুন': 'Enter a valid amount', 'মেম্বার ডিলিট': 'Delete Member', 'হিসাব বন্ধ': 'Close Account', 'মেম্বার পাওয়া যায়নি': 'No member found', 'কোনো অনুমোদিত মেম্বার নেই': 'No approved members', 'মেস ছেড়ে বাড়ি চলে গেছেন': 'Left the mess', 'মেয়াদ শেষ:': 'Expires:', 'মেয়াদ শুরু:': 'Starts:', 'মেয়াদহীন': 'No expiry', 'মেয়াদ শেষ': 'Expired', 'আর': '', 'অপেক্ষমাণ (পেন্ডিং)': 'Pending', 'অপেক্ষমাণ': 'Pending', 'অ্যাপ্রুভ হয়েছে': 'Approved', 'বাতিল হয়েছে': 'Cancelled', 'আপনার রেজিস্ট্রেশন আবেদন': 'Your registration request', 'রেজিস্ট্রেশন বাতিল করুন': 'Cancel registration', 'অ্যাপ্রুভ করেননি': 'Not approved', 'আবেদনের তারিখ:': 'Applied on:', 'মেম্বার লিংক — শুধু মেম্বারদের জন্য': 'Member link — for members only', 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য': 'Admin link — for admins only', 'রেজিস্ট্রেশন সম্পন্ন': 'Registration complete', 'সব মেম্বার': 'All members', 'অনুমোদিত': 'Approved', 'সক্রিয়': 'Active',

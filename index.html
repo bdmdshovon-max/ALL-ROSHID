@@ -1658,7 +1658,7 @@
         /* =====================================================================
            অ্যাডমিন হোম — লিংক কার্ড + মাসভিত্তিক ব্যালেন্স কার্ডের কালার থিম
            (সর্বশেষ লেয়ার) — শুধুমাত্র এই দুইটি কার্ড:
-           (১) "অ্যাপের চারটি লিংক" (.app-links-card): কার্ডে নরম
+           (১) "অ্যাপের তিনটি লিংক" (.app-links-card): কার্ডে নরম
            ইন্ডিগো-টিন্টেড গ্রেডিয়েন্ট; মেম্বার লিংকের বাক্সে ইন্ডিগো টিন্ট
            ও কপি বাটনে ইন্ডিগো→ভায়োলেট গ্রেডিয়েন্ট; অ্যাডমিন লিংকের
            বাক্সে সোনালি/অ্যাম্বার টিন্ট ও কপি বাটনে সোনালি গ্রেডিয়েন্ট;
@@ -6836,31 +6836,26 @@ video {
         const GUEST_MEAL_EXTRA_FEE = 10; // দৈনিক গেস্ট চার্জ: প্রতি গেস্টের জন্য দিনে একবারই অতিরিক্ত ১০ টাকা — শুধু দুপুর/রাতের গেস্টে প্রযোজ্য (সকালে প্রযোজ্য নয়)
 
         /* ---------------------------------------------------------------------
-           আলাদা এন্ট্রি লিংক:
+           আলাদা এন্ট্রি লিংক (তিনটি, সাদা — কোনো গোপন কোড নেই):
            • মেম্বার লিংক  → ?panel=member (বা #member) — শুধু মেম্বার প্যানেল;
              মেম্বাররা নাম্বার-পাসওয়ার্ড দিয়ে লগইন করে, নতুন মেম্বার রেজিস্ট্রেশন করে
            • অ্যাডমিন লিংক → ?panel=admin  (বা #admin)  — কোনো লগইন/রেজিস্ট্রেশন
              পেজই আসে না; লিংকটি খুললেই সরাসরি মেইন অ্যাডমিন প্যানেলে প্রবেশ
-           • বড় অ্যাডমিনের লিংক → ?panel=superadmin (বা #superadmin) — অ্যাডমিন
-             লিংকের মতোই কোনো লগইন ছাড়াই সরাসরি খোলে, তবে এটি সম্পূর্ণ আলাদা
-             একটি প্যানেল: এতে মিল, বাজার, অন্যান্য, গ্যাস, হিসাব, নাম-লোগো,
-             সাব-অ্যাডমিন দেওয়া বা হিস্ট্রি ডিলিটের কোনো অপশনই নেই — শুধু
-             ইউজারদের তালিকা দেখা আর ব্লক/আনব্লক করা যায়। এই লিংকের কোনো
-             উল্লেখ অ্যাপের কোনো পেজে/কার্ডে/বাটনে নেই — এটি শুধু মেসের
-             মালিকের (বড় অ্যাডমিনের) কাছেই থাকে; শুধু মেইন অ্যাডমিনের
-             "লিংক, নাম ও লোগো" পাতায় এর বাক্সটি দেখা যায়, আর কোথাও নয়।
-           ?sheet=1 দিলে শুধু মিলশীট প্রিন্টের পাতা খোলে — কোনো লগইন/মেনু
-           নেই; সিট দেখতে মেইন অ্যাডমিনের দেওয়া পাসওয়ার্ড লাগে।
+           • মিলশীট প্রিন্ট → ?sheet=1 — শুধু মিলশীট প্রিন্টের পাতা খোলে;
+             সিট দেখতে মেইন অ্যাডমিনের দেওয়া পাসওয়ার্ড লাগে।
            কোনো প্যারামিটার না থাকলে আগের মতো পূর্ণ অ্যাপ (দুই প্যানেলই) চলবে।
+           (?panel=superadmin এন্ট্রি তুলে দেওয়া হয়েছে
+           2026-12-10 — ওই লিংক খুললে এখন মেম্বার এন্ট্রিতে ফেরত যায়।)
            --------------------------------------------------------------------- */
         const ENTRY_MODE = (function () {
             try {
                 const params = new URLSearchParams(window.location.search || '');
                 const fromQuery = (params.get('panel') || params.get('view') || '').toLowerCase();
-                if (fromQuery === 'member' || fromQuery === 'admin' || fromQuery === 'superadmin') return fromQuery;
+                if (fromQuery === 'member' || fromQuery === 'admin') return fromQuery;
+                if (fromQuery === 'superadmin') return 'member'; // ?panel=superadmin এন্ট্রি তুলে দেওয়া হয়েছে — মেম্বার এন্ট্রিতে ফেরত
                 if (params.get('sheet') === '1') return 'sheet';
                 const hash = (window.location.hash || '').toLowerCase();
-                if (hash.indexOf('superadmin') !== -1) return 'superadmin';
+                if (hash.indexOf('superadmin') !== -1) return 'member'; // #superadmin-ও মেম্বার এন্ট্রিতে ফেরত
                 if (hash.indexOf('member') !== -1) return 'member';
                 if (hash.indexOf('admin') !== -1) return 'admin';
             } catch (e) { /* ignore */ }
@@ -6868,25 +6863,21 @@ video {
         })();
 
         function isMemberEntry() { return ENTRY_MODE === 'member'; }
-        // মালিকের লিংকও অ্যাডমিন লিংকের মতোই আচরণ করে (সরাসরি প্যানেল, কোনো ফর্ম নয়)
-        function isAdminEntry() { return ENTRY_MODE === 'admin' || ENTRY_MODE === 'superadmin'; }
-        function isOwnerEntry() { return ENTRY_MODE === 'superadmin'; }
+        // অ্যাডমিন লিংক সরাসরি প্যানেল খোলে (কোনো ফর্ম নয়)
+        function isAdminEntry() { return ENTRY_MODE === 'admin'; }
         // মিলশীট প্রিন্টের পাবলিক লিংক (?sheet=1) — শুধু সিট দেখায়
         function isSheetEntry() { return ENTRY_MODE === 'sheet'; }
 
         // হোস্ট করা (GitHub Pages) ঠিকানার উপর ভিত্তি করে লিংক তৈরি হয় —
-        // একই পেজের ?panel=member ও ?panel=admin ঠিকানাই আলাদা আলাদা লিংক।
-        // (মালিকের লিংকটি শুধু মেইন অ্যাডমিনের "লিংক, নাম ও লোগো" পাতায় দেখানো হয় — আর কোথাও নয়।)
-        const HOSTED_APP_URL = 'https://bdmdshovon-max.github.io/ALL-ROSHID/';
+        // একই পেজের ?panel=member, ?panel=admin ও ?sheet=1 ঠিকানাই আলাদা আলাদা লিংক।
+        const HOSTED_APP_URL = 'https://bdmdshovon-max.github.io/MILL-ALL-ROSHID-RAJ/';
         function getEntryLink(mode) {
-            const code = getLinkCodeForEntry(mode);
-            return HOSTED_APP_URL + '?panel=' + mode + (code ? '&code=' + code : '');
+            return HOSTED_APP_URL + '?panel=' + mode;
         }
 
-        // মিলশীট প্রিন্টের লিংক — কোড সেট থাকলে &code=... জোড়া হয়, না থাকলে আগের মতো ?sheet=1
+        // মিলশীট প্রিন্টের লিংক — সাদা ?sheet=1 (লিংক ঘোরানো তুলে দেওয়া হয়েছে)
         function getSheetLink() {
-            const code = getLinkCodeForEntry('sheet');
-            return HOSTED_APP_URL + '?sheet=1' + (code ? '&code=' + code : '');
+            return HOSTED_APP_URL + '?sheet=1';
         }
 
         // মিলশীটের পাসওয়ার্ডের হ্যাশ (djb2, হেক্স) — শেয়ার করা ডকে শুধু
@@ -6917,18 +6908,14 @@ video {
         function rememberMealSheetUnlock() {
             try { localStorage.setItem(SHEET_UNLOCK_KEY, state.mealSheetPasswordHash); } catch (e) { /* ignore */ }
         }
-        // লিংক ঘোরানো (rotation, 2026-12-10) — চারটি এন্ট্রি লিংকের
-        // (মেম্বার / অ্যাডমিন / বড় অ্যাডমিন / মিলশীট প্রিন্ট) প্রতিটির
-        // একটি করে গোপন কোড শেয়ার করা ডকে (messApp/main-এ linkCodes)
-        // থাকে; ফাইলে কোনো কোড লেখা হয় না। লিংক শুধু তখনই খোলে যখন
-        // URL-এ ওই এন্ট্রির বর্তমান কোডটি থাকে; কোড না থাকলে / ভুল হলে /
-        // পুরনো হলে ব্লক পাতা দেখায়। কোড খালি থাকলে (এখনো ঘোরানো হয়নি)
-        // পুরনো লিংকই চলে — তাই আপলোডের পর মেইন অ্যাডমিন একবার ঘোরালেই
-        // পুরনো লিংকগুলো অচল হয়, আর তার আগ পর্যন্ত কিছু আটকায় না।
+        // লিংক ঘোরানো (rotation) তুলে দেওয়া হয়েছে 2026-12-10: তিনটি
+        // লিংকই এখন সাদা (কোনো ?code= নেই, কোনো গেট নেই)। শেয়ার করা
+        // ডকে পুরনো linkCodes থাকলেও তা আর কোথাও পড়ে যাচাই হয় না —
+        // normalizeLinkCodes শুধু পুরনো ডেটা পড়ার সময় আকার ঠিক রাখে।
         function normalizeLinkCodes(value) {
-            const out = { member: '', admin: '', superadmin: '', sheet: '' };
+            const out = { member: '', admin: '', sheet: '' };
             if (value && typeof value === 'object') {
-                ['member', 'admin', 'superadmin', 'sheet'].forEach(k => {
+                ['member', 'admin', 'sheet'].forEach(k => {
                     if (typeof value[k] === 'string') out[k] = value[k];
                 });
             }
@@ -6955,47 +6942,9 @@ video {
             return out;
         }
 
-        // URL-এর ?code= প্যারামিটার (না থাকলে খালি স্ট্রিং)
-        function getEntryLinkCode() {
-            try {
-                if (typeof window === 'undefined' || !window.location) return '';
-                const params = new URLSearchParams(window.location.search || '');
-                return params.get('code') || '';
-            } catch (e) { return ''; }
-        }
-
         // state-এ সেভ করা ওই এন্ট্রির বর্তমান কোড (না থাকলে খালি স্ট্রিং)
         function getLinkCodeForEntry(entry) {
             return normalizeLinkCodes(state.linkCodes)[entry] || '';
-        }
-
-        // এই URL দিয়ে এই এন্ট্রি খোলা যাবে কিনা — খালি ঠিকানা ('all')
-        // মেম্বার লিংকের আওতায় পড়ে, মেম্বার কোড দিয়েই যাচাই হয়;
-        // কোড সেট না থাকলে পুরনো লিংক চলে (grace)
-        function isEntryLinkAllowed() {
-            const entry = (typeof ENTRY_MODE === 'undefined' || ENTRY_MODE === 'all') ? 'member' : ENTRY_MODE;
-            const saved = getLinkCodeForEntry(entry);
-            if (!saved) return true;
-            return getEntryLinkCode() === saved;
-        }
-
-        // পুরনো/ভুল কোডের লিংকে যা দেখায় — আর কিছুই খোলে না
-        function renderBlockedLinkPage() {
-            return `
-                <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
-                    <div class="w-full max-w-md space-y-5 animate-fade-up">
-                        <div class="text-center space-y-2">
-                            <div class="flex justify-center">${renderMessLogo('w-16 h-16', 'rounded-3xl', 'shadow-xl shadow-black/30 ring-1 ring-gold-300/60')}</div>
-                            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">${escapeHtml(state.messName)}</h1>
-                            <p class="text-sm text-emerald-100/75">${escapeHtml(state.messSubtitle)}</p>
-                        </div>
-                        <div class="bg-white rounded-3xl shadow-2xl shadow-black/40 border border-white/60 ring-1 ring-gold-200/50 p-8 space-y-4 text-center">
-                            <h2 class="font-extrabold text-slate-900 text-base">এই লিংকটি আর কাজ করে না। নতুন লিংক দিয়ে ঢুকুন।</h2>
-                            <p class="text-xs text-slate-500 leading-relaxed">লিংকটি পরিবর্তন করা হয়েছে — পুরনো লিংক দিয়ে আর ঢোকা যাবে না। মেইন অ্যাডমিনের কাছ থেকে নতুন লিংকটি নিয়ে আবার ঢুকুন।</p>
-                        </div>
-                    </div>
-                </div>
-            `;
         }
 
         // এন্ট্রি লিংকে শেয়ার করা ডকের কোড আসার আগের লোডিং — মেম্বার
@@ -7021,18 +6970,6 @@ video {
                 </div>
             `;
         }
-
-        // ঘোরানোর পর এই ট্যাবের ঠিকানা নতুন লিংকে বদলে দেওয়া হয় — নইলে
-        // মেইন অ্যাডমিনের নিজের ট্যাবটিই পুরনো কোডে আটকে যেত
-        function refreshCurrentEntryUrl() {
-            try {
-                if (typeof ENTRY_MODE === 'undefined' || ENTRY_MODE === 'all') return;
-                if (typeof window === 'undefined' || !window.history || typeof window.history.replaceState !== 'function') return;
-                const link = ENTRY_MODE === 'sheet' ? getSheetLink() : getEntryLink(ENTRY_MODE);
-                window.history.replaceState(null, '', link);
-            } catch (e) { /* ignore */ }
-        }
-
 
         /* ---------------------------------------------------------------------
            স্থায়ী লগইন সেশন — প্রতিটি লিংকের জন্য আলাদা করে সেভ থাকে।
@@ -7067,7 +7004,7 @@ video {
         // যাতে ব্যবহারকারী লগইন অবস্থাতেই থেকে যান
         function refreshStoredSessions(user) {
             if (!user) return;
-            ['member', 'admin', 'superadmin', 'all'].forEach(mode => {
+            ['member', 'admin', 'all'].forEach(mode => {
                 try {
                     const key = SESSION_KEY_PREFIX + mode;
                     const raw = localStorage.getItem(key);
@@ -8041,7 +7978,7 @@ video {
             memberMealAccess: false, // মেম্বার মিল অন/অফ ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
             mealCarryForward: false, // মিল ক্যারি-ফরওয়ার্ড: আগের দিনের মিল কপি করে নতুন তারিখের খসড়া ভরানো (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
             mealSheetPasswordHash: '', // মিলশীট প্রিন্ট লিংকের পাসওয়ার্ডের হ্যাশ (শেয়ার করা সেটিং; খালি = পাসওয়ার্ড সেট হয়নি)
-            linkCodes: { member: '', admin: '', superadmin: '', sheet: '' }, // চার এন্ট্রি লিংকের গোপন কোড (শেয়ার করা সেটিং; খালি = এখনো ঘোরানো হয়নি, পুরনো লিংক চলে)
+            linkCodes: { member: '', admin: '', sheet: '' }, // তিন এন্ট্রি লিংকের গোপন কোড (ঘোরানো তুলে দেওয়া হয়েছে — কোড আর কোথাও যাচাই হয় না)
             memberMealChoices: [], // মেম্বারদের আগাম জানানো মিলের পছন্দ — মাসভিত্তিক ডেটা (আকার MONTH_FIELDS-এর মন্তব্যে)
             memberMealEditingDate: null, // এডিট চলছে এমন তারিখ — ওই তারিখে অপেক্ষমাণ পছন্দ থাকলেও এডিটর এডিটযোগ্য দেখায় (কনফার্মে মুছে যায়)
             extraMeals: [] // অতিরিক্ত মিল (2026-12-10) — মাসভিত্তিক ডেটা: { id, year, month, date, lunch, dinner, morning } (শুধু সংখ্যা, কোনো টাকা নয়)
@@ -8271,13 +8208,12 @@ video {
         }
 
         /* ---------------------------------------------------------------------
-           ব্লক ব্যবস্থাপনা — শুধুমাত্র মালিকের লিংক (?panel=superadmin) দিয়ে
-           ঢুকলেই ব্লক/আনব্লক করা যায়। ব্লকের রেকর্ড শেয়ার করা ডেটাতেই
-           (state.blockedUsers) থাকে, তাই saveData() হলেই ক্লাউডে (Firestore
-           messApp/main) উঠে সব ফোনে একইভাবে কাজ করে। অন্য কোনো লিংকে
-           (মেম্বার/অ্যাডমিন) ব্লকের কোনো বাটন, তালিকা বা উল্লেখ কোথাও নেই।
-           ব্লক করা ব্যক্তি নিজের লিংকে ঢুকলে প্যানেলের বদলে শুধু ব্লক
-           স্ক্রিন দেখেন — সেখানে কে ব্লক করেছেন তা কোথাও লেখা থাকে না।
+           ব্লক ব্যবস্থাপনা — ব্লক/আনব্লকের প্যানেল তুলে
+           দেওয়া হয়েছে 2026-12-10, তাই কোনো লিংক থেকেই আর ব্লক/আনব্লক
+           করা যায় না। আগে ব্লক করা রেকর্ড শেয়ার করা ডেটাতেই
+           (state.blockedUsers) থাকে, তাই ব্লক করা ব্যক্তি নিজের লিংকে
+           ঢুকলে প্যানেলের বদলে শুধু ব্লক স্ক্রিন দেখেন — সেখানে কে ব্লক
+           করেছেন তা কোথাও লেখা থাকে না।
            --------------------------------------------------------------------- */
         function getBlockRecord(userId) {
             if (!userId) return null;
@@ -8288,9 +8224,10 @@ video {
             return Boolean(user && getBlockRecord(user.id));
         }
 
-        // ব্লক/আনব্লক করার অনুমতি: শুধু মালিকের লিংকে মেইন অ্যাডমিন হিসেবে ঢুকলে
+        // ব্লক/আনব্লক করার অনুমতি: ব্যবস্থাপনার প্যানেল তুলে দেওয়া হয়েছে —
+        // এখন কারোই ব্লক/আনব্লক করার অনুমতি নেই (আগের ব্লক রেকর্ড বহাল থাকে)
         function canManageBlocks() {
-            return isOwnerEntry() && isMainAdmin(getCurrentUser());
+            return false;
         }
 
         /* ---------------------------------------------------------------------
@@ -8522,7 +8459,7 @@ video {
         }
 
         // শেয়ার করা (মাস-নিরপেক্ষ) ফিল্ড — messApp/main-এ থাকে
-        const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'linkCodes', 'dataCleanupV1']; // শেষেরটি: একবারের ডেটা-ক্লিনআপের চিহ্ন (2026-12-10)
+        const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2']; // শেষের দুটি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1 ও v2, 2026-12-10)
         // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
         const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals'];
         // মেম্বার মিল অন/অফের পছন্দ (2026-12-10) — রেকর্ডের আকার:
@@ -8997,6 +8934,7 @@ video {
         // (এখন ডকুমেন্ট প্রতি আলাদা টাইমার — এক মাসের পুশ অন্য ডকুমেন্টকে আটকায় না)
         function scheduleCloudPush(docIds) {
             if (isSheetEntry()) return; // শিট মোড শুধু পড়া — ক্লাউডে কিছু লেখা যাবে না (D2)
+            if (dataCleanupV2Running) return; // v2 ক্লিনআপের লেখা+যাচাই চলছে — ডিবাউন্স পুশ নয়
             if (cloudApplying) return;
             const ids = docIds || Object.keys(localDirtyByDoc).filter(k => localDirtyByDoc[k]);
             ids.forEach(docId => {
@@ -9009,6 +8947,7 @@ video {
 
         function pushToCloud(docId) {
             if (isSheetEntry()) return; // শিট মোড শুধু পড়া — ক্লাউডে কিছু লেখা যাবে না (D2)
+            if (dataCleanupV2Running) { pendingLocalPushByDoc[docId] = true; return; } // v2 ক্লিনআপের লেখা+যাচাই চলছে — ডিবাউন্স পুশ নয়
             cloudPushTimerByDoc[docId] = null;
             if (!cloudReady || !cloudDb) { pendingLocalPushByDoc[docId] = true; return; }
             // saveData() থেকে আসা JSON থাকলে সেটাই ব্যবহার — আবার stringify নয়;
@@ -9032,6 +8971,10 @@ video {
             if (!forcePush && stripUpdateTime(json) === stripUpdateTime(lastCloudJsonByDoc[docId])) { localDirtyByDoc[docId] = false; return; }
             const ref = docId === 'main' ? sharedDocRef() : monthDocRef(parseMonthKey(docId)[0], parseMonthKey(docId)[1]);
             ref.set(cloudDocDataFor(docId, json)).then(() => {
+                // v2 ক্লিনআপের লেখার উইন্ডোতে এই পুশের লেখা (লেখা শুরুর
+                // আগের পুরনো JSON) আর সর্বশেষ সত্য নয় — ডার্টি রেখে দেওয়া
+                // হলো, যাতে গার্ড উঠলে তাজা state থেকে আবার লেখা হয়
+                if (dataCleanupV2Running) { localDirtyByDoc[docId] = true; pendingLocalPushByDoc[docId] = true; return; }
                 storeCloudJsonFor(docId, json);
                 localDirtyByDoc[docId] = false;
                 cloudPushErrorShown = false;
@@ -9064,6 +9007,7 @@ video {
         // আপডেট, সেশন পুনরায় যাচাই এবং (অ্যাডমিন হলে) নতুন রেজিস্ট্রেশনের টোস্ট
         // নোটিফিকেশন — মাসের অ্যারে এখানে ছোঁয়া হয় না
         function applySharedPayload(json, opts) {
+            if (dataCleanupV2Running) return; // v2 ক্লিনআপের লেখা+যাচাই চলছে — ক্লাউডের পুরনো পেলোড এখন প্রয়োগ নয়
             const notify = !opts || opts.notify !== false;
             let parsed = null;
             try { parsed = JSON.parse(json); } catch (e) { return; }
@@ -9086,7 +9030,7 @@ video {
 
             if (notify) {
                 const me = getCurrentUser();
-                if (me && isMainAdmin(me) && !isMemberEntry() && !isOwnerEntry()) {
+                if (me && isMainAdmin(me) && !isMemberEntry()) {
                     getPendingMembers().forEach(u => {
                         if (!prevPendingIds[u.id]) {
                             showToast(`নতুন রেজিস্ট্রেশন আবেদন এসেছে: ${u.name} (${u.mobile}) — অ্যাপ্রুভের জন্য অপেক্ষা করছে।`, 'info');
@@ -9111,6 +9055,7 @@ video {
         // মাসের স্লাইস বদলায়। মাসের পেলোডে users ফিল্ড থাকে না, তাই খালি
         // users গার্ড এখানে চলে না (T7) — খালি মাসও বৈধ মাস।
         function applyMonthPayload(year, month, json, opts) {
+            if (dataCleanupV2Running) return; // v2 ক্লিনআপের লেখা+যাচাই চলছে — ক্লাউডের পুরনো পেলোড এখন প্রয়োগ নয়
             const notify = !opts || opts.notify !== false;
             let parsed = null;
             try { parsed = JSON.parse(json); } catch (e) { return; }
@@ -9195,6 +9140,9 @@ video {
         // ফর্মে টাইপ করা চলছে বা মোডাল খোলা থাকলে লাইভ আপডেট সাথে সাথে প্রয়োগ
         // করলে ফোকাস/লেখা নষ্ট হতে পারে — তখন আপডেটটি ধরে রেখে নিরাপদ মুহূর্তে প্রয়োগ হয়
         function isCloudApplySafe(docId) {
+            // v2 ক্লিনআপের লেখা+যাচাই চলছে — এই সময় ক্লাউডের কোনো
+            // স্ন্যাপশট/মার্জ প্রয়োগ নয় (নইলে মোছা রেকর্ড ফিরে আসে)
+            if (dataCleanupV2Running) return false;
             // লোকাল পরিবর্তন এখনো ক্লাউডে ওঠেনি — এই অবস্থায় ক্লাউডের
             // পুরনো ডেটা প্রয়োগ করলে সেই পরিবর্তন (অ্যাপ্রুভ, সাব-অ্যাডমিন
             // অ্যাক্সেস ইত্যাদি) মুছে যাবে, তাই আপডেটটি ধরে রাখা হয়
@@ -9346,6 +9294,10 @@ video {
                 // লোকালে যেখানেই থাকুক, মার্জে সেটাই থাকে (2026-12-10)
                 if (!cloudPayload.dataCleanupV1 && localPayload.dataCleanupV1) {
                     cloudPayload.dataCleanupV1 = localPayload.dataCleanupV1;
+                    changed = true;
+                }
+                if (!cloudPayload.dataCleanupV2 && localPayload.dataCleanupV2) {
+                    cloudPayload.dataCleanupV2 = localPayload.dataCleanupV2;
                     changed = true;
                 }
                 // months[] ইনডেক্স — তিন-মুখী নিয়মে: লোকালে নতুন যোগ হওয়া মাস
@@ -10273,10 +10225,588 @@ video {
             });
         }
 
+        /* =========================================================================
+           একবারের ডেটা-ক্লিনআপ v2 (2026-12-10) — v1-এর ফেরত (৳৭,৭৪০) ও
+           ব্যালেন্স সমন্বয় ঠিকই ক্লাউডে পৌঁছেছিল, কিন্তু ৪৯টি মোছা রেকর্ড
+           (২২ ডাবল মিল এন্ট্রি, ২৬ ডাবল জমা, ১ গ্যাস বিল) সিঙ্কের মার্জ/
+           লিসেনারে ফিরে এসেছিল। v2 শুধু সেই বাকি মোছাগুলোই করে — নতুন
+           ফেরত নয়, নতুন ব্যালেন্স-বদল নয় (মোছার পর ব্যালেন্স এমনিতেই
+           লেনদেনের যোগফলের সমান হয়)।
+           টিকে থাকার নিয়ম (v1-এর ব্যর্থতা থেকে শেখা):
+             • মোছা in-place splice-এ — state ও monthCache-এর একই অ্যারে
+             • লেখা সরাসরি awaited Firestore set() — ডিবাউন্স saveData নয়
+             • লেখার আগে পেলোডে ৪৯টি id-র একটিও নেই বলে যাচাই
+             • লেখা+যাচাইয়ের সময় dataCleanupV2Running গার্ড: লিসেনার/
+               deferred মার্জ/apply কিছুই চলবে না; উইন্ডোতে ধরে রাখা
+               পুরনো স্ন্যাপশট সফল লেখার পর ফেলে দেওয়া হয়
+             • লেখার পর তাজা get() দিয়ে read-back গণনা — সব মিললেই
+               কেবল চিহ্ন (dataCleanupV2) লেখা হয়; না মিললে চিহ্ন নয়
+             • মুছতে-হওয়া সেট লাইভ ডেটা থেকে আবার বের করে রিপোর্টের
+               তালিকার সাথে মেলানো হয় — না মিললে কিছু মোছা হয় না
+           ========================================================================= */
+        const CLEANUP_V2_MEAL_DELETE_IDS = [
+            'meal_1796731526440_4f6xn',
+            'meal_1796731526424_zeqg6',
+            'meal_1796731526455_l2nhe',
+            'meal_1796730572552_qmlhi',
+            'meal_1796730572540_p2s0p',
+            'meal_1796730572566_rwoa4',
+            'meal_1796730770287_9dy48',
+            'meal_1796730770274_9dsfn',
+            'meal_1796730770301_5x4rx',
+            'meal_1796733338264_8a4fe',
+            'meal_1796733338250_viqx4',
+            'meal_1796733338279_qx7x5',
+            'meal_1796733263960_ejeo2',
+            'meal_1796733263947_aqlcp',
+            'meal_1796733263973_aaf44',
+            'meal_1796730991064_6jzxg',
+            'meal_1796730991052_cxd94',
+            'meal_1796730991079_sb1vv',
+            'meal_1796733673104_24mih',
+            'meal_1796733673087_dbgyc',
+            'meal_1796733673122_u5r70',
+            'meal_1796668367188_543b1'
+        ];
+        const CLEANUP_V2_DEPOSIT_DELETE_IDS = [
+            'tx_1796740548956_54jlh',
+            'tx_1796740565761_llmer',
+            'tx_1796740581940_kbrc9',
+            'tx_1796740588738_23de7',
+            'tx_1796740629100_q94cw',
+            'tx_1796740598677_4j32h',
+            'tx_1796740607461_cpncp',
+            'tx_1796740614526_5zwep',
+            'tx_1796740645626_2k8bw',
+            'tx_1796740651868_ayfmr',
+            'tx_1796740661833_oqf37',
+            'tx_1796740668725_2y80c',
+            'tx_1796740621952_dd347',
+            'tx_1796740678683_4uz5c',
+            'tx_1796740690843_9nj54',
+            'tx_1796740699480_pv23s',
+            'tx_1796740729640_8v9e4',
+            'tx_1796740751381_5iqrb',
+            'tx_1796740758773_woy5b',
+            'tx_1796740764584_76l04',
+            'tx_1796740772497_n4pu0',
+            'tx_1796740782205_5qywb',
+            'tx_1796740791486_qoy08',
+            'tx_1796740801364_082vl',
+            'tx_1796740817153_ge167',
+            'tx_1796740825042_toxbg'
+        ];
+        const CLEANUP_V2_GAS_REMOVE_ID = 'bil_1796730277815_21s4r';
+        const CLEANUP_V2_GAS_KEEP_ID = 'bil_1796740969385_ih1vy';
+        const CLEANUP_V2_GAS_REMOVE_TITLE = 'গ্যাস বিল বাবদ';
+        const CLEANUP_V2_GAS_KEEP_TITLE = 'গ্যাস বাবদ';
+        const CLEANUP_V2_EXPECTED_MEALS = 30;
+        const CLEANUP_V2_EXPECTED_TXS = 839;
+        const CLEANUP_V2_EXPECTED_DUP_DEPOSIT_TOTAL = 25100;
+        let dataCleanupV2Attempted = false; // এই সেশনে একবারই চেষ্টা
+        let dataCleanupV2Running = false; // লেখা+যাচাইয়ের উইন্ডোতে সিঙ্ক থামানো থাকে
+
+        function cleanupV2IdSet(ids) {
+            const o = {};
+            (ids || []).forEach(id => { o[id] = true; });
+            return o;
+        }
+
+        // লাইভ ডেটা থেকে বের করা মুছতে-হওয়া সেট বনাম রিপোর্টের তালিকা:
+        // 'ok' = ঠিক মিলেছে (স্বাভাবিক পথ); 'already' = তিন সেটই খালি
+        // (আগের চেষ্টায় মোছা ইতিমধ্যে ক্লাউডে আছে — শুধু চিহ্ন বাকি);
+        // 'stop' = অন্য কিছু (অমিল/আংশিক) — কিছু মোছা যাবে না
+        function crossCheckDataCleanupV2(plan) {
+            const derivedMealIds = plan.dupMealEntryIds || [];
+            const derivedDepIds = (plan.dupDepositTxIds || []).map(d => d.id);
+            const derivedGasIds = plan.gasBillRemoveIds || [];
+            const unexpected = []
+                .concat(derivedMealIds.filter(id => CLEANUP_V2_MEAL_DELETE_IDS.indexOf(id) === -1))
+                .concat(derivedDepIds.filter(id => CLEANUP_V2_DEPOSIT_DELETE_IDS.indexOf(id) === -1))
+                .concat(derivedGasIds.filter(id => id !== CLEANUP_V2_GAS_REMOVE_ID));
+            if (unexpected.length > 0) {
+                return { status: 'stop', diffs: ['লাইভ ডেটায় রিপোর্টের বাইরের রেকর্ড পাওয়া গেছে (' + unexpected.length + 'টি) — কিছু মোছা হয়নি।'] };
+            }
+            if (derivedMealIds.length === 0 && derivedDepIds.length === 0 && derivedGasIds.length === 0) {
+                // মোছা আগেই হয়েছে — তবুও রাখা গ্যাস বিলটাই ঠিক আছে কিনা দেখা
+                if (plan.gasBillKeepId !== CLEANUP_V2_GAS_KEEP_ID) {
+                    return { status: 'stop', diffs: ['গ্যাস বিল: লাইভে রাখা বিল ' + (plan.gasBillKeepId || '(নেই)') + ' — কিছু মোছা হয়নি।'] };
+                }
+                return { status: 'already', diffs: [] };
+            }
+            const diffs = [];
+            if (derivedMealIds.length !== CLEANUP_V2_MEAL_DELETE_IDS.length) diffs.push('ডাবল মিল এন্ট্রি: লাইভে ' + derivedMealIds.length + 'টি, রিপোর্টে 22টি — কিছু মোছা হয়নি।');
+            if (derivedDepIds.length !== CLEANUP_V2_DEPOSIT_DELETE_IDS.length) diffs.push('ডাবল জমা: লাইভে ' + derivedDepIds.length + 'টি, রিপোর্টে 26টি — কিছু মোছা হয়নি।');
+            if (derivedGasIds.length !== 1) diffs.push('গ্যাস বিল: লাইভে মোছার তালিকায় ' + derivedGasIds.length + 'টি — কিছু মোছা হয়নি।');
+            if (plan.gasBillKeepId !== CLEANUP_V2_GAS_KEEP_ID) diffs.push('গ্যাস বিল: লাইভে রাখার বিল ' + (plan.gasBillKeepId || '(নেই)') + ' — কিছু মোছা হয়নি।');
+            if (diffs.length > 0) return { status: 'stop', diffs };
+            return { status: 'ok', diffs: [] };
+        }
+
+        // শুধু মোছা — জায়গাতেই splice (রিঅ্যাসাইন নয়): state-এর অ্যারে
+        // আর monthCache-এর অ্যারে একইভাবে ছোট হয়, তাই buildMonthPayload
+        // যে পথেই পড়ুক, মোছা রেকর্ড আর পেলোডে আসে না
+        function applyDataCleanupV2Deletions(plan, decSlice) {
+            const dropMeals = cleanupV2IdSet(plan.dupMealEntryIds);
+            const dropTxs = cleanupV2IdSet((plan.dupDepositTxIds || []).map(d => d.id));
+            const dropBills = cleanupV2IdSet(plan.gasBillRemoveIds);
+            const spliceOut = (arr, drop) => {
+                if (!Array.isArray(arr)) return;
+                for (let i = arr.length - 1; i >= 0; i--) {
+                    if (arr[i] && drop[arr[i].id]) arr.splice(i, 1);
+                }
+            };
+            spliceOut(decSlice.meals, dropMeals);
+            spliceOut(decSlice.transactions, dropTxs);
+            spliceOut(decSlice.otherBills, dropBills);
+            const cached = monthCache[CLEANUP_MONTH_KEY];
+            if (cached && cached !== decSlice) {
+                spliceOut(cached.meals, dropMeals);
+                spliceOut(cached.transactions, dropTxs);
+                spliceOut(cached.otherBills, dropBills);
+            }
+        }
+
+        // লেখা পেলোডে মুছে-ফেলা ৪৯টি id-র একটিও নেই তো — লেখার আগের যাচাই
+        function assertCleanupV2PayloadClean(monthJson, deletedIds) {
+            if (!monthJson) return false;
+            return deletedIds.every(id => monthJson.indexOf('"id":"' + id + '"') === -1);
+        }
+
+        // তাজা ক্লাউড ডকুমেন্ট থেকে read-back গণনা (P5)
+        function countCleanupV2Readback(decPayload) {
+            const meals = Array.isArray(decPayload.meals) ? decPayload.meals : [];
+            const txs = Array.isArray(decPayload.transactions) ? decPayload.transactions : [];
+            const bills = Array.isArray(decPayload.otherBills) ? decPayload.otherBills : [];
+            const groups = {};
+            meals.forEach(m => {
+                if (m && m.date && m.slot) (groups[m.date + '|' + m.slot] = groups[m.date + '|' + m.slot] || []).push(m);
+            });
+            let dupMealGroups = 0;
+            Object.keys(groups).forEach(k => { if (groups[k].length > 1) dupMealGroups++; });
+            const depGroups = {};
+            txs.forEach(tx => {
+                if (tx && tx.type === 'deposit' && tx.date === CLEANUP_DUP_DEPOSIT_DATE && tx.description === CLEANUP_DUP_DEPOSIT_DESC) {
+                    const gk = tx.userId + '|' + (Number(tx.amount) || 0);
+                    (depGroups[gk] = depGroups[gk] || []).push(tx);
+                }
+            });
+            let dupDepositPairs = 0;
+            Object.keys(depGroups).forEach(k => { if (depGroups[k].length > 1) dupDepositPairs++; });
+            const deletedIds = CLEANUP_V2_MEAL_DELETE_IDS.concat(CLEANUP_V2_DEPOSIT_DELETE_IDS, [CLEANUP_V2_GAS_REMOVE_ID]);
+            return {
+                meals: meals.length,
+                transactions: txs.length,
+                otherBills: bills.length,
+                gasBillKeepPresent: bills.some(b => b && b.id === CLEANUP_V2_GAS_KEEP_ID),
+                dupMealGroups,
+                dupDepositPairs,
+                deletedIdsPresent: deletedIds.filter(id =>
+                    meals.some(m => m && m.id === id) || txs.some(t => t && t.id === id) || bills.some(b => b && b.id === id))
+            };
+        }
+
+        function verifyCleanupV2Readback(counts) {
+            return !!counts
+                && counts.meals === CLEANUP_V2_EXPECTED_MEALS
+                && counts.transactions === CLEANUP_V2_EXPECTED_TXS
+                && counts.otherBills === 1
+                && counts.gasBillKeepPresent
+                && counts.dupMealGroups === 0
+                && counts.dupDepositPairs === 0
+                && counts.deletedIdsPresent.length === 0;
+        }
+
+        // ব্যালেন্স যাচাই — তাজা ক্লাউড ডেটা থেকে: লোকাল (ঠিক করা) ব্যালেন্স
+        // বনাম ক্লাউডের লেনদেনের যোগফল; চিহ্নের সাথে যে ব্যালেন্স যাবে, সেটাই যাচাই হয়
+        async function verifyCleanupV2BalancesFromCloud() {
+            try {
+                const parseData = (snap) => {
+                    try {
+                        const raw = snap && snap.exists ? snap.data() : null;
+                        return raw && typeof raw.data === 'string' ? JSON.parse(raw.data) : null;
+                    } catch (e) { return null; }
+                };
+                const mainP = parseData(await sharedDocRef().get());
+                const decP = parseData(await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).get());
+                const novP = parseData(await monthDocRef(2026, 10).get());
+                if (!mainP || !Array.isArray(mainP.users) || !decP) return { checked: 0, ok: 0, failed: [] };
+                const txSum = {};
+                [novP, decP].forEach(p => {
+                    (p.transactions || []).forEach(tx => {
+                        if (!tx || !tx.userId) return;
+                        txSum[tx.userId] = (txSum[tx.userId] || 0) + (Number(tx.amount) || 0);
+                    });
+                });
+                let ok = 0;
+                const failed = [];
+                mainP.users.forEach(u => {
+                    if (!u || !u.id) return;
+                    const local = getUserById(u.id);
+                    const bal = local ? (Number(local.balance) || 0) : (Number(u.balance) || 0);
+                    if (bal === (txSum[u.id] || 0)) ok++;
+                    else failed.push({ userId: u.id, name: u.name, balance: bal, txSum: txSum[u.id] || 0 });
+                });
+                return { checked: mainP.users.length, ok, failed };
+            } catch (e) {
+                return { checked: 0, ok: 0, failed: [], error: String((e && e.message) || e) };
+            }
+        }
+
+        // ব্যর্থতায় মাসটি ক্লাউডের তাজা কপি দিয়ে আবার বসানো (মার্জ নয় —
+        // সরাসরি assign, যাতে লোকাল state ক্লাউডের সাথে মিলে যায়)
+        async function reloadCleanupV2MonthFromCloud() {
+            try {
+                const snap = await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).get();
+                const raw = snap && snap.exists ? snap.data() : null;
+                const cloudJson = raw && typeof raw.data === 'string' ? raw.data : null;
+                if (!cloudJson) return;
+                const parsed = JSON.parse(cloudJson);
+                assignMonthToState(CLEANUP_YEAR, CLEANUP_MONTH, parsed);
+                storeCloudJsonFor(CLEANUP_MONTH_KEY, cloudJson);
+                try { localStorage.setItem(monthLocalKey(CLEANUP_MONTH_KEY), cloudJson); } catch (e) { /* ignore */ }
+                localDirtyByDoc[CLEANUP_MONTH_KEY] = false;
+                pendingCloudJsonByDoc[CLEANUP_MONTH_KEY] = null;
+            } catch (e) { /* ignore — পরের বার খুললে আবার সিঙ্ক হবে */ }
+        }
+
+        // যাচাই করা (post-write) সংখ্যা থেকে সারাংশ — পরিকল্পনা থেকে নয়
+        function buildDataCleanupV2Summary(plan, fixed, verify, readback, bal, needsReview, alreadyApplied) {
+            const nameOf = (uid) => { const u = getUserById(uid); return u ? u.name : uid; };
+            const sum = (arr) => (arr || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+            const memberRows = (plan.dupDepositTxIds || []).map(d => ({
+                userId: d.userId, name: nameOf(d.userId), meal: 0, fee: 0, gas: 0, dupDeposit: d.amount, totalRefund: 0
+            })).sort((a, b) => b.dupDeposit - a.dupDeposit);
+            return {
+                dupMealEntries: alreadyApplied ? CLEANUP_V2_MEAL_DELETE_IDS.length : plan.dupMealEntryIds.length,
+                mealRefundCount: 0,
+                mealRefundTotal: 0,
+                feeRefundCount: 0,
+                feeRefundTotal: 0,
+                dupDepositCount: alreadyApplied ? CLEANUP_V2_DEPOSIT_DELETE_IDS.length : plan.dupDepositTxIds.length,
+                dupDepositTotal: alreadyApplied ? CLEANUP_V2_EXPECTED_DUP_DEPOSIT_TOTAL : sum(plan.dupDepositTxIds),
+                gasBillsRemoved: alreadyApplied ? 1 : plan.gasBillRemoveIds.length,
+                gasBillRemoveId: CLEANUP_V2_GAS_REMOVE_ID,
+                gasBillRemoveTitle: CLEANUP_V2_GAS_REMOVE_TITLE,
+                gasBillKeepId: CLEANUP_V2_GAS_KEEP_ID,
+                gasBillKeepTitle: CLEANUP_V2_GAS_KEEP_TITLE,
+                gasRefundCount: 0,
+                gasRefundTotal: 0,
+                balanceFixedCount: (fixed || []).length,
+                balancesChecked: bal.checked,
+                balancesOk: bal.ok,
+                readback,
+                memberRows,
+                unknownOver: plan.unknownOver.map(x => ({ userId: x.userId, date: x.date, kind: x.kind, amount: x.amount })),
+                undercharged: plan.undercharged.map(x => ({ userId: x.userId, name: nameOf(x.userId), date: x.date, kind: x.kind, amount: x.amount })),
+                needsReview: needsReview || [],
+                verifyFailed: (verify.failed || []).map(x => ({ userId: x.userId, name: nameOf(x.userId), balance: x.balance, txSum: x.txSum })),
+                verifyClosedSkipped: (verify.closedSkipped || []).map(x => ({ userId: x.userId, name: nameOf(x.userId), balance: x.balance, txSum: x.txSum })),
+                alreadyApplied: !!alreadyApplied
+            };
+        }
+
+        // v2 সারাংশের মোডাল — v1-এর নকশাই, v2-এর যাচাই করা সংখ্যায়
+        function buildDataCleanupV2SummaryHtml(summary) {
+            const memberRowsHtml = summary.memberRows.length === 0
+                ? '<div class="text-center py-4 bg-slate-50 rounded-2xl text-xs text-slate-500">কোনো মেম্বারের ডাবল জমা বাদ যায়নি।</div>'
+                : summary.memberRows.map(row => {
+                    const parts = [];
+                    if (row.meal > 0) parts.push(`মিল ফেরত ৳${row.meal}`);
+                    if (row.fee > 0) parts.push(`গেস্ট ফি ফেরত ৳${row.fee}`);
+                    if (row.gas > 0) parts.push(`গ্যাস ফেরত ৳${row.gas}`);
+                    if (row.dupDeposit > 0) parts.push(`ডাবল জমা বাদ ৳${row.dupDeposit}`);
+                    return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="text-xs font-bold text-slate-800 min-w-0 truncate">${escapeHtml(row.name)}</span>
+                        <span class="text-[11px] font-bold text-slate-600 text-right shrink-0">${parts.join(' • ')}</span>
+                    </div>`;
+                }).join('');
+            const unresolved = [];
+            (summary.needsReview || []).forEach(t => unresolved.push(t));
+            summary.unknownOver.forEach(x => unresolved.push(`মেম্বার তালিকায় নেই এমন ইউজারের বাড়তি চার্জ ৳${x.amount} (${x.kind === 'meal' ? 'মিল' : x.kind === 'fee' ? 'গেস্ট ফি' : 'গ্যাস'}, ${formatDateBN(x.date)}) — ফেরত দেওয়া যায়নি, লেনদেন যেমন ছিল তেমনই আছে।`));
+            summary.undercharged.forEach(x => unresolved.push(`${escapeHtml(x.name)}-এর ${formatDateBN(x.date)}-এ ${x.kind === 'meal' ? 'মিল' : x.kind === 'fee' ? 'গেস্ট ফি' : 'গ্যাস'} ৳${x.amount} কম কাটা হয়েছে — নিজে থেকে টাকা কাটা হয়নি, যাচাই করে জানাবেন।`));
+            summary.verifyFailed.forEach(x => unresolved.push(`${escapeHtml(x.name)}-এর ব্যালেন্স (৳${x.balance}) এখনো লেনদেনের যোগফলের (৳${x.txSum}) সমান হয়নি — যাচাই করে জানাবেন।`));
+            summary.verifyClosedSkipped.forEach(x => unresolved.push(`${escapeHtml(x.name)}-এর হিসাব বন্ধ আছে বলে তাঁর ব্যালেন্স (৳${x.balance}) ছোঁয়া হয়নি (লেনদেনের যোগফল ৳${x.txSum})।`));
+            const rb = summary.readback || {};
+            return `
+                <div class="p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h3 class="text-lg font-extrabold text-slate-900">ডিসেম্বরের ডাবল রেকর্ড মুছে ফেলা হয়েছে</h3>
+                            <p class="text-xs text-slate-500 mt-1">v1-এর ফেরত আর ব্যালেন্স ঠিকই ছিল — শুধু মোছা রেকর্ডগুলো সিঙ্কে ফিরে এসেছিল; সেগুলোই এবার মুছে ক্লাউড থেকে আবার পড়ে যাচাই করা হয়েছে। এই কাজ আর কখনো চলবে না।</p>
+                        </div>
+                        <button data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
+                    </div>
+                    ${summary.alreadyApplied ? `<div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] font-bold text-sky-800">মোছাগুলো আগের চেষ্টায় ক্লাউডে পৌঁছে গিয়েছিল — এবার শুধু যাচাই করে চিহ্ন দেওয়া হয়েছে।</div>` : ''}
+                    <div class="space-y-2 text-xs font-bold text-slate-700">
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>ডাবল মিল এন্ট্রি মুছে ফেলা হয়েছে</span><span class="shrink-0">${summary.dupMealEntries}টি</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>৮ ডিসেম্বরের ডাবল জমা বাদ (${summary.dupDepositCount}টি লেনদেন)</span><span class="shrink-0 text-rose-600">৳${summary.dupDepositTotal}</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>গ্যাসের ডাবল বিলের রেকর্ড মোছা (${escapeHtml(summary.gasBillRemoveTitle)}; রাখা হয়েছে: ${escapeHtml(summary.gasBillKeepTitle)})</span><span class="shrink-0">${summary.gasBillsRemoved}টি বিল</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>নতুন ফেরত দেওয়া হয়েছে</span><span class="shrink-0 text-emerald-700">৳0 (0টি)</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>ব্যালেন্স যাচাই (ব্যালেন্স = লেনদেনের যোগফল)${summary.balanceFixedCount > 0 ? ` — ঠিক করা হয়েছে ${summary.balanceFixedCount} জন` : ''}</span><span class="shrink-0">${summary.balancesOk}/${summary.balancesChecked} জন ঠিক আছে</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200/80"><span>ক্লাউড থেকে আবার পড়ে যাচাই</span><span class="shrink-0 text-emerald-800">মিল ${rb.meals} • লেনদেন ${rb.transactions} • বিল ${rb.otherBills} • ডাবল গ্রুপ ${rb.dupMealGroups} • ডাবল জমা জোড়া ${rb.dupDepositPairs}</span></div>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-extrabold text-slate-900 mb-2">প্রতি মেম্বার</h4>
+                        <div class="space-y-1.5">${memberRowsHtml}</div>
+                    </div>
+                    ${unresolved.length > 0 ? `<div>
+                        <h4 class="text-sm font-extrabold text-slate-900 mb-2">যা এখনো বাকি / যাচাই দরকার</h4>
+                        <div class="space-y-1.5">${unresolved.map(t => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">${t}</div>`).join('')}</div>
+                    </div>` : ''}
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">গ্যাস কেনার দুটি একই রেকর্ড (প্রতিটি ৳২,০৪০) ছোঁয়া হয়নি — একটা না দুটো আসল কেনা, তা যাচাই করে জানাবেন।</div>
+                    <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
+                </div>`;
+        }
+
+        // v2 থামানো হয়েছে (লাইভ ডেটা রিপোর্টের সাথে মেলেনি) — কিছু মোছা হয়নি
+        function buildDataCleanupV2StoppedHtml(diffs) {
+            return `
+                <div class="p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h3 class="text-lg font-extrabold text-slate-900">ডেটা-ক্লিনআপ v2 থামানো হয়েছে</h3>
+                            <p class="text-xs text-slate-500 mt-1">লাইভ ডেটা রিপোর্টের তালিকার সাথে না মেলায় নিরাপত্তার জন্য কিছুই মোছা হয়নি — পরের বার অ্যাপ খুললে আবার যাচাই হবে।</p>
+                        </div>
+                        <button data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
+                    </div>
+                    <div class="space-y-1.5">${(diffs || []).map(t => `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">${escapeHtml(t)}</div>`).join('')}</div>
+                    <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
+                </div>`;
+        }
+
+        // v2 ব্যর্থ (লেখা/যাচাই মেলেনি) — চিহ্ন দেওয়া হয়নি, পরের বার আবার চেষ্টা হবে
+        function buildDataCleanupV2FailedHtml(info) {
+            const rb = (info && info.readback) || null;
+            const stageText = info && info.stage === 'payload'
+                ? 'লেখার আগের যাচাইয়ে পেলোড মেলেনি — ক্লাউডে কিছু লেখা হয়নি।'
+                : info && info.stage === 'readback'
+                    ? 'ক্লাউডে লেখার পর আবার পড়ে যাচাই মেলেনি — চিহ্ন দেওয়া হয়নি।'
+                    : 'ক্লাউডে লেখা/যাচাইয়ের সময় সমস্যা হয়েছে — চিহ্ন দেওয়া হয়নি।';
+            return `
+                <div class="p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h3 class="text-lg font-extrabold text-slate-900">ডেটা-ক্লিনআপ v2 সম্পূর্ণ হয়নি</h3>
+                            <p class="text-xs text-slate-500 mt-1">${stageText} পরের বার অ্যাপ খুললে আবার চেষ্টা হবে।</p>
+                        </div>
+                        <button data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
+                    </div>
+                    ${rb ? `<div class="space-y-2 text-xs font-bold text-slate-700">
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>ক্লাউড থেকে পড়া মিল / লেনদেন / বিল</span><span class="shrink-0">${rb.meals} / ${rb.transactions} / ${rb.otherBills}</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>ডাবল মিল গ্রুপ / ডাবল জমা জোড়া</span><span class="shrink-0">${rb.dupMealGroups} / ${rb.dupDepositPairs}</span></div>
+                    </div>` : ''}
+                    <button data-fn-click="closeModal" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-extrabold transition">ঠিক আছে</button>
+                </div>`;
+        }
+
+        // ক্লিনআপ v2 চালানো — সব মাস তাজা ক্লাউড থেকে লোড হয়ে গেছে ধরে নিয়ে
+        async function runDataCleanupV2() {
+            if (dataCleanupV2Running) return;
+            const me = getCurrentUser();
+            if (!me || !isMainAdmin(me)) return;
+            if (isSheetEntry()) return;
+            if (state.dataCleanupV2 && state.dataCleanupV2.done) return;
+            if (!state.dataCleanupV1 || !state.dataCleanupV1.done) return; // v1-এর ফেরত আগে
+            dataCleanupV2Running = true;
+            try {
+                const decSlice = monthArraysFor(CLEANUP_YEAR, CLEANUP_MONTH);
+                if (!decSlice) return;
+                const keys = Array.from(new Set([].concat(state.monthsIndex || [], [CLEANUP_MONTH_KEY])));
+                const allSlices = [];
+                keys.forEach(k => {
+                    const parts = parseMonthKey(k);
+                    const arrs = monthArraysFor(parts[0], parts[1]);
+                    if (arrs) allSlices.push({ year: parts[0], month: parts[1], arrs });
+                });
+                if (allSlices.length === 0) return;
+                const plan = computeDataCleanup(decSlice, allSlices);
+                // D5: লাইভ থেকে বের করা সেট রিপোর্টের তালিকার সাথে মেলানো
+                const cross = crossCheckDataCleanupV2(plan);
+                if (cross.status === 'stop') {
+                    openModal(buildDataCleanupV2StoppedHtml(cross.diffs));
+                    return;
+                }
+                const alreadyApplied = cross.status === 'already';
+                // D2: বাড়তি চার্জ পাওয়া গেলে ফেরত নয় — শুধু সারাংশে জানানো
+                const needsReview = [];
+                const sumAmt = (arr) => (arr || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+                if (plan.mealRefunds.length > 0) needsReview.push(`মিলের বাড়তি চার্জ ৳${sumAmt(plan.mealRefunds)} (${plan.mealRefunds.length}টি) পাওয়া গেছে — ফেরত দেওয়া হয়নি, যাচাই দরকার।`);
+                if (plan.feeRefunds.length > 0) needsReview.push(`গেস্ট-ফির বাড়তি চার্জ ৳${sumAmt(plan.feeRefunds)} (${plan.feeRefunds.length}টি) পাওয়া গেছে — ফেরত দেওয়া হয়নি, যাচাই দরকার।`);
+                if (plan.gasRefunds.length > 0) needsReview.push(`গ্যাসের বাড়তি চার্জ ৳${sumAmt(plan.gasRefunds)} (${plan.gasRefunds.length}টি) পাওয়া গেছে — ফেরত দেওয়া হয়নি, যাচাই দরকার।`);
+                // P3: লেখার উইন্ডোতে ডিবাউন্স পুশ আটকানো — আগের টাইমার থাকলে বাতিল
+                [CLEANUP_MONTH_KEY, 'main'].forEach(docId => {
+                    if (cloudPushTimerByDoc[docId]) { clearTimeout(cloudPushTimerByDoc[docId]); cloudPushTimerByDoc[docId] = null; }
+                    localDirtyByDoc[docId] = true;
+                });
+                let readback = null;
+                if (!alreadyApplied) {
+                    // শুধু মোছা (ফেরত নয়) — in-place splice
+                    applyDataCleanupV2Deletions(plan, decSlice);
+                    // D3: মোছার পর ব্যালেন্স যাচাই — অমিল থাকলেই শুধু ঠিক করা হয়
+                    const verify = verifyCleanupBalances(allSlices);
+                    const fixed = [];
+                    verify.failed.forEach(f => {
+                        const u = getUserById(f.userId);
+                        if (u) { u.balance = f.txSum; fixed.push({ userId: f.userId, oldBalance: f.balance, newBalance: f.txSum }); }
+                    });
+                    const verify2 = fixed.length > 0 ? verifyCleanupBalances(allSlices) : verify;
+                    // P2: লেখার আগে পেলোডে মুছে-ফেলা id নেই তো
+                    const monthPayload = buildMonthPayload(CLEANUP_YEAR, CLEANUP_MONTH);
+                    const deletedIds = CLEANUP_V2_MEAL_DELETE_IDS.concat(CLEANUP_V2_DEPOSIT_DELETE_IDS, [CLEANUP_V2_GAS_REMOVE_ID]);
+                    if (!monthPayload
+                        || !assertCleanupV2PayloadClean(JSON.stringify(monthPayload), deletedIds)
+                        || monthPayload.meals.length !== CLEANUP_V2_EXPECTED_MEALS
+                        || monthPayload.transactions.length !== CLEANUP_V2_EXPECTED_TXS
+                        || monthPayload.otherBills.length !== 1) {
+                        dataCleanupV2Running = false;
+                        await reloadCleanupV2MonthFromCloud();
+                        openModal(buildDataCleanupV2FailedHtml({ stage: 'payload' }));
+                        return;
+                    }
+                    const monthJson = JSON.stringify(monthPayload);
+                    try { localStorage.setItem(monthLocalKey(CLEANUP_MONTH_KEY), monthJson); } catch (e) { /* ignore */ }
+                    // P1+P4: সরাসরি awaited set() — ব্যর্থ হলে একই captured JSON দিয়ে রিট্রাই
+                    let written = false;
+                    let writeErr = null;
+                    for (let attempt = 0; attempt < 3 && !written; attempt++) {
+                        try {
+                            await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).set(cloudDocDataFor(CLEANUP_MONTH_KEY, monthJson));
+                            written = true;
+                        } catch (e) { writeErr = e; }
+                    }
+                    if (!written) throw writeErr || new Error('month doc write failed');
+                    storeCloudJsonFor(CLEANUP_MONTH_KEY, monthJson);
+                    localDirtyByDoc[CLEANUP_MONTH_KEY] = false;
+                    pendingCloudJsonByDoc[CLEANUP_MONTH_KEY] = null;
+                    if (monthCache[CLEANUP_MONTH_KEY]) monthCache[CLEANUP_MONTH_KEY] = monthPayloadArraysOnly(monthPayload);
+                    try { updateMonthStatsCache(CLEANUP_YEAR, CLEANUP_MONTH, monthPayloadArraysOnly(monthPayload)); } catch (e) { /* ignore */ }
+                    // P5: read-back — তাজা get() দিয়ে গণনা, সব মিললেই চিহ্ন
+                    try {
+                        const snap = await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).get();
+                        const raw = snap && snap.exists ? snap.data() : null;
+                        const cloudJson = raw && typeof raw.data === 'string' ? raw.data : null;
+                        if (cloudJson) readback = countCleanupV2Readback(JSON.parse(cloudJson));
+                    } catch (e) { /* readback null থাকবে */ }
+                    if (!verifyCleanupV2Readback(readback)) {
+                        dataCleanupV2Running = false;
+                        await reloadCleanupV2MonthFromCloud();
+                        openModal(buildDataCleanupV2FailedHtml({ stage: 'readback', readback }));
+                        return;
+                    }
+                    // ব্যালেন্স-ঠিকের তথ্য সারাংশের জন্য মনে রাখা
+                    runDataCleanupV2._fixed = fixed;
+                    runDataCleanupV2._verify = verify2;
+                } else {
+                    // মোছা আগেই ক্লাউডে আছে — শুধু read-back দিয়ে নিশ্চিত করা
+                    try {
+                        const snap = await monthDocRef(CLEANUP_YEAR, CLEANUP_MONTH).get();
+                        const raw = snap && snap.exists ? snap.data() : null;
+                        const cloudJson = raw && typeof raw.data === 'string' ? raw.data : null;
+                        if (cloudJson) readback = countCleanupV2Readback(JSON.parse(cloudJson));
+                    } catch (e) { /* readback null থাকবে */ }
+                    if (!verifyCleanupV2Readback(readback)) {
+                        openModal(buildDataCleanupV2FailedHtml({ stage: 'readback', readback }));
+                        return;
+                    }
+                    runDataCleanupV2._fixed = [];
+                    runDataCleanupV2._verify = verifyCleanupBalances(allSlices);
+                }
+                // P6: ব্যালেন্স যাচাই — তাজা ক্লাউড ডেটা থেকে
+                const bal = await verifyCleanupV2BalancesFromCloud();
+                // M3: চিহ্ন লেখার ঠিক আগে আবার দেখা — অন্য সেশন ইতিমধ্যে লিখে থাকলে থামো
+                if (state.dataCleanupV2 && state.dataCleanupV2.done) return;
+                const summary = buildDataCleanupV2Summary(plan, runDataCleanupV2._fixed, runDataCleanupV2._verify, readback, bal, needsReview, alreadyApplied);
+                state.dataCleanupV2 = {
+                    done: true,
+                    doneAt: Date.now(),
+                    doneBy: me.id,
+                    dupMealEntries: summary.dupMealEntries,
+                    mealRefundCount: summary.mealRefundCount,
+                    mealRefundTotal: summary.mealRefundTotal,
+                    feeRefundCount: summary.feeRefundCount,
+                    feeRefundTotal: summary.feeRefundTotal,
+                    dupDepositCount: summary.dupDepositCount,
+                    dupDepositTotal: summary.dupDepositTotal,
+                    gasBillsRemoved: summary.gasBillsRemoved,
+                    gasBillRemoveId: summary.gasBillRemoveId,
+                    gasBillKeepId: summary.gasBillKeepId,
+                    gasRefundCount: summary.gasRefundCount,
+                    gasRefundTotal: summary.gasRefundTotal,
+                    balanceFixedCount: summary.balanceFixedCount,
+                    balancesChecked: summary.balancesChecked,
+                    balancesOk: summary.balancesOk,
+                    readback: summary.readback,
+                    memberRows: summary.memberRows,
+                    unknownOver: summary.unknownOver,
+                    undercharged: summary.undercharged,
+                    needsReview: summary.needsReview,
+                    verifyFailed: summary.verifyFailed,
+                    verifyClosedSkipped: summary.verifyClosedSkipped,
+                    alreadyApplied: summary.alreadyApplied
+                };
+                state.dataCleanupV2Summary = summary;
+                const sharedJson = JSON.stringify(buildSharedPayload());
+                try { localStorage.setItem(STORAGE_KEY, sharedJson); } catch (e) { /* ignore */ }
+                let markerWritten = false;
+                let markerErr = null;
+                for (let attempt = 0; attempt < 3 && !markerWritten; attempt++) {
+                    try {
+                        await sharedDocRef().set(cloudDocDataFor('main', sharedJson));
+                        markerWritten = true;
+                    } catch (e) { markerErr = e; }
+                }
+                if (!markerWritten) throw markerErr || new Error('shared doc write failed');
+                storeCloudJsonFor('main', sharedJson);
+                localDirtyByDoc['main'] = false;
+                pendingCloudJsonByDoc['main'] = null;
+                // P3: উইন্ডোতে ধরে রাখা পুরনো স্ন্যাপশট ফেলে দেওয়া — নইলে
+                // গার্ড উঠলেই মার্জে মোছা রেকর্ড ফিরে আসত
+                delete deferredCloudJsonByDoc[CLEANUP_MONTH_KEY];
+                delete deferredCloudJsonByDoc['main'];
+                render();
+                openModal(buildDataCleanupV2SummaryHtml(summary));
+            } catch (err) {
+                console.warn('ডেটা-ক্লিনআপ v2 করা যায়নি:', err);
+                state.dataCleanupV2 = null;
+                dataCleanupV2Running = false;
+                try { await reloadCleanupV2MonthFromCloud(); } catch (e2) { /* ignore */ }
+                openModal(buildDataCleanupV2FailedHtml({ stage: 'error' }));
+            } finally {
+                dataCleanupV2Running = false;
+            }
+        }
+
+        // ক্লিনআপ v2-এর চেষ্টা — শুধু মেইন অ্যাডমিন, তাজা ক্লাউড সিঙ্কের পর,
+        // অনলাইনে, শিট মোডে নয়; এই সেশনে একবারই; v1-এর চিহ্ন থাকলেই চলে
+        function maybeRunDataCleanupV2() {
+            if (dataCleanupV2Attempted || dataCleanupV2Running) return;
+            if (isSheetEntry()) return;
+            if (!cloudReady) return;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            const me = getCurrentUser();
+            if (!me || !isMainAdmin(me)) return;
+            if (state.dataCleanupV2 && state.dataCleanupV2.done) return;
+            if (!state.dataCleanupV1 || !state.dataCleanupV1.done) return;
+            dataCleanupV2Attempted = true;
+            const keys = Array.from(new Set([].concat(state.monthsIndex || [], [CLEANUP_MONTH_KEY])));
+            const loads = keys.map(k => {
+                const parts = parseMonthKey(k);
+                return loadMonthDoc(parts[0], parts[1], { refresh: true });
+            });
+            Promise.all(loads).then(results => {
+                // তাজা ক্লাউড ডেটা না পেলে (অফলাইন/ক্যাশে/খালি) চলবে না —
+                // পরের বার অ্যাপ খুললে আবার চেষ্টা হবে
+                if (!results.every(r => r === 'cloud')) return;
+                runDataCleanupV2();
+            });
+        }
+
         function afterHandshakeReady() {
             try { localStorage.removeItem(STORAGE_KEY + '_legacy_v1'); } catch (e) { /* ignore */ }
             if (isAdminEntry() && !state.currentUserId) { tryAdminLinkAutoEnter(); render(); }
             maybeRunDataCleanup(); // একবারের ডেটা-ক্লিনআপ — শর্ত মিললেই চলবে (2026-12-10)
+            maybeRunDataCleanupV2(); // একবারের ডেটা-ক্লিনআপ v2 — শর্ত মিললেই চলবে (2026-12-10)
         }
 
         function attemptCloudHandshake(attempt) {
@@ -10422,6 +10952,7 @@ video {
             state.mealSheetPasswordHash = typeof parsed.mealSheetPasswordHash === 'string' ? parsed.mealSheetPasswordHash : '';
             state.linkCodes = normalizeLinkCodes(parsed.linkCodes);
             state.dataCleanupV1 = (parsed.dataCleanupV1 && typeof parsed.dataCleanupV1 === 'object') ? parsed.dataCleanupV1 : null; // একবারের ডেটা-ক্লিনআপের চিহ্ন (2026-12-10)
+            state.dataCleanupV2 = (parsed.dataCleanupV2 && typeof parsed.dataCleanupV2 === 'object') ? parsed.dataCleanupV2 : null; // একবারের ডেটা-ক্লিনআপ v2-এর চিহ্ন (2026-12-10)
             // পুরনো (schemaVersion 1) পেলোডে months[] নেই — তখন আগের জানা
             // ইনডেক্সটাই থাকে, নইলে মাসের তালিকা হারিয়ে যেত
             if (Array.isArray(parsed.months)) state.monthsIndex = parsed.months.slice();
@@ -10525,6 +11056,7 @@ video {
             state.mealSheetPasswordHash = typeof parsed.mealSheetPasswordHash === 'string' ? parsed.mealSheetPasswordHash : '';
             state.linkCodes = normalizeLinkCodes(parsed.linkCodes);
             state.dataCleanupV1 = (parsed.dataCleanupV1 && typeof parsed.dataCleanupV1 === 'object') ? parsed.dataCleanupV1 : null; // একবারের ডেটা-ক্লিনআপের চিহ্ন (2026-12-10)
+            state.dataCleanupV2 = (parsed.dataCleanupV2 && typeof parsed.dataCleanupV2 === 'object') ? parsed.dataCleanupV2 : null; // একবারের ডেটা-ক্লিনআপ v2-এর চিহ্ন (2026-12-10)
             // পুরনো ভার্সনের ডেটা মাইগ্রেশন: আগে 'অন্যান্য খরচ' সিলেক্ট করা
             // মেম্বারদের ব্যালেন্স থেকে কাটত — সেসব এন্ট্রি আসলে বিল, তাই
             // 'অন্যান্য বিল'-এ সরিয়ে নেওয়া হলো (ব্যালেন্স আগেই কাটা আছে,
@@ -10641,7 +11173,7 @@ video {
             state.memberMealAccess = false; // ডেমোতে মেম্বার মিল অন/অফ ফিচার বন্ধ থাকে
             state.mealCarryForward = false; // ডেমোতে মিল ক্যারি-ফরওয়ার্ড বন্ধ থাকে
             state.mealSheetPasswordHash = ''; // ডেমোতে মিলশীটের পাসওয়ার্ড সেট থাকে না
-            state.linkCodes = { member: '', admin: '', superadmin: '', sheet: '' }; // ডেমোতে লিংকের কোড থাকে না — পুরনো লিংকই চলে
+            state.linkCodes = { member: '', admin: '', sheet: '' }; // ডেমোতে লিংকের কোড থাকে না
             state.memberMealChoices = []; // ডেমোতে কোনো আগাম মিলের পছন্দ থাকে না
 
             // দ্রষ্টব্য: কোনো সিড করা মেইন অ্যাডমিন অ্যাকাউন্ট রাখা হয়নি — কোনো
@@ -11046,7 +11578,7 @@ video {
             state.currentUserId = user.id;
             // ব্লক করা ব্যক্তি লগইন করলেও প্যানেল খুলবে না — render() ব্লক
             // স্ক্রিন দেখাবে; তাই স্বাগত/নোটিফিকেশন টোস্টগুলোও দেখানো হয় না
-            const blockedNow = isAccessBlocked(user) && !isOwnerEntry();
+            const blockedNow = isAccessBlocked(user);
             // এই লিংকের জন্য লগইন সেভ রাখা হলো — পরের বার পেজ খুললেই
             // সরাসরি প্যানেলে ঢুকে যাবে, আবার লগইন করতে হবে না
             saveSession(user);
@@ -11071,7 +11603,7 @@ video {
             // কেউ আবেদন করে থাকলে প্যানেল খোলার সাথে সাথে জানিয়ে দেওয়া হয়
             // (প্যানেল খোলা থাকা অবস্থায় নতুন আবেদন এলে ক্লাউড সিঙ্ক আলাদা
             // টোস্ট নোটিফিকেশন দেয় — applyCloudPayload দেখুন)
-            if (hasAdminAccess(user) && !isMemberEntry() && !isOwnerEntry() && !blockedNow) {
+            if (hasAdminAccess(user) && !isMemberEntry() && !blockedNow) {
                 const pendingCountNow = getPendingMembers().length;
                 if (pendingCountNow > 0) {
                     setTimeout(() => showToast(`নোটিফিকেশন: ${pendingCountNow} জন নতুন মেম্বারের রেজিস্ট্রেশন আবেদন অ্যাপ্রুভের অপেক্ষায় আছে — হোম পেজে ও মেম্বার ট্যাবে অ্যাপ্রুভ/বাতিল করতে পারবেন।`, 'info'), 700);
@@ -11102,6 +11634,7 @@ video {
             }
             if (!opts.skipRender) render();
             maybeRunDataCleanup(); // লগইনের পরেও ক্লিনআপের শর্ত মিললে চলবে (2026-12-10)
+            maybeRunDataCleanupV2(); // লগইনের পরেও ক্লিনআপ v2-এর শর্ত মিললে চলবে (2026-12-10)
         }
 
         function hasMainAdminAccount() {
@@ -11125,7 +11658,6 @@ video {
            হবে না — প্যানেলের বদলে ব্লক স্ক্রিন দেখাবে (নিচে যাচাইটি আছে)। */
         function tryAdminLinkAutoEnter() {
             if (!isAdminEntry() || state.currentUserId) return false;
-            if (!isEntryLinkAllowed()) return false; // পুরনো/ভুল কোডের লিংকে অ্যাডমিন অ্যাকাউন্ট তৈরি/প্রবেশ নয়
             let admin = getMainAdminAccount();
             if (!admin && cloudReady) {
                 admin = {
@@ -11149,13 +11681,10 @@ video {
             // শেষ হয়ে গিয়ে থাকলে প্যানেল খুলবে না — লগইন না করিয়ে শুধু
             // ওই রেকর্ডটিকে বর্তমান ব্যবহারকারী হিসেবে বসিয়ে দেওয়া হলো,
             // যাতে render() প্যানেলের বদলে কারণসহ ব্লক স্ক্রিনটি দেখায়।
-            // (মালিকের লিংকে এই যাচাই প্রযোজ্য নয় — সেটি কখনো আটকায় না।)
-            if (!isOwnerEntry()) {
-                const blockedAdmin = getBlockedMainAdminRecord();
-                if (blockedAdmin) {
-                    state.currentUserId = blockedAdmin.id;
-                    return true;
-                }
+            const blockedAdmin = getBlockedMainAdminRecord();
+            if (blockedAdmin) {
+                state.currentUserId = blockedAdmin.id;
+                return true;
             }
             loginUser(admin, { silent: true, skipRender: true });
             return true;
@@ -11165,7 +11694,6 @@ video {
            ক্লাউড থেকে ডেটা এলেই tryAdminLinkAutoEnter মেইন অ্যাডমিন হিসেবে
            সরাসরি প্যানেলে ঢুকিয়ে দেবে। */
         function renderAdminEntryLoading() {
-            const owner = isOwnerEntry();
             return `
                 <div class="min-h-screen flex flex-col items-center justify-center p-4 auth-premium-bg">
                     <div class="w-full max-w-md space-y-5 animate-fade-up">
@@ -11175,7 +11703,7 @@ video {
                             <p class="text-sm text-emerald-100/75">${escapeHtml(state.messSubtitle)}</p>
                             <div>
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-extrabold bg-black/40 text-gold-200 border border-white/20">
-                                    ${ICONS.shield} ${owner ? 'বড় অ্যাডমিন লিংক' : 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য'}
+                                    ${ICONS.shield} অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য
                                 </span>
                             </div>
                         </div>
@@ -11183,8 +11711,8 @@ video {
                             <div class="flex justify-center">
                                 <span class="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-emerald-600 animate-spin"></span>
                             </div>
-                            <h2 class="font-extrabold text-slate-900 text-base">${owner ? 'বড় অ্যাডমিন প্যানেল খুলছে…' : 'অ্যাডমিন প্যানেল খুলছে…'}</h2>
-                            <p class="text-xs text-slate-500 leading-relaxed">মেসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন। লোড হলেই সরাসরি ${owner ? 'বড় অ্যাডমিন' : 'অ্যাডমিন'} প্যানেল খুলে যাবে।</p>
+                            <h2 class="font-extrabold text-slate-900 text-base">অ্যাডমিন প্যানেল খুলছে…</h2>
+                            <p class="text-xs text-slate-500 leading-relaxed">মেসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন। লোড হলেই সরাসরি অ্যাডমিন প্যানেল খুলে যাবে।</p>
                             <div class="flex items-center justify-center gap-2 pt-1">
                                 <span class="cloud-status-dot w-2 h-2 rounded-full shrink-0 ${cloudStatus === 'online' ? 'bg-emerald-500' : cloudStatus === 'offline' ? 'bg-rose-500' : 'bg-amber-400'}"></span>
                                 <span class="cloud-status-text text-[11px] font-semibold text-slate-500">${escapeHtml(cloudStatusText())}</span>
@@ -11640,14 +12168,14 @@ video {
             render();
         }
 
-        // অ্যাডমিন হোমের লিংক কার্ড থেকে চারটি লিংকের যেকোনোটি কপি করা
+        // অ্যাডমিন হোমের লিংক কার্ড থেকে তিনটি লিংকের যেকোনোটি কপি করা
         function copyEntryLink(mode) {
             if (mode === 'admin' && !isMainAdmin(getCurrentUser())) {
                 showToast('দুঃখিত, অ্যাডমিন লিংক কপি করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
                 return;
             }
             const link = mode === 'sheet' ? getSheetLink() : getEntryLink(mode);
-            const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : mode === 'superadmin' ? 'সুপার অ্যাডমিন লিংক কপি হয়েছে।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
+            const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopyText(link, done));
             } else {
@@ -12187,7 +12715,7 @@ video {
         let pendingShownMessageIds = [];
 
         function maybeShowUserMessages(user) {
-            if (!user || isOwnerEntry()) return;
+            if (!user) return;
             const modalRoot = document.getElementById('modal-root');
             if (modalRoot && !modalRoot.classList.contains('hidden')) return; // অন্য মোডাল খোলা আছে
             const ae = document.activeElement;
@@ -16007,21 +16535,6 @@ video {
             }, 250);
         }
 
-        // বড় অ্যাডমিন প্যানেলের নিজস্ব ইউজার-খোঁজা (অ্যাডমিন প্যানেলের খোঁজা থেকে আলাদা)
-        let ownerSearchTimer = null;
-        function onOwnerSearchInput(val) {
-            state.ownerSearch = val;
-            if (ownerSearchTimer) clearTimeout(ownerSearchTimer);
-            ownerSearchTimer = setTimeout(() => {
-                render();
-                const el = document.getElementById('owner-user-search');
-                if (el) {
-                    el.focus();
-                    el.setSelectionRange(val.length, val.length);
-                }
-            }, 250);
-        }
-
         /* =========================================================================
            মাসভিত্তিক মেস ব্যালেন্স
            নিয়ম: "মোট মেস ব্যালেন্স" এখন প্রতি মাস অনুযায়ী দেখানো হয় — কোনো
@@ -17111,166 +17624,6 @@ video {
         /* =========================================================================
            12. ADMIN PANEL VIEWS (HOME, MEAL + GUEST, BAZAR, OTHER, USERS)
            ========================================================================= */
-        /* বড় অ্যাডমিন প্যানেল — শুধুমাত্র বড় অ্যাডমিনের লিংক (?panel=superadmin)
-           দিয়ে ঢুকলেই এই সম্পূর্ণ আলাদা প্যানেলটি খোলে। এতে মেসের কোনো
-           ম্যানেজমেন্ট নেই: মিল, বাজার, অন্যান্য, গ্যাস, হিসাব, নাম-লোগো,
-           সাব-অ্যাডমিন দেওয়া, হিস্ট্রি ডিলিট — কিছুই এখানে আসে না। এখানে
-           শুধু সিরিয়াল অনুযায়ী ইউজারদের তালিকা দেখা যায়, আর মেইন অ্যাডমিন,
-           সাব-অ্যাডমিন ও সাধারণ মেম্বার — সবাইকে (১) নির্দিষ্ট সময়ের
-           লাইসেন্স দেওয়া/বাড়ানো/বাতিল করা যায়, (২) লাইফটাইম ব্লক/আনব্লক
-           করা যায় ব্লকের কারণের টেক্সট লিখে/বদলে দিয়ে, আর (৩) নির্দিষ্ট
-           কাউকে মেসেজ পাঠানো যায়, যা তার অ্যাপে নোটিফিকেশন হিসেবে দেখায়।
-           অন্য কোনো লিংকে (মেম্বার, অ্যাডমিন, সাব-অ্যাডমিন ভিউ) এই
-           প্যানেলের, লাইসেন্সের, ব্লকের বা মেসেজের উৎসের কোনো চিহ্নই থাকে না। */
-        function renderSuperAdminLayout(user) {
-            const admin = getMainAdminAccount();
-            const approved = getApprovedMembers();
-            const subs = sortMembersBySerial(approved.filter(u => hasCurrentSubAdminGrant(u)));
-            const plainMembers = sortMembersBySerial(approved.filter(u => !hasCurrentSubAdminGrant(u)));
-            const all = [admin, ...subs, ...plainMembers].filter(Boolean);
-            const blockedCount = all.filter(u => isUserBlocked(u)).length;
-            const q = (state.ownerSearch || '').trim().toLowerCase();
-            const matches = (u) => !q || String(u.name || '').toLowerCase().includes(q)
-                || String(u.mobile || '').includes(q)
-                || String(u.room || '').toLowerCase().includes(q)
-                || memberSerialMatchesSearch(u, q);
-            // মূল তালিকা সিরিয়াল অনুযায়ীই থাকে — মেইন অ্যাডমিন, তারপর
-            // সিরিয়াল অনুযায়ী সাব-অ্যাডমিন, তারপর সিরিয়াল অনুযায়ী মেম্বার
-            const sorted = all.filter(matches);
-            // ব্লক করা ব্যক্তিদের আলাদা তালিকা — এটাও সিরিয়াল অনুযায়ী
-            const blockedList = all.filter(u => isUserBlocked(u) && matches(u));
-            const licenseChip = (u) => {
-                const lic = getLicenseRecord(u.id);
-                if (!lic) return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 text-slate-500 text-[11px] font-extrabold">লাইসেন্স নেই</span>`;
-                if (isLicenseExpired(u)) return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold">লাইসেন্সের মেয়াদ শেষ</span>`;
-                return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">লাইসেন্স: আর ${formatLicenseRemaining(lic.endsAt)} বাকি</span>`;
-            };
-            const roleBadge = (u) => {
-                if (isMainAdmin(u)) return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[11px] font-extrabold">মেইন অ্যাডমিন</span>`;
-                if (hasCurrentSubAdminGrant(u)) return renderSubAdminBadge(u);
-                return `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">মেম্বার</span>`;
-            };
-            return `
-                <!-- Top App Bar — কোনো মেনু/ট্যাব/এডিট বাটন নেই -->
-                <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gold-300/50">
-                    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-2.5">
-                        ${renderMessLogo('w-10 h-10', 'rounded-2xl', '', 'header-logo-anim')}
-                        <div class="min-w-0${headerNameAnimClass()}">
-                            <h1 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(state.messName)}</h1>
-                            <div class="text-[11px] text-slate-500 truncate">বড় অ্যাডমিন প্যানেল • ${escapeHtml(state.messSubtitle)}</div>
-                        </div>
-                        <button data-fn-click="toggleLanguage" title="ভাষা বদলান"
-                            class="ml-auto px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shrink-0">
-                            ${getLang() === 'en' ? 'বাংলা' : 'English'}
-                        </button>
-                    </div>
-                </header>
-
-                <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-10 space-y-4">
-                    <div class="animate-fade-up space-y-4">
-                        ${blockedList.length > 0 ? `
-                        <div class="bg-white rounded-3xl border border-rose-200/80 shadow-sm p-5 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h2 class="font-bold text-slate-900 text-base flex items-center gap-2"><span class="text-rose-600">${ICONS.ban}</span> ব্লক করা ব্যক্তিদের তালিকা</h2>
-                                <span class="text-[11px] font-extrabold text-rose-600">মোট ${blockedList.length} জন ব্লক করা আছে</span>
-                            </div>
-                            <div class="space-y-2">
-                                ${blockedList.map(u => {
-                                    const rec = getBlockRecord(u.id);
-                                    return `
-                                    <div class="p-3 rounded-2xl bg-rose-50/70 border border-rose-200">
-                                        <div class="flex flex-wrap items-center justify-between gap-2.5">
-                                            <div class="flex items-center gap-2.5 min-w-0">
-                                                ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
-                                                <div class="min-w-0">
-                                                    <div class="font-bold text-slate-900 text-sm flex flex-wrap items-center gap-1.5">${escapeHtml(u.name)} ${roleBadge(u)}</div>
-                                                    <div class="text-xs text-slate-500">${escapeHtml(u.room || '')} • ${escapeHtml(u.mobile || '')}</div>
-                                                </div>
-                                            </div>
-                                            <div class="flex items-center gap-2 shrink-0">
-                                                <button data-fn-click="openBlockModal" data-args-click="s:${u.id}"
-                                                    class="px-3 py-2 rounded-xl bg-white border border-rose-300 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">কারণ এডিট</button>
-                                                <button data-fn-click="askUnblockUser" data-args-click="s:${u.id}"
-                                                    class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">আনব্লক</button>
-                                            </div>
-                                        </div>
-                                        <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold">${formatBlockedDuration(rec)}</span>
-                                            ${rec && rec.blockedAt ? `<span class="text-[11px] text-slate-500 font-semibold">${formatDateBN(rec.blockedAt)} থেকে</span>` : ''}
-                                        </div>
-                                        ${rec && rec.reason ? `<p class="mt-1.5 text-xs text-rose-900 leading-relaxed"><span class="font-bold">কারণ:</span> ${escapeHtml(rec.reason)}</p>` : ''}
-                                    </div>`;
-                                }).join('')}
-                            </div>
-                        </div>` : ''}
-
-                        <div class="bg-white rounded-3xl border border-rose-200/80 shadow-sm p-5 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <h2 class="font-bold text-slate-900 text-base flex items-center gap-2"><span class="text-rose-600">${ICONS.ban}</span> লাইসেন্স, ব্লক / আনব্লক ও মেসেজ</h2>
-                                <span class="text-[11px] font-extrabold ${blockedCount > 0 ? 'text-rose-600' : 'text-slate-400'}">${blockedCount > 0 ? `বর্তমানে ${blockedCount} জন ব্লক করা আছে` : 'কেউ ব্লক করা নেই'}</span>
-                            </div>
-                            <p class="text-xs text-slate-500 leading-relaxed">মোট ${all.length} জন ইউজার (সিরিয়াল অনুযায়ী)। <strong class="text-slate-700">লাইসেন্স:</strong> যাকে নির্দিষ্ট সময়ের লাইসেন্স দেবেন, তিনি শুধু ওই সময়ের মধ্যেই অ্যাপ ব্যবহার করতে পারবেন — সময় শেষ হলেই ব্লক স্ক্রিন দেখাবে; যেকোনো সময় লাইসেন্স বাড়ানো বা বাতিল করা যায়। <strong class="text-slate-700">ব্লক:</strong> যাকে ব্লক করবেন, তিনি লাইফটাইম অ্যাপ ব্যবহার করতে পারবেন না; কারণের লেখাটি আপনিই লিখে দেবেন, ব্লক স্ক্রিনে শুধু সেটাই দেখাবে। <strong class="text-slate-700">মেসেজ:</strong> যেকোনো সময় নির্দিষ্ট কাউকে লেখা পাঠাতে পারবেন — তিনি অ্যাপ খুললেই নোটিফিকেশন হিসেবে দেখতে পাবেন, কোথা থেকে এসেছে তা বুঝতে পারবেন না।</p>
-                            <input id="owner-user-search" type="text" value="${escapeHtml(state.ownerSearch || '')}"
-                                data-fn-input="onOwnerSearchInput" data-args-input="tv" placeholder="নাম, মোবাইল, রুম বা সিরিয়াল খুঁজুন..."
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-rose-500 outline-none text-sm font-medium bg-white">
-                            <div class="space-y-2">
-                                ${sorted.length === 0 ? `
-                                    <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">${q ? 'খোঁজার সাথে মিলে এমন কোনো ইউজার পাওয়া যায়নি।' : 'এখনো কোনো ইউজার নেই।'}</div>
-                                ` : sorted.map(u => {
-                                    const rec = getBlockRecord(u.id);
-                                    const lic = getLicenseRecord(u.id);
-                                    return `
-                                    <div class="p-3 rounded-2xl border ${rec ? 'bg-rose-50/70 border-rose-200' : 'bg-slate-50 border-slate-200/80'}">
-                                        <div class="flex flex-wrap items-center justify-between gap-2.5">
-                                            <div class="flex items-center gap-2.5 min-w-0">
-                                                ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
-                                                <div class="min-w-0">
-                                                    <div class="font-bold text-slate-900 text-sm flex flex-wrap items-center gap-1.5">${escapeHtml(u.name)} ${roleBadge(u)}</div>
-                                                    <div class="text-xs text-slate-500">${escapeHtml(u.room || '')} • ${escapeHtml(u.mobile || '')}</div>
-                                                </div>
-                                            </div>
-                                            <div class="flex items-center gap-2 shrink-0">
-                                                ${rec ? `
-                                                    <button data-fn-click="openBlockModal" data-args-click="s:${u.id}"
-                                                        class="px-3 py-2 rounded-xl bg-white border border-rose-300 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">কারণ এডিট</button>
-                                                    <button data-fn-click="askUnblockUser" data-args-click="s:${u.id}"
-                                                        class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">আনব্লক</button>
-                                                ` : `
-                                                    <button data-fn-click="openBlockModal" data-args-click="s:${u.id}"
-                                                        class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">ব্লক করুন</button>
-                                                `}
-                                            </div>
-                                        </div>
-                                        <div class="mt-2 flex flex-wrap items-center gap-1.5">
-                                            ${rec ? `
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold">${formatBlockedDuration(rec)}</span>
-                                            ${rec.blockedAt ? `<span class="text-[11px] text-slate-500 font-semibold">${formatDateBN(rec.blockedAt)} থেকে</span>` : ''}
-                                            ` : ''}
-                                            ${licenseChip(u)}
-                                            ${lic && !isLicenseExpired(u) ? `<span class="text-[11px] text-slate-500 font-semibold">শেষ: ${formatDateTimeBN(lic.endsAt)}</span>` : ''}
-                                            ${lic && isLicenseExpired(u) ? `<span class="text-[11px] text-rose-500 font-semibold">শেষ হয়েছিল: ${formatDateTimeBN(lic.endsAt)}</span>` : ''}
-                                        </div>
-                                        ${rec && rec.reason ? `<p class="mt-1.5 text-xs text-rose-900 leading-relaxed"><span class="font-bold">কারণ:</span> ${escapeHtml(rec.reason)}</p>` : ''}
-                                        <div class="mt-2.5 flex flex-wrap items-center gap-2">
-                                            <button data-fn-click="openLicenseModal" data-args-click="s:${u.id}"
-                                                class="px-3 py-2 rounded-xl ${lic ? 'bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-[11px] font-bold transition">${lic ? 'লাইসেন্স বাড়ান / বদলান' : 'লাইসেন্স দিন'}</button>
-                                            <button data-fn-click="openMessageModal" data-args-click="s:${u.id}"
-                                                class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition">মেসেজ পাঠান</button>
-                                        </div>
-                                    </div>`;
-                                }).join('')}
-                            </div>
-                            <div class="flex items-center gap-2 pt-1">
-                                <span class="cloud-status-dot w-2 h-2 rounded-full shrink-0 ${cloudStatus === 'online' ? 'bg-emerald-500' : cloudStatus === 'offline' ? 'bg-rose-500' : 'bg-amber-400'}"></span>
-                                <span class="cloud-status-text text-[11px] font-semibold text-slate-500">${escapeHtml(cloudStatusText())}</span>
-                            </div>
-                        </div>
-                    </div>
-                </main>
-                ${renderPoweredByFooter()}
-            `;
-        }
-
         // বকেয়া মেম্বারের একই রো (অ্যাডমিন হোমের পুরনো সেকশন থেকে নেওয়া) —
         // বকেয়া পেজে ব্যবহার হয়; রো-তে ট্যাপ করলে মেম্বার ডিটেইল মডাল খোলে।
         function buildDueMemberRowHtml(u) {
@@ -17473,27 +17826,22 @@ video {
             const viewer = getCurrentUser();
             const viewerIsMain = isMainAdmin(viewer);
             return `
-<!-- চারটি আলাদা লিংক (শুধু মেইন অ্যাডমিন দেখবেন) -->
+<!-- তিনটি আলাদা লিংক (শুধু মেইন অ্যাডমিন দেখবেন) -->
                     ${viewerIsMain ? `
                     <div class="app-links-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের চারটি লিংক</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বারদের শুধু <strong class="text-slate-700">মেম্বার লিংকটি</strong> পাঠান — ওই লিংকে মেম্বাররা নাম্বার-পাসওয়ার্ড দিয়ে লগইন করবে, নতুন মেম্বার রেজিস্ট্রেশন করবে। <strong class="text-slate-700">মেইন অ্যাডমিন লিংকটি</strong> শুধু নিজের কাছে রাখুন — এই লিংক খুললেই কোনো লগইন ছাড়াই সরাসরি মেইন অ্যাডমিন প্যানেল খুলে যায়, তাই লিংকটি যার কাছে থাকবে সে-ই মেইন অ্যাডমিন হিসেবে ঢুকতে পারবে। কারো সাথে এই লিংকটি শেয়ার করবেন না। <strong class="text-slate-700">সুপার অ্যাডমিন লিংকটি</strong> শুধু মেসের মালিকের কাছে রাখুন — এই লিংক খুললেই কোনো লগইন ছাড়াই সরাসরি বড় অ্যাডমিন প্যানেল খুলে যায়, তাই লিংকটি আর কারো সাথে শেয়ার করবেন না। <strong class="text-slate-700">মিলশীট প্রিন্ট লিংকটি</strong> পাসওয়ার্ড দিয়ে খোলে — লিংকটি যাকে দেবেন, তাকে পাসওয়ার্ডটিও জানিয়ে দিন। কোনো লিংকের পাশের <strong class="text-slate-700">লিংক পরিবর্তন করুন</strong> চাপলে ওই লিংকটি সাথে সাথে বদলে যায় — পুরনো লিংকটি আর কাজ করে না, তাই নতুন লিংকটি কপি করে সংশ্লিষ্টদের পাঠিয়ে দিন।</p>
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের তিনটি লিংক</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বারদের শুধু <strong class="text-slate-700">মেম্বার লিংকটি</strong> পাঠান — ওই লিংকে মেম্বাররা নাম্বার-পাসওয়ার্ড দিয়ে লগইন করবে, নতুন মেম্বার রেজিস্ট্রেশন করবে। <strong class="text-slate-700">মেইন অ্যাডমিন লিংকটি</strong> শুধু নিজের কাছে রাখুন — এই লিংক খুললেই কোনো লগইন ছাড়াই সরাসরি মেইন অ্যাডমিন প্যানেল খুলে যায়, তাই লিংকটি যার কাছে থাকবে সে-ই মেইন অ্যাডমিন হিসেবে ঢুকতে পারবে। কারো সাথে এই লিংকটি শেয়ার করবেন না। <strong class="text-slate-700">মিলশীট প্রিন্ট লিংকটি</strong> পাসওয়ার্ড দিয়ে খোলে — লিংকটি যাকে দেবেন, তাকে পাসওয়ার্ডটিও জানিয়ে দিন।</p>
                         <div class="space-y-2">
                             <div class="link-box link-box--member flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
                                 <span class="text-emerald-700 shrink-0">${ICONS.users}</span>
                                 <div class="flex-1 min-w-0">
                                     <div class="text-xs font-extrabold text-emerald-900">মেম্বার লিংক</div>
                                     <div class="text-[11px] text-emerald-800/80 truncate" dir="ltr">${escapeHtml(getEntryLink('member'))}</div>
-                                    <div class="text-[10px] text-emerald-700/70 font-semibold">${getLinkCodeForEntry('member') ? 'লিংক পরিবর্তন করা হয়েছে — পুরনো লিংক আর কাজ করে না।' : 'এখনো পরিবর্তন করা হয়নি — পুরনো লিংক এখনো চলছে।'}</div>
                                 </div>
                                 <div class="flex flex-col gap-1.5 shrink-0">
                                     <button data-fn-click="copyEntryLink" data-args-click="s:member"
                                         class="link-copy-btn link-copy-btn--member px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
                                         ${ICONS.copy} কপি
-                                    </button>
-                                    <button data-fn-click="rotateEntryLink" data-args-click="s:member"
-                                        class="link-rotate-btn px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
-                                        লিংক পরিবর্তন করুন
                                     </button>
                                 </div>
                             </div>
@@ -17502,34 +17850,11 @@ video {
                                 <div class="flex-1 min-w-0">
                                     <div class="text-xs font-extrabold text-slate-900">মেইন অ্যাডমিন লিংক</div>
                                     <div class="text-[11px] text-slate-500 truncate" dir="ltr">${escapeHtml(getEntryLink('admin'))}</div>
-                                    <div class="text-[10px] text-slate-500 font-semibold">${getLinkCodeForEntry('admin') ? 'লিংক পরিবর্তন করা হয়েছে — পুরনো লিংক আর কাজ করে না।' : 'এখনো পরিবর্তন করা হয়নি — পুরনো লিংক এখনো চলছে।'}</div>
                                 </div>
                                 <div class="flex flex-col gap-1.5 shrink-0">
                                     <button data-fn-click="copyEntryLink" data-args-click="s:admin"
                                         class="link-copy-btn link-copy-btn--admin px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 transition">
                                         ${ICONS.copy} কপি
-                                    </button>
-                                    <button data-fn-click="rotateEntryLink" data-args-click="s:admin"
-                                        class="link-rotate-btn px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
-                                        লিংক পরিবর্তন করুন
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="link-box link-box--superadmin flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-200">
-                                <span class="text-amber-700 shrink-0">${ICONS.shield}</span>
-                                <div class="flex-1 min-w-0">
-                                    <div class="text-xs font-extrabold text-amber-900">সুপার অ্যাডমিন লিংক</div>
-                                    <div class="text-[11px] text-amber-800/80 truncate" dir="ltr">${escapeHtml(getEntryLink('superadmin'))}</div>
-                                    <div class="text-[10px] text-amber-700/70 font-semibold">${getLinkCodeForEntry('superadmin') ? 'লিংক পরিবর্তন করা হয়েছে — পুরনো লিংক আর কাজ করে না।' : 'এখনো পরিবর্তন করা হয়নি — পুরনো লিংক এখনো চলছে।'}</div>
-                                </div>
-                                <div class="flex flex-col gap-1.5 shrink-0">
-                                    <button data-fn-click="copyEntryLink" data-args-click="s:superadmin"
-                                        class="link-copy-btn link-copy-btn--superadmin px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
-                                        ${ICONS.copy} কপি
-                                    </button>
-                                    <button data-fn-click="rotateEntryLink" data-args-click="s:superadmin"
-                                        class="link-rotate-btn px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
-                                        লিংক পরিবর্তন করুন
                                     </button>
                                 </div>
                             </div>
@@ -17538,25 +17863,15 @@ video {
                                 <div class="flex-1 min-w-0">
                                     <div class="text-xs font-extrabold text-violet-900">মিলশীট প্রিন্ট</div>
                                     <div class="text-[11px] text-violet-800/80 truncate" dir="ltr">${escapeHtml(getSheetLink())}</div>
-                                    <div class="text-[10px] text-violet-700/70 font-semibold">${getLinkCodeForEntry('sheet') ? 'লিংক পরিবর্তন করা হয়েছে — পুরনো লিংক আর কাজ করে না।' : 'এখনো পরিবর্তন করা হয়নি — পুরনো লিংক এখনো চলছে।'}</div>
                                 </div>
                                 <div class="flex flex-col gap-1.5 shrink-0">
                                     <button data-fn-click="copyEntryLink" data-args-click="s:sheet"
                                         class="link-copy-btn link-copy-btn--sheet px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
                                         ${ICONS.copy} কপি
                                     </button>
-                                    <button data-fn-click="rotateEntryLink" data-args-click="s:sheet"
-                                        class="link-rotate-btn px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
-                                        লিংক পরিবর্তন করুন
-                                    </button>
                                 </div>
                             </div>
                         </div>
-                        <button data-fn-click="rotateAllEntryLinks"
-                            class="w-full px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">
-                            সব লিংক পরিবর্তন করুন
-                        </button>
-                        <p class="text-[11px] text-slate-400 leading-relaxed">সবগুলো লিংক একসাথে পরিবর্তন হবে — পুরনো চারটি লিংকই সাথে সাথে অচল হয়ে যাবে। নতুন লিংকগুলো এখান থেকেই কপি করে পাঠিয়ে দিন।</p>
                         <div class="cloud-status-line flex items-center gap-2 pt-1">
                             <span class="cloud-status-dot w-2 h-2 rounded-full shrink-0 ${cloudStatus === 'online' ? 'bg-emerald-500' : cloudStatus === 'offline' ? 'bg-rose-500' : 'bg-amber-400'}"></span>
                             <span class="cloud-status-text text-[11px] font-semibold text-slate-500">${escapeHtml(cloudStatusText())}</span>
@@ -20660,7 +20975,7 @@ video {
         }
 
         // প্রত্যেক পেজের একদম নিচে — powered by ফুটার (2026-12-08)
-        // মেম্বার হোম, মেম্বার ট্যাব পেজ, অ্যাডমিন পেজ, বড় অ্যাডমিন পেজ —
+        // মেম্বার হোম, মেম্বার ট্যাব পেজ, অ্যাডমিন পেজ —
         // সব লেআউটের একদম শেষে (</main>-এর পরে) বসে। #app flex কলাম
         // (উপরের CSS) হওয়ায় ছোট পেজেও ফুটার ভিউপোর্টের একদম নিচে থাকে।
         // অ্যাডমিনে মোবাইলে নিচের ফিক্সড নেভিগেশন বারের জন্য নিচে বাড়তি
@@ -21036,7 +21351,7 @@ video {
             'মিল হিস্ট্রি': 'Meal History', 'মিল হিস্ট্রি / অন অফ': 'Meal History / On-Off', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'পুরো মাসের আয় ব্যয়': 'Monthly income & expense', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'ব্লক করুন': 'Block', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও টাকা ফেরত দিন': 'Yes, delete & refund', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'মিনিট': 'minutes', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View',
-            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'মিল এক্সেস': 'Meal Access', 'মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।': 'Choose whether members can turn their own meals on or off.', 'চালু আছে': 'Turned on', 'বন্ধ আছে': 'Turned off', 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।': 'Members can use the meal on/off feature (including the midnight-to-11-PM rule).', 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।': 'Members can see the feature but cannot use it.', 'মিল এক্সেস চালু করা হয়েছে।': 'Meal access turned on.', 'মিল এক্সেস বন্ধ করা হয়েছে।': 'Meal access turned off.', 'দুঃখিত, মিল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change meal access.', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের চারটি লিংক': 'Four App Links', 'মিলশীট প্রিন্ট': 'Meal Sheet Print', 'মিলশীট প্রিন্টের পাসওয়ার্ড': 'Meal Sheet Print Password', 'মিলশীট প্রিন্ট লিংকটি': 'Meal Sheet Print Link', 'পাসওয়ার্ড দিয়ে খোলে — লিংকটি যাকে দেবেন, তাকে পাসওয়ার্ডটিও জানিয়ে দিন।': 'It opens with a password — please also share the password with anyone you give the link to.', 'পাসওয়ার্ড সেট করা আছে': 'Password is set', 'পাসওয়ার্ড সেট করা নেই': 'No password set', 'মিলশীট প্রিন্ট লিংকটি খুলতে এই পাসওয়ার্ড লাগবে — এখান থেকে যেকোনো সময় বদলানো যায়; বদলালেই পুরনো পাসওয়ার্ড আর চলবে না।': 'This password opens the meal sheet print link — it can be changed here any time; changing it stops the old password from working.', 'নতুন পাসওয়ার্ড লিখুন': 'Enter a new password', 'সেভ করুন': 'Save', 'মিলশীট দেখতে পাসওয়ার্ড দিন।': 'Enter the password to view the meal sheet.', 'পাসওয়ার্ড': 'Password', 'প্রবেশ করুন': 'Enter', 'পাসওয়ার্ড লিখুন।': 'Please enter the password.', 'ভুল পাসওয়ার্ড — আবার চেষ্টা করুন।': 'Wrong password — please try again.', 'পাসওয়ার্ড এখনো সেট করা হয়নি। মেইন অ্যাডমিনকে বলুন।': 'No password has been set yet. Please ask the main admin.', 'মিলশীট লিংক কপি হয়েছে।': 'Meal sheet link copied.', 'মিলশীট প্রিন্টের পাসওয়ার্ড সেট করা হয়েছে।': 'Meal sheet print password has been set.', 'দুঃখিত, মিলশীটের পাসওয়ার্ড বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change the meal sheet password.', 'প্রথমে নতুন পাসওয়ার্ড লিখুন — খালি রাখলে আগের পাসওয়ার্ড বহাল থাকবে।': 'Please enter a new password first — leaving it blank keeps the old password.', 'মিলশীট লোড হচ্ছে…': 'Loading the meal sheet…', 'মেসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন।': 'Loading the mess information — please wait a moment.', 'ইন্টারনেট সংযোগ নেই — সংযোগ ফিরলেই সিট খুলবে।': 'No internet connection — the sheet will open when the connection returns.', 'বড় অ্যাডমিন': 'Head Admin', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 'বড় অ্যাডমিন প্যানেল': 'Head Admin Panel',
+            'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'মিল এক্সেস': 'Meal Access', 'মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।': 'Choose whether members can turn their own meals on or off.', 'চালু আছে': 'Turned on', 'বন্ধ আছে': 'Turned off', 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।': 'Members can use the meal on/off feature (including the midnight-to-11-PM rule).', 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।': 'Members can see the feature but cannot use it.', 'মিল এক্সেস চালু করা হয়েছে।': 'Meal access turned on.', 'মিল এক্সেস বন্ধ করা হয়েছে।': 'Meal access turned off.', 'দুঃখিত, মিল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change meal access.', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের তিনটি লিংক': 'Three App Links', 'মিলশীট প্রিন্ট': 'Meal Sheet Print', 'মিলশীট প্রিন্টের পাসওয়ার্ড': 'Meal Sheet Print Password', 'মিলশীট প্রিন্ট লিংকটি': 'Meal Sheet Print Link', 'পাসওয়ার্ড দিয়ে খোলে — লিংকটি যাকে দেবেন, তাকে পাসওয়ার্ডটিও জানিয়ে দিন।': 'It opens with a password — please also share the password with anyone you give the link to.', 'পাসওয়ার্ড সেট করা আছে': 'Password is set', 'পাসওয়ার্ড সেট করা নেই': 'No password set', 'মিলশীট প্রিন্ট লিংকটি খুলতে এই পাসওয়ার্ড লাগবে — এখান থেকে যেকোনো সময় বদলানো যায়; বদলালেই পুরনো পাসওয়ার্ড আর চলবে না।': 'This password opens the meal sheet print link — it can be changed here any time; changing it stops the old password from working.', 'নতুন পাসওয়ার্ড লিখুন': 'Enter a new password', 'সেভ করুন': 'Save', 'মিলশীট দেখতে পাসওয়ার্ড দিন।': 'Enter the password to view the meal sheet.', 'পাসওয়ার্ড': 'Password', 'প্রবেশ করুন': 'Enter', 'পাসওয়ার্ড লিখুন।': 'Please enter the password.', 'ভুল পাসওয়ার্ড — আবার চেষ্টা করুন।': 'Wrong password — please try again.', 'পাসওয়ার্ড এখনো সেট করা হয়নি। মেইন অ্যাডমিনকে বলুন।': 'No password has been set yet. Please ask the main admin.', 'মিলশীট লিংক কপি হয়েছে।': 'Meal sheet link copied.', 'মিলশীট প্রিন্টের পাসওয়ার্ড সেট করা হয়েছে।': 'Meal sheet print password has been set.', 'দুঃখিত, মিলশীটের পাসওয়ার্ড বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change the meal sheet password.', 'প্রথমে নতুন পাসওয়ার্ড লিখুন — খালি রাখলে আগের পাসওয়ার্ড বহাল থাকবে।': 'Please enter a new password first — leaving it blank keeps the old password.', 'মিলশীট লোড হচ্ছে…': 'Loading the meal sheet…', 'মেসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন।': 'Loading the mess information — please wait a moment.', 'ইন্টারনেট সংযোগ নেই — সংযোগ ফিরলেই সিট খুলবে।': 'No internet connection — the sheet will open when the connection returns.', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 
             'আপনি এই মেসের একজন সদস্য': 'You are a member of this mess', 'এই মাসের আর বাকি': 'Days left this month', 'আজকের তারিখ:': 'Today:', 'হোম পেজে যান': 'Go to Home Page', 'রেজিস্ট্রেশন:': 'Registration:', 'ডেমো ডেটা রিসেট': 'Reset demo data', 'মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)': 'Edit mess name & logo (main admin only)',
             'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'মাসের ডেটা লোড করা গেল না। আবার চেষ্টা করুন।': 'Could not load the month data. Please try again.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা টাকা ফেরত দেওয়া হলো।': 'This day was saved with all meals off. Deducted money was refunded.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'জন নির্বাচিত': 'members selected', 'সবাইকে নির্বাচন করুন': 'Select all', 'সবার নির্বাচন বাতিল করুন': 'Deselect all', 'নির্বাচন করুন': 'Select', 'অন্তত একজন মেম্বার নির্বাচন করুন।': 'Select at least one member.', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ ফেরত:': 'Guest charge refund:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
@@ -21202,37 +21517,6 @@ video {
             }
         }
 
-        // একটি লিংক ঘোরানো (শুধুমাত্র মেইন অ্যাডমিন) — ওই এন্ট্রির নতুন
-        // গোপন কোড তৈরি করে শেয়ার করা ডকে সেভ হয়; তখন থেকেই পুরনো
-        // লিংকটি অচল, নতুন লিংকটি লিংক পাতায় দেখা যায়
-        function rotateEntryLink(mode) {
-            if (!isMainAdmin(getCurrentUser())) {
-                showToast('দুঃখিত, লিংক পরিবর্তন করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-                return;
-            }
-            if (mode !== 'member' && mode !== 'admin' && mode !== 'superadmin' && mode !== 'sheet') return;
-            if (!state.linkCodes || typeof state.linkCodes !== 'object') state.linkCodes = normalizeLinkCodes(null);
-            state.linkCodes[mode] = generateLinkCode();
-            saveData();
-            refreshCurrentEntryUrl();
-            showToast('লিংক পরিবর্তন করা হয়েছে — পুরনো লিংক আর কাজ করবে না। নতুন লিংকটি কপি করে পাঠিয়ে দিন।', 'success');
-            render();
-        }
-
-        // চারটি লিংক একসাথে ঘোরানো (শুধুমাত্র মেইন অ্যাডমিন) — চারটি
-        // পুরনো লিংকই সাথে সাথে অচল হয়
-        function rotateAllEntryLinks() {
-            if (!isMainAdmin(getCurrentUser())) {
-                showToast('দুঃখিত, লিংক পরিবর্তন করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
-                return;
-            }
-            if (!state.linkCodes || typeof state.linkCodes !== 'object') state.linkCodes = normalizeLinkCodes(null);
-            ['member', 'admin', 'superadmin', 'sheet'].forEach(m => { state.linkCodes[m] = generateLinkCode(); });
-            saveData();
-            refreshCurrentEntryUrl();
-            showToast('চারটি লিংকই পরিবর্তন করা হয়েছে — পুরনো লিংকগুলো আর কাজ করবে না। নতুন লিংকগুলো কপি করে পাঠিয়ে দিন।', 'success');
-            render();
-        }
         function renderSideMenu(user) {
             return `
                 <div class="fixed inset-0 z-50">
@@ -21538,19 +21822,11 @@ ${viewerIsMain ? `
             const root = document.getElementById('app');
             if (!root) return;
 
-            // লিংক ঘোরানো: এন্ট্রি লিংকে (?panel= / ?sheet= — আর খালি
-            // ঠিকানাতেও, যা মেম্বার লিংকের আওতায়) ঢুকলে প্রথমে লিংকের
-            // কোড যাচাই হয় — কোড না থাকলে / ভুল হলে / পুরনো হলে ব্লক
-            // পাতা দেখায়, আর কিছুই খোলে না। শেয়ার করা ডকের কোড এখনো
+            // সাদা লিংক — কোনো কোড যাচাই নেই। শেয়ার করা ডকের ডেটা এখনো
             // না এলে (নতুন ডিভাইসে ডেমো সিড দিয়ে বুট) লোডিং দেখায়,
             // যাতে প্যানেল/লগইন এক ঝলকও না দেখা যায়।
             if (bootSeededFresh && !cloudReady) {
                 root.innerHTML = isSheetEntry() ? renderSheetLoading() : isAdminEntry() ? renderAdminEntryLoading() : renderLinkCheckLoading();
-                applyLanguage();
-                return;
-            }
-            if (!isEntryLinkAllowed()) {
-                root.innerHTML = renderBlockedLinkPage();
                 applyLanguage();
                 return;
             }
@@ -21584,11 +21860,8 @@ ${viewerIsMain ? `
 
             // ব্লক করা ব্যক্তি (সাধারণ মেম্বার, সাব-অ্যাডমিন, এমনকি মেইন
             // অ্যাডমিনও) প্যানেলের বদলে শুধু ব্লক স্ক্রিন দেখবেন। লাইসেন্সের
-            // মেয়াদ শেষ হলেও একই স্ক্রিন দেখায়। মালিকের লিংকে এই আটকানো
-            // প্রযোজ্য নয় — সেখান থেকেই ব্লক/আনব্লক ও লাইসেন্স হয়, আর
-            // আনব্লক/লাইসেন্স বাড়ানো হলেই ক্লাউড সিঙ্কে এই স্ক্রিন নিজে
-            // থেকেই সরে যাবে।
-            if (!isOwnerEntry() && isAccessBlocked(user)) {
+            // মেয়াদ শেষ হলেও একই স্ক্রিন দেখায়।
+            if (isAccessBlocked(user)) {
                 root.innerHTML = renderBlockedScreen(user);
                 applyLanguage();
                 return;
@@ -21599,25 +21872,14 @@ ${viewerIsMain ? `
             // করে তৈরি হওয়া অ্যাডমিন রেকর্ড) ব্লকটি কার্যকর থাকবে —
             // মেইন অ্যাডমিনের যেকোনো রেকর্ড ব্লক/মেয়াদ-শেষ থাকলেই অ্যাডমিন
             // লিংকে প্যানেলের বদলে সেই রেকর্ডের ব্লক স্ক্রিন দেখাবে।
-            // (মেম্বার/পূর্ণ লিংকে এই অতিরিক্ত যাচাই চলে না, মালিকের
-            // লিংকেও নয়।)
-            if (!isOwnerEntry() && isAdminEntry() && isMainAdmin(user)) {
+            // (মেম্বার/পূর্ণ লিংকে এই অতিরিক্ত যাচাই চলে না।)
+            if (isAdminEntry() && isMainAdmin(user)) {
                 const blockedAdmin = getBlockedMainAdminRecord();
                 if (blockedAdmin && blockedAdmin.id !== user.id) {
                     root.innerHTML = renderBlockedScreen(blockedAdmin);
                     applyLanguage();
                     return;
                 }
-            }
-
-            // বড় অ্যাডমিনের লিংকে শুধু আলাদা বড় অ্যাডমিন প্যানেলটিই খোলে —
-            // সেখানে ব্লক/আনব্লক ছাড়া আর কিছুই নেই; মেইন অ্যাডমিন প্যানেলের
-            // কোনো অংশ (মিল, বাজার, অন্যান্য, হিসাব, মেম্বার ম্যানেজমেন্ট)
-            // এই লিংকে কখনোই আসে না
-            if (isOwnerEntry()) {
-                root.innerHTML = renderSuperAdminLayout(user);
-                applyLanguage();
-                return;
             }
 
             if (isMainAdmin(user)) {
@@ -21797,8 +22059,6 @@ ${viewerIsMain ? `
             confirmFine: confirmFine,
             copyEntryLink: copyEntryLink,
             copyJustSetSheetPassword: copyJustSetSheetPassword,
-            rotateEntryLink: rotateEntryLink,
-            rotateAllEntryLinks: rotateAllEntryLinks,
             copyMobileNumber: copyMobileNumber,
             copyMemberDetailField: copyMemberDetailField,
             startMemberDetailEdit: startMemberDetailEdit,
@@ -21857,7 +22117,6 @@ ${viewerIsMain ? `
             onProfileEditAvatarChange: onProfileEditAvatarChange,
             onRegAvatarChange: onRegAvatarChange,
             onUserSearchInput: onUserSearchInput,
-            onOwnerSearchInput: onOwnerSearchInput,
             openEditMessNameModal: openEditMessNameModal,
             openMealHistoryDetail: openMealHistoryDetail,
             openMealPdfSheet: openMealPdfSheet,

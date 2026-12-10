@@ -3430,33 +3430,33 @@
            ছাপার সময় শুধু সিটই ছাপা হবে — অ্যাপের হেডার/নেভিগেশন/ড্রয়ার লুকানো। — */
         @page { size: A4 landscape; margin: 8mm; }
         .meal-pdf-screen-wrap { overflow-x: auto; }
+        .meal-pdf-print-btn { background: #059669; }
+        .meal-pdf-print-btn:hover { background: #047857; }
         .meal-pdf-sheet { background: #FFFFFF; color: #111111; width: 100%; min-width: 900px; margin: 0 auto; padding: 2px; }
         .meal-pdf-head { text-align: center; margin-bottom: 3px; }
-        .meal-pdf-logo-img { height: 26px; width: auto; display: inline-block; }
-        .meal-pdf-logo-fallback { display: inline-block; width: 26px; height: 26px; color: #374151; }
-        .meal-pdf-logo-fallback svg { width: 100%; height: 100%; }
         .meal-pdf-mess { font-size: 13pt; font-weight: 700; margin-top: 1px; line-height: 1.2; }
         .meal-pdf-meta { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 10pt; font-weight: 700; line-height: 1.2; }
         .meal-pdf-date { text-align: left; }
         .meal-pdf-day { text-align: right; }
         .meal-pdf-title { border: 1.5px solid #333333; padding: 2px 14px; font-size: 11pt; text-align: center; }
-        .meal-pdf-tables { display: flex; gap: 10px; align-items: flex-start; }
+        .meal-pdf-tables { display: flex; gap: 10px; align-items: flex-start; margin-top: 6mm; }
         .meal-pdf-side { flex: 1 1 0; min-width: 0; }
-        .meal-pdf-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .meal-pdf-table { width: 100%; border-collapse: collapse; table-layout: fixed; border: 2px solid #000000; }
         .meal-pdf-table th, .meal-pdf-table td { border: 1px solid #666666; padding: 2px 4px; font-size: 9.5pt; line-height: 1.3; text-align: center; }
-        .meal-pdf-table th { background: #F2F2F2 !important; font-weight: 700; font-size: 9pt; }
-        .meal-pdf-table td.meal-pdf-no { background: #D9D9D9 !important; }
-        .meal-pdf-table td.meal-pdf-room { background: #FFFFFF !important; }
+        .meal-pdf-table th { background: #F2F2F2 !important; font-weight: 700; font-size: 9pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
+        .meal-pdf-table td.meal-pdf-no { background: #D9D9D9 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
+        .meal-pdf-table td.meal-pdf-room { background: #FFFFFF !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
         .meal-pdf-table .meal-pdf-name { text-align: left; }
         .meal-pdf-totals-wrap { display: flex; justify-content: flex-end; margin-top: 4px; }
         .meal-pdf-totals { border-collapse: collapse; }
-        .meal-pdf-totals th, .meal-pdf-totals td { border: 1px solid #666666; background: #E7E7E7; padding: 1px 10px; font-size: 8.5pt; line-height: 1.2; text-align: center; min-width: 50px; }
+        .meal-pdf-totals th, .meal-pdf-totals td { border: 1px solid #666666; background: #E7E7E7 !important; padding: 1px 10px; font-size: 8.5pt; line-height: 1.2; text-align: center; min-width: 50px; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
         .meal-pdf-totals .meal-pdf-totals-label { font-weight: 700; text-align: left; }
         .meal-pdf-totals .meal-pdf-totals-grand td { font-weight: 700; }
         @media print {
             body { background: #FFFFFF !important; }
             body * { visibility: hidden; }
             .meal-pdf-sheet, .meal-pdf-sheet * { visibility: visible; }
+            .meal-pdf-sheet, .meal-pdf-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
             .meal-pdf-sheet { position: absolute; left: 0; top: 0; width: 100%; min-width: 0; margin: 0; padding: 0; }
             .meal-pdf-screen-wrap { overflow: visible; }
             .meal-pdf-screen-only { display: none !important; }
@@ -10331,55 +10331,69 @@
             return { total, extra, grand };
         }
 
-        // PDF সিটের রুম সেল — নমুনা PDF-এর মতো শুধু নম্বর (যেমন 110); সংরক্ষিত
-        // 'রুম : ১১০' থেকে 'রুম : ' উপসর্গ বাদ যায়, সংখ্যা ইংরেজি অক্ষরে আসে;
-        // সংখ্যা না থাকলে (যেমন 'ADMIN') যেমন আছে তেমনই থাকে — ডেটা বদলায় না
+        // PDF সিটের রুম সেল — সবসময় 'রুম NNN' (যেমন 'রুম 103', 'রুম ADMIN');
+        // সংরক্ষিত 'রুমঃ ১০৩'-এর উপসর্গ বাদ যায় — বিসর্গ (ঃ U+0983) থাকায় পুরনো
+        // regex তা ধরতে পারেনি, ফলে 'ঃ' চিহ্নটি নম্বরের আগে বলের মতো দেখাত;
+        // এখন রুম + যেকোনো বিভাজক (কোলন/বিসর্গ/ফুলউইথ কোলন/ডট/ড্যাশ/বুলেট)
+        // বাদ যায়, সংখ্যা ইংরেজি অক্ষরে আসে; ডেটা বদলায় না
         function getMealPdfRoomText(room) {
-            const t = String(room == null ? '' : room).trim().replace(/^রুম\s*:?\s*/, '');
-            return digitsToEn(t || String(room == null ? '' : room));
+            const raw = String(room == null ? '' : room).trim();
+            const cleaned = raw.replace(/^রুম[\s:ঃ：.\-○•●]*/, '').replace(/^[\s:ঃ：.\-○•●]+/, '').trim();
+            if (!cleaned) return digitsToEn(raw.replace(/^রুম[\s:ঃ：.\-○•●]*/, '').trim());
+            return 'রুম ' + digitsToEn(cleaned);
         }
 
-        // এক পাশের টেবিল — rows: মেম্বার অ্যারে (ফাঁকা/spare সারি নেই — ডান
-        // টেবিলেও বাড়তি সারি যোগ হয় না); startIdx: সিরিয়াল না থাকা মেম্বারের
-        // নম্বরের শুরু (ডান টেবিলে বামের পর থেকে)
-        function buildMealPdfSideTableHtml(rows, dateStr, startIdx) {
+        // এক পাশের টেবিল — slots: { serial, user } অ্যারে; user null হলে ফাঁকা
+        // সারি — শুধু সিরিয়াল নম্বর দেখায়, রুম/নাম/মিল সেল খালি থাকে
+        function buildMealPdfSideTableHtml(slots, dateStr) {
             const cellHtml = (u, sk) => {
                 const v = getMealPdfSlotValue(dateStr, u.id, sk);
                 return v === null
                     ? '<td class="meal-pdf-cell">&nbsp;</td>'
                     : `<td class="meal-pdf-cell">${v}</td>`;
             };
-            const rowHtml = (u, idx) => {
-                const serial = getMemberSerial(u);
-                const no = serial !== null ? pad2(serial) : pad2(startIdx + idx + 1);
+            const rowHtml = (slot) => {
+                const u = slot.user;
+                const no = pad2(slot.serial);
+                if (!u) return `<tr><td class="meal-pdf-no">${no}</td><td class="meal-pdf-room">&nbsp;</td><td class="meal-pdf-name">&nbsp;</td><td class="meal-pdf-blank">&nbsp;</td>${MEAL_PDF_SLOTS.map(() => '<td class="meal-pdf-cell">&nbsp;</td>').join('')}</tr>`;
                 return `<tr><td class="meal-pdf-no">${no}</td><td class="meal-pdf-room">${escapeHtml(getMealPdfRoomText(u.room))}</td><td class="meal-pdf-name">${escapeHtml(u.name)}</td><td class="meal-pdf-blank">&nbsp;</td>${MEAL_PDF_SLOTS.map(sk => cellHtml(u, sk)).join('')}</tr>`;
             };
             return `
                 <table class="meal-pdf-table">
-                    <colgroup><col style="width:7.5%"><col style="width:9.9%"><col style="width:23.1%"><col style="width:25.4%"><col style="width:12.2%"><col style="width:11.1%"><col style="width:9.7%"></colgroup>
+                    <colgroup><col style="width:7.5%"><col style="width:13.5%"><col style="width:19.5%"><col style="width:25.4%"><col style="width:12.2%"><col style="width:11.1%"><col style="width:9.7%"></colgroup>
                     <tr><th class="meal-pdf-no">নং</th><th class="meal-pdf-room">রুম</th><th class="meal-pdf-name">নাম</th><th class="meal-pdf-blank">আগামীকালের মিল</th><th>${MEAL_SLOTS['lunch'].label}</th><th>${MEAL_SLOTS['dinner'].label}</th><th>${MEAL_SLOTS['morning'].label}</th></tr>
-                    ${rows.map(rowHtml).join('')}
+                    ${slots.map(rowHtml).join('')}
                 </table>`;
         }
 
-        // পুরো সিট — হেডার (লোগো + নাম), তারিখ/শিরোনাম/বার, দুই টেবিল, মোটের টেবিল
+        // পুরো সিট — হেডার (নাম; লোগো নেই), তারিখ/শিরোনাম/বার, দুই টেবিল, মোটের টেবিল; সিটে সবসময় ঠিক ৫০ সারি — বামে সিরিয়াল ১–২৫, ডানে ২৬–৫০; সিরিয়ালের মেম্বার না থাকলে সারিটি ফাঁকা থাকে (শুধু সিরিয়াল নম্বর দেখায়)
         function buildMealPdfSheetHtml(dateStr) {
             const parts = (dateStr || '').split('-').map(Number);
             const monthName = parts.length === 3 && parts[1] >= 1 && parts[1] <= 12 ? MONTHS_BN[parts[1] - 1] : '';
             const yearEn = parts.length === 3 ? parts[0] : '';
             const members = sortMembersBySerial(getApprovedMembers());
-            const half = Math.ceil(members.length / 2);
-            const leftRows = members.slice(0, half);
-            const rightRows = members.slice(half);
+            const bySerial = new Map();
+            const extras = [];
+            members.forEach(u => {
+                const sn = getMemberSerial(u);
+                if (sn !== null && sn >= 1 && sn <= 50 && !bySerial.has(sn)) bySerial.set(sn, u);
+                else extras.push(u);
+            });
+            const slot = (serial) => ({ serial, user: bySerial.get(serial) || null });
+            const leftSlots = [];
+            for (let n = 1; n <= 25; n++) leftSlots.push(slot(n));
+            const rightSlots = [];
+            for (let n = 26; n <= 50; n++) rightSlots.push(slot(n));
+            let nextExtraNo = 51;
+            extras.forEach(u => {
+                const sn = getMemberSerial(u);
+                rightSlots.push({ serial: sn !== null ? sn : nextExtraNo++, user: u });
+            });
             const totals = getMealPdfTotals(dateStr);
-            const logoHtml = state.messLogo
-                ? `<img src="${state.messLogo}" alt="" class="meal-pdf-logo-img">`
-                : `<span class="meal-pdf-logo-fallback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></span>`;
             const totalsRow = (label, vals, cls) => `<tr class="${cls}"><td class="meal-pdf-totals-label">${label}</td>${MEAL_PDF_SLOTS.map(sk => `<td>${vals[sk]}</td>`).join('')}</tr>`;
             return `
                 <div class="meal-pdf-sheet">
                     <div class="meal-pdf-head">
-                        ${logoHtml}
                         <div class="meal-pdf-mess">${escapeHtml(state.messName)}, মালোপাড়া, রাজশাহী</div>
                     </div>
                     <div class="meal-pdf-meta">
@@ -10388,8 +10402,8 @@
                         <span class="meal-pdf-day">বারঃ ${getWeekdayBN(dateStr)}</span>
                     </div>
                     <div class="meal-pdf-tables">
-                        <div class="meal-pdf-side">${buildMealPdfSideTableHtml(leftRows, dateStr, 0)}</div>
-                        <div class="meal-pdf-side">${buildMealPdfSideTableHtml(rightRows, dateStr, leftRows.length)}</div>
+                        <div class="meal-pdf-side">${buildMealPdfSideTableHtml(leftSlots, dateStr)}</div>
+                        <div class="meal-pdf-side">${buildMealPdfSideTableHtml(rightSlots, dateStr)}</div>
                     </div>
                     <div class="meal-pdf-totals-wrap">
                         <table class="meal-pdf-totals">
@@ -10402,7 +10416,7 @@
                 </div>`;
         }
 
-        // mealpdf ট্যাবের পাতা — স্ক্রিনে উপরে ফেরত + প্রিন্ট বোতাম, নিচে সিট
+        // mealpdf ট্যাবের পাতা — স্ক্রিনে উপরে তিন সারি (ফেরত / তারিখ / সবুজ প্রিন্ট বোতাম), নিচে সিট
         function renderAdminMealPdf() {
             const dateStr = state.mealPdfDate;
             if (!dateStr) return renderAdminMealHistory();
@@ -10413,14 +10427,18 @@
                         <button data-fn-click="goBackFromMealPdf" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
                             ${backLabel}
                         </button>
-                        <button data-fn-click="printMealPdfSheet" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                            প্রিন্ট করুন / PDF সেভ করুন
-                        </button>
+                    </div>
+                    <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
                         <span class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm">
                             তারিখঃ
                             <input type="date" value="${dateStr}" data-fn-change="setMealPdfDate" data-args-change="tv" class="outline-none bg-transparent text-xs font-extrabold text-slate-800">
                         </span>
+                    </div>
+                    <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
+                        <button data-fn-click="printMealPdfSheet" class="meal-pdf-print-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                            প্রিন্ট করুন / PDF সেভ করুন
+                        </button>
                     </div>
                     <div class="meal-pdf-screen-wrap">
                         ${buildMealPdfSheetHtml(dateStr)}

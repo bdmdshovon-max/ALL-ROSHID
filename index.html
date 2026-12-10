@@ -2578,6 +2578,11 @@
            অন্য ট্যাবের শিরোনাম-ফাঁক আগের মতোই থাকে। */
         #app .member-tab-content--meals .member-tab-title { padding-bottom: 0.375rem; }
         #app .member-tab-content--meals .member-stats-grid { margin-top: 0.75rem !important; }
+        /* — মিল হিস্ট্রি পেজে এডিটর ও শিরোনামের মাঝের ফাঁক
+           (2026-12-10): এডিটর এখন শিরোনামের উপরে, তাই নিচে
+           1rem মার্জিন — 16px ফাঁক, শিরোনামের উপরের 4px
+           প্যাডিংসহ লেখা পর্যন্ত 20px। শুধু এই ট্যাবেই। */
+        #app .member-tab-content--meals .member-meal-inline-editor { margin-bottom: 1rem; }
         @media (min-width: 640px) {
             #app .member-tab-content--meals .member-stats-grid { margin-top: 0.875rem !important; }
         }
@@ -3431,6 +3436,16 @@
             margin: -0.625rem -0.625rem 0.5rem;
             font-size: 13px;
         }
+        /* — মিল অন/অফ এডিটরের হেডলাইন স্ট্রিপ (2026-12-10) — এডিটর
+           p-5, কমপ্যাক্ট-প্যাডিং লেয়ারে আসল প্যাডিং 0.75rem, তাই
+           স্ট্রিপের নেগেটিভ মার্জিনও -0.75rem (বেসের -1.125rem
+           এখানে 0.375rem বেশি হতো); নিচের ফাঁক স্ট্যাট বক্সের
+           মতোই 0.5rem। বক্সের কিনারা পিন করা সবুজ #059669 —
+           থিম যেন Tailwind রং বদলাতে না পারে। */
+        #app .member-meal-inline-editor .box-head-strip {
+            margin: -0.75rem -0.75rem 0.5rem;
+        }
+        #app .member-meal-inline-editor { border-color: #059669 !important; }
         .reg-info-btn { background:#FFFFFF !important; color:#7C3AED !important; border:1px solid #7C3AED !important; }
     .reg-info-btn:hover { background:#F5F3FF !important; }
 </style>
@@ -15350,7 +15365,7 @@
             const disDate = (off || showPending) ? 'disabled' : '';
             return `
                 <div class="member-meal-inline-editor bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                    <h3 class="text-lg font-bold text-slate-900">আমার মিল অন/অফ করুন</h3>
+                    <div class="box-head-strip" style="background-color:#059669">আমার মিল অন/অফ করুন</div>
                     ${off ? `<p class="text-xs text-slate-400 font-bold">এই ফিচারটি এখন বন্ধ আছে।</p>` : ''}
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
@@ -15542,22 +15557,20 @@
                             <div class="box-head-strip" style="background-color:#059669">মিল হিস্ট্রি</div>
                             <div class="mt-1.5 grid grid-cols-3 gap-1.5">
                                 <div>
-                                    <div class="text-left text-[12px] font-extrabold text-emerald-700 mb-1">মিল অন</div>
+                                    <div class="text-center text-[12px] font-extrabold text-emerald-700 mb-1">মিল অন</div>
                                     <div class="space-y-1 text-[10px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine('সর্বমোট', 'w-9', `${summary.onCount} বেলা`)}</div>
                                 </div>
                                 <div>
-                                    <div class="text-left text-[12px] font-extrabold text-rose-600 mb-1">মিল অফ ছিল</div>
+                                    <div class="text-center text-[12px] font-extrabold text-rose-600 mb-1">মিল অফ ছিল</div>
                                     <div class="space-y-1 text-[10px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine('সর্বমোট', 'w-9', `${summary.offCount} বেলা`)}</div>
                                 </div>
                                 <div>
-                                    <div class="text-left text-[12px] font-extrabold text-amber-600 mb-1">গেস্ট মিল</div>
+                                    <div class="text-center text-[12px] font-extrabold text-amber-600 mb-1">গেস্ট মিল</div>
                                     <div class="space-y-1 text-[10px] font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}${statLine('সর্বমোট', 'w-9', `${summary.guestMealCount}টি`)}</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-                    ${buildMemberMealEditorHtml()}
 
                     <div class="member-meal-list-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — আপনার মিল ও গেস্ট তালিকা</h3>
@@ -16337,6 +16350,8 @@
                          এই পেজ খোলে — হোমে (মেনুতে) নিচে আর দেখায় না;
                          বড় শিরোনামে কোন হিস্ট্রি খোলা বোঝা যায় -->
                     <section id="member-tab-content" class="member-tab-content${activeMemberTab === 'meals' ? ' member-tab-content--meals' : ''}" tabindex="-1">
+                        <!-- মিল হিস্ট্রি পেজে এডিটর শিরোনামের উপরে (2026-12-10) — শুধু এই ট্যাবে -->
+                        ${activeMemberTab === 'meals' ? buildMemberMealEditorHtml() : ''}
                         <div class="member-tab-title">
                             ${activeNavItem.icon}
                             <span>${activeNavItem.label}</span>

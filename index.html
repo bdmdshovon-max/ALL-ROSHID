@@ -2773,15 +2773,16 @@
             box-shadow: 0 4px 10px -3px rgba(5, 150, 105, 0.45) !important;
         }
         .avatar-fallback svg { color: #FFFFFF !important; }
-        /* — দৈনিক বাজার হিসাব কার্ড: ব্যাকগ্রাউন্ড সাদা, তারিখ ও বাজারকারীর
-           লেখা গাঢ় #1F2937 — আগের ডার্ক লেয়ারের bg-slate-50/80 ওভাররাইডে
-           কার্ড গাঢ় ধূসর হয়ে লেখা পড়া যাচ্ছিল না। শুধু এই কার্ডের জন্য
-           স্কোপড; ভেতরের বাক্স, পিল ও বাটন আগের মতোই থাকবে। — */
+        /* — দৈনিক বাজার হিসাব কার্ড: ব্যাকগ্রাউন্ড সাদা, তারিখ লাল #DC2626
+           (2026-12-11), বাজারকারীর লেখা গাঢ় #1F2937 — আগের ডার্ক লেয়ারের
+           bg-slate-50/80 ওভাররাইডে কার্ড গাঢ় ধূসর হয়ে লেখা পড়া যাচ্ছিল না।
+           শুধু এই কার্ডের জন্য স্কোপড; ভেতরের বাক্স, পিল ও বাটন আগের মতোই
+           থাকবে। — */
         #app .bazar-log-card {
             background-color: #FFFFFF !important;
             background-image: none !important;
         }
-        #app .bazar-log-card .bazar-log-date { color: #1F2937 !important; }
+        #app .bazar-log-card .bazar-log-date { color: #DC2626 !important; }
         #app .bazar-log-card .bazar-log-by { color: #1F2937 !important; }
         #app .bazar-log-card .bazar-log-by strong { color: #1F2937 !important; }
         /* — মিল স্লট বাটন তিনটা (দুপুর/রাত/সকাল): না-সিলেক্ট = সাদা
@@ -3206,13 +3207,19 @@
            (#881337) — নিচের ছোট লেখাটাও একই রঙে। বক্সের সাইজ, ব্যাকগ্রাউন্ড
            ও লেআউট যেমন ছিল তেমনই আছে, শুধু লেখার রঙ বদলেছে।
            2026-12-08: সর্বমোট বক্সের লেখা নীল করা হলো — অঙ্ক #1E40AF,
-           নিচের লেখা #2563EB; বাকি দুটো বক্সের রঙ যেমন ছিল তেমনই আছে। */
+           নিচের লেখা #2563EB; বাকি দুটো বক্সের রঙ যেমন ছিল তেমনই আছে।
+           2026-12-11: সর্বমোট অঙ্ক কমলা (#EA580C), যাতায়াত অঙ্ক নীল
+           (#2563EB) — শুধু অঙ্ক, নিচের লেখা আগের মতোই; কার্ডের শিখা
+           আইকনের বর্গক্ষেত্রও কমলা (#EA580C) — থিম bg-orange-600-কে
+           সবুজে বদলে দেয় বলে নিজস্ব ক্লাসে পিন করা হলো (কার্ডের সবুজ
+           "মোট খরচ" বক্সটি আগের মতোই সবুজ থাকে)। */
         #app .gas-price-value { color: #065F46 !important; }
         #app .gas-price-note { color: #059669 !important; }
-        #app .gas-transport-value { color: #92400E !important; }
+        #app .gas-transport-value { color: #2563EB !important; }
         #app .gas-transport-note { color: #B45309 !important; }
-        #app .gas-total-value { color: #1E40AF !important; }
+        #app .gas-total-value { color: #EA580C !important; }
         #app .gas-total-note { color: #2563EB !important; }
+        #app .gas-flame-icon { background-color: #EA580C !important; background-image: none !important; }
 
         /* — মেম্বার লিস্টের সিরিয়াল ব্যাজ: অন্য জায়গার মতো ছোট সবুজ (2026-12-08) —
            আগে এটা বড় হলুদ পিল ছিল — warm গ্রেডিয়েন্ট + ml-serial-badge
@@ -7528,7 +7535,7 @@ video {
             if (!user || !user.mobile) return '';
             const display = escapeHtml(user.mobile);
             const tel = escapeHtml(getTelHref(user.mobile));
-            const numberLink = `<a href="${tel}" data-fn-click="stopContactPropagation" title="এই নাম্বারে কল করুন" class="font-extrabold text-slate-800 underline decoration-emerald-400 decoration-2 underline-offset-2">${display}</a>`;
+            const numberLink = `<a href="${tel}" data-fn-click="stopContactPropagation" title="এই নাম্বারে কল করুন" class="font-extrabold text-slate-800">${display}</a>`;
             const callBtn = `<a href="${tel}" data-fn-click="stopContactPropagation" title="কল করুন" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold transition">${ICONS.phone}<span>কল</span></a>`;
             const copyBtn = hideCopy ? '' : `<button type="button" data-fn-click="copyMobileNumber" data-args-click="e|s:${user.id}" title="নাম্বারটি কপি করুন" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-[10px] font-extrabold transition">${ICONS.copy}<span>কপি</span></button>`;
             return `<span class="inline-flex flex-wrap items-center gap-1 align-middle">
@@ -7872,14 +7879,15 @@ video {
                 date: getTodayStr(),
                 title: '',
                 amount: '',
+                billKind: 'gas', // গ্যাস বিল ফর্মের ধরন: 'gas' (শিরোনাম অটো "গ্যাস বাবদ", বিবরণের ঘর নেই) বা 'other' (আগের মতো বিবরণসহ)
                 memberToggles: {} // userId -> true হলে ওই মেম্বারের কাছ থেকে বিল কাটা হবে; ডিফল্ট সবাই অফ
             },
 
             fineDraft: {
                 date: getTodayStr(),
-                title: '',
+                kind: 'fine', // 'fine' (জরিমানা, ডিফল্ট) | 'other' (অন্যান্য বিল)
                 amount: '',
-                memberToggles: {} // userId -> true হলে ওই মেম্বারের কাছ থেকে জরিমানা কাটা হবে; ডিফল্ট সবাই অফ
+                memberToggles: {} // userId -> true হলে ওই মেম্বারের কাছ থেকে জরিমানা/অন্যান্য বিল কাটা হবে; ডিফল্ট সবাই অফ
             },
 
             adminOtherSubTab: 'expense', // 'expense' (অন্যান্য খরচ — শুধু দেখার হিসাব) | 'bill' (অন্যান্য বিল — অন করা মেম্বারদের ব্যালেন্স থেকে কাটা) | 'gas' (গ্যাস ক্রয় হিসাব — শুধু দেখার হিসাব) | 'fine' (জরিমানা — অন করা মেম্বারদের ব্যালেন্স থেকে কাটা)
@@ -7896,8 +7904,7 @@ video {
                 editId: null,
                 date: getTodayStr(),
                 userId: '',
-                userIds: [],
-                note: ''
+                userIds: []
             },
 
             adminBazarSubTab: 'daily', // 'daily' (দৈনিক বাজার হিসাব) | 'schedule' (বাজারের ডেট সিডিউল)
@@ -7908,8 +7915,7 @@ video {
                 userId: '',
                 userIds: [],
                 budget: '',
-                spent: '',
-                note: ''
+                spent: ''
             },
             foodQualityDraft: { score: 80 }, // আজকের খাবারের ভোটের খসড়া (১–১০০)
 
@@ -8286,7 +8292,7 @@ video {
             });
             const totalBalance = state.users
                 .filter(u => u.role === 'member')
-                .reduce((s, u) => s + (Number(u.balance) || 0), 0);
+                .reduce((s, u) => s + getDerivedBalance(u.id), 0);
             return { ...stats, monthCount: coveredMonths.size, totalBalance };
         }
 
@@ -8376,7 +8382,7 @@ video {
         }
 
         // শেয়ার করা (মাস-নিরপেক্ষ) ফিল্ড — messApp/main-এ থাকে
-        const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3']; // শেষের তিনটি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2 ও v3, 2026-12-10)
+        const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b']; // শেষের চারটি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3 ও v3b — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, 2026-12-11)
         // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
         const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals'];
         // মেম্বার মিল অন/অফের পছন্দ (2026-12-10) — রেকর্ডের আকার:
@@ -8849,6 +8855,74 @@ video {
             add(state);
             Object.keys(monthCache).forEach(k => add(monthCache[k]));
             return out;
+        }
+
+        // ডেরাইভড ব্যালেন্স (2026-12-11, Option 1): মেম্বারের বর্তমান
+        // ব্যালেন্স আর user.balance ফিল্ড থেকে পড়া হয় না — সব মাসের
+        // লেনদেনের (deposit/meal/guest_fee/other_bill/fine/refund/
+        // settlement/deduct — সব ধরনের) যোগফলই ব্যালেন্স। user.balance
+        // ফিল্ডটি dual-write হিসেবে আগের মতোই প্রতিটি টাকার কাজে
+        // আপডেট করা হয় (পুরনো v3 ফাইল সেটাই পড়ে), কিন্তু এই ফাইলে
+        // দেখানো ব্যালেন্স কখনো ওই ফিল্ডের ওপর নির্ভর করে না — ভুল বা
+        // শূন্য হয়ে যাওয়া stored ব্যালেন্স দেখানো ব্যালেন্স বদলাতে
+        // পারে না। collectAllMonthRecords() চলতি মাস (state) + ক্যাশে
+        // থাকা সব মাসের রেকর্ড id ধরে ডুপ্লিকেট বাদ দিয়ে জোড়া দেয়,
+        // তাই একই লেনদেন দুবার গোনা হয় না।
+        function getDerivedBalance(userId) {
+            if (!userId) return 0;
+            const all = collectAllMonthRecords();
+            let sum = 0;
+            (all.transactions || []).forEach(tx => {
+                if (tx && tx.userId === userId) sum += Number(tx.amount) || 0;
+            });
+            // কোনো মাস এখনো লোড না হয়ে থাকলে পেছনে লোড করে আবার আঁকা
+            // হয় — আংশিক মাসের যোগফল চূড়ান্ত ব্যালেন্স হিসেবে চুপচাপ
+            // দেখানো হয় না (দেখুন triggerDerivedBalanceLoad)।
+            // হ্যান্ডশেকের পর সব মাস আগেই পেছনে লোড করা হয়, তাই
+            // সাধারণত এখানে কিছুই বাকি থাকে না।
+            triggerDerivedBalanceLoad();
+            return sum;
+        }
+
+        // ইনডেক্সে (months[]) থাকলেও এখনো লোড হয়নি এমন মাসের চাবি —
+        // চলতি মাস state-এ থাকে, বাকি মাস monthCache-এ আসে (খালি মাসও
+        // assignMonthToState-এ monthCache-এ বসে, তাই লোড হওয়া মাস আর
+        // এখানে ফেরে না)।
+        function derivedBalanceMissingKeys() {
+            const keys = getMonthsIndex();
+            const missing = [];
+            const selectedKey = monthKey(state.selectedYear, state.selectedMonth);
+            (keys || []).forEach(k => {
+                if (k === selectedKey) return;
+                if (!monthCache[k]) missing.push(k);
+            });
+            return missing;
+        }
+
+        // সব মাস লোড হয়েছে কিনা — ডেরাইভড ব্যালেন্স সম্পূর্ণ কিনা
+        // বোঝার একমাত্র পরীক্ষা।
+        function isDerivedBalanceComplete() {
+            return derivedBalanceMissingKeys().length === 0;
+        }
+
+        // না-খোলা মাস থাকলে একবারই পেছনে লোড শুরু করা হয়; লোড শেষে
+        // নতুন মাস আসলেই শুধু আবার আঁকা হয় (কিছু না এলে আঁকা হয় না —
+        // নইলে লোড-ব্যর্থ মাস বারবার রেন্ডার-লুপ বানাত)। একই সঙ্গে
+        // একাধিক লোড শুরু হয় না (in-flight ডিডুপ)। ক্লিনআপ বা
+        // ডিলিট-হিস্ট্রি চলাকালে লোড শুরু হয় না — ওই সময় মাসের
+        // পেলোড প্রয়োগই বন্ধ থাকে, তাই লোড করেও লাভ নেই; পরের
+        // রেন্ডারে আবার চেষ্টা হবে।
+        let derivedBalanceLoadPending = false;
+        function triggerDerivedBalanceLoad() {
+            if (derivedBalanceLoadPending) return;
+            if (dataCleanupV2Running || dataCleanupV3Running || deleteHistoryRunning) return;
+            const before = derivedBalanceMissingKeys().length;
+            if (before === 0) return;
+            derivedBalanceLoadPending = true;
+            ensureAllMonthsLoaded().then(() => {
+                derivedBalanceLoadPending = false;
+                if (derivedBalanceMissingKeys().length < before) render();
+            }, () => { derivedBalanceLoadPending = false; });
         }
 
         // চলতি মাসের অ্যারে খালি করা (মাস বদলে নতুন মাস আসার আগে — পুরনো
@@ -9426,6 +9500,15 @@ video {
                 } else if (cloudPayload.dataCleanupV3 && localPayload.dataCleanupV3
                     && (Number(localPayload.dataCleanupV3.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3.doneAt) || 0)) {
                     cloudPayload.dataCleanupV3 = localPayload.dataCleanupV3;
+                    changed = true;
+                }
+                // v3b-এর চিহ্ন — v3-এর নিয়মেই (2026-12-11)
+                if (!cloudPayload.dataCleanupV3b && localPayload.dataCleanupV3b) {
+                    cloudPayload.dataCleanupV3b = localPayload.dataCleanupV3b;
+                    changed = true;
+                } else if (cloudPayload.dataCleanupV3b && localPayload.dataCleanupV3b
+                    && (Number(localPayload.dataCleanupV3b.doneAt) || 0) > (Number(cloudPayload.dataCleanupV3b.doneAt) || 0)) {
+                    cloudPayload.dataCleanupV3b = localPayload.dataCleanupV3b;
                     changed = true;
                 }
                 // months[] ইনডেক্স — তিন-মুখী নিয়মে: লোকালে নতুন যোগ হওয়া মাস
@@ -11554,12 +11637,533 @@ video {
             });
         }
 
+
+        // একবারের ডাবল-মেরামত v3b (2026-12-11): v3-এর মেরামতের পরেও
+        // লাইভে থেকে যাওয়া দুটি ডাবল — (ক) ২০২৬-১২-০৩-এর দুটি হুবহু
+        // এক গ্যাস ক্রয় (৳২,০৪০ করে) — একটিই কেনা ধরে একটা মোছা হয়;
+        // (খ) সুবিরের ২০২৬-১২-১০-এর ৩টি ফেরত গ্রুপ (সকাল ৳১০, রাত ৳৫০,
+        // দুপুর ৳৫০ — প্রত্যেকটি ×২) — প্রতি গ্রুপের এক কপি মোছা হয়
+        // (মোট ৳১১০ — তাঁর ব্যালেন্স ওই টাকাই কমে, এটাই সংশোধন)।
+        // গ্রুপিংয়ের চাবি নজরদারি স্ক্যানের (৬)/(৭)-এর চাবিই — একই
+        // নিয়ম, দুই জায়গায় দুই রকম ডিটেক্টর নয়। হার্ডকোড করা id নয়:
+        // লাইভ ডেটা থেকেই ডাবল বের করা হয়, তাই নতুন ডাবল এলে সেটাও
+        // ধরা পড়ে। v3-এর টম্বস্টোনই ব্যবহার হয় (cleanupV3AdoptTombstone
+        // + buildMonthPayload) — মুছে-ফেলা id আর কোনো সেশন থেকে ফিরে
+        // আসতে পারে না; v3-এর চিহ্ন/প্রজন্মের গার্ড ছোঁয়া হয় না।
+        // ব্যালেন্স: মোছা ফেরতের টাকা stored ব্যালেন্স থেকেও কমানো হয়
+        // (dual-write — u.balance -= amount); ডেরাইভড ব্যালেন্স
+        // লেনদেন থেকেই কমে। গ্যাস ক্রয় শুধু দেখার রেকর্ড — ব্যালেন্সে
+        // কোনো প্রভাব নেই। বন্ধ হিসাবের মেম্বারের ফেরত গ্রুপ মোছা হয়
+        // না (ফ্রোজেন ব্যালেন্স), শুধু রিপোর্টে জানানো হয়।
+        let dataCleanupV3bAttempted = false; // এই সেশনে প্রাথমিক চেষ্টা একবারই
+        let dataCleanupV3bRunning = false; // v3b মেরামতের লেখা+যাচাই চলছে
+        let dataCleanupV3bRetryCount = 0; // v3 শেষ হওয়ার অপেক্ষায় পুনরাবৃত্তি
+        let dataCleanupV3bRetryScheduled = false; // অপেক্ষার টাইমার একটাই
+
+        // সব লোড করা মাস থেকে ডাবলের পরিকল্পনা — কিছু বদলানো হয় না,
+        // শুধু হিসাব। allSlices: [{year, month, arrs}]
+        function computeDataCleanupV3bPlan(allSlices) {
+            const plan = {
+                gasPurchaseDeleteIds: [], // {id, monthKey, total}
+                gasPurchaseKeepIds: [],
+                refundDeleteIds: [], // {id, userId, monthKey, amount}
+                refundKeepIds: [],
+                skipped: [], // {kind, label, reason}
+                affectedUserIds: []
+            };
+            const byTs = (a, b) => (cleanupIdTimestamp(a) - cleanupIdTimestamp(b)) || (a < b ? -1 : a > b ? 1 : 0);
+            const gasGroups = {};
+            const refundGroups = {};
+            (allSlices || []).forEach(slice => {
+                if (!slice || !slice.arrs) return;
+                const key = monthKey(slice.year, slice.month);
+                (slice.arrs.gasPurchases || []).forEach(g => {
+                    if (!g || !g.id || !g.date) return;
+                    const k = g.date + '|' + (Number(g.total) || 0) + '|' + (Number(g.gasPrice) || 0) + '|' + (Number(g.transportCost) || 0) + '|' + (g.note || '');
+                    (gasGroups[k] = gasGroups[k] || []).push({ rec: g, monthKey: key });
+                });
+                (slice.arrs.transactions || []).forEach(tx => {
+                    if (!tx || !tx.id || tx.type !== 'refund' || !tx.userId || !tx.date) return;
+                    const k = tx.userId + '|' + tx.date + '|' + (Number(tx.amount) || 0) + '|' + (tx.description || '');
+                    (refundGroups[k] = refundGroups[k] || []).push({ rec: tx, monthKey: key });
+                });
+            });
+            // গ্যাস ক্রয়: একই চাবির গ্রুপে সবচেয়ে আগেরটা রাখা, বাকি মোছা
+            Object.keys(gasGroups).forEach(k => {
+                const arr = gasGroups[k];
+                if (arr.length < 2) return;
+                const ids = arr.map(x => x.rec.id).sort(byTs);
+                plan.gasPurchaseKeepIds.push(ids[0]);
+                arr.forEach(x => { if (x.rec.id !== ids[0]) plan.gasPurchaseDeleteIds.push({ id: x.rec.id, monthKey: x.monthKey, total: Number(x.rec.total) || 0 }); });
+            });
+            // ফেরত: একই চাবির গ্রুপে সবচেয়ে আগেরটা রাখা, বাকি মোছা
+            Object.keys(refundGroups).forEach(k => {
+                const arr = refundGroups[k];
+                if (arr.length < 2) return;
+                const first = arr[0].rec;
+                const user = getUserById(first.userId);
+                if (!user) {
+                    plan.skipped.push({ kind: 'refund', label: (first.description || '') + ' — ' + formatDateBN(first.date), reason: 'মেম্বার তালিকায় নেই' });
+                    return;
+                }
+                if (isClosedMember(user)) {
+                    plan.skipped.push({ kind: 'refund', label: user.name + ' — ' + formatDateBN(first.date) + ' • ৳' + (Number(first.amount) || 0), reason: 'বন্ধ হিসাব — ফেরত সরালে ফ্রোজেন ব্যালেন্স বদলাত' });
+                    return;
+                }
+                const ids = arr.map(x => x.rec.id).sort(byTs);
+                plan.refundKeepIds.push(ids[0]);
+                arr.forEach(x => { if (x.rec.id !== ids[0]) plan.refundDeleteIds.push({ id: x.rec.id, userId: first.userId, monthKey: x.monthKey, amount: Number(x.rec.amount) || 0 }); });
+                if (plan.affectedUserIds.indexOf(first.userId) === -1) plan.affectedUserIds.push(first.userId);
+            });
+            return plan;
+        }
+
+        // পরিকল্পনার মোছাগুলো লাইভ অ্যারেতে প্রয়োগ — state + monthCache
+        // দুটোতেই (slice.arrs-ই ওই অ্যারেগুলো, তবুও ক্যাশের কপি আলাদা
+        // করে ছেঁটে নিশ্চিত করা হয়; id না থাকলে splice হয় না)।
+        function applyDataCleanupV3bDeletions(plan, allSlices) {
+            const dropGas = {};
+            (plan.gasPurchaseDeleteIds || []).forEach(d => { dropGas[d.id] = true; });
+            const dropTx = {};
+            (plan.refundDeleteIds || []).forEach(d => { dropTx[d.id] = true; });
+            const spliceOut = (arr, drop) => {
+                if (!Array.isArray(arr)) return;
+                for (let i = arr.length - 1; i >= 0; i--) {
+                    if (arr[i] && drop[arr[i].id]) arr.splice(i, 1);
+                }
+            };
+            (allSlices || []).forEach(slice => {
+                if (!slice || !slice.arrs) return;
+                spliceOut(slice.arrs.gasPurchases, dropGas);
+                spliceOut(slice.arrs.transactions, dropTx);
+            });
+            Object.keys(monthCache || {}).forEach(k => {
+                const cached = monthCache[k];
+                if (!cached) return;
+                spliceOut(cached.gasPurchases, dropGas);
+                spliceOut(cached.transactions, dropTx);
+            });
+        }
+
+        // তাজা ক্লাউড ডকুমেন্ট থেকে read-back গণনা (v3b) — লেখা পেলোডের
+        // আসল সংখ্যার সঙ্গেই মেলানো হয় (expected = লেখার সময়ের সংখ্যা)
+        function countCleanupV3bReadback(monthPayload, expected) {
+            const gas = Array.isArray(monthPayload.gasPurchases) ? monthPayload.gasPurchases : [];
+            const txs = Array.isArray(monthPayload.transactions) ? monthPayload.transactions : [];
+            const deletedIds = (expected && expected.deletedIds) || [];
+            return {
+                gasPurchases: gas.length,
+                transactions: txs.length,
+                deletedIdsPresent: deletedIds.filter(id =>
+                    gas.some(g => g && g.id === id) || txs.some(t => t && t.id === id))
+            };
+        }
+
+        function verifyCleanupV3bReadback(readback, expected) {
+            return !!readback && !!expected
+                && readback.gasPurchases === expected.gasPurchases
+                && readback.transactions === expected.transactions
+                && readback.deletedIdsPresent.length === 0;
+        }
+
+        // ব্যালেন্স যাচাই — মেমরিতে, শুধু প্রভাবিত মেম্বার: মুছে-ফেলা
+        // ফেরতের পর adjusted stored ব্যালেন্স বনাম (মেমরির) লেনদেনের
+        // যোগফল। v3-এর verifyCleanupBalances-এর নিয়মেই (স্লাইস ধরে,
+        // id-ডিডুপ করে)। চিহ্ন লেখার আগের যাচাই এটাই — ক্লাউডের main
+        // ডকুমেন্টে তখনো পুরনো stored ব্যালেন্স থাকে, তাই ক্লাউড দিয়ে
+        // যাচাই করলে মিলত না; ক্লাউড-যাচাই চিহ্ন লেখার পরেই হয়।
+        function verifyCleanupV3bBalancesLocal(affectedUserIds, allSlices) {
+            const txSum = {};
+            const seen = {};
+            (allSlices || []).forEach(slice => {
+                if (!slice || !slice.arrs) return;
+                (slice.arrs.transactions || []).forEach(tx => {
+                    if (!tx || !tx.id || !tx.userId || seen[tx.id]) return;
+                    seen[tx.id] = true;
+                    txSum[tx.userId] = (txSum[tx.userId] || 0) + (Number(tx.amount) || 0);
+                });
+            });
+            let ok = 0;
+            const failed = [];
+            (affectedUserIds || []).forEach(uid => {
+                const u = getUserById(uid);
+                if (!u) { failed.push({ userId: uid, balance: null, txSum: txSum[uid] || 0 }); return; }
+                if ((Number(u.balance) || 0) === (txSum[uid] || 0)) ok++;
+                else failed.push({ userId: uid, balance: Number(u.balance) || 0, txSum: txSum[uid] || 0 });
+            });
+            return { ok, checked: (affectedUserIds || []).length, failed };
+        }
+
+        // ব্যালেন্স যাচাই — তাজা ক্লাউড থেকে, শুধু প্রভাবিত মেম্বার:
+        // ক্লাউডের সংরক্ষিত ব্যালেন্স বনাম ক্লাউডের লেনদেনের যোগফল
+        async function verifyCleanupV3bBalancesFromCloud(affectedUserIds) {
+            try {
+                const mainSnap = await sharedDocRef().get();
+                const mainRaw = mainSnap && mainSnap.exists ? mainSnap.data() : null;
+                const mainJson = mainRaw && typeof mainRaw.data === 'string' ? mainRaw.data : null;
+                if (!mainJson) return { ok: 0, checked: 0, failed: [] };
+                const mainPayload = JSON.parse(mainJson);
+                const txSum = {};
+                const keys = Array.from(new Set([].concat(state.monthsIndex || [], [CLEANUP_MONTH_KEY])));
+                for (const k of keys) {
+                    const parts = parseMonthKey(k);
+                    try {
+                        const snap = await monthDocRef(parts[0], parts[1]).get();
+                        const raw = snap && snap.exists ? snap.data() : null;
+                        const json = raw && typeof raw.data === 'string' ? raw.data : null;
+                        if (!json) continue;
+                        const payload = JSON.parse(json);
+                        (payload.transactions || []).forEach(tx => {
+                            if (!tx || !tx.userId) return;
+                            txSum[tx.userId] = (txSum[tx.userId] || 0) + (Number(tx.amount) || 0);
+                        });
+                    } catch (e) { /* এক মাস পড়া না গেলে বাকিগুলো যাচাই হয় */ }
+                }
+                let ok = 0;
+                const failed = [];
+                (affectedUserIds || []).forEach(uid => {
+                    const u = (mainPayload.users || []).find(x => x && x.id === uid);
+                    if (!u) { failed.push({ userId: uid, balance: null, txSum: txSum[uid] || 0 }); return; }
+                    if ((Number(u.balance) || 0) === (txSum[uid] || 0)) ok++;
+                    else failed.push({ userId: uid, balance: Number(u.balance) || 0, txSum: txSum[uid] || 0 });
+                });
+                return { ok, checked: (affectedUserIds || []).length, failed };
+            } catch (e) {
+                return { ok: 0, checked: 0, failed: [{ userId: '', balance: null, txSum: 0 }] };
+            }
+        }
+
+        // এক মাসের ডকুমেন্ট লেখা + read-back (v3-এর নিয়মেই: প্রজন্ম +১,
+        // ৩ বার চেষ্টা, লেখার আগে মুছে-ফেলা id নেই তো যাচাই, তাজা get()।
+        // ফেরত: {ok, readback} বা {ok:false, stage})
+        async function writeCleanupV3bMonthDoc(year, month, expected) {
+            const key = monthKey(year, month);
+            if (cloudPushTimerByDoc[key]) { clearTimeout(cloudPushTimerByDoc[key]); cloudPushTimerByDoc[key] = null; }
+            if (cloudPushRetryTimerByDoc[key]) { clearTimeout(cloudPushRetryTimerByDoc[key]); cloudPushRetryTimerByDoc[key] = null; }
+            pendingCloudJsonByDoc[key] = null;
+            localDirtyByDoc[key] = true;
+            const monthPayload = buildMonthPayload(year, month);
+            if (!monthPayload) return { ok: false, stage: 'payload' };
+            const monthJson = JSON.stringify(monthPayload);
+            // লেখার আগের যাচাই: মুছে-ফেলা id পেলোডে একটিও নেই তো
+            if (!assertCleanupV2PayloadClean(monthJson, expected.deletedIds)) {
+                return { ok: false, stage: 'payload' };
+            }
+            const writtenCounts = {
+                gasPurchases: monthPayload.gasPurchases.length,
+                transactions: monthPayload.transactions.length,
+                deletedIds: expected.deletedIds.slice()
+            };
+            try { localStorage.setItem(monthLocalKey(key), monthJson); } catch (e) { /* ignore */ }
+            let monthGen = (lastKnownCleanupGenByDoc[key] || 0);
+            try {
+                const pre = await monthDocRef(year, month).get();
+                if (pre && pre.exists) monthGen = Number((pre.data() && pre.data().cleanupGen) || 0);
+            } catch (e) { /* ignore */ }
+            const newMonthGen = monthGen + 1;
+            lastKnownCleanupGenByDoc[key] = newMonthGen;
+            let written = false;
+            let writeErr = null;
+            for (let attempt = 0; attempt < 3 && !written; attempt++) {
+                try {
+                    await monthDocRef(year, month).set(cloudDocDataFor(key, monthJson));
+                    written = true;
+                } catch (e) { writeErr = e; }
+            }
+            if (!written) return { ok: false, stage: 'write', error: writeErr };
+            storeCloudJsonFor(key, monthJson);
+            localDirtyByDoc[key] = false;
+            pendingCloudJsonByDoc[key] = null;
+            if (monthCache[key]) monthCache[key] = monthPayloadArraysOnly(monthPayload);
+            try { updateMonthStatsCache(year, month, monthPayloadArraysOnly(monthPayload)); } catch (e) { /* ignore */ }
+            let readback = null;
+            try {
+                const snap = await monthDocRef(year, month).get();
+                const raw = snap && snap.exists ? snap.data() : null;
+                const cloudJson = raw && typeof raw.data === 'string' ? raw.data : null;
+                if (cloudJson) readback = countCleanupV3bReadback(JSON.parse(cloudJson), writtenCounts);
+            } catch (e) { /* readback null থাকবে */ }
+            if (!verifyCleanupV3bReadback(readback, writtenCounts)) return { ok: false, stage: 'readback', readback };
+            return { ok: true, readback, newMonthGen };
+        }
+
+        function buildDataCleanupV3bFailedHtml(info) {
+            info = info || {};
+            const rb = info.readback || {};
+            return `
+                <div class="p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h3 class="text-lg font-extrabold text-slate-900">ডাবল-মেরামত (v3b) করা যায়নি</h3>
+                            <p class="text-xs text-slate-500 mt-1">ডাবল গ্যাস ক্রয় ও ডাবল ফেরত মোছার সময় যাচাই মেলেনি (${escapeHtml(info.stage || 'অজানা')}) — কিছু মোছা হয়ে থাকলে তা আগের অবস্থায় ফিরিয়ে নেওয়া হয়েছে। আবার চেষ্টা করুন, না হলে যাচাই করে জানাবেন।</p>
+                        </div>
+                        <button data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
+                    </div>
+                    ${rb && typeof rb === 'object' && !Array.isArray(rb) && Object.keys(rb).length > 0 ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-600">read-back: ${escapeHtml(JSON.stringify(rb))}</div>` : ''}
+                </div>`;
+        }
+
+        function buildDataCleanupV3bSummaryHtml(summary) {
+            const balRows = (summary.balanceAdjustments || []).map(r => `
+                <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>${escapeHtml(r.name)}-এর ব্যালেন্স</span><span class="shrink-0">৳${r.oldBalance} → ৳${r.newBalance} (${r.total} টাকা)</span></div>`).join('');
+            const rbRows = Object.keys(summary.readback || {}).map(k => {
+                const rb = summary.readback[k] || {};
+                return `<div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>${escapeHtml(k)} — ক্লাউড থেকে আবার পড়ে যাচাই</span><span class="shrink-0">গ্যাস ক্রয় ${rb.gasPurchases} • লেনদেন ${rb.transactions}</span></div>`;
+            }).join('');
+            const skippedRows = (summary.skipped || []).map(x => `
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">${escapeHtml(x.label)} — মোছা হয়নি (${escapeHtml(x.reason)})</div>`).join('');
+            return `
+                <div class="p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h3 class="text-lg font-extrabold text-slate-900">ডাবল গ্যাস ক্রয় ও ডাবল ফেরত ঠিক করা হয়েছে</h3>
+                            <p class="text-xs text-slate-500 mt-1">ডাবল রেকর্ডগুলো মুছে, ব্যালেন্স ঠিক করে, ক্লাউড থেকে আবার পড়ে যাচাই করা হয়েছে। একটিই কেনা/ফেরত ধরে বাড়তি কপিগুলো মোছা হয়েছে — আসল রেকর্ডটি রয়ে গেছে।</p>
+                        </div>
+                        <button data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
+                    </div>
+                    ${summary.alreadyClean ? `<div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-[11px] font-bold text-sky-800">ডেটা আগেই পরিষ্কার ছিল — কিছু মোছা হয়নি (০টি)।</div>` : ''}
+                    <div class="space-y-2 text-xs font-bold text-slate-700">
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>ডাবল গ্যাস ক্রয় মোছা (একটিই কেনা ধরে)</span><span class="shrink-0">${summary.deletedGasPurchases}টি — ৳${summary.deletedGasTotal}</span></div>
+                        <div class="flex justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80"><span>ডাবল ফেরত মোছা (প্রতি গ্রুপের এক কপি)</span><span class="shrink-0">${summary.deletedRefundTxs}টি — ৳${summary.deletedRefundTotal}</span></div>
+                        ${balRows}
+                        ${rbRows}
+                    </div>
+                    ${skippedRows}
+                </div>`;
+        }
+
+        // ডাবল-মেরামত v3b চালানো — সব মাস তাজা ক্লাউড থেকে লোড হয়ে
+        // গেছে ধরে নিয়ে। সিদ্ধান্ত ডেটা দিয়ে: চিহ্ন (dataCleanupV3b.done)
+        // থাকলেও লাইভ ডেটা নোংরা হলে মেরামত চলবে; ডেটা পরিষ্কার হলে ০
+        // মুছে ফেলা রিপোর্ট করে নো-অপ হয় (কিছু লেখা হয় না)।
+        // ফেরত মান: {status, deletedGasPurchases, deletedGasTotal,
+        //            deletedRefundTxs, deletedRefundTotal, skipped,
+        //            readback, alreadyClean}
+        async function runDataCleanupV3b(opts) {
+            opts = opts || {};
+            if (dataCleanupV3bRunning) return { status: 'busy' };
+            const me = getCurrentUser();
+            if (!me || !isMainAdmin(me)) return { status: 'not-admin' };
+            if (isSheetEntry()) return { status: 'sheet' };
+            if (!state.dataCleanupV3 || !state.dataCleanupV3.done) return { status: 'v3-missing' };
+            dataCleanupV3bRunning = true;
+            try {
+                const keys = Array.from(new Set([].concat(state.monthsIndex || [], [CLEANUP_MONTH_KEY])));
+                const allSlices = [];
+                keys.forEach(k => {
+                    const parts = parseMonthKey(k);
+                    const arrs = monthArraysFor(parts[0], parts[1]);
+                    if (arrs) allSlices.push({ year: parts[0], month: parts[1], arrs });
+                });
+                if (allSlices.length === 0) return { status: 'failed' };
+                const plan = computeDataCleanupV3bPlan(allSlices);
+                const totalDeletions = plan.gasPurchaseDeleteIds.length + plan.refundDeleteIds.length;
+                const markerDone = !!(state.dataCleanupV3b && state.dataCleanupV3b.done);
+                // নো-অপ: কিছু মোছার নেই + চিহ্ন আছে — কিছু লেখা হয় না
+                if (totalDeletions === 0 && markerDone) {
+                    return {
+                        status: 'noop',
+                        deletedGasPurchases: 0, deletedGasTotal: 0,
+                        deletedRefundTxs: 0, deletedRefundTotal: 0,
+                        skipped: plan.skipped,
+                        alreadyClean: true,
+                        readback: null
+                    };
+                }
+                const allDeletedIds = plan.gasPurchaseDeleteIds.map(d => d.id).concat(plan.refundDeleteIds.map(d => d.id));
+                cleanupV3AdoptTombstone(allDeletedIds);
+                // প্রভাবিত মাস (লেখার আগের গণনা — শুধু রিপোর্টের জন্য)
+                const affectedKeys = {};
+                plan.gasPurchaseDeleteIds.forEach(d => { affectedKeys[d.monthKey] = true; });
+                plan.refundDeleteIds.forEach(d => { affectedKeys[d.monthKey] = true; });
+                // ব্যালেন্স-সমন্বয় (dual-write): মোছা ফেরতের টাকা stored
+                // ব্যালেন্স থেকেও কমে — ডেরাইভড ব্যালেন্স লেনদেন থেকেই কমে
+                const balanceAdjustments = [];
+                if (totalDeletions > 0) {
+                    applyDataCleanupV3bDeletions(plan, allSlices);
+                    plan.refundDeleteIds.forEach(d => {
+                        const u = getUserById(d.userId);
+                        if (!u) return;
+                        const old = Number(u.balance) || 0;
+                        u.balance = old - (Number(d.amount) || 0);
+                        const row = balanceAdjustments.find(r => r.userId === d.userId);
+                        if (row) { row.newBalance = u.balance; row.total -= (Number(d.amount) || 0); }
+                        else balanceAdjustments.push({ userId: d.userId, name: u.name, oldBalance: old, newBalance: u.balance, total: -(Number(d.amount) || 0) });
+                    });
+                }
+                // প্রভাবিত প্রতিটি মাসের ডকুমেন্ট লেখা + read-back যাচাই
+                const readbacks = {};
+                for (const k of Object.keys(affectedKeys)) {
+                    const parts = parseMonthKey(k);
+                    const expected = {
+                        deletedIds: plan.gasPurchaseDeleteIds.filter(d => d.monthKey === k).map(d => d.id)
+                            .concat(plan.refundDeleteIds.filter(d => d.monthKey === k).map(d => d.id))
+                    };
+                    const res = await writeCleanupV3bMonthDoc(parts[0], parts[1], expected);
+                    if (!res.ok) {
+                        await reloadCleanupV2MonthFromCloud();
+                        openModal(buildDataCleanupV3bFailedHtml({ stage: res.stage, readback: res.readback || null }));
+                        return { status: 'failed', stage: res.stage, readback: res.readback || null };
+                    }
+                    readbacks[k] = res.readback;
+                }
+                // ব্যালেন্স যাচাই — মেমরিতে, শুধু প্রভাবিত মেম্বার
+                // (চিহ্ন লেখার আগে ক্লাউডের main-এ পুরনো stored
+                // ব্যালেন্স থাকে — ক্লাউড-যাচাই চিহ্ন লেখার পরেই হয়)
+                const bal = verifyCleanupV3bBalancesLocal(plan.affectedUserIds, allSlices);
+                if (bal.failed.length > 0 || bal.ok !== bal.checked) {
+                    await reloadCleanupV2MonthFromCloud();
+                    openModal(buildDataCleanupV3bFailedHtml({ stage: 'balances', readback: readbacks }));
+                    return { status: 'failed', stage: 'balances', readback: readbacks };
+                }
+                const gasTotal = plan.gasPurchaseDeleteIds.reduce((s, d) => s + (Number(d.total) || 0), 0);
+                const refundTotal = plan.refundDeleteIds.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+                const summary = {
+                    deletedGasPurchases: plan.gasPurchaseDeleteIds.length,
+                    deletedGasTotal: gasTotal,
+                    gasPurchaseKeepIds: plan.gasPurchaseKeepIds.slice(),
+                    deletedRefundTxs: plan.refundDeleteIds.length,
+                    deletedRefundTotal: refundTotal,
+                    refundKeepIds: plan.refundKeepIds.slice(),
+                    balanceAdjustments,
+                    skipped: plan.skipped,
+                    alreadyApplied: totalDeletions === 0,
+                    alreadyClean: totalDeletions === 0,
+                    readback: readbacks
+                };
+                // চিহ্ন লেখার ঠিক আগে: অন্য সেশন নতুন প্রজন্মের চিহ্ন লিখে
+                // থাকলে থামো (তার মেরামতটাই চূড়ান্ত)
+                try {
+                    const preMain = await sharedDocRef().get();
+                    if (preMain && preMain.exists) {
+                        const preRaw = preMain.data();
+                        const preShared = preRaw && typeof preRaw.data === 'string' ? JSON.parse(preRaw.data) : null;
+                        if (preShared && preShared.dataCleanupV3b && preShared.dataCleanupV3b.done
+                            && Number(preShared.dataCleanupV3b.doneAt || 0) > Number((state.dataCleanupV3b && state.dataCleanupV3b.doneAt) || 0)
+                            && Number(preRaw.cleanupGen || 0) > (lastKnownCleanupGenByDoc['main'] || 0)) {
+                            cleanupV3NoteGen('main', preRaw.cleanupGen);
+                            return { status: 'already-newer', readback: readbacks };
+                        }
+                    }
+                } catch (e) { /* get ব্যর্থ হলে চিহ্ন লেখা এগোয় */ }
+                let mainGen = (lastKnownCleanupGenByDoc['main'] || 0);
+                try {
+                    const pre = await sharedDocRef().get();
+                    if (pre && pre.exists) mainGen = Number((pre.data() && pre.data().cleanupGen) || 0);
+                } catch (e) { /* ignore */ }
+                const newMainGen = mainGen + 1;
+                state.dataCleanupV3b = {
+                    done: true,
+                    doneAt: Date.now(),
+                    doneBy: me.id,
+                    mainGen: newMainGen,
+                    deletedIds: allDeletedIds.slice(),
+                    deletedGasPurchaseIds: plan.gasPurchaseDeleteIds.map(d => d.id),
+                    deletedRefundTxIds: plan.refundDeleteIds.map(d => d.id),
+                    deletedGasPurchases: summary.deletedGasPurchases,
+                    deletedGasTotal: summary.deletedGasTotal,
+                    deletedRefundTxs: summary.deletedRefundTxs,
+                    deletedRefundTotal: summary.deletedRefundTotal,
+                    balanceAdjustments: summary.balanceAdjustments,
+                    skipped: summary.skipped,
+                    readback: summary.readback,
+                    alreadyClean: summary.alreadyClean
+                };
+                cleanupV3AdoptTombstone(state.dataCleanupV3b.deletedIds);
+                lastKnownCleanupGenByDoc['main'] = newMainGen;
+                const sharedJson = JSON.stringify(buildSharedPayload());
+                try { localStorage.setItem(STORAGE_KEY, sharedJson); } catch (e) { /* ignore */ }
+                let markerWritten = false;
+                let markerErr = null;
+                for (let attempt = 0; attempt < 3 && !markerWritten; attempt++) {
+                    try {
+                        await sharedDocRef().set(cloudDocDataFor('main', sharedJson));
+                        markerWritten = true;
+                    } catch (e) { markerErr = e; }
+                }
+                if (!markerWritten) throw markerErr || new Error('shared doc write failed');
+                storeCloudJsonFor('main', sharedJson);
+                localDirtyByDoc['main'] = false;
+                pendingCloudJsonByDoc['main'] = null;
+                delete deferredCloudJsonByDoc[CLEANUP_MONTH_KEY];
+                delete deferredCloudJsonByDoc['main'];
+                delete deferredCleanupGenByDoc[CLEANUP_MONTH_KEY];
+                delete deferredCleanupGenByDoc['main'];
+                // চিহ্ন লেখার পর যাচাই: তাজা main পড়ে প্রভাবিত ব্যালেন্স আবার মেলানো
+                const postBal = await verifyCleanupV3bBalancesFromCloud(plan.affectedUserIds);
+                if (postBal.failed.length > 0 || postBal.ok !== postBal.checked) {
+                    render();
+                    openModal(buildDataCleanupV3bFailedHtml({ stage: 'post-marker-balances', readback: readbacks }));
+                    return { status: 'failed', stage: 'post-marker-balances', readback: readbacks };
+                }
+                render();
+                openModal(buildDataCleanupV3bSummaryHtml(summary));
+                return {
+                    status: totalDeletions > 0 ? 'repaired' : 'already-clean',
+                    deletedGasPurchases: summary.deletedGasPurchases,
+                    deletedGasTotal: summary.deletedGasTotal,
+                    deletedRefundTxs: summary.deletedRefundTxs,
+                    deletedRefundTotal: summary.deletedRefundTotal,
+                    skipped: summary.skipped,
+                    readback: readbacks,
+                    alreadyClean: summary.alreadyClean
+                };
+            } catch (err) {
+                console.warn('ডাবল-মেরামত v3b করা যায়নি:', err);
+                try { await reloadCleanupV2MonthFromCloud(); } catch (e2) { /* ignore */ }
+                openModal(buildDataCleanupV3bFailedHtml({ stage: 'error' }));
+                return { status: 'failed', stage: 'error' };
+            } finally {
+                dataCleanupV3bRunning = false;
+            }
+        }
+
+        function maybeRunDataCleanupV3b() {
+            if (dataCleanupV3bAttempted || dataCleanupV3bRunning) return;
+            if (isSheetEntry()) return;
+            if (!cloudReady) return;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            const me = getCurrentUser();
+            if (!me || !isMainAdmin(me)) return;
+            // v3-এর মেরামত শেষ না হলে অপেক্ষা — v3-এর চিহ্ন (done) না
+            // আসা পর্যন্ত (v3-এর রান চলছে বা এখনো শুরু হয়নি) ৩ সেকেন্ড
+            // পর আবার দেখা হয়, সর্বোচ্চ ২০ বার (~৬০ সেকেন্ড); তারপরও
+            // না হলে এই সেশনে আর চেষ্টা হয় না — পরের বার অ্যাপ খুললে
+            // আবার হবে। দুই মেরামত একই মাসের ডকুমেন্ট একসঙ্গে লিখলে
+            // প্রজন্ম/টম্বস্টোনে গোলমাল হতো বলেই এই অপেক্ষা।
+            if (dataCleanupV3Running || !state.dataCleanupV3 || !state.dataCleanupV3.done) {
+                if (!dataCleanupV3bRetryScheduled && dataCleanupV3bRetryCount < 20) {
+                    dataCleanupV3bRetryScheduled = true;
+                    dataCleanupV3bRetryCount++;
+                    setTimeout(() => { dataCleanupV3bRetryScheduled = false; maybeRunDataCleanupV3b(); }, 3000);
+                }
+                return;
+            }
+            dataCleanupV3bAttempted = true;
+            const keys = Array.from(new Set([].concat(state.monthsIndex || [], [CLEANUP_MONTH_KEY])));
+            const loads = keys.map(k => {
+                const parts = parseMonthKey(k);
+                return loadMonthDoc(parts[0], parts[1], { refresh: true });
+            });
+            Promise.all(loads).then(results => {
+                // তাজা ক্লাউড ডেটা না পেলে (অফলাইন/ক্যাশে/খালি) চলবে না —
+                // পরের বার অ্যাপ খুললে আবার চেষ্টা হবে
+                if (!results.every(r => r === 'cloud')) return;
+                runDataCleanupV3b();
+            });
+        }
+
         function afterHandshakeReady() {
             try { localStorage.removeItem(STORAGE_KEY + '_legacy_v1'); } catch (e) { /* ignore */ }
             if (isAdminEntry() && !state.currentUserId) { tryAdminLinkAutoEnter(); render(); }
             maybeRunDataCleanup(); // একবারের ডেটা-ক্লিনআপ — শর্ত মিললেই চলবে (2026-12-10)
             maybeRunDataCleanupV2(); // একবারের ডেটা-ক্লিনআপ v2 — শর্ত মিললেই চলবে (2026-12-10)
             maybeRunDataCleanupV3(); // একবারের ডেটা-ক্লিনআপ v3 — শর্ত মিললেই চলবে (2026-12-10)
+            maybeRunDataCleanupV3b(); // একবারের ডাবল-মেরামত v3b — v3 শেষ হলেই চলবে (2026-12-11)
+            // ডেরাইভড ব্যালেন্স (2026-12-11): ইনডেক্সের সব মাস পেছনে
+            // লোড করা হয়, যাতে সব মাসের লেনদেন থেকে ব্যালেন্স বের হয়;
+            // লোড শেষে নতুন মাস এলে আবার আঁকা হয়।
+            triggerDerivedBalanceLoad();
         }
 
         function attemptCloudHandshake(attempt) {
@@ -11630,6 +12234,7 @@ video {
                 }
                 loadMonthDoc(state.selectedYear, state.selectedMonth);
                 if (state.dataCleanupV3 && state.dataCleanupV3.done) runDataCleanupV3DelayedRecheck(); // v3: ফিরে এসে আবার যাচাই (rate-limited)
+                maybeRunDataCleanupV3b(); // v3b: ফিরে এসে ডাবল-মেরামতের চেষ্টা (একবারই)
             }
         });
 
@@ -11646,6 +12251,7 @@ video {
                 if (Object.keys(localDirtyByDoc).some(k => localDirtyByDoc[k])) scheduleCloudPush();
                 loadMonthDoc(state.selectedYear, state.selectedMonth);
                 if (state.dataCleanupV3 && state.dataCleanupV3.done) runDataCleanupV3DelayedRecheck(); // v3: ফিরে এসে আবার যাচাই (rate-limited)
+                maybeRunDataCleanupV3b(); // v3b: ফিরে এসে ডাবল-মেরামতের চেষ্টা (একবারই)
             }
         });
 
@@ -11717,6 +12323,8 @@ video {
             state.dataCleanupV2 = (parsed.dataCleanupV2 && typeof parsed.dataCleanupV2 === 'object') ? parsed.dataCleanupV2 : null; // একবারের ডেটা-ক্লিনআপ v2-এর চিহ্ন (2026-12-10)
             state.dataCleanupV3 = (parsed.dataCleanupV3 && typeof parsed.dataCleanupV3 === 'object') ? parsed.dataCleanupV3 : null; // একবারের ডেটা-ক্লিনআপ v3-এর চিহ্ন (2026-12-10)
             cleanupV3AdoptTombstone(state.dataCleanupV3 && state.dataCleanupV3.deletedIds);
+            state.dataCleanupV3b = (parsed.dataCleanupV3b && typeof parsed.dataCleanupV3b === 'object') ? parsed.dataCleanupV3b : null; // একবারের ডাবল-মেরামত v3b-এর চিহ্ন (2026-12-11)
+            cleanupV3AdoptTombstone(state.dataCleanupV3b && state.dataCleanupV3b.deletedIds);
             // পুরনো (schemaVersion 1) পেলোডে months[] নেই — তখন আগের জানা
             // ইনডেক্সটাই থাকে, নইলে মাসের তালিকা হারিয়ে যেত
             if (Array.isArray(parsed.months)) state.monthsIndex = parsed.months.slice();
@@ -11835,6 +12443,8 @@ video {
             state.dataCleanupV2 = (parsed.dataCleanupV2 && typeof parsed.dataCleanupV2 === 'object') ? parsed.dataCleanupV2 : null; // একবারের ডেটা-ক্লিনআপ v2-এর চিহ্ন (2026-12-10)
             state.dataCleanupV3 = (parsed.dataCleanupV3 && typeof parsed.dataCleanupV3 === 'object') ? parsed.dataCleanupV3 : null; // একবারের ডেটা-ক্লিনআপ v3-এর চিহ্ন (2026-12-10)
             cleanupV3AdoptTombstone(state.dataCleanupV3 && state.dataCleanupV3.deletedIds);
+            state.dataCleanupV3b = (parsed.dataCleanupV3b && typeof parsed.dataCleanupV3b === 'object') ? parsed.dataCleanupV3b : null; // একবারের ডাবল-মেরামত v3b-এর চিহ্ন (2026-12-11)
+            cleanupV3AdoptTombstone(state.dataCleanupV3b && state.dataCleanupV3b.deletedIds);
             // পুরনো ভার্সনের ডেটা মাইগ্রেশন: আগে 'অন্যান্য খরচ' সিলেক্ট করা
             // মেম্বারদের ব্যালেন্স থেকে কাটত — সেসব এন্ট্রি আসলে বিল, তাই
             // 'অন্যান্য বিল'-এ সরিয়ে নেওয়া হলো (ব্যালেন্স আগেই কাটা আছে,
@@ -13503,12 +14113,12 @@ video {
             // চলমান ফর্মের খসড়াগুলোও পরিষ্কার, যাতে মুছে যাওয়া এন্ট্রি এডিট মোডে না থাকে
             const approvedNow = getApprovedMembers();
             const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : '';
-            state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [], note: '' };
-            state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '', note: '' };
+            state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [] };
+            state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
             state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
             state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
-            state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', memberToggles: {} };
-            state.fineDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+            state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', billKind: 'gas', memberToggles: {} };
+            state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
             syncMealDraftWithExisting();                saveData({ months: deletedMonths, emptyMonths: deletedMonths, shared: true }); // লোকাল বুককিপিং; গার্ড ক্লাউড পুশ আটকায়
                 // যাচাই (ইন-মেমরি): সব অ্যারে খালি, সব ব্যালেন্স ০
                 if (MONTH_FIELDS.some(k => (state[k] || []).length !== 0)) throw new Error('arrays not empty after delete-all');
@@ -13704,12 +14314,12 @@ video {
             if (year === todayParts[0] && month === todayParts[1] - 1) {
                 const approvedNow = getApprovedMembers();
                 const keepUserId = (uid) => approvedNow.some(u => u.id === uid) ? uid : '';
-                state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [], note: '' };
-                state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '', note: '' };
+                state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [] };
+                state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
                 state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
                 state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
-                state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', memberToggles: {} };
-                state.fineDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+                state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', billKind: 'gas', memberToggles: {} };
+                state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
             }
             syncMealDraftWithExisting();                saveData({ months: [docId], shared: true }); // লোকাল বুককিপিং; গার্ড ক্লাউড পুশ আটকায়
                 let payload = buildMonthPayload(year, month);
@@ -13913,10 +14523,15 @@ video {
                 || (tx.type === 'refund' && desc(tx).includes(' মিল')
                     && !desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত')
                     && !desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'));
-            const billTx = (tx) => tx.type === 'other_bill'
-                || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত'));
+            // ফাইন পেজের অন্যান্য চার্জ (type 'other_bill', বিবরণ ঠিক
+            // 'অন্যান্য বিল') ফাইন রেকর্ডের — 'বিল' ক্যাটাগরিতে নয়,
+            // 'জরিমানা' ক্যাটাগরিতে যাবে, যাতে রেকর্ড ও চার্জ একসঙ্গে মুছে
+            const billTx = (tx) => (tx.type === 'other_bill' && desc(tx) !== 'অন্যান্য বিল')
+                || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা অন্যান্য বিল ফেরত') && desc(tx) !== 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল');
             const fineTx = (tx) => tx.type === 'fine'
-                || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'));
+                || (tx.type === 'other_bill' && desc(tx) === 'অন্যান্য বিল')
+                || (tx.type === 'refund' && desc(tx).startsWith('মুছে ফেলা জরিমানা ফেরত'))
+                || (tx.type === 'refund' && desc(tx) === 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল');
             const depositTx = (tx) => tx.type === 'deposit' || tx.type === 'deduct';
             // অডিট ঠিক (2026-12-10, F2/B1): মিল/বিল/জরিমানা মুছলে ওই মাসের
             // পরিশোধও যাবে — পরিশোধ তো ওই খরচগুলো মেটানোরই রেকর্ড; খরচ
@@ -13942,10 +14557,10 @@ video {
                 syncMealDraftWithExisting();
             } else if (catKey === 'bazar') {
                 state.bazarSchedule = state.bazarSchedule.filter(b => !inMonth(b));
-                if (isCurrentMonth) state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [], note: '' };
+                if (isCurrentMonth) state.bazarDraft = { editId: null, date: getTodayStr(), userId: '', userIds: [] };
             } else if (catKey === 'dailybazar') {
                 state.dailyBazarLogs = state.dailyBazarLogs.filter(b => !inMonth(b));
-                if (isCurrentMonth) state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '', note: '' };
+                if (isCurrentMonth) state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
             } else if (catKey === 'deposit') {
                 reverseTxs(depositTx);
             } else if (catKey === 'bill') {
@@ -13953,13 +14568,13 @@ video {
                 reverseTxs(settleTx);
                 reverseTxs(closeSettleTx);
                 state.otherBills = state.otherBills.filter(b => !inMonth(b));
-                if (isCurrentMonth) state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+                if (isCurrentMonth) state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', billKind: 'gas', memberToggles: {} };
             } else if (catKey === 'fine') {
                 reverseTxs(fineTx);
                 reverseTxs(settleTx);
                 reverseTxs(closeSettleTx);
                 state.fines = state.fines.filter(f => !inMonth(f));
-                if (isCurrentMonth) state.fineDraft = { date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+                if (isCurrentMonth) state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
             } else if (catKey === 'gas') {
                 state.gasPurchases = state.gasPurchases.filter(g => !inMonth(g));
                 if (isCurrentMonth) state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
@@ -14027,10 +14642,11 @@ video {
            ========================================================================= */
         // সেটেলমেন্টের পরের ব্যালেন্সের প্রিভিউ লেখা — খোলার সময় ও টাইপের সময় একই হিসাব
         function closeSettlementPreviewText(user, amount) {
-            const amt = Math.min(Math.abs(user.balance), Math.max(0, Number(amount) || 0));
-            let after = user.balance;
-            if (user.balance > 0) after = user.balance - amt;
-            else if (user.balance < 0) after = user.balance + amt;
+            const _derivedBal = getDerivedBalance(user.id);
+            const amt = Math.min(Math.abs(_derivedBal), Math.max(0, Number(amount) || 0));
+            let after = _derivedBal;
+            if (_derivedBal > 0) after = _derivedBal - amt;
+            else if (_derivedBal < 0) after = _derivedBal + amt;
             return after === 0
                 ? 'সেটেলমেন্টের পর ব্যালেন্স: ৳0 — হিসাব পুরোপুরি মিটে যাবে।'
                 : `সেটেলমেন্টের পর ব্যালেন্স থাকবে: ${after > 0 ? `জমা ৳${after}` : `বাকি ৳${Math.abs(after)}`} — এই অবস্থাতেই হিসাব বন্ধ হবে এবং তা রেকর্ডে থেকে যাবে।`;
@@ -14059,11 +14675,11 @@ video {
             state.closeDraft = {
                 userId,
                 date: getTodayStr(),
-                amount: String(Math.abs(u.balance)),
+                amount: String(Math.abs(getDerivedBalance(u.id))),
                 note: 'মেস ছেড়ে চলে গেছেন'
             };
             const life = getMemberLifetimeSummary(userId);
-            const bal = u.balance;
+            const bal = getDerivedBalance(u.id);
             const settleLabel = bal > 0 ? 'জমা ফেরতের পরিমাণ (টাকা)' : (bal < 0 ? 'বাকি পরিশোধের পরিমাণ (টাকা)' : 'সেটেলমেন্টের পরিমাণ (টাকা)');
             const settleHelp = bal > 0
                 ? `মেম্বারের জমা আছে ৳${bal} — টাকাটি তাকে ফেরত দিয়ে হিসাব মেটান। পুরো ফেরত দিলে এখানে ৳${bal}-ই রাখুন।`
@@ -14248,10 +14864,11 @@ video {
                 if (more.length > 0) saveData({ months: more, shared: false });
             });
             closeModal();
+            const _derivedAfterClose = getDerivedBalance(u.id);
             showToast(
-                u.balance === 0
+                _derivedAfterClose === 0
                     ? `${u.name}-এর হিসাব পুরোপুরি মিটিয়ে ক্লোজ করা হয়েছে। তিনি মেস ছেড়ে গেছেন।`
-                    : `${u.name}-এর হিসাব ক্লোজ করা হয়েছে। ${u.balance > 0 ? `জমা ৳${u.balance}` : `বাকি ৳${Math.abs(u.balance)}`} রেকর্ডে রয়ে গেছে।`,
+                    : `${u.name}-এর হিসাব ক্লোজ করা হয়েছে। ${_derivedAfterClose > 0 ? `জমা ৳${_derivedAfterClose}` : `বাকি ৳${Math.abs(_derivedAfterClose)}`} রেকর্ডে রয়ে গেছে।`,
                 'success'
             );
             render();
@@ -14264,9 +14881,10 @@ video {
             }
             const u = getUserById(userId);
             if (!u || !isClosedMember(u)) return;
+            const _reopenBal = getDerivedBalance(u.id);
             openConfirmModal(
                 'হিসাব পুনরায় সক্রিয় করবেন?',
-                `${u.name} আবার সক্রিয় মেম্বার হয়ে যাবেন — তিনি লগইন করতে পারবেন এবং মিল/বাজার/খরচের তালিকায় ফিরে আসবেন। তার আগের সব হিসাব ও বর্তমান ব্যালেন্স (${u.balance >= 0 ? `জমা ৳${u.balance}` : `বাকি ৳${Math.abs(u.balance)}`}) আগের মতোই থাকবে।`,
+                `${u.name} আবার সক্রিয় মেম্বার হয়ে যাবেন — তিনি লগইন করতে পারবেন এবং মিল/বাজার/খরচের তালিকায় ফিরে আসবেন। তার আগের সব হিসাব ও বর্তমান ব্যালেন্স (${_reopenBal >= 0 ? `জমা ৳${_reopenBal}` : `বাকি ৳${Math.abs(_reopenBal)}`}) আগের মতোই থাকবে।`,
                 'হ্যাঁ, সক্রিয় করুন',
                 'bg-emerald-600 hover:bg-emerald-700',
                 () => {
@@ -15287,7 +15905,7 @@ video {
                 badges.push(`<span class="text-[11px] font-semibold text-slate-400">অপরিবর্তিত</span>`);
             }
 
-            return { diff: totalDiff, mealDiff, extraDiff, newBalance: u.balance + totalDiff, badgeHtml: badges.join(' ') };
+            return { diff: totalDiff, mealDiff, extraDiff, newBalance: getDerivedBalance(u.id) + totalDiff, badgeHtml: badges.join(' ') };
         }
 
         function buildHistoryEditDynamicHtml() {
@@ -15307,6 +15925,7 @@ video {
                 const isOn = Boolean(draft.toggles[u.id]);
                 const gCount = sanitizeGuestCount(draft.guests[u.id]);
                 const adj = computeHistoryMemberAdjustment(u, existing, draft.date, draft.slot, numRate, isOn, gCount);
+                const curBal = getDerivedBalance(u.id);
                 if (adj.diff !== 0) {
                     totalChangedMembers += 1;
                     if (adj.diff < 0) totalExtraDeduct += Math.abs(adj.diff);
@@ -15326,7 +15945,7 @@ video {
                                 <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
                                     <span>${escapeHtml(u.room)}</span>
                                     <span>•</span>
-                                    <span>বর্তমান: <strong>${u.balance >= 0 ? `৳${u.balance}` : `-৳${Math.abs(u.balance)}`}</strong></span>
+                                    <span>বর্তমান: <strong>${curBal >= 0 ? `৳${curBal}` : `-৳${Math.abs(curBal)}`}</strong></span>
                                     ${adj.diff !== 0 ? `<span>→ <strong class="${adj.newBalance >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${adj.newBalance >= 0 ? `৳${adj.newBalance}` : `-৳${Math.abs(adj.newBalance)}`}</strong></span>` : ''}
                                 </div>
                             </div>
@@ -15490,7 +16109,7 @@ video {
                                                 <div class="min-w-0">
                                                     <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</div>
                                                     <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
-                                                        <span>${escapeHtml(u.room)}</span> • ${renderBalanceBadge(u.balance)}
+                                                        <span>${escapeHtml(u.room)}</span> • ${renderBalanceBadge(getDerivedBalance(u.id))}
                                                         ${feeCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">দৈনিক গেস্ট চার্জ (প্রতি গেস্ট প্রতিদিন একবার): ৳${feeCount * GUEST_MEAL_EXTRA_FEE}</span>` : ''}
                                                     </div>
                                                 </div>
@@ -16184,7 +16803,7 @@ video {
 
         function saveBazarEntry(event) {
             event.preventDefault();
-            const { editId, date, userId, userIds, note } = state.bazarDraft;
+            const { editId, date, userId, userIds } = state.bazarDraft;
             const ids = (userIds && userIds.length) ? userIds : (userId ? [userId] : []);
             if (!date || !ids.length) {
                 showToast('তারিখ এবং মেম্বার নির্বাচন করুন।', 'error');
@@ -16228,7 +16847,7 @@ video {
                     item.year = year;
                     item.month = month;
                     item.userId = pickedId;
-                    item.note = (note || '').trim();
+                    // এডিটে নোট ছোঁয়া হয় না — পুরনো নোট যেমন আছে তেমনই থাকে (2026-12-11)
                 }
                 showToast('বাজারের ডেট সফলভাবে আপডেট হয়েছে।', 'success');
             } else {
@@ -16238,7 +16857,7 @@ video {
                     month,
                     date,
                     userId: pickedId,
-                    note: (note || '').trim()
+                    note: ''
                 });
                 showToast('নতুন বাজারের ডেট যুক্ত করা হয়েছে।', 'success');
             }
@@ -16247,8 +16866,7 @@ video {
                 editId: null,
                 date: getDefaultDateForMonth(year, month),
                 userId: '',
-                userIds: [],
-                note: ''
+                userIds: []
             };
             saveData();
             render();
@@ -16303,8 +16921,7 @@ video {
                 editId: item.id,
                 date: item.date,
                 userId: item.userId,
-                userIds: [item.userId],
-                note: item.note || ''
+                userIds: [item.userId]
             };
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -16315,8 +16932,7 @@ video {
                 editId: null,
                 date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth),
                 userId: '',
-                userIds: [],
-                note: ''
+                userIds: []
             };
             render();
         }
@@ -16369,7 +16985,7 @@ video {
 
         function saveDailyBazarLog(event) {
             event.preventDefault();
-            const { editId, date, userId, userIds, budget, spent, note } = state.dailyBazarDraft;
+            const { editId, date, userId, userIds, budget, spent } = state.dailyBazarDraft;
             const numBudget = Number(budget);
             const numSpent = Number(spent);
 
@@ -16397,7 +17013,8 @@ video {
                 if (item) {
                     // অডিট ঠিক (2026-12-10, F4): একই দিনের যমজ লগ একই
                     // যৌথ বাজারের কপি — যেকোনো একটার এডিটে ওই দিনের সব
-                    // লগের তারিখ/বাজেট/খরচ/নোট একসাথে বদলাবে, নইলে মোট নড়ে না
+                    // লগের তারিখ/বাজেট/খরচ একসাথে বদলাবে, নইলে মোট নড়ে না
+                    // (নোট এডিটে বদলায় না — 2026-12-11, ফর্মে নোট ইনপুট নেই)
                     const origDate = item.date;
                     state.dailyBazarLogs.forEach(b => {
                         if (b.date === origDate) {
@@ -16406,7 +17023,6 @@ video {
                             b.month = month;
                             b.budget = numBudget;
                             b.spent = numSpent;
-                            b.note = (note || '').trim();
                         }
                     });
                     item.userId = ids[0] || '';
@@ -16419,7 +17035,7 @@ video {
                     userId: uid || '',
                     budget: numBudget,
                     spent: numSpent,
-                    note: (note || '').trim()
+                    note: ''
                 }));
                 showToast(ids.length > 1 ? `${formatDateBN(date)}-এর বাজার হিসাব আপডেট হয়েছে, আরও ${ids.length - 1} জনের হিসাব যুক্ত হয়েছে।` : `${formatDateBN(date)}-এর বাজার হিসাব আপডেট করা হয়েছে।`, 'success');
             } else {
@@ -16431,7 +17047,7 @@ video {
                     userId: uid || '',
                     budget: numBudget,
                     spent: numSpent,
-                    note: (note || '').trim()
+                    note: ''
                 }));
                 showToast(ids.length > 1 ? `${formatDateBN(date)}-এর ${ids.length} জনের দৈনিক বাজার হিসাব সেভ করা হয়েছে।` : `${formatDateBN(date)}-এর দৈনিক বাজার হিসাব সেভ করা হয়েছে।`, 'success');
             }
@@ -16444,8 +17060,7 @@ video {
                 userId: '',
                 userIds: [],
                 budget: '',
-                spent: '',
-                note: ''
+                spent: ''
             };
             applyDailyBazarAutoWho();
             saveData();
@@ -16462,8 +17077,7 @@ video {
                 userId: item.userId || '',
                 userIds: item.userId ? [item.userId] : [],
                 budget: item.budget,
-                spent: item.spent,
-                note: item.note || ''
+                spent: item.spent
             };
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -16477,8 +17091,7 @@ video {
                 userId: '',
                 userIds: [],
                 budget: '',
-                spent: '',
-                note: ''
+                spent: ''
             };
             applyDailyBazarAutoWho();
             render();
@@ -16489,7 +17102,6 @@ video {
             if (!entry) return;
             const dateStr = entry.date;
             const userId = entry.userId;
-            const note = entry.note;
             const existing = state.dailyBazarLogs.find(b => b.date === dateStr && b.userId === userId);
             state.adminBazarSubTab = 'daily';
             if (existing) {
@@ -16499,8 +17111,7 @@ video {
                     userId: existing.userId || '',
                     userIds: existing.userId ? [existing.userId] : [],
                     budget: existing.budget,
-                    spent: existing.spent,
-                    note: existing.note || ''
+                    spent: existing.spent
                 };
             } else {
                 state.dailyBazarDraft = {
@@ -16509,8 +17120,7 @@ video {
                     userId: userId || '',
                     userIds: userId ? [userId] : [],
                     budget: '',
-                    spent: '',
-                    note: note || ''
+                    spent: ''
                 };
             }
             render();
@@ -16610,8 +17220,6 @@ video {
                                 const budget = Number(item.budget) || 0;
                                 const spent = Number(item.spent) || 0;
                                 const diff = budget - spent;
-                                const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : (spent > 0 ? 100 : 0);
-                                const isOver = diff < 0;
 
                                 return `
                                     <div class="bazar-log-card p-3 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2">
@@ -16658,13 +17266,7 @@ video {
                                             </div>
                                         </div>
 
-                                        <!-- Visual Budget Usage Bar -->
-                                        <div class="space-y-1">
-                                            <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                                                <div class="h-full rounded-full transition-all ${isOver ? 'bg-rose-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
-                                            </div>
-                                            ${item.note ? `<div class="text-xs text-slate-600 pt-0.5">বিবরণ: ${escapeHtml(item.note)}</div>` : ''}
-                                        </div>
+                                        ${item.note ? `<div class="text-xs text-slate-600 pt-0.5">বিবরণ: ${escapeHtml(item.note)}</div>` : ''}
                                     </div>
                                 `;
                             }).join('')}
@@ -16896,15 +17498,32 @@ video {
             return `এডিট: জনপ্রতি ৳${oldAmt} → ৳${numAmt} • ${kept} জন একই, ${added} জন নতুন, ${removed} জন বাদ • ${netTxt}`;
         }
 
+
+        // বিলের ধরন বদলানো (গ্যাস বিল ফর্ম, 2026-12-11): 'gas' হলে
+        // শিরোনাম "গ্যাস বিল কাটুন", বিবরণের ঘর নেই, শিরোনাম অটো
+        // "গ্যাস বাবদ"; 'other' হলে আগের মতোই — শিরোনাম, পরিচিতি ও
+        // বিবরণের ঘরসহ অন্যান্য বিলের ফর্ম।
+        function setBillDraftKind(kind) {
+            if (!state.billDraft) return;
+            state.billDraft.billKind = kind === 'other' ? 'other' : 'gas';
+            render();
+        }
+
         function confirmOtherBill(event) {
             event.preventDefault();
             const { date, title, amount } = state.billDraft;
-            const cleanTitle = (title || '').trim();
+            // STRICT: only an explicit 'gas' is gas mode. A draft without the
+            // field (legacy/test) must behave as v3 — use the typed title —
+            // never silently re-title an other-bill as 'গ্যাস বাবদ' (2026-12-11,
+            // gas suite x-non-gas). The gas default lives in the draft
+            // default/resets, not in this fallback.
+            const isGasBillMode = state.billDraft.billKind === 'gas';
+            const cleanTitle = isGasBillMode ? 'গ্যাস বাবদ' : (title || '').trim();
             const numAmt = Number(amount);
             const selectedMembers = getBillSelectedMembers();
 
             if (!date || !cleanTitle) {
-                showToast('তারিখ এবং বিলের বিবরণ লিখুন।', 'error');
+                showToast(isGasBillMode ? 'তারিখ লিখুন।' : 'তারিখ এবং বিলের বিবরণ লিখুন।', 'error');
                 return;
             }
             if (isNaN(numAmt) || numAmt <= 0) {
@@ -16938,7 +17557,7 @@ video {
                     }
                 }
                 const res = applyOtherBillEdit(oldBill, date, cleanTitle, numAmt, selectedMembers.map(u => u.id));
-                state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+                state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', billKind: 'gas', memberToggles: {} };
                 saveData();
                 showToast(`"${cleanTitle}" আপডেট হয়েছে — ${res.kept} জন আগের মতো, ${res.added} জন নতুন করে চার্জ, ${res.removed} জনের চার্জ মুছে ফেলা হয়েছে।${res.skippedClosed > 0 ? ` বন্ধ হিসাবের ${res.skippedClosed} জনের চার্জ ছোঁয়া হয়নি।` : ''}`, 'success');
                 render();
@@ -16983,6 +17602,7 @@ video {
 
             state.billDraft.title = '';
             state.billDraft.amount = '';
+            state.billDraft.billKind = 'gas';
             state.billDraft.memberToggles = {};
             saveData();
             showToast(`${cleanTitle} বাবদ অন করা ${selectedMembers.length} জন মেম্বারের ব্যালেন্স থেকে ৳${numAmt} করে কাটা হয়েছে।`, 'success');
@@ -16995,14 +17615,174 @@ video {
             state.adminOtherSubTab = 'bill';
             const toggles = {};
             (bill.memberIds || []).forEach(id => { toggles[id] = true; });
-            state.billDraft = { editId: bill.id, date: bill.date, title: bill.title, amount: bill.amount, memberToggles: toggles };
+            state.billDraft = { editId: bill.id, date: bill.date, title: bill.title, amount: bill.amount, billKind: isGasBillRecord(bill) ? 'gas' : 'other', memberToggles: toggles };
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function cancelBillEdit() {
-            state.billDraft = { editId: null, date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth), title: '', amount: '', memberToggles: {} };
+            state.billDraft = { editId: null, date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth), title: '', amount: '', billKind: 'gas', memberToggles: {} };
             render();
+        }
+
+
+        // অন্যান্য বিল মোছা (আসল কাজ — askDeleteOtherBill-এর কনফার্ম
+        // কলব্যাকের দেহটাই, একই নিয়মে; নজরদারির "ডাবল হিসাব মুছুন"
+        // বোতামও এটাই ডাকে, তখন opts.quiet=true — সেভ/টোস্ট/রেন্ডার
+        // একবারই শেষে হয়)। ফেরত: {ok:true, removedAmount} বা
+        // {ok:false, reason, name}।
+        function doDeleteOtherBill(billId, opts) {
+            opts = opts || {};
+            const bill = state.otherBills.find(b => b.id === billId);
+            if (!bill) return { ok: false, reason: 'not-found' };
+            // নো-রিফান্ড নিয়মের বন্ধ-হিসাব বাধা (§9): বিলে ক্লোজ করা
+            // মেম্বার থাকলে বিলটি মুছবে না — তার ব্যালেন্স ফ্রোজেন
+            const closedNow = (bill.memberIds || []).map(id => getUserById(id)).find(u => isClosedMember(u));
+            if (closedNow) return { ok: false, reason: 'closed', name: closedNow.name };
+            let removedAmount = 0;
+            (bill.memberIds || []).forEach(uid => {
+                const u = getUserById(uid);
+                if (!u) return;
+                // ওই মেম্বারের ওই বিলের চার্জ tx একটাই সরানো হয়
+                // (হুবহু একই বিল দুবার থাকলে C3-নিয়ম: এক বিল = এক চার্জ)
+                const idx = state.transactions.findIndex(tx =>
+                    tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill'
+                    && (tx.description || '') === `অন্যান্য বিল: ${bill.title}`
+                    && Math.abs(Number(tx.amount) || 0) === Number(bill.amount));
+                if (idx !== -1) {
+                    u.balance -= (Number(state.transactions[idx].amount) || 0);
+                    removedAmount += (Number(state.transactions[idx].amount) || 0);
+                    state.transactions.splice(idx, 1);
+                }
+                // পুরনো (v1) ফেরত tx থাকলে সেটাও সরানো হয়
+                const rIdx = state.transactions.findIndex(tx =>
+                    tx.userId === uid && tx.date === bill.date && isOtherBillRefundTx(tx)
+                    && (tx.description || '') === `মুছে ফেলা অন্যান্য বিল ফেরত: ${bill.title}`);
+                if (rIdx !== -1) {
+                    u.balance -= (Number(state.transactions[rIdx].amount) || 0);
+                    removedAmount += (Number(state.transactions[rIdx].amount) || 0);
+                    state.transactions.splice(rIdx, 1);
+                }
+            });
+            state.otherBills = state.otherBills.filter(b => b.id !== billId);
+            if (state.billDraft.editId === billId) cancelBillEdit();
+            if (!opts.quiet) {
+                saveData();
+                showToast(`"${bill.title}" মুছে ফেলা হয়েছে — চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হয়েছে।`, 'info');
+                render();
+            }
+            return { ok: true, removedAmount };
+        }
+
+        // জরিমানা মোছা (আসল কাজ — askDeleteFine-এর কনফার্ম কলব্যাকের
+        // দেহটাই, একই নিয়মে)। ফেরত: {ok:true, removedAmount} বা
+        // {ok:false, reason, name}।
+        function doDeleteFine(fineId, opts) {
+            opts = opts || {};
+            const fine = state.fines.find(f => f.id === fineId);
+            if (!fine) return { ok: false, reason: 'not-found' };
+            const fKind = fineRecordKind(fine);
+            const fLabel = fKind === 'other' ? 'অন্যান্য বিল' : 'জরিমানা';
+            const fCharge = fineChargeTxInfo(fine);
+            const fRefundDesc = fKind === 'other' ? `মুছে ফেলা অন্যান্য বিল ফেরত: ${fine.title}` : `মুছে ফেলা জরিমানা ফেরত: ${fine.title}`;
+            const fDelTitle = fine.title === fLabel ? `"${fLabel}"` : `"${fine.title}" ${fLabel}`;
+            const closedNow = (fine.memberIds || []).map(id => getUserById(id)).find(u => isClosedMember(u));
+            if (closedNow) return { ok: false, reason: 'closed', name: closedNow.name };
+            let removedAmount = 0;
+            (fine.memberIds || []).forEach(uid => {
+                const u = getUserById(uid);
+                if (!u) return;
+                const idx = state.transactions.findIndex(tx =>
+                    tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type
+                    && (tx.description || '') === fCharge.desc
+                    && Math.abs(Number(tx.amount) || 0) === Number(fine.amount));
+                if (idx !== -1) {
+                    u.balance -= (Number(state.transactions[idx].amount) || 0);
+                    removedAmount += (Number(state.transactions[idx].amount) || 0);
+                    state.transactions.splice(idx, 1);
+                }
+                const rIdx = state.transactions.findIndex(tx =>
+                    tx.userId === uid && tx.date === fine.date && (fKind === 'other' ? isOtherBillRefundTx(tx) : isFineRefundTx(tx))
+                    && (tx.description || '') === fRefundDesc);
+                if (rIdx !== -1) {
+                    u.balance -= (Number(state.transactions[rIdx].amount) || 0);
+                    removedAmount += (Number(state.transactions[rIdx].amount) || 0);
+                    state.transactions.splice(rIdx, 1);
+                }
+            });
+            state.fines = state.fines.filter(f => f.id !== fineId);
+            if (!opts.quiet) {
+                saveData();
+                showToast(`${fDelTitle} মুছে ফেলা হয়েছে — চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হয়েছে।`, 'info');
+                render();
+            }
+            return { ok: true, removedAmount };
+        }
+
+        // গ্যাস ক্রয় মোছা (আসল কাজ — askDeleteGasPurchase-এর কনফার্ম
+        // কলব্যাকের দেহটাই; শুধু দেখার রেকর্ড — ব্যালেন্সে প্রভাব নেই)।
+        // ফেরত: {ok:true} বা {ok:false, reason}।
+        function doDeleteGasPurchase(gasId, opts) {
+            opts = opts || {};
+            const item = (state.gasPurchases || []).find(g => g.id === gasId);
+            if (!item) return { ok: false, reason: 'not-found' };
+            state.gasPurchases = state.gasPurchases.filter(g => g.id !== gasId);
+            if (state.gasDraft.editId === gasId) cancelGasEdit();
+            if (!opts.quiet) {
+                saveData();
+                showToast('গ্যাস ক্রয় হিসাব মুছে ফেলা হয়েছে।', 'info');
+                render();
+            }
+            return { ok: true };
+        }
+
+        // একটিমাত্র লেনদেন মোছা (ডাবল জমা / ডাবল ফেরতের বাড়তি কপি) —
+        // মোছা tx-এর টাকা stored ব্যালেন্স থেকেও সরে (dual-write:
+        // u.balance -= tx.amount); ডেরাইভড ব্যালেন্স লেনদেন থেকেই কমে।
+        // ফেরত: {ok:true, amount, userId} বা {ok:false, reason, name}।
+        function doDeleteTxById(txId, opts) {
+            opts = opts || {};
+            const idx = (state.transactions || []).findIndex(tx => tx && tx.id === txId);
+            if (idx === -1) return { ok: false, reason: 'not-found' };
+            const tx = state.transactions[idx];
+            const u = getUserById(tx.userId);
+            if (!u) return { ok: false, reason: 'unknown-user' };
+            if (isClosedMember(u)) return { ok: false, reason: 'closed', name: u.name };
+            u.balance -= (Number(tx.amount) || 0);
+            state.transactions.splice(idx, 1);
+            if (!opts.quiet) { saveData(); render(); }
+            return { ok: true, amount: Number(tx.amount) || 0, userId: tx.userId };
+        }
+
+        // মিল এন্ট্রির এক কপি মোছা (ডাবল মিল এন্ট্রির বাড়তি কপি) —
+        // deleteMealSlot-এর নিয়মেই, তবে entryId দিয়ে নির্দিষ্ট কপিটা
+        // মোছা হয় (তারিখ+বেলার প্রথম মিল নয় — ডাবল গ্রুপে সেটা ভুল
+        // কপি মুছত)। রাখা (সবচেয়ে নতুন) এন্ট্রির implied চার্জেই
+        // প্রত্যেক মেম্বারের বেলার চার্জ বসানো হয় + গেস্ট ফি নতুন করে
+        // হিসাব করা হয়; পুরো বেলা মোছা নয়, তাই allowCharge=true।
+        // ফেরত: {ok:true, delta} বা {ok:false, reason}।
+        function doDeleteMealEntryById(entryId, keptEntry, opts) {
+            opts = opts || {};
+            const idx = (state.meals || []).findIndex(m => m && m.id === entryId);
+            if (idx === -1) return { ok: false, reason: 'not-found' };
+            const meal = state.meals[idx];
+            const approved = getApprovedMembers();
+            state.meals.splice(idx, 1);
+            let delta = 0;
+            approved.forEach(u => {
+                const on = keptEntry && keptEntry.records && keptEntry.records[u.id] ? 1 : 0;
+                const g = keptEntry ? sanitizeGuestCount((keptEntry.guestRecords || {})[u.id]) : 0;
+                const keptCharge = (on + g) * (Number(keptEntry.rate) || 0);
+                const mealRes = adjustSlotMealChargeTx(meal.date, u.id, meal.slot, keptCharge, keptCharge, null, meal.year, meal.month, true);
+                u.balance += mealRes.delta;
+                delta += mealRes.delta;
+                const newFeeCount = getUserGuestFeeCount(meal.date, u.id);
+                const feeRes = adjustGuestFeeChargeTx(meal.date, u.id, newFeeCount, null, meal.year, meal.month, true);
+                u.balance += feeRes.delta;
+                delta += feeRes.delta;
+            });
+            if (!opts.quiet) { saveData(); syncMealDraftWithExisting(); render(); }
+            return { ok: true, delta };
         }
 
         function askDeleteOtherBill(billId) {
@@ -17079,9 +17859,35 @@ video {
                 if (summaryEl) {
                     const selectedCount = getFineSelectedMembers().length;
                     const numAmt = Number(value) || 0;
-                    summaryEl.textContent = `অন করা মেম্বার: ${selectedCount} জন • জনপ্রতি জরিমানা ৳${numAmt} • মোট কাটা হবে: ৳${selectedCount * numAmt}`;
+                    const kindLabel = state.fineDraft.kind === 'other' ? 'অন্যান্য বিল' : 'জরিমানা';
+                    summaryEl.textContent = `অন করা মেম্বার: ${selectedCount} জন • জনপ্রতি ${kindLabel} ৳${numAmt} • মোট কাটা হবে: ৳${selectedCount * numAmt}`;
                 }
             }
+        }
+
+
+        // ফাইন রেকর্ডের ধরন (2026-12-11, ফাইন/অন্যান্য রিওয়ার্ক):
+        // 'fine' (জরিমানা — ডিফল্ট; পুরনো রেকর্ডে kind নেই = fine) বা
+        // 'other' (অন্যান্য বিল)। নতুন রেকর্ডের title-ই ধরনের লেবেল।
+        function fineRecordKind(fine) {
+            return fine && fine.kind === 'other' ? 'other' : 'fine';
+        }
+
+        // ফাইন রেকর্ডের চার্জ লেনদেনের ধরন ও বিবরণ — kind-ই চেনায়:
+        // 'other' (ফাইল-B অন্যান্য) -> 'অন্যান্য বিল'; kind 'fine'
+        // (ফাইল-B জরিমানা) -> 'জরিমানা'; kind নেই (v3/পুরনো রেকর্ড) ->
+        // পুরনো নিয়ম 'জরিমানা: <কারণ>' — কারণ 'জরিমানা' হলেও তাই
+        // ('জরিমানা: জরিমানা'), নইলে পুরনো চার্জ মিলত না।
+        function fineChargeTxInfo(fine) {
+            if (fineRecordKind(fine) === 'other') return { type: 'other_bill', desc: 'অন্যান্য বিল' };
+            if (fine && fine.kind === 'fine') return { type: 'fine', desc: 'জরিমানা' };
+            return { type: 'fine', desc: `জরিমানা: ${fine ? fine.title : ''}` };
+        }
+
+        // ফাইন ফর্মের ধরন সিলেক্টর — জরিমানা | অন্যান্য (ডিফল্ট জরিমানা)।
+        function setFineDraftKind(kind) {
+            state.fineDraft.kind = kind === 'other' ? 'other' : 'fine';
+            render();
         }
 
         // জরিমানায় অন করা মেম্বারদের তালিকা — শুধু এদের কাছ থেকেই জরিমানা কাটা হবে
@@ -17109,13 +17915,14 @@ video {
 
         function confirmFine(event) {
             event.preventDefault();
-            const { date, title, amount } = state.fineDraft;
-            const cleanTitle = (title || '').trim();
+            const { date, amount } = state.fineDraft;
+            const kind = state.fineDraft.kind === 'other' ? 'other' : 'fine';
+            const fixedLabel = kind === 'other' ? 'অন্যান্য বিল' : 'জরিমানা';
             const numAmt = Number(amount);
             const selectedMembers = getFineSelectedMembers();
 
-            if (!date || !cleanTitle) {
-                showToast('তারিখ এবং জরিমানার কারণ/বিবরণ লিখুন।', 'error');
+            if (!date) {
+                showToast('তারিখ লিখুন।', 'error');
                 return;
             }
             if (isNaN(numAmt) || numAmt <= 0) {
@@ -17123,7 +17930,9 @@ video {
                 return;
             }
             if (selectedMembers.length === 0) {
-                showToast('কোনো মেম্বার অন করা হয়নি — যাকে/যাদের জরিমানা করতে চান, তাকে/তাদের অন করুন।', 'error');
+                showToast(kind === 'other'
+                    ? 'কোনো মেম্বার অন করা হয়নি — যাকে/যাদের অন্যান্য বিল করতে চান, তাকে/তাদের অন করুন।'
+                    : 'কোনো মেম্বার অন করা হয়নি — যাকে/যাদের জরিমানা করতে চান, তাকে/তাদের অন করুন।', 'error');
                 return;
             }
 
@@ -17136,7 +17945,8 @@ video {
                 year,
                 month,
                 date,
-                title: cleanTitle,
+                title: fixedLabel,
+                kind,
                 amount: numAmt,
                 memberIds: selectedMembers.map(u => u.id)
             });
@@ -17149,23 +17959,28 @@ video {
                     year,
                     month,
                     date,
-                    type: 'fine',
+                    type: kind === 'other' ? 'other_bill' : 'fine',
                     amount: -numAmt,
-                    description: `জরিমানা: ${cleanTitle}`
+                    description: fixedLabel
                 });
             });
 
-            state.fineDraft.title = '';
+            state.fineDraft.kind = 'fine';
             state.fineDraft.amount = '';
             state.fineDraft.memberToggles = {};
             saveData();
-            showToast(`${cleanTitle} বাবদ অন করা ${selectedMembers.length} জন মেম্বারের ব্যালেন্স থেকে ৳${numAmt} করে জরিমানা কাটা হয়েছে।`, 'success');
+            showToast(`${fixedLabel} বাবদ অন করা ${selectedMembers.length} জন মেম্বারের ব্যালেন্স থেকে ৳${numAmt} করে ${fixedLabel} কাটা হয়েছে।`, 'success');
             render();
         }
 
         function askDeleteFine(fineId) {
             const fine = state.fines.find(f => f.id === fineId);
             if (!fine) return;
+            const fKind = fineRecordKind(fine);
+            const fLabel = fKind === 'other' ? 'অন্যান্য বিল' : 'জরিমানা';
+            const fCharge = fineChargeTxInfo(fine);
+            const fRefundDesc = fKind === 'other' ? `মুছে ফেলা অন্যান্য বিল ফেরত: ${fine.title}` : `মুছে ফেলা জরিমানা ফেরত: ${fine.title}`;
+            const fDelTitle = fine.title === fLabel ? `"${fLabel}"` : `"${fine.title}" ${fLabel}`;
             // নো-রিফান্ড নিয়মের বন্ধ-হিসাব বাধা (2026-12-11, §9): জরিমানায় ক্লোজ
             // করা মেম্বার থাকলে জরিমানাটি মুছবে না — তার ব্যালেন্স ফ্রোজেন,
             // চার্জ সরালে হয় ফ্রোজেন ব্যালেন্স বদলাত, নয় চার্জ এতিম হতো
@@ -17175,8 +17990,8 @@ video {
                 return;
             }
             openConfirmModal(
-                'জরিমানা মুছে ফেলবেন?',
-                `"${fine.title}" (জনপ্রতি ৳${fine.amount}) মুছে ফেললে সংশ্লিষ্ট ${(fine.memberIds || []).length} জন মেম্বারের জরিমানার চার্জ সরিয়ে ব্যালেন্স ঠিক করা হবে।`,
+                fKind === 'other' ? 'অন্যান্য বিল মুছে ফেলবেন?' : 'জরিমানা মুছে ফেলবেন?',
+                `"${fine.title}" (জনপ্রতি ৳${fine.amount}) মুছে ফেললে সংশ্লিষ্ট ${(fine.memberIds || []).length} জন মেম্বারের ${fKind === 'other' ? 'অন্যান্য বিলের' : 'জরিমানার'} চার্জ সরিয়ে ব্যালেন্স ঠিক করা হবে।`,
                 'হ্যাঁ, মুছুন ও চার্জ সরান',
                 'bg-rose-600 hover:bg-rose-700',
                 () => {
@@ -17194,8 +18009,8 @@ video {
                         // ওই মেম্বারের ওই জরিমানার চার্জ tx একটাই সরানো হয়
                         // (হুবহু একই জরিমানা দুবার থাকলে C3-নিয়ম: এক জরিমানা = এক চার্জ)
                         const idx = state.transactions.findIndex(tx =>
-                            tx.userId === uid && tx.date === fine.date && tx.type === 'fine'
-                            && (tx.description || '') === `জরিমানা: ${fine.title}`
+                            tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type
+                            && (tx.description || '') === fCharge.desc
                             && Math.abs(Number(tx.amount) || 0) === Number(fine.amount));
                         if (idx !== -1) {
                             u.balance -= (Number(state.transactions[idx].amount) || 0);
@@ -17205,8 +18020,8 @@ video {
                         // না থাকলে ফেরতের ক্রেডিট ভুতুড়ে থেকে যেত (সাধারণত
                         // থাকে না — পুরনো পথে ফেরতের সঙ্গে জরিমানাও যেত; প্রতিরক্ষা)
                         const rIdx = state.transactions.findIndex(tx =>
-                            tx.userId === uid && tx.date === fine.date && isFineRefundTx(tx)
-                            && (tx.description || '') === `মুছে ফেলা জরিমানা ফেরত: ${fine.title}`);
+                            tx.userId === uid && tx.date === fine.date && (fKind === 'other' ? isOtherBillRefundTx(tx) : isFineRefundTx(tx))
+                            && (tx.description || '') === fRefundDesc);
                         if (rIdx !== -1) {
                             u.balance -= (Number(state.transactions[rIdx].amount) || 0);
                             state.transactions.splice(rIdx, 1);
@@ -17214,7 +18029,7 @@ video {
                     });
                     state.fines = state.fines.filter(f => f.id !== fineId);
                     saveData();
-                    showToast(`"${fine.title}" জরিমানা মুছে ফেলা হয়েছে — চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হয়েছে।`, 'info');
+                    showToast(`${fDelTitle} মুছে ফেলা হয়েছে — চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হয়েছে।`, 'info');
                     render();
                 }
             );
@@ -17355,7 +18170,7 @@ video {
                                     <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-3">
                                         <div class="flex items-start justify-between gap-3">
                                             <div class="flex items-center gap-2.5 min-w-0">
-                                                <div class="w-10 h-10 rounded-2xl bg-orange-600 text-white flex items-center justify-center shrink-0">${ICONS.flame}</div>
+                                                <div class="gas-flame-icon w-10 h-10 rounded-2xl bg-orange-600 text-white flex items-center justify-center shrink-0">${ICONS.flame}</div>
                                                 <div class="min-w-0">
                                                     <div class="font-extrabold text-slate-900 text-sm">${formatDateBN(item.date)}</div>
                                                     <div class="text-xs text-slate-500 truncate">${escapeHtml(item.note || 'গ্যাস ক্রয়')}</div>
@@ -17539,8 +18354,13 @@ video {
             // মাসের জরিমানা — দুটোই লেনদেন থেকে, আর পরে মুছে ফেলা বিল/
             // জরিমানার ফেরত বাদ দিয়ে (নিট খরচ)। মিল বাবদ = মিলের রেটের
             // টাকা (নিজের + গেস্টের), গেস্ট অতিরিক্ত = দৈনিক ৳১০ চার্জ।
-            const billCharges = txs.filter(tx => tx.type === 'other_bill').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
-            const billRefunds = txs.filter(tx => tx.type === 'refund' && (tx.description || '').startsWith('মুছে ফেলা অন্যান্য বিল ফেরত')).reduce((sum, tx) => sum + tx.amount, 0);
+            // ফাইন পেজের অন্যান্য চার্জ (বিবরণ ঠিক 'অন্যান্য বিল') গ্যাস
+            // বিলের লাইনে যাবে না — আলাদা 'অন্যান্য বিল' লাইন (2026-12-11)
+            const otherFineCharges = txs.filter(tx => tx.type === 'other_bill' && (tx.description || '') === 'অন্যান্য বিল').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+            const otherFineRefunds = txs.filter(tx => tx.type === 'refund' && (tx.description || '') === 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল').reduce((sum, tx) => sum + tx.amount, 0);
+            const otherFineCost = Math.max(0, otherFineCharges - otherFineRefunds);
+            const billCharges = txs.filter(tx => tx.type === 'other_bill' && (tx.description || '') !== 'অন্যান্য বিল').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+            const billRefunds = txs.filter(tx => tx.type === 'refund' && (tx.description || '').startsWith('মুছে ফেলা অন্যান্য বিল ফেরত') && (tx.description || '') !== 'মুছে ফেলা অন্যান্য বিল ফেরত: অন্যান্য বিল').reduce((sum, tx) => sum + tx.amount, 0);
             const billCost = Math.max(0, billCharges - billRefunds);
             const fineCharges = txs.filter(tx => tx.type === 'fine').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
             const fineRefunds = txs.filter(tx => tx.type === 'refund' && (tx.description || '').startsWith('মুছে ফেলা জরিমানা ফেরত')).reduce((sum, tx) => sum + tx.amount, 0);
@@ -17550,9 +18370,9 @@ video {
             // আলাদা লাইন হিসেবে যোগ করা হলো, যাতে সর্বমোট মেলে
             const settleCost = txs.filter(tx => tx.type === 'settlement' && tx.amount < 0).reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
             const mealBaseCost = mealCost - guestExtraTotal;
-            const totalCost = mealCost + billCost + fineCost + settleCost;
+            const totalCost = mealCost + billCost + fineCost + settleCost + otherFineCost;
 
-            return { onCount, offCount, guestMealCount, guestExtraTotal, mealCost, txs, totalAdded, totalSpent, deductTotal, monthNet, onBySlot, offBySlot, guestBySlot, billCost, fineCost, mealBaseCost, settleCost, totalCost };
+            return { onCount, offCount, guestMealCount, guestExtraTotal, mealCost, txs, totalAdded, totalSpent, deductTotal, monthNet, onBySlot, offBySlot, guestBySlot, billCost, fineCost, mealBaseCost, settleCost, totalCost, otherFineCost };
         }
 
         function openMemberDetailModal(userId, year = state.selectedYear, month = state.selectedMonth) {
@@ -18303,6 +19123,7 @@ video {
             const targetIsSubAdmin = !targetIsClosed && hasCurrentSubAdminGrant(user);
             const subDaysLeft = getSubAdminDaysLeft(user);
             const summary = getMemberMonthSummary(user.id, modal.year, modal.month);
+            const derivedBalance = getDerivedBalance(user.id);
             const years = [];
             for (let y = INITIAL_YEAR - 5; y <= INITIAL_YEAR + 5; y++) years.push(y);
 
@@ -18353,10 +19174,10 @@ video {
                     </div>` : ''}
 
                     <!-- Balance Overview -->
-                    <div class="p-4 rounded-2xl ${targetIsClosed ? 'bg-slate-700' : (user.balance >= 0 ? 'bg-emerald-600' : 'bg-rose-600')} text-white flex items-center justify-between">
+                    <div class="p-4 rounded-2xl ${targetIsClosed ? 'bg-slate-700' : (derivedBalance >= 0 ? 'bg-emerald-600' : 'bg-rose-600')} text-white flex items-center justify-between">
                         <div>
-                            <div class="text-xs opacity-85">${targetIsClosed ? (user.balance === 0 ? 'বন্ধ হিসাবের ব্যালেন্স (মিটে গেছে)' : (user.balance > 0 ? 'বন্ধ হিসাব — জমা রয়ে গেছে' : 'বন্ধ হিসাব — বাকি রয়ে গেছে')) : (user.balance >= 0 ? 'বর্তমান জমা ব্যালেন্স' : 'বর্তমান বকেয়া (বাকি)')}</div>
-                            <div class="text-2xl font-extrabold mt-0.5">৳${Math.abs(user.balance)}</div>
+                            <div class="text-xs opacity-85">${targetIsClosed ? (derivedBalance === 0 ? 'বন্ধ হিসাবের ব্যালেন্স (মিটে গেছে)' : (derivedBalance > 0 ? 'বন্ধ হিসাব — জমা রয়ে গেছে' : 'বন্ধ হিসাব — বাকি রয়ে গেছে')) : (derivedBalance >= 0 ? 'বর্তমান জমা ব্যালেন্স' : 'বর্তমান বকেয়া (বাকি)')}</div>
+                            <div class="text-2xl font-extrabold mt-0.5">৳${Math.abs(derivedBalance)}</div>
                         </div>
                         <span class="px-3 py-1 rounded-xl bg-white/20 text-xs font-bold">${targetIsClosed ? 'হিসাব বন্ধ' : (targetIsSubAdmin ? 'সাব-অ্যাডমিন' : 'মেম্বার অ্যাকাউন্ট')}</span>
                     </div>
@@ -18750,7 +19571,7 @@ video {
                                             </div>
                                         </div>
                                         <div class="text-right shrink-0">
-                                            <div class="text-sm font-extrabold text-rose-600">বাকি ৳${Math.abs(u.balance)}</div>
+                                            <div class="text-sm font-extrabold text-rose-600">বাকি ৳${Math.abs(getDerivedBalance(u.id))}</div>
                                             <div class="text-[11px] text-emerald-700 font-bold">টাকা অ্যাড করুন →</div>
                                         </div>
                                     </div>`;
@@ -18827,8 +19648,8 @@ video {
             const approved = getApprovedMembers();
             const pending = getPendingMembers();
             const activeSubAdmins = getActiveSubAdmins();
-            const totalBalance = approved.reduce((s, u) => s + u.balance, 0);
-            const dueMembers = approved.filter(u => u.balance < 0);
+            const totalBalance = approved.reduce((s, u) => s + getDerivedBalance(u.id), 0);
+            const dueMembers = approved.filter(u => getDerivedBalance(u.id) < 0);
             const monthMeals = state.meals.filter(m => m.year === state.selectedYear && m.month === state.selectedMonth);
             const monthBazar = state.bazarSchedule
                 .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
@@ -18923,7 +19744,7 @@ video {
                                                 <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${u.closedAt ? `ছেড়েছেন: ${formatDateBN(u.closedAt)}` : 'হিসাব বন্ধ'}</div>
                                             </div>
                                         </div>
-                                        <span class="shrink-0 px-2.5 py-1 rounded-lg ${u.balance === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'} text-[11px] font-bold">${u.balance === 0 ? 'হিসাব মিটে গেছে' : (u.balance > 0 ? `জমা ৳${u.balance}` : `বাকি ৳${Math.abs(u.balance)}`)}</span>
+                                        <span class="shrink-0 px-2.5 py-1 rounded-lg ${getDerivedBalance(u.id) === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'} text-[11px] font-bold">${getDerivedBalance(u.id) === 0 ? 'হিসাব মিটে গেছে' : (getDerivedBalance(u.id) > 0 ? `জমা ৳${getDerivedBalance(u.id)}` : `বাকি ৳${Math.abs(getDerivedBalance(u.id))}`)}</span>
                                     </div>
                                 `).join('')}
                             </div>
@@ -19437,7 +20258,7 @@ video {
                                 ${myBazar.map((b, idx) => `
                                     <div class="my-bazar-date-row${!memberHomeAnimPlayed ? ' my-bazar-date-anim' : ''} flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white border border-emerald-200"${!memberHomeAnimPlayed ? ' style="animation-delay: ' + (idx * 80) + 'ms"' : ''}>
                                         <div class="font-bold text-sm text-emerald-900">${formatDateBN(b.date)}</div>
-                                        <div class="text-xs text-emerald-700">${escapeHtml(b.note || 'মেস বাজার')}</div>
+                                        <div class="text-xs text-emerald-700">${b.note ? escapeHtml(b.note) : `<span>মাসিক বাজার |</span> <span style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</span>`}</div>
                                     </div>
                                 `).join('')}
                             </div>
@@ -19796,7 +20617,7 @@ video {
                 tx => tx.userId + '|' + tx.date + '|' + (Number(tx.amount) || 0) + '|' + (tx.description || '')),
                 (k, arr) => {
                     const first = arr[0];
-                    return { userId: first.userId, name: nameOf(first.userId), date: first.date, amount: Number(first.amount) || 0, description: first.description || '', copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0) };
+                    return { userId: first.userId, name: nameOf(first.userId), date: first.date, amount: Number(first.amount) || 0, description: first.description || '', copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0), ids: arr.map(x => x.id) };
                 });
             // (২) ডাবল মিল এন্ট্রি: একই তারিখ + একই বেলা
             // (computeDataCleanup-এর (ক) গ্রুপিং-ই — শুধু গোনা, মোছা নয়)।
@@ -19805,7 +20626,7 @@ video {
                 (k, arr) => {
                     const parts = k.split('|');
                     const label = (MEAL_SLOTS[parts[1]] && MEAL_SLOTS[parts[1]].label) || parts[1];
-                    return { date: parts[0], slot: parts[1], slotLabel: label, copies: arr.length, extraAmount: 0 };
+                    return { date: parts[0], slot: parts[1], slotLabel: label, copies: arr.length, extraAmount: 0, ids: arr.map(x => x.id) };
                 });
             // (৩) ডাবল অন্যান্য বিল (গ্যাস ছাড়া): একই তারিখ + শিরোনাম + টাকা + একই মেম্বাররা।
             const dupBills = dupFromGroups(groupBy(
@@ -19813,7 +20634,7 @@ video {
                 b => b.date + '|' + (b.title || '') + '|' + (Number(b.amount) || 0) + '|' + memberIdsKey(b.memberIds)),
                 (k, arr) => {
                     const first = arr[0];
-                    return { date: first.date, title: first.title, amount: Number(first.amount) || 0, members: (first.memberIds || []).length, copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0) };
+                    return { date: first.date, title: first.title, amount: Number(first.amount) || 0, members: (first.memberIds || []).length, memberIds: (first.memberIds || []).slice(), copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0), ids: arr.map(x => x.id) };
                 });
             // (৪) ডাবল গ্যাস বিল: শিরোনামে 'গ্যাস' + একই তারিখ + একই টাকা।
             // শিরোনাম হুবহু মেলে না ('গ্যাস বাবদ' বনাম 'গ্যাস বিল বাবদ'), তাই
@@ -19823,7 +20644,7 @@ video {
                 b => b.date + '|' + (Number(b.amount) || 0)),
                 (k, arr) => {
                     const first = arr[0];
-                    return { date: first.date, title: first.title, amount: Number(first.amount) || 0, copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0) };
+                    return { date: first.date, title: first.title, amount: Number(first.amount) || 0, members: (first.memberIds || []).length, memberIds: (first.memberIds || []).slice(), copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0), ids: arr.map(x => x.id) };
                 });
             // (৫) ডাবল জরিমানা: একই তারিখ + শিরোনাম + টাকা + একই মেম্বাররা।
             const dupFines = dupFromGroups(groupBy(
@@ -19831,7 +20652,7 @@ video {
                 f => f.date + '|' + (f.title || '') + '|' + (Number(f.amount) || 0) + '|' + memberIdsKey(f.memberIds)),
                 (k, arr) => {
                     const first = arr[0];
-                    return { date: first.date, title: first.title, amount: Number(first.amount) || 0, members: (first.memberIds || []).length, copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0) };
+                    return { date: first.date, title: first.title, amount: Number(first.amount) || 0, members: (first.memberIds || []).length, memberIds: (first.memberIds || []).slice(), copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0), ids: arr.map(x => x.id) };
                 });
             // (৬) ডাবল গ্যাস ক্রয়: একই তারিখ + একই মোট + একই বিবরণ।
             const dupGasPurchases = dupFromGroups(groupBy(
@@ -19839,7 +20660,7 @@ video {
                 g => g.date + '|' + (Number(g.total) || 0) + '|' + (Number(g.gasPrice) || 0) + '|' + (Number(g.transportCost) || 0) + '|' + (g.note || '')),
                 (k, arr) => {
                     const first = arr[0];
-                    return { date: first.date, total: Number(first.total) || 0, copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.total) || 0) };
+                    return { date: first.date, total: Number(first.total) || 0, copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.total) || 0), ids: arr.map(x => x.id) };
                 });
             // (৭) ডাবল ফেরত: একই মেম্বার + একই তারিখ + একই টাকা + একই বিবরণ।
             const dupRefunds = dupFromGroups(groupBy(
@@ -19847,7 +20668,7 @@ video {
                 tx => tx.userId + '|' + tx.date + '|' + (Number(tx.amount) || 0) + '|' + (tx.description || '')),
                 (k, arr) => {
                     const first = arr[0];
-                    return { userId: first.userId, name: nameOf(first.userId), date: first.date, amount: Number(first.amount) || 0, description: first.description || '', copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0) };
+                    return { userId: first.userId, name: nameOf(first.userId), date: first.date, amount: Number(first.amount) || 0, description: first.description || '', copies: arr.length, extraAmount: (arr.length - 1) * (Number(first.amount) || 0), ids: arr.map(x => x.id) };
                 });
             // (৯) মাসে একাধিক গ্যাস বিল (2026-12-11, মাসে একবারের নিয়ম):
             // গ্যাস বিল মাসে একবারই কাটা যায় — একই মাসে দুটো (বা বেশি)
@@ -19859,7 +20680,7 @@ video {
                 groups: 1,
                 extraCount: monthGasBillCount - 1,
                 extraTotal: gasBillsInMonth.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).slice(1).reduce((s, b) => s + (Number(b.amount) || 0), 0),
-                rows: gasBillsInMonth.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(b => ({ date: b.date, title: b.title, amount: Number(b.amount) || 0, members: (b.memberIds || []).length }))
+                rows: gasBillsInMonth.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(b => ({ id: b.id, date: b.date, title: b.title, amount: Number(b.amount) || 0, members: (b.memberIds || []).length, memberIds: (b.memberIds || []).slice() }))
             } : { groups: 0, extraCount: 0, extraTotal: 0, rows: [] };
             // (৮) ব্যালেন্স বনাম লেনদেনের যোগফল: সব লোড করা মাস মিলিয়ে
             // (verifyCleanupBalances-এর নিয়মেই — বন্ধ হিসাব ফ্রোজেন, আলাদা
@@ -20007,10 +20828,10 @@ video {
                     matched = txs.some(t => t && t.type === 'guest_fee' && t.userId === tx.userId && t.date === tx.date);
                 } else if (isOtherBillRefundTx(tx)) {
                     const title = d.replace('মুছে ফেলা অন্যান্য বিল ফেরত: ', '');
-                    matched = txs.some(t => t && t.type === 'other_bill' && t.userId === tx.userId && t.date === tx.date && String(t.description || '') === 'অন্যান্য বিল: ' + title);
+                    matched = txs.some(t => t && t.type === 'other_bill' && t.userId === tx.userId && t.date === tx.date && (String(t.description || '') === 'অন্যান্য বিল: ' + title || (title === 'অন্যান্য বিল' && String(t.description || '') === 'অন্যান্য বিল')));
                 } else if (isFineRefundTx(tx)) {
                     const title = d.replace('মুছে ফেলা জরিমানা ফেরত: ', '');
-                    matched = txs.some(t => t && t.type === 'fine' && t.userId === tx.userId && t.date === tx.date && String(t.description || '') === 'জরিমানা: ' + title);
+                    matched = txs.some(t => t && t.type === 'fine' && t.userId === tx.userId && t.date === tx.date && (String(t.description || '') === 'জরিমানা: ' + title || (title === 'জরিমানা' && String(t.description || '') === 'জরিমানা')));
                 } else if (isMealRefundTx(tx)) {
                     matched = txs.some(t => t && t.type === 'meal' && t.userId === tx.userId && t.date === tx.date);
                 } else {
@@ -20081,6 +20902,244 @@ video {
             };
         }
 
+
+        // নজরদারি "ডাবল হিসাব মুছুন" বোতাম (2026-12-11): মোছার
+        // পরিকল্পনা স্ক্যানের ফল (nazardariResult) থেকেই বানানো হয় —
+        // ডিটেক্টর একটাই (computeNazardariScan); বোতাম নতুন করে
+        // গ্রুপ করে না। প্রতি গ্রুপে এক কপি রাখা হয়, শুধু বাড়তি কপি
+        // মোছে। রাখার নিয়ম: মিল — সবচেয়ে নতুনটা (কনফার্মের
+        // keep-নিয়ম); বাকি সব — সবচেয়ে আগেরটা। বন্ধ হিসাবের মেম্বার
+        // জড়িত গ্রুপ, বা মেম্বার তালিকায় নেই এমন গ্রুপ মোছা হয় না —
+        // ফলে জানানো হয়, চুপচাপ বাদ দেওয়া হয় না। কনফার্ম ছাড়া
+        // কিছু মোছে না; মোছার পর আবার স্ক্যান করে ফল দেখানো হয়।
+        function buildNazardariDeletePlan(result) {
+            const plan = { groups: [], skipped: [], totalExtra: 0, totalAmount: 0, deleteTxIds: [], deleteBillIds: [], deleteFineIds: [], deleteGasIds: [], mealDeletes: [] };
+            const byTs = (a, b) => (cleanupIdTimestamp(a) - cleanupIdTimestamp(b)) || (a < b ? -1 : a > b ? 1 : 0);
+            const earliest = (ids) => ids.slice().sort(byTs)[0];
+            const latest = (ids) => ids.slice().sort(byTs)[ids.length - 1];
+            const closedNameIn = (uids) => {
+                const u = (uids || []).map(id => getUserById(id)).find(x => x && isClosedMember(x));
+                return u ? u.name : null;
+            };
+            const addGroup = (g) => {
+                plan.groups.push(g);
+                plan.totalExtra += g.deleteIds.length;
+                plan.totalAmount += g.extraAmount || 0;
+            };
+            const skip = (typeLabel, label, reason) => { plan.skipped.push({ type: typeLabel, label, reason }); };
+            // (১) ডাবল জমা — সবচেয়ে আগেরটা রাখা
+            (result.dupDeposits.rows || []).forEach(r => {
+                const ids = (r.ids || []).slice();
+                const user = getUserById(r.userId);
+                if (!user) { skip('জমা', (r.description || '') + ' — ' + formatDateBN(r.date), 'মেম্বার তালিকায় নেই'); return; }
+                if (isClosedMember(user)) { skip('জমা', user.name + ' — ' + formatDateBN(r.date) + ' • ৳' + r.amount, 'বন্ধ হিসাব'); return; }
+                const keep = earliest(ids);
+                const del = ids.filter(id => id !== keep);
+                addGroup({ type: 'deposit', typeLabel: 'জমা', name: r.name, date: r.date, amount: r.amount, copies: ids.length, keepId: keep, deleteIds: del, extraAmount: (ids.length - 1) * (Number(r.amount) || 0) });
+                plan.deleteTxIds.push(...del);
+            });
+            // (২) ডাবল মিল এন্ট্রি — সবচেয়ে নতুনটা রাখা
+            (result.dupMeals.rows || []).forEach(r => {
+                const ids = (r.ids || []).slice();
+                const keep = latest(ids);
+                const del = ids.filter(id => id !== keep);
+                const keptEntry = (state.meals || []).find(m => m && m.id === keep);
+                if (!keptEntry) { skip('মিল', formatDateBN(r.date) + ' • ' + (r.slotLabel || r.slot), 'রাখা এন্ট্রিটি আর পাওয়া যায়নি'); return; }
+                const entries = (state.meals || []).filter(m => m && ids.indexOf(m.id) !== -1);
+                const uids = {};
+                entries.forEach(e => {
+                    Object.keys(e.records || {}).forEach(id => { uids[id] = true; });
+                    Object.keys(e.guestRecords || {}).forEach(id => { uids[id] = true; });
+                });
+                const closedName = closedNameIn(Object.keys(uids));
+                if (closedName) { skip('মিল', formatDateBN(r.date) + ' • ' + (r.slotLabel || r.slot), closedName + '-এর হিসাব বন্ধ আছে'); return; }
+                addGroup({ type: 'meal', typeLabel: 'মিল এন্ট্রি', name: null, date: r.date, amount: 0, copies: ids.length, keepId: keep, deleteIds: del, extraAmount: 0 });
+                del.forEach(id => plan.mealDeletes.push({ id, keepId: keep, keptEntry }));
+            });
+            // (৩) ডাবল অন্যান্য বিল (গ্যাস ছাড়া) — সবচেয়ে আগেরটা রাখা
+            (result.dupBills.rows || []).forEach(r => {
+                const ids = (r.ids || []).slice();
+                const closedName = closedNameIn(r.memberIds || []);
+                if (closedName) { skip('অন্যান্য বিল', r.title + ' — ' + formatDateBN(r.date) + ' • ৳' + r.amount, closedName + '-এর হিসাব বন্ধ আছে'); return; }
+                const keep = earliest(ids);
+                const del = ids.filter(id => id !== keep);
+                addGroup({ type: 'bill', typeLabel: 'অন্যান্য বিল', title: r.title, members: r.members, date: r.date, amount: r.amount, copies: ids.length, keepId: keep, deleteIds: del, extraAmount: (ids.length - 1) * (Number(r.amount) || 0) });
+                plan.deleteBillIds.push(...del);
+            });
+            // (৪) ডাবল গ্যাস বিল — সবচেয়ে আগেরটা রাখা
+            (result.dupGasBills.rows || []).forEach(r => {
+                const ids = (r.ids || []).slice();
+                const closedName = closedNameIn(r.memberIds || []);
+                if (closedName) { skip('গ্যাস বিল', r.title + ' — ' + formatDateBN(r.date) + ' • ৳' + r.amount, closedName + '-এর হিসাব বন্ধ আছে'); return; }
+                const keep = earliest(ids);
+                const del = ids.filter(id => id !== keep);
+                addGroup({ type: 'gasBill', typeLabel: 'গ্যাস বিল', title: r.title, members: r.members, date: r.date, amount: r.amount, copies: ids.length, keepId: keep, deleteIds: del, extraAmount: (ids.length - 1) * (Number(r.amount) || 0) });
+                plan.deleteBillIds.push(...del);
+            });
+            // (৫) ডাবল জরিমানা — সবচেয়ে আগেরটা রাখা
+            (result.dupFines.rows || []).forEach(r => {
+                const ids = (r.ids || []).slice();
+                const closedName = closedNameIn(r.memberIds || []);
+                if (closedName) { skip('জরিমানা', r.title + ' — ' + formatDateBN(r.date) + ' • ৳' + r.amount, closedName + '-এর হিসাব বন্ধ আছে'); return; }
+                const keep = earliest(ids);
+                const del = ids.filter(id => id !== keep);
+                addGroup({ type: 'fine', typeLabel: 'জরিমানা', title: r.title, members: r.members, date: r.date, amount: r.amount, copies: ids.length, keepId: keep, deleteIds: del, extraAmount: (ids.length - 1) * (Number(r.amount) || 0) });
+                plan.deleteFineIds.push(...del);
+            });
+            // (৬) ডাবল গ্যাস ক্রয় — সবচেয়ে আগেরটা রাখা (ব্যালেন্সে প্রভাব নেই)
+            (result.dupGasPurchases.rows || []).forEach(r => {
+                const ids = (r.ids || []).slice();
+                const keep = earliest(ids);
+                const del = ids.filter(id => id !== keep);
+                addGroup({ type: 'gasPurchase', typeLabel: 'গ্যাস ক্রয়', date: r.date, amount: r.total, copies: ids.length, keepId: keep, deleteIds: del, extraAmount: (ids.length - 1) * (Number(r.total) || 0) });
+                plan.deleteGasIds.push(...del);
+            });
+            // (৭) ডাবল ফেরত — সবচেয়ে আগেরটা রাখা
+            (result.dupRefunds.rows || []).forEach(r => {
+                const ids = (r.ids || []).slice();
+                const user = getUserById(r.userId);
+                if (!user) { skip('ফেরত', (r.description || '') + ' — ' + formatDateBN(r.date), 'মেম্বার তালিকায় নেই'); return; }
+                if (isClosedMember(user)) { skip('ফেরত', user.name + ' — ' + formatDateBN(r.date) + ' • ৳' + r.amount, 'বন্ধ হিসাব'); return; }
+                const keep = earliest(ids);
+                const del = ids.filter(id => id !== keep);
+                addGroup({ type: 'refund', typeLabel: 'ফেরত', name: r.name, date: r.date, amount: r.amount, copies: ids.length, keepId: keep, deleteIds: del, extraAmount: (ids.length - 1) * (Number(r.amount) || 0) });
+                plan.deleteTxIds.push(...del);
+            });
+            // (৯) মাসে একাধিক গ্যাস বিল — (৪)-এর পর বেঁচে থাকা বিলগুলোর
+            // মধ্যে সবচেয়ে আগেরটা (তারিখ, তারপর id) রাখা, বাকি মোছা
+            const monthGasRows = (result.extraGasBills && result.extraGasBills.rows) || [];
+            if (monthGasRows.length > 1) {
+                const alreadyDeleted = {};
+                (plan.deleteBillIds || []).forEach(id => { alreadyDeleted[id] = true; });
+                const surviving = monthGasRows.filter(r => r && r.id && !alreadyDeleted[r.id]);
+                surviving.sort((a, b) => (a.date || '').localeCompare(b.date || '') || byTs(a.id, b.id));
+                surviving.slice(1).forEach(r => {
+                    const closedName = closedNameIn(r.memberIds || []);
+                    if (closedName) { skip('গ্যাস বিল', r.title + ' — ' + formatDateBN(r.date) + ' • ৳' + r.amount, closedName + '-এর হিসাব বন্ধ আছে'); return; }
+                    addGroup({ type: 'gasBill', typeLabel: 'গ্যাস বিল (মাসে একাধিক)', title: r.title, members: r.members, date: r.date, amount: r.amount, copies: 1, keepId: surviving[0].id, deleteIds: [r.id], extraAmount: Number(r.amount) || 0 });
+                    plan.deleteBillIds.push(r.id);
+                });
+            }
+            return plan;
+        }
+
+        // কনফার্মের লেখা — সাদা টেক্সট (openConfirmModal escape করে,
+        // তাই HTML নয়): প্রতি গ্রুপে ধরন, নাম, তারিখ, টাকা, কত কপির
+        // মধ্যে কটি বাড়তি — আর মোট বাড়তি টাকা।
+        function buildNazardariDeleteConfirmText(plan) {
+            const lines = plan.groups.map(g => {
+                const who = g.name ? g.name + ' — ' : (g.title ? g.title + ' — ' : (g.members ? g.members + ' জন — ' : ''));
+                const amt = g.amount ? ' • ৳' + g.amount : '';
+                return g.typeLabel + ' — ' + who + formatDateBN(g.date) + amt + ' • ' + g.copies + ' বার (' + g.deleteIds.length + 'টি বাড়তি মুছবে)';
+            });
+            let text = 'নিচের বাড়তি হিসাবগুলো মুছে ফেলা হবে — প্রত্যেক গ্রুপের আসল কপিটা থেকে যাবে, শুধু বাড়তি কপিগুলো যাবে। ';
+            text += lines.join('। ') + '। ';
+            text += 'মোট বাড়তি ৳' + plan.totalAmount + ' (' + plan.totalExtra + 'টি রেকর্ড)।';
+            if (plan.skipped.length > 0) {
+                text += ' মোছা হবে না: ' + plan.skipped.map(x => x.type + ' — ' + x.label + ' (' + x.reason + ')').join('। ') + '।';
+            }
+            return text;
+        }
+
+        // মোছার পরের ফল — আবার স্ক্যান করে দেখানো হয়
+        function buildNazardariDeleteResultHtml(plan, deleted, failed, rescan) {
+            const total = deleted.tx + deleted.bills + deleted.fines + deleted.gas + deleted.meals;
+            const clean = !!(rescan && rescan.clean);
+            const rows = [];
+            if (deleted.tx > 0) rows.push(`জমা/ফেরতের বাড়তি লেনদেন মুছেছে: ${deleted.tx}টি`);
+            if (deleted.bills > 0) rows.push(`বিলের বাড়তি রেকর্ড মুছেছে: ${deleted.bills}টি`);
+            if (deleted.fines > 0) rows.push(`জরিমানার বাড়তি রেকর্ড মুছেছে: ${deleted.fines}টি`);
+            if (deleted.gas > 0) rows.push(`গ্যাস ক্রয়ের বাড়তি রেকর্ড মুছেছে: ${deleted.gas}টি`);
+            if (deleted.meals > 0) rows.push(`মিল এন্ট্রির বাড়তি কপি মুছেছে: ${deleted.meals}টি`);
+            const skippedRows = (plan.skipped || []).map(x => `
+                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">${escapeHtml(x.type)} — ${escapeHtml(x.label)}: মোছা হয়নি (${escapeHtml(x.reason)})</div>`).join('');
+            const failedRows = (failed || []).map(x => `
+                <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-700">মোছা যায়নি (${escapeHtml(x.reason || 'অজানা')}): ${escapeHtml(x.id || '')}</div>`).join('');
+            return `
+                <div class="p-5 sm:p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <h3 class="text-lg font-extrabold text-slate-900">${total === 0 ? 'কিছু মোছা হয়নি' : 'ডাবল হিসাব মুছে ফেলা হয়েছে'}</h3>
+                            <p class="text-xs text-slate-500 mt-1">মোট ${total}টি বাড়তি রেকর্ড মুছেছে (বাড়তি ৳${plan.totalAmount}) — প্রত্যেক গ্রুপের আসল কপিটা রয়ে গেছে।</p>
+                        </div>
+                        <button data-fn-click="closeModal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 shrink-0">${ICONS.x}</button>
+                    </div>
+                    ${rows.length === 0 ? '' : `<div class="space-y-2 text-xs font-bold text-slate-700">${rows.map(r => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">${escapeHtml(r)}</div>`).join('')}</div>`}
+                    ${clean ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">আবার পরীক্ষা করা হয়েছে — সব ঠিক আছে, আর কোনো ডাবল নেই।</div>` : `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800">আবার পরীক্ষা করা হয়েছে — এখনো কিছু ডাবল আছে (উপরে বাদ-পড়া তালিকা দেখুন)।</div>`}
+                    ${skippedRows}
+                    ${failedRows}
+                </div>`;
+        }
+
+        function askNazardariDeleteDuplicates() {
+            const viewer = getCurrentUser();
+            if (!isMainAdmin(viewer)) {
+                showToast('দুঃখিত, ডাবল হিসাব মোছার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+                return;
+            }
+            if (!nazardariResult) {
+                showToast('আগে "পরীক্ষা করুন" চাপুন — মোছার তালিকা পরীক্ষার ফল থেকেই বানানো হয়।', 'error');
+                return;
+            }
+            const plan = buildNazardariDeletePlan(nazardariResult);
+            if (plan.groups.length === 0 && plan.skipped.length === 0) {
+                showToast('মোছার মতো ডাবল নেই — সব ঠিক আছে।', 'success');
+                return;
+            }
+            if (plan.groups.length === 0) {
+                // শুধু বাদ-পড়া গ্রুপ — কিছু মোছা যাবে না, কারণসহ জানানো হয়
+                openModal(buildNazardariDeleteResultHtml(plan, { tx: 0, bills: 0, fines: 0, gas: 0, meals: 0 }, [], nazardariResult));
+                return;
+            }
+            openConfirmModal(
+                'ডাবল হিসাব মুছবেন?',
+                buildNazardariDeleteConfirmText(plan),
+                'হ্যাঁ, বাড়তি কপিগুলো মুছুন',
+                'bg-rose-600 hover:bg-rose-700',
+                () => { doNazardariDeleteDuplicates(plan); }
+            );
+        }
+
+        function doNazardariDeleteDuplicates(plan) {
+            const deleted = { tx: 0, bills: 0, fines: 0, gas: 0, meals: 0 };
+            const failed = [];
+            (plan.deleteTxIds || []).forEach(id => {
+                const r = doDeleteTxById(id, { quiet: true });
+                if (r.ok) deleted.tx++;
+                else failed.push({ id, reason: r.reason });
+            });
+            const deletedBillIds = {};
+            (plan.deleteBillIds || []).forEach(id => {
+                if (deletedBillIds[id]) return;
+                const r = doDeleteOtherBill(id, { quiet: true });
+                if (r.ok) { deletedBillIds[id] = true; deleted.bills++; }
+                else failed.push({ id, reason: r.reason });
+            });
+            (plan.deleteFineIds || []).forEach(id => {
+                const r = doDeleteFine(id, { quiet: true });
+                if (r.ok) deleted.fines++;
+                else failed.push({ id, reason: r.reason });
+            });
+            (plan.deleteGasIds || []).forEach(id => {
+                const r = doDeleteGasPurchase(id, { quiet: true });
+                if (r.ok) deleted.gas++;
+                else failed.push({ id, reason: r.reason });
+            });
+            (plan.mealDeletes || []).forEach(d => {
+                const keptNow = (state.meals || []).find(m => m && m.id === d.keepId);
+                if (!keptNow) { failed.push({ id: d.id, reason: 'kept-entry-missing' }); return; }
+                const r = doDeleteMealEntryById(d.id, keptNow, { quiet: true });
+                if (r.ok) deleted.meals++;
+                else failed.push({ id: d.id, reason: r.reason });
+            });
+            if (plan.mealDeletes.length > 0) syncMealDraftWithExisting();
+            saveData();
+            nazardariResult = computeNazardariScan(state.selectedYear, state.selectedMonth);
+            render();
+            openModal(buildNazardariDeleteResultHtml(plan, deleted, failed, nazardariResult));
+            return deleted;
+        }
+
         function runNazardariScan() {
             const viewer = getCurrentUser();
             if (!isMainAdmin(viewer)) {
@@ -20113,12 +21172,18 @@ video {
                         <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
                             <span class="text-emerald-600">${ICONS.eye}</span> নজরদারি
                         </h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">একই হিসাব দুবার জমা বা কাটা হয়েছে কিনা — ${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} মাসের জমা, মিল, বিল, জরিমানা, গ্যাস ও ফেরত যাচাই করুন। কিছু মোছা বা বদলানো হয় না — শুধু দেখা হয়।</p>
+                        <p class="text-xs text-slate-500 leading-relaxed">একই হিসাব দুবার জমা বা কাটা হয়েছে কিনা — ${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} মাসের জমা, মিল, বিল, জরিমানা, গ্যাস ও ফেরত যাচাই করুন। ডাবল পাওয়া গেলে নিচের "ডাবল হিসাব মুছুন" বোতামে বাড়তি কপিগুলো মোছা যাবে — মুছতে হলে নিশ্চিত করতে হবে।</p>
                         <button data-fn-click="runNazardariScan" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">পরীক্ষা করুন</button>
                         <p class="text-xs text-slate-500 leading-relaxed">উপরের মাস নির্বাচন থেকে ${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} বাছা আছে — অন্য মাস দেখতে মাস বদলে আবার পরীক্ষা করুন।</p>
                     </div>
                     ${result ? buildNazardariResultHtml(result) : `
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এখনো পরীক্ষা করা হয়নি — উপরের "পরীক্ষা করুন" চাপুন।</div>`}
+                    ${result ? `
+                    <div class="bg-white rounded-3xl border border-rose-200 shadow-sm p-5 space-y-3">
+                        <h4 class="font-bold text-slate-900 text-sm">ডাবল হিসাব মুছুন</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">উপরের পরীক্ষায় পাওয়া ডাবলগুলোর বাড়তি কপি মুছে ফেলা হবে — প্রত্যেক গ্রুপের আসল কপিটা থেকে যাবে। মুছতে হলে নিশ্চিত করতে হবে; মোছার পর আবার পরীক্ষা করে ফল দেখানো হবে। বন্ধ হিসাবের মেম্বারের ডাবল মোছা হবে না।</p>
+                        <button data-fn-click="askNazardariDeleteDuplicates" class="px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">ডাবল হিসাব মুছুন</button>
+                    </div>` : ''}
                 </div>
             `;
         }
@@ -20178,7 +21243,7 @@ video {
                     </div>` : `
                     <div class="bg-rose-50 rounded-3xl border border-rose-200 shadow-sm p-5 space-y-1">
                         <h4 class="font-bold text-rose-700 text-sm">ডাবল পাওয়া গেছে — নিচের তালিকা দেখুন।</h4>
-                        <p class="text-xs text-slate-600 leading-relaxed">নজরদারি কিছু মোছে না — কোনটা আসল আর কোনটা ভুল, তা দেখে মেইন অ্যাডমিন নিজে ঠিক করবেন।</p>
+                        <p class="text-xs text-slate-600 leading-relaxed">নিচের "ডাবল হিসাব মুছুন" বোতামে বাড়তি হিসাবগুলো মোছা যাবে — মুছতে হলে নিশ্চিত করতে হবে।</p>
                     </div>`;
             return `
                 <div class="space-y-3">
@@ -20418,7 +21483,7 @@ video {
 
         function renderAdminDueMembers() {
             // বকেয়া তালিকা সিরিয়াল অনুযায়ী (2026-12-09): ১ নম্বর সিরিয়াল সবার উপরে।
-            const dueMembers = sortMembersBySerial(getApprovedMembers().filter(u => u.balance < 0));
+            const dueMembers = sortMembersBySerial(getApprovedMembers().filter(u => getDerivedBalance(u.id) < 0));
             return `
                 <div class="space-y-5 animate-fade-up">
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
@@ -20831,7 +21896,7 @@ video {
             if (dDiff > 0) dPreviewStatus = `বাঁচেছে ৳${dDiff}`;
             else if (dDiff < 0) dPreviewStatus = `বাজেটের চেয়ে বেশি ৳${Math.abs(dDiff)}`;
 
-            const { editId, date, userId, note } = state.bazarDraft;
+            const { editId, date, userId } = state.bazarDraft;
             const monthBazar = state.bazarSchedule
                 .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
                 .sort((a, b) => a.date.localeCompare(b.date));
@@ -20908,13 +21973,6 @@ video {
                                 </div>
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">বাজারের বিবরণ (ঐচ্ছিক)</label>
-                                <input type="text" value="${escapeHtml(dDraft.note)}" data-fn-input="setDailyBazarDraftField" data-args-input="s:note|tv"
-                                    placeholder="যেমন: মাছ, ডিম, আলু, পেঁয়াজ ও তেল"
-                                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm">
-                            </div>
-
                             <div class="daily-bazar-summary p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div id="daily-bazar-live-preview" class="text-xs sm:text-sm font-bold">
                                     বাজেট: ৳${dBudget} • প্রকৃত বাজার: ৳${dSpent} • ${dPreviewStatus}
@@ -20938,7 +21996,7 @@ video {
                                 ${editId ? `<button type="button" data-fn-click="cancelBazarEdit" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">বাতিল</button>` : ''}
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">বাজারের তারিখ *</label>
                                     <input type="date" required value="${date}" data-fn-change="setBazarDraftField" data-args-change="s:date|tv"
@@ -20951,12 +22009,6 @@ video {
                                         ${bazarPickerButtonLabel(state.bazarDraft, 'মেম্বার নির্বাচন করুন')}
                                         <span class="text-slate-400 text-xs shrink-0">▼</span>
                                     </button>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">নোট / বিবরণ (ঐচ্ছিক)</label>
-                                    <input type="text" value="${escapeHtml(note)}" data-fn-input="setBazarDraftField" data-args-input="s:note|tv"
-                                        placeholder="যেমন: মাছ ও কাঁচাবাজার"
-                                        class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm">
                                 </div>
                             </div>
 
@@ -21002,7 +22054,7 @@ video {
                                                     <div class="min-w-0">
                                                         <div class="font-bold text-sm truncate" style="color:#2563EB">${escapeHtml(member ? member.name : 'অজানা মেম্বার')}</div>
                                                         <div class="text-xs text-slate-500 mt-0.5">
-                                                            <strong class="text-emerald-700">${formatDateBN(dateStr)}</strong>${b.note ? ` • ${escapeHtml(b.note)}` : ''}
+                                                            <strong class="text-emerald-700">${formatDateBN(dateStr)}</strong> • ${b.note ? escapeHtml(b.note) : `<span>মাসিক বাজার |</span> <span style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</span>`}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -21049,7 +22101,7 @@ video {
                     ${subTabBtn('expense', ICONS.expense, 'অন্যান্য খরচ')}
                     ${subTabBtn('bill', ICONS.wallet, 'গ্যাস বিল')}
                     ${subTabBtn('gas', ICONS.flame, 'গ্যাস ক্রয় হিসাব')}
-                    ${subTabBtn('fine', ICONS.fine, 'জরিমানা')}
+                    ${subTabBtn('fine', ICONS.fine, 'অন্যান্য / জরিমানা')}
                 </div>
             `;
 
@@ -21105,6 +22157,8 @@ video {
 
             if (isBill) {
                 const { date, title, amount } = state.billDraft;
+                // STRICT (see GB6a): only an explicit 'gas' is gas mode.
+                const isGasBillMode = state.billDraft.billKind === 'gas';
                 const numAmt = Number(amount) || 0;
                 const billToggles = state.billDraft.memberToggles || {};
                 const selectedBillMembers = approved.filter(u => Boolean(billToggles[u.id]));
@@ -21123,25 +22177,30 @@ video {
                     <form data-fn-submit="confirmOtherBill" data-args-submit="e" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-5">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                                <h2 class="font-extrabold text-slate-900 text-base">${state.billDraft.editId ? 'অন্যান্য বিল এডিট করুন' : 'অন্যান্য বিল যোগ করুন'}</h2>
-                                <p class="text-xs text-slate-500">প্রতি মাসের নির্দিষ্ট বিল (যেমন বুয়া, Wi-Fi) — বিল অটো সবার থেকে কাটা হবে না। নিচের তালিকা থেকে যাদের অন করে দেবেন, শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি এই অঙ্ক কেটে নেওয়া হবে</p>
+                                <h2 class="font-extrabold text-slate-900 text-base">${isGasBillMode ? (state.billDraft.editId ? 'গ্যাস বিল এডিট করুন' : 'গ্যাস বিল কাটুন') : (state.billDraft.editId ? 'অন্যান্য বিল এডিট করুন' : 'অন্যান্য বিল যোগ করুন')}</h2>
+                                ${isGasBillMode ? '' : `<p class="text-xs text-slate-500">প্রতি মাসের নির্দিষ্ট বিল (যেমন বুয়া, Wi-Fi) — বিল অটো সবার থেকে কাটা হবে না। নিচের তালিকা থেকে যাদের অন করে দেবেন, শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি এই অঙ্ক কেটে নেওয়া হবে</p>`}
                                 ${!state.billDraft.editId && monthGasBill ? `<p class="text-xs font-bold text-amber-700 mt-1">এই মাসে গ্যাস বিল ইতিমধ্যে কাটা হয়েছে — আরেকটা গ্যাস বিল কাটা যাবে না, নিচের তালিকা থেকে ওই বিলটাই এডিট করুন।</p>` : ''}
                             </div>
                             ${state.billDraft.editId ? `<button type="button" data-fn-click="cancelBillEdit" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">বাতিল</button>` : ''}
                         </div>
+                        <div class="flex gap-2">
+                            <button type="button" data-fn-click="setBillDraftKind" data-args-click="s:gas" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${isGasBillMode ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">গ্যাস বিল</button>
+                            <button type="button" data-fn-click="setBillDraftKind" data-args-click="s:other" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${!isGasBillMode ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">অন্যান্য বিল</button>
+                        </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 ${isGasBillMode ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ *</label>
                                 <input type="date" required value="${date}" data-fn-change="setBillDraftField" data-args-change="s:date|tv"
                                     class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-500 outline-none text-sm font-bold">
                             </div>
+                            ${isGasBillMode ? '' : `
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">বিলের বিবরণ *</label>
                                 <input type="text" required value="${escapeHtml(title)}" data-fn-input="setBillDraftField" data-args-input="s:title|tv"
                                     placeholder="যেমন: বুয়া ও Wi-Fi বিল"
                                     class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-500 outline-none text-sm">
-                            </div>
+                            </div>`}
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">জনপ্রতি টাকার পরিমাণ *</label>
                                 <div class="relative">
@@ -21184,7 +22243,7 @@ video {
                                                         <div class="mt-0.5 text-[11px] text-slate-500 flex items-center gap-1.5">
                                                             <span>${escapeHtml(u.room)}</span>
                                                             <span>•</span>
-                                                            ${renderBalanceBadge(u.balance)}
+                                                            ${renderBalanceBadge(getDerivedBalance(u.id))}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -21249,7 +22308,11 @@ video {
             }
 
             if (isFine) {
-                const { date, title, amount } = state.fineDraft;
+                const { date, amount } = state.fineDraft;
+                const isOther = (state.fineDraft.kind || 'fine') === 'other';
+                const fc = isOther
+                    ? { text: 'text-blue-700', on: 'bg-blue-600', off: 'bg-blue-400', border: 'border-blue-500 bg-blue-50/50', btn: 'bg-blue-600 hover:bg-blue-500' }
+                    : { text: 'text-rose-700', on: 'bg-rose-600', off: 'bg-rose-500', border: 'border-rose-500 bg-rose-50/50', btn: 'bg-rose-600 hover:bg-rose-500' };
                 const numAmt = Number(amount) || 0;
                 const fineToggles = state.fineDraft.memberToggles || {};
                 const selectedFineMembers = approved.filter(u => Boolean(fineToggles[u.id]));
@@ -21266,8 +22329,7 @@ video {
                     <!-- Fine Entry Form (শুধু অন করা মেম্বারদের ব্যালেন্স থেকে জরিমানা কাটা হয়) -->
                     <form data-fn-submit="confirmFine" data-args-submit="e" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-5">
                         <div>
-                            <h2 class="font-extrabold text-slate-900 text-base">জরিমানা যোগ করুন</h2>
-                            <p class="text-xs text-slate-500">কোনো মেম্বারকে জরিমানা করতে চাইলে কারণ ও টাকার পরিমাণ লিখে নিচের তালিকা থেকে তাকে অন করে দিন — শুধুমাত্র অন করা মেম্বারদের ব্যালেন্স থেকে জনপ্রতি এই অঙ্ক কেটে নেওয়া হবে</p>
+                            <h2 class="font-extrabold text-slate-900 text-base">অন্যান্য / জরিমানা যোগ করুন</h2>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -21277,13 +22339,14 @@ video {
                                     class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-rose-500 outline-none text-sm font-bold">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">জরিমানার কারণ / বিবরণ *</label>
-                                <input type="text" required value="${escapeHtml(title)}" data-fn-input="setFineDraftField" data-args-input="s:title|tv"
-                                    placeholder="যেমন: রুমে অতিরিক্ত শব্দ, নিয়ম ভঙ্গ"
-                                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-rose-500 outline-none text-sm">
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">অন্যান্য / জরিমানা *</label>
+                                <div class="flex rounded-2xl border border-slate-300 overflow-hidden">
+                                    <button type="button" data-fn-click="setFineDraftKind" data-args-click="s:fine" class="flex-1 px-4 py-2.5 text-sm font-extrabold ${isOther ? 'bg-white text-slate-500' : 'bg-rose-600 text-white'}">জরিমানা</button>
+                                    <button type="button" data-fn-click="setFineDraftKind" data-args-click="s:other" class="flex-1 px-4 py-2.5 text-sm font-extrabold ${isOther ? 'bg-blue-600 text-white' : 'bg-white text-slate-500'}">অন্যান্য</button>
+                                </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">জনপ্রতি জরিমানার পরিমাণ *</label>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">${isOther ? 'জনপ্রতি অন্যান্য পরিমাণ *' : 'জনপ্রতি জরিমানার পরিমাণ *'}</label>
                                 <div class="relative">
                                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-500">৳</span>
                                     <input type="number" required min="1" value="${amount}" data-fn-input="setFineDraftField" data-args-input="s:amount|tv"
@@ -21296,10 +22359,10 @@ video {
                         <!-- Member ON/OFF Selection: যাদের অন, শুধু তাদের থেকেই জরিমানা কাটা হবে -->
                         <div class="space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-slate-700">কাকে/কাদের জরিমানা করা হবে? (অন: ${selectedCount}/${approved.length} জন)</span>
+                                <span class="text-xs font-bold text-slate-700">${isOther ? 'কাকে বা কাদের অন্যান্য বিল করা হবে?' : 'কাকে/কাদের জরিমানা করা হবে?'} (অন: ${selectedCount}/${approved.length} জন)</span>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] font-bold ${allFineOn ? 'text-rose-700' : 'text-slate-400'}">${allFineOn ? 'সব অন' : 'সব অফ'}</span>
-                                    <button type="button" role="switch" aria-checked="${allFineOn}" aria-label="সবার জরিমানা অন/অফ করুন" data-fn-click="toggleAllFineDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors ${allFineOn ? 'bg-rose-600' : 'bg-rose-500'}">
+                                    <span class="text-[11px] font-bold ${allFineOn ? fc.text : 'text-slate-400'}">${allFineOn ? 'সব অন' : 'সব অফ'}</span>
+                                    <button type="button" role="switch" aria-checked="${allFineOn}" aria-label="${isOther ? 'সবার অন্যান্য বিল অন/অফ করুন' : 'সবার জরিমানা অন/অফ করুন'}" data-fn-click="toggleAllFineDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors ${allFineOn ? fc.on : fc.off}">
                                         <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${allFineOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                     </button>
                                 </div>
@@ -21310,10 +22373,11 @@ video {
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                     ${sortMembersBySerial(approved).map(u => {
                                         const isOn = Boolean(fineToggles[u.id]);
+                                        const bal = getDerivedBalance(u.id);
                                         return `
                                             <div role="button" tabindex="0" data-fn-click="toggleFineDraftMember" data-args-click="s:${u.id}"
                                                 class="cursor-pointer select-none p-3 rounded-2xl border-2 transition ${
-                                                    isOn ? 'border-rose-500 bg-rose-50/50' : 'border-slate-200 bg-slate-50/60'
+                                                    isOn ? fc.border : 'border-slate-200 bg-slate-50/60'
                                                 }">
                                                 <!-- জরিমানার মেম্বার কার্ড: প্রোফাইল ছবি + নাম উপরে, রুম নাম্বার নামের নিচে বড় মোটা কালারিং, জমা তার নিচে, সিরিয়াল ব্যাজ ও টগল বাটন ডান দিকে -->
                                                 <div class="flex items-start justify-between gap-3">
@@ -21325,9 +22389,9 @@ video {
                                                             <span class="mt-1 inline-flex items-center text-base font-extrabold text-emerald-700 leading-snug">${escapeHtml(u.room)}</span>
                                                             <!-- জমা: রুম নাম্বারের নিচে -->
                                                             <div class="mt-1.5">
-                                                                ${u.balance >= 0
-                                                                    ? `<span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">জমা: ৳${u.balance}</span>`
-                                                                    : `<span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-extrabold">বাকি: ৳${Math.abs(u.balance)}</span>`}
+                                                                ${bal >= 0
+                                                                    ? `<span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">জমা: ৳${bal}</span>`
+                                                                    : `<span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-extrabold">বাকি: ৳${Math.abs(bal)}</span>`}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -21335,8 +22399,8 @@ video {
                                                     <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
                                                         ${getMemberSerial(u) !== null ? renderSerialBadge(u) : ''}
                                                         <div class="flex items-center gap-2">
-                                                        <span class="text-xs font-bold ${isOn ? 'text-rose-700' : 'text-slate-400'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
-                                                        <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-rose-600' : 'bg-rose-500'}">
+                                                        <span class="text-xs font-bold ${isOn ? fc.text : 'text-slate-400'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
+                                                        <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? fc.on : fc.off}">
                                                             <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                                         </div>
                                                         </div>
@@ -21351,29 +22415,29 @@ video {
 
                         <div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div id="fine-draft-summary" class="text-sm font-bold">
-                                অন করা মেম্বার: ${selectedCount} জন • জনপ্রতি জরিমানা ৳${numAmt} • মোট কাটা হবে: ৳${selectedCount * numAmt}
+                                অন করা মেম্বার: ${selectedCount} জন • জনপ্রতি ${isOther ? 'অন্যান্য বিল' : 'জরিমানা'} ৳${numAmt} • মোট কাটা হবে: ৳${selectedCount * numAmt}
                             </div>
-                            <button type="submit" class="px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm shadow transition shrink-0">
-                                কনফার্ম ও জরিমানা কাটুন
+                            <button type="submit" class="px-6 py-3 rounded-2xl ${fc.btn} text-white font-extrabold text-sm shadow transition shrink-0">
+                                ${isOther ? 'কনফার্ম ও অন্যান্য বিল কাটুন' : 'কনফার্ম ও জরিমানা কাটুন'}
                             </button>
                         </div>
                     </form>
 
                     <!-- Fine History -->
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — জরিমানার তালিকা</h3>
+                        <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — অন্যান্য / জরিমানার তালিকা</h3>
                         ${monthFines.length === 0 ? `
-                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো জরিমানা এন্ট্রি করা হয়নি।</div>
+                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো অন্যান্য / জরিমানা এন্ট্রি করা হয়নি।</div>
                         ` : `
                             <div class="space-y-2.5">
                                 ${monthFines.map(fine => `
                                     <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                                         <div>
                                             <div class="font-bold text-slate-900 text-sm">${escapeHtml(fine.title)}</div>
-                                            <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)} • ${(fine.memberIds || []).length} জন মেম্বারকে জরিমানা করা হয়েছে • জনপ্রতি ৳${fine.amount}</div>
+                                            <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)} • ${(fine.memberIds || []).length} জন মেম্বারকে ${fine.kind === 'other' ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
-                                            <span class="font-extrabold text-rose-600 text-sm">৳${fine.amount * (fine.memberIds || []).length}</span>
+                                            <span class="font-extrabold ${fine.kind === 'other' ? 'text-blue-600' : 'text-rose-600'} text-sm">৳${fine.amount * (fine.memberIds || []).length}</span>
                                             <button data-fn-click="askDeleteFine" data-args-click="s:${fine.id}" title="মুছে চার্জ সরান"
                                                 class="p-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 transition">
                                                 ${ICONS.trash}
@@ -21611,16 +22675,10 @@ video {
                         ` : `
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
                                 ${approved.map(u => {
-                                    // মেম্বার কার্ডের জমা/বাকি ব্যাজ শুধু নির্বাচিত মাসের
-                                    // হিসাব: এই মাসের জমা − এই মাসের খরচ (মিল অন/অফ
-                                    // স্ক্রিনের মতোই)। আগের মাসের বাকি এখানে দেখাবে না —
-                                    // u.balance (সব মাসের মোট) এখানে ব্যবহার হয় না।
-                                    const cardMonthSummary = getMemberMonthSummary(u.id, state.selectedYear, state.selectedMonth);
-                                    const cardMonthBalance = cardMonthSummary.monthNet;
                                     return `
                                     <div role="button" tabindex="0" data-fn-click="openMemberDetailModal" data-args-click="s:${u.id}"
                                         class="member-card cursor-pointer group p-1 rounded-lg border ${isSubAdminActive(u) ? 'border-violet-300 bg-violet-50/40' : 'border-slate-200'} hover:border-emerald-500 hover:bg-emerald-50/30 transition">
-                                        <!-- কার্ডের একদম উপরে বামে প্রোফাইল + নাম + রুম; ডান কলামে সিরিয়াল ব্যাজ (শুধু সাধারণ মেম্বার — সাব-অ্যাডমিনের কার্ডে সিরিয়াল ব্যাজ দেখায় না), তার নিচে জমা/বাকি ব্যাজ (শুধু নির্বাচিত মাসের হিসাব) -->
+                                        <!-- কার্ডের একদম উপরে বামে প্রোফাইল + নাম + রুম; ডান কলামে সিরিয়াল ব্যাজ (শুধু সাধারণ মেম্বার — সাব-অ্যাডমিনের কার্ডে সিরিয়াল ব্যাজ দেখায় না), তার নিচে জয়েনের তারিখ (ব্যালেন্স এখানে দেখানো হয় না — 2026-12-11) -->
                                         <div class="flex items-start justify-between gap-1">
                                             <div class="flex items-start gap-4 min-w-0">
                                                 ${renderAvatar(u, 'w-10 h-10', 'text-base')}
@@ -21631,14 +22689,10 @@ video {
                                                     ${isSubAdminActive(u) ? `<div class="mt-0.5 flex flex-wrap items-center gap-1">${renderSubAdminBadge(u)}</div>` : ''}
                                                 </div>
                                             </div>
-                                            <!-- ডান কলাম: সিরিয়াল ব্যাজ, তার নিচে জমা/বাকি ব্যাজ (শুধু নির্বাচিত মাসের হিসাব) — আলাদা এডিট বাটন নেই; প্রোফাইল/নামে ক্লিক করলেই কার্ডের ক্লিকে প্রোফাইল/এডিট মডাল খোলে। টাইট 4px ফাঁক; হালকা প্যাস্টেল টিন্ট ও গাঢ় লেখা CSS-এর .member-list-actions লেয়ারে -->
+                                            <!-- ডান কলাম: সিরিয়াল ব্যাজ, তার নিচে জয়েনের তারিখ — আলাদা এডিট বাটন নেই; প্রোফাইল/নামে ক্লিক করলেই কার্ডের ক্লিকে প্রোফাইল/এডিট মডাল খোলে। টাইট 4px ফাঁক; হালকা প্যাস্টেল টিন্ট ও গাঢ় লেখা CSS-এর .member-list-actions লেয়ারে -->
                                             <div class="member-list-actions flex flex-col items-end gap-1 shrink-0" style="gap:4px">
                                                 ${!isSubAdminActive(u) ? renderSerialBadge(u, 'ml-serial-badge-green') : ''}
-                                                ${(cardMonthBalance === 0 && hasSettledDue(u.id, state.selectedYear, state.selectedMonth))
-                                                    ? `<span class="text-[11px] font-extrabold text-emerald-700">পরিশোধ</span>`
-                                                    : cardMonthBalance >= 0
-                                                    ? `<span class="text-[11px] font-extrabold text-emerald-700">জমা: ৳${cardMonthBalance}</span>`
-                                                    : `<span class="text-[11px] font-extrabold text-rose-600">বাকি: ৳${Math.abs(cardMonthBalance)}</span>`}
+                                                ${u.joinedAt ? `<span class="text-[11px] font-bold text-slate-600">জয়েন: ${formatDateBN(u.joinedAt)}</span>` : ''}
                                             </div>
                                         </div>
                                     </div>
@@ -21670,9 +22724,9 @@ video {
                                                 </div>
                                             </div>
                                             <div class="text-right shrink-0">
-                                                ${u.balance === 0
+                                                ${getDerivedBalance(u.id) === 0
                                                     ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">হিসাব মিটে গেছে • ৳0</span>`
-                                                    : renderBalanceBadge(u.balance)}
+                                                    : renderBalanceBadge(getDerivedBalance(u.id))}
                                                 <div class="text-[11px] text-slate-400 font-semibold mt-1">পুরো হিস্ট্রি দেখুন →</div>
                                             </div>
                                         </div>
@@ -22206,7 +23260,7 @@ video {
                                 ${myBazar.map(b => `
                                     <div class="p-3 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-between gap-2">
                                         <div class="font-bold text-sm">${formatDateBN(b.date)}</div>
-                                        <div class="text-xs opacity-90">${escapeHtml(b.note || 'মেস বাজার')}</div>
+                                        <div class="text-xs opacity-90">${b.note ? escapeHtml(b.note) : `<span>মাসিক বাজার |</span> <span style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</span>`}</div>
                                     </div>
                                 `).join('')}
                             </div>
@@ -22408,13 +23462,13 @@ video {
                                 ${monthFines.map(fine => {
                                     const included = (fine.memberIds || []).includes(user.id);
                                     return `
-                                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border ${included ? 'bg-rose-50/50 border-rose-200' : 'bg-slate-50 border-slate-200/80'}">
+                                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border ${included ? (fine.kind === 'other' ? 'bg-blue-50/50 border-blue-200' : 'bg-rose-50/50 border-rose-200') : 'bg-slate-50 border-slate-200/80'}">
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm">${escapeHtml(fine.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)} • ${(fine.memberIds || []).length} জন মেম্বারকে জরিমানা করা হয়েছে • জনপ্রতি ৳${fine.amount}</div>
-                                                ${included ? `<div class="text-[11px] font-bold text-rose-700 mt-1">আপনার থেকে কাটা হয়েছে: ৳${fine.amount}</div>` : `<div class="text-[11px] text-slate-400 mt-1">এই জরিমানায় আপনি ছিলেন না — আপনার থেকে কাটা হয়নি</div>`}
+                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)} • ${(fine.memberIds || []).length} জন মেম্বারকে ${fine.kind === 'other' ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
+                                                ${included ? `<div class="text-[11px] font-bold ${fine.kind === 'other' ? 'text-blue-700' : 'text-rose-700'} mt-1">আপনার থেকে কাটা হয়েছে: ৳${fine.amount}</div>` : `<div class="text-[11px] text-slate-400 mt-1">${fine.kind === 'other' ? 'এই অন্যান্য বিলে আপনি ছিলেন না — আপনার থেকে কাটা হয়নি' : 'এই জরিমানায় আপনি ছিলেন না — আপনার থেকে কাটা হয়নি'}</div>`}
                                             </div>
-                                            <span class="font-extrabold text-rose-600 text-sm shrink-0">৳${fine.amount * (fine.memberIds || []).length}</span>
+                                            <span class="font-extrabold ${fine.kind === 'other' ? 'text-blue-600' : 'text-rose-600'} text-sm shrink-0">৳${fine.amount * (fine.memberIds || []).length}</span>
                                         </div>
                                     `;
                                 }).join('')}
@@ -22524,6 +23578,7 @@ video {
                             ${statLine(ICONS.guest, 'গেস্ট অতিরিক্ত', 'w-16', `৳${summary.guestExtraTotal}`)}
                             ${statLine(ICONS.flame, 'গ্যাস বিল', 'w-16', `৳${summary.billCost}`)}
                             ${statLine(ICONS.fine, 'জরিমানা', 'w-16', `৳${summary.fineCost}`)}
+                            ${statLine(ICONS.expense, 'অন্যান্য বিল', 'w-16', `৳${summary.otherFineCost}`)}
                             ${summary.settleCost > 0 ? statLine(ICONS.users, 'হিসাব বন্ধ', 'w-16', `৳${summary.settleCost}`) : ''}
                             ${statLine(ICONS.wallet, 'সর্বমোট', 'w-16', `৳${summary.totalCost}`)}
                         </div>
@@ -22587,7 +23642,7 @@ video {
                                 ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                 <div class="min-w-0">
                                     <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</div>
-                                    <div class="text-xs text-slate-500">${escapeHtml(u.room)}${u.mobile ? ` • <a href="${tel}" class="font-bold text-slate-700 underline decoration-emerald-400 decoration-2 underline-offset-2">${escapeHtml(u.mobile)}</a>` : ''}</div>
+                                    <div class="text-xs text-slate-500">${escapeHtml(u.room)}${u.mobile ? ` • <a href="${tel}" class="font-bold text-slate-700">${escapeHtml(u.mobile)}</a>` : ''}</div>
                                 </div>
                             </div>
                             ${tel ? `<a href="${tel}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">${ICONS.phone} কল করুন</a>` : ''}
@@ -22930,7 +23985,7 @@ video {
         // বাংলা → ইংরেজি অভিধান — মেনু, বাটন, শিরোনাম, ফর্ম, মেসেজের লেখা।
         const I18N = {
             'জানুয়ারি': 'January', 'ফেব্রুয়ারি': 'February', 'মার্চ': 'March', 'এপ্রিল': 'April', 'মে': 'May', 'জুন': 'June', 'জুলাই': 'July', 'আগস্ট': 'August', 'সেপ্টেম্বর': 'September', 'অক্টোবর': 'October', 'নভেম্বর': 'November', 'ডিসেম্বর': 'December',
-            'মিল হিস্ট্রি': 'Meal History', 'মিল হিস্ট্রি / অন অফ': 'Meal History / On-Off', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'পুরো মাসের আয় ব্যয়': 'Monthly income & expense', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines',
+            'মিল হিস্ট্রি': 'Meal History', 'মিল হিস্ট্রি / অন অফ': 'Meal History / On-Off', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'পুরো মাসের আয় ব্যয়': 'Monthly income & expense', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস বিল কাটুন': 'Charge Gas Bill', 'গ্যাস বিল এডিট করুন': 'Edit Gas Bill', 'অন্যান্য বিল': 'Other Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines', 'মাসিক বাজার |': 'Monthly bazar |', 'বাজার না করলে ২০০ টাকা জরিমানা': '200 taka fine if bazar is not done', 'অন্যান্য / জরিমানা': 'Other / Fine', 'অন্যান্য / জরিমানা যোগ করুন': 'Add Other / Fine', 'অন্যান্য / জরিমানার তালিকা': 'Other / Fine List', 'জনপ্রতি অন্যান্য পরিমাণ': 'Other amount per person', 'কাকে বা কাদের অন্যান্য বিল করা হবে?': 'Who will be charged the other bill?', 'জন মেম্বারকে অন্যান্য বিল করা হয়েছে': 'members were charged the other bill', 'এই মাসে কোনো অন্যান্য / জরিমানা এন্ট্রি করা হয়নি।': 'No other / fine entries this month.', 'কনফার্ম ও অন্যান্য বিল কাটুন': 'Confirm & Charge Other Bill', 'জনপ্রতি অন্যান্য বিল': 'Other bill per person', 'এই অন্যান্য বিলে আপনি ছিলেন না — আপনার থেকে কাটা হয়নি': 'You were not in this other bill — nothing was deducted from you',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও চার্জ সরান': 'Yes, delete & remove charge', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View',
             'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'মিল এক্সেস': 'Meal Access', 'মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।': 'Choose whether members can turn their own meals on or off.', 'চালু আছে': 'Turned on', 'বন্ধ আছে': 'Turned off', 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।': 'Members can use the meal on/off feature (including the midnight-to-11-PM rule).', 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।': 'Members can see the feature but cannot use it.', 'মিল এক্সেস চালু করা হয়েছে।': 'Meal access turned on.', 'মিল এক্সেস বন্ধ করা হয়েছে।': 'Meal access turned off.', 'দুঃখিত, মিল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change meal access.', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের তিনটি লিংক': 'Three App Links', 'মিলশীট প্রিন্ট': 'Meal Sheet Print', 'মিলশীট প্রিন্টের পাসওয়ার্ড': 'Meal Sheet Print Password', 'মিলশীট প্রিন্ট লিংকটি': 'Meal Sheet Print Link', 'পাসওয়ার্ড দিয়ে খোলে — লিংকটি যাকে দেবেন, তাকে পাসওয়ার্ডটিও জানিয়ে দিন।': 'It opens with a password — please also share the password with anyone you give the link to.', 'পাসওয়ার্ড সেট করা আছে': 'Password is set', 'পাসওয়ার্ড সেট করা নেই': 'No password set', 'মিলশীট প্রিন্ট লিংকটি খুলতে এই পাসওয়ার্ড লাগবে — এখান থেকে যেকোনো সময় বদলানো যায়; বদলালেই পুরনো পাসওয়ার্ড আর চলবে না।': 'This password opens the meal sheet print link — it can be changed here any time; changing it stops the old password from working.', 'নতুন পাসওয়ার্ড লিখুন': 'Enter a new password', 'সেভ করুন': 'Save', 'মিলশীট দেখতে পাসওয়ার্ড দিন।': 'Enter the password to view the meal sheet.', 'পাসওয়ার্ড': 'Password', 'প্রবেশ করুন': 'Enter', 'পাসওয়ার্ড লিখুন।': 'Please enter the password.', 'ভুল পাসওয়ার্ড — আবার চেষ্টা করুন।': 'Wrong password — please try again.', 'পাসওয়ার্ড এখনো সেট করা হয়নি। মেইন অ্যাডমিনকে বলুন।': 'No password has been set yet. Please ask the main admin.', 'মিলশীট লিংক কপি হয়েছে।': 'Meal sheet link copied.', 'মিলশীট প্রিন্টের পাসওয়ার্ড সেট করা হয়েছে।': 'Meal sheet print password has been set.', 'দুঃখিত, মিলশীটের পাসওয়ার্ড বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change the meal sheet password.', 'প্রথমে নতুন পাসওয়ার্ড লিখুন — খালি রাখলে আগের পাসওয়ার্ড বহাল থাকবে।': 'Please enter a new password first — leaving it blank keeps the old password.', 'মিলশীট লোড হচ্ছে…': 'Loading the meal sheet…', 'মেসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন।': 'Loading the mess information — please wait a moment.', 'ইন্টারনেট সংযোগ নেই — সংযোগ ফিরলেই সিট খুলবে।': 'No internet connection — the sheet will open when the connection returns.', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 
@@ -22938,7 +23993,7 @@ video {
             'দুপুর': 'Lunch', 'রাত': 'Dinner', 'সকাল': 'Breakfast', 'অন': 'On', 'অফ': 'Off', 'সব অন': 'All On', 'সব অফ': 'All Off', 'গেস্ট মিল': 'Guest Meals', 'মেম্বার মিল': 'Member meals', 'সর্বমোট': 'Total', 'সব মেম্বারের সব বেলা': 'All slots for all members', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে।': 'This day was saved with all meals off.', 'মাসের ডেটা লোড করা গেল না। আবার চেষ্টা করুন।': 'Could not load the month data. Please try again.', 'এই দিনের সব মিল অফ হিসেবে সেভ হয়েছে। কাটা চার্জ সরানো হলো।': 'This day was saved with all meals off. The deducted charge was removed.', 'গেস্ট': 'Guest', 'নিজস্ব মিল অন': 'Own Meals On', 'মিল অফ ছিল': 'Meals Off', 'মোট মিল খরচ': 'Total Meal Cost', 'খরচের হিসাব': 'Cost Breakdown', 'জন নির্বাচিত': 'members selected', 'সবাইকে নির্বাচন করুন': 'Select all', 'সবার নির্বাচন বাতিল করুন': 'Deselect all', 'নির্বাচন করুন': 'Select', 'অন্তত একজন মেম্বার নির্বাচন করুন।': 'Select at least one member.', 'মিল বাবদ': 'Meals', 'গেস্ট অতিরিক্ত': 'Guest extra', 'মিল বিল': 'Meal Bill', 'মিল অন': 'Meals On', 'মিল হিস্ট্রি ও এডিট': 'Meal History & Edit', 'গেস্ট থাকলে সংখ্যা লিখুন': 'Enter guest count if any', 'দুপুরের রেট': 'Lunch rate', 'রাতের রেট': 'Dinner rate', 'সকালের রেট': 'Morning rate', 'এই দিনের মিল আগেই এন্ট্রি আছে (আপডেট মোড)': 'Meals for this date already entered (update mode)', 'কোনো বেলা অন নেই — গেস্ট দিতে একটি বেলা অন করুন': 'No slot is on — turn on a slot to add guests', 'মেম্বার তালিকা': 'Member List', 'অন:': 'On:', 'অফ:': 'Off:', 'অন করা মেম্বার:': 'Members with meal on:', 'গেস্ট:': 'Guests:', 'গেস্ট মিল:': 'Guest meals:', 'দুপুর মিল (': 'Lunch (', 'রাত মিল (': 'Dinner (', 'সকাল মিল (': 'Breakfast (', 'জনপ্রতি ৳': '৳ per person', 'মোট কাটা হবে: ৳': 'Total to deduct: ৳', 'মোট ৳': 'Total ৳', 'যাতায়াত ৳': 'Transport ৳', 'গেস্ট চার্জ কমবে:': 'Guest charge will reduce:', 'আপনার ব্যালেন্স থেকে কাটা হয়েছে': 'Deducted from your balance', 'দুপুরে ২ গেস্ট': '2 guests at lunch', 'ডিফল্ট সবাই অফ': 'Everyone off by default', 'অন (-৳': 'On (-৳',
             'দৈনিক বাজার': 'Daily Bazar', 'মোট বাজার খরচ': 'Total Bazar Cost', 'মোট বাজেট': 'Total Budget', 'বাজেট থেকে বাঁচেছে': 'Saved from Budget', 'প্রকৃত বাজার হয়েছে': 'Actual Bazar Done', 'মোট প্রকৃত মূল্য': 'Total Actual Price', 'মোট যাতায়াত খরচ': 'Total Transport Cost', 'সর্বমোট গ্যাস খরচ': 'Total Gas Cost', 'গ্যাস আনতে যাতায়াত বাবদ': 'Transport for fetching gas', 'গ্যাসের মূল্য + যাতায়াত মিলিয়ে': 'Gas price + transport', 'বার গ্যাস কেনা হয়েছে': 'times gas purchased', 'যাতায়াত খরচ': 'Transport Cost', 'বাঁচেছে ৳': 'Saved ৳',
             'জমা টাকা': 'Deposited Money', 'মোট জমা': 'Total Deposit', 'সর্বমোট জমা': 'Total Deposit', 'মোট খরচ': 'Total Expense', 'সর্বমোট খরচ': 'Total Expense', 'মেম্বার হিসাব': 'Member Accounts', 'সবার মোট জমা, খরচ ও বাকি দেখুন': 'See everyone’s total deposits, expenses and dues', 'মাসের সর্বমোট জমা, খরচ ও বাকি/জমা — বাকি বা জমা থাকলে পরিশোধ করুন।': 'This month’s total deposits, expenses and due or credit — settle it if there is a due or a credit.', 'এই মাসে এই মেম্বারের কোনো বাকি বা জমা নেই।': 'This member has no due or credit this month.', 'মাসের হিসাব পরিশোধ হয়েছে।': 'month’s account has been settled.', 'পরিশোধ': 'Paid', 'পরিশোধ করুন': 'Settle Payment', 'বকেয়া পরিশোধ': 'Due Payment', 'পরিশোধ হয়েছে': 'Paid', 'আপনার সব বকেয়া পরিশোধ হয়েছে।': 'All your dues have been paid.', 'এখনো কোনো মেম্বার নেই।': 'No members yet.', 'জমা:': 'Deposit:', 'বাকি:': 'Due:', 'এই মাসে আপনার জমা টাকা': 'Your deposit for this month', 'এই মাসে আপনার বকেয়া (বাকি)': 'Your due for this month', 'এই মাসে আপনার হিসাবে জমা আছে।': 'You have a deposit in your account this month.', 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।': 'Please deposit this month’s due amount to the mess admin.', 'এই মাসে জমা': 'Deposited this month', 'এই মাসে': 'This month', 'মোট মেম্বার': 'Total Members', 'মেস ব্যালেন্স': 'Mess Balance', 'মিল এন্ট্রি': 'Meal Entries', 'বকেয়া আছে': 'Due Amount',
-            'মেম্বার লিংক': 'Member Link', 'অ্যাডমিন লিংক': 'Admin Link', 'মেম্বার সিরিয়াল নাম্বার': 'Member Serial Number', 'রেজিস্ট্রেশনের পূর্ণ তথ্য': 'Full Registration Info', 'রেজিস্ট্রেশনের তারিখ': 'Registration Date', 'প্রোফাইল এডিট করুন': 'Edit Profile', 'প্রোফাইল': 'Profile', 'নতুন পাসওয়ার্ড': 'New Password', 'পাসওয়ার্ড দেখান বা লুকান': 'Show or hide password', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে': 'Password must be at least 4 characters', 'সঠিক মোবাইল নাম্বার লিখুন': 'Enter a valid mobile number', 'সঠিক টাকার পরিমাণ লিখুন': 'Enter a valid amount', 'মেম্বার ডিলিট': 'Delete Member', 'হিসাব বন্ধ': 'Close Account', 'মেম্বার পাওয়া যায়নি': 'No member found', 'কোনো অনুমোদিত মেম্বার নেই': 'No approved members', 'মেস ছেড়ে বাড়ি চলে গেছেন': 'Left the mess', 'মেয়াদ শেষ:': 'Expires:', 'মেয়াদ শুরু:': 'Starts:', 'মেয়াদহীন': 'No expiry', 'মেয়াদ শেষ': 'Expired', 'আর': '', 'অপেক্ষমাণ (পেন্ডিং)': 'Pending', 'অপেক্ষমাণ': 'Pending', 'অ্যাপ্রুভ হয়েছে': 'Approved', 'বাতিল হয়েছে': 'Cancelled', 'আপনার রেজিস্ট্রেশন আবেদন': 'Your registration request', 'রেজিস্ট্রেশন বাতিল করুন': 'Cancel registration', 'অ্যাপ্রুভ করেননি': 'Not approved', 'আবেদনের তারিখ:': 'Applied on:', 'মেম্বার লিংক — শুধু মেম্বারদের জন্য': 'Member link — for members only', 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য': 'Admin link — for admins only', 'রেজিস্ট্রেশন সম্পন্ন': 'Registration complete', 'সব মেম্বার': 'All members', 'অনুমোদিত': 'Approved', 'সক্রিয়': 'Active',
+            'মেম্বার লিংক': 'Member Link', 'অ্যাডমিন লিংক': 'Admin Link', 'মেম্বার সিরিয়াল নাম্বার': 'Member Serial Number', 'রেজিস্ট্রেশনের পূর্ণ তথ্য': 'Full Registration Info', 'রেজিস্ট্রেশনের তারিখ': 'Registration Date', 'জয়েন:': 'Joined:', 'প্রোফাইল এডিট করুন': 'Edit Profile', 'প্রোফাইল': 'Profile', 'নতুন পাসওয়ার্ড': 'New Password', 'পাসওয়ার্ড দেখান বা লুকান': 'Show or hide password', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে': 'Password must be at least 4 characters', 'সঠিক মোবাইল নাম্বার লিখুন': 'Enter a valid mobile number', 'সঠিক টাকার পরিমাণ লিখুন': 'Enter a valid amount', 'মেম্বার ডিলিট': 'Delete Member', 'হিসাব বন্ধ': 'Close Account', 'মেম্বার পাওয়া যায়নি': 'No member found', 'কোনো অনুমোদিত মেম্বার নেই': 'No approved members', 'মেস ছেড়ে বাড়ি চলে গেছেন': 'Left the mess', 'মেয়াদ শেষ:': 'Expires:', 'মেয়াদ শুরু:': 'Starts:', 'মেয়াদহীন': 'No expiry', 'মেয়াদ শেষ': 'Expired', 'আর': '', 'অপেক্ষমাণ (পেন্ডিং)': 'Pending', 'অপেক্ষমাণ': 'Pending', 'অ্যাপ্রুভ হয়েছে': 'Approved', 'বাতিল হয়েছে': 'Cancelled', 'আপনার রেজিস্ট্রেশন আবেদন': 'Your registration request', 'রেজিস্ট্রেশন বাতিল করুন': 'Cancel registration', 'অ্যাপ্রুভ করেননি': 'Not approved', 'আবেদনের তারিখ:': 'Applied on:', 'মেম্বার লিংক — শুধু মেম্বারদের জন্য': 'Member link — for members only', 'অ্যাডমিন লিংক — শুধু অ্যাডমিনদের জন্য': 'Admin link — for admins only', 'রেজিস্ট্রেশন সম্পন্ন': 'Registration complete', 'সব মেম্বার': 'All members', 'অনুমোদিত': 'Approved', 'সক্রিয়': 'Active',
             'বছর ও মাস নির্বাচন করুন (জানুয়ারি – ডিসেম্বর)': 'Select year & month (January – December)', 'থেকে': 'from', 'শুধু': 'only', 'ক্লিক করুন': 'Click here', 'নোটিফিকেশন': 'Notifications', 'তথ্য': 'Info', 'কারণ:': 'Reason:', 'কারণ': 'Reason', 'লাইসেন্সের মেয়াদ শেষ': 'Licence expired', 'মেসেজ পাঠান': 'Send Message', 'ব্লক': 'Block', 'খুঁজুন': 'Search', 'লোড হচ্ছে': 'Loading', 'প্যানেল খুলছে': 'Opening panel', 'অন্য একটি ছবি চেষ্টা করুন': 'Try another photo', 'নিয়ম:': 'Rules:', 'স্কুল ও কলেজ মেস ম্যানেজমেন্ট': 'School & College Mess Management', 'আদর্শ ছাত্রাবাস': 'Adarsha Chhatrabas', 'যেমন: ১২০০': 'e.g. 1200', 'মেসের নাম ও লোগো': 'Mess name & logo', 'মেসের নাম': 'Mess name', 'লোগো': 'Logo', 'ছবি': 'Photo',
             'স্বাগতম,': 'Welcome,', 'অভিনন্দন,': 'Congratulations,', 'দুঃখিত, এই কাজটি করার অনুমতি আপনার নেই': 'Sorry, you do not have permission to do this', 'সেভ হয়েছে': 'Saved', 'মুছে ফেলা হয়েছে': 'Deleted', 'এই মাসে এখনো কোনো মিলের হিসাব যুক্ত হয়নি।': 'No meal records added for this month yet.', 'এই মাসে কোনো লেনদেন পাওয়া যায়নি।': 'No transactions found this month.', 'এখনো কারো হিসাব বন্ধ করা হয়নি।': 'No accounts closed yet.', 'আপনার মিল ও গেস্ট তালিকা': 'Your meal & guest list',
             'আমার মিল অন/অফ করুন': 'Set My Meals On/Off', 'আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে': 'Can be changed from midnight to 11 PM the previous day', 'এই ফিচারটি এখন বন্ধ আছে।': 'This feature is currently off.', 'যেকোনো তারিখের মিল তার আগের দিন রাত ১২টা থেকে রাত ১১টা পর্যন্ত বদলানো যাবে।': 'Meals for any date can be changed from midnight to 11 PM the previous day.', 'এই তারিখের মিল বদলানোর সময় শেষ হয়ে গেছে।': 'The time to change meals for this date has passed.', 'এই তারিখের মিল': 'Meals for this date can be set from', 'রাত ১২টা থেকে করা যাবে।': 'midnight onwards.', 'আপনার মিলের পছন্দ সেভ হয়েছে। অ্যাডমিন কনফার্ম করলে টাকা কাটবে।': 'Your meal choices have been saved. Money will be deducted once the admin confirms.', 'কনফার্ম করুন': 'Confirm', 'সকালের গেস্ট মিলে কোনো অতিরিক্ত চার্জ নেই': 'No extra charge for morning guests', 'জমা ও খরচের বিস্তারিত': 'Deposit & expense details', 'মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব': 'Month-wise total income and expense account of the mess', 'নির্বাচিত মাস': 'Selected month', 'এই মাসে সর্বমোট বাজার হিসাব': "This month's total bazar account", 'এই মাসে সর্বমোট গ্যাস হিসাব': "This month's total gas account", 'এই মাসে সর্বমোট অন্যান্য খরচের হিসাব': "This month's total other expenses account", 'এই মাসে সর্বমোট গেস্ট মিল হিসাব': "This month's total guest meal account", 'এই মাসে সর্বমোট জরিমানা হিসাব': "This month's total fine account", 'পার হয়ে গেছে': 'Date has passed', 'গেস্ট মিল অতিরিক্ত চার্জ': 'Guest meal extra charge', 'গ্যাস ক্রয় (খরচ)': 'Gas purchase (expense)', 'অন্যান্য বাবদ (খরচ)': 'Other items (expense)', 'গেস্ট মিল অতিরিক্ত চার্জ (আদায়)': 'Guest meal extra charge (collected)', 'জরিমানা (আদায়)': 'Fine (collected)', 'বাজেট': 'Budget', 'বাজার হয়েছে': 'Bazar done', 'এই মাসে সব মেম্বার মিলে সর্বমোট হিসাব': "This month's total account of all members", 'বাজারের বাজেট': 'Bazar budget', 'সব মেম্বার মিলে': 'All members together', 'মোট বাকি (মেম্বারদের দিতে হবে)': 'Total due (members have to pay)', 'মোট জমা (মেম্বারদের জমা আছে)': 'Total deposited (members have deposited)', 'বাজারের খরচ': 'Bazar expense', 'বাড়তি লাগছে': 'Extra needed', 'অবশিষ্ট রয়েছে': 'Remaining', 'অবশিষ্ট': 'Remaining', 'বন্ধ করা হিসাব — মেস ছেড়ে যাওয়া মেম্বার': 'Closed accounts — members who left the mess'
@@ -23575,6 +24630,9 @@ ${viewerIsMain ? `
                 // শুরু হয় — প্রথমবার এই ডিভাইসের লোকাল ডেটা ক্লাউডে উঠবে,
                 // পরে ক্লাউডের ডেটাই সব ডিভাইসে লাইভ চলবে
                 try { initCloudSync(); } catch (e) { /* ক্লাউড না পেলেও লোকাল অ্যাপ চলবে */ }
+                // ডেরাইভড ব্যালেন্স (2026-12-11): লোকালে জানা সব মাস
+                // পেছনে লোড করা হয় (অফলাইনেও লোকাল কপি থেকে)।
+                try { triggerDerivedBalanceLoad(); } catch (e) { /* ignore */ }
             } catch (err) {
                 const root = document.getElementById('app');
                 if (root) {
@@ -23641,8 +24699,10 @@ ${viewerIsMain ? `
             confirmGasPurchase: confirmGasPurchase,
             confirmMealSession: confirmMealSession,
             confirmOtherBill: confirmOtherBill,
+            setBillDraftKind: setBillDraftKind,
             confirmOtherExpense: confirmOtherExpense,
             confirmFine: confirmFine,
+            setFineDraftKind: setFineDraftKind,
             copyEntryLink: copyEntryLink,
             copyJustSetSheetPassword: copyJustSetSheetPassword,
             copyMobileNumber: copyMobileNumber,
@@ -23682,6 +24742,7 @@ ${viewerIsMain ? `
             toggleMemberMealAccess: toggleMemberMealAccess,
             toggleMealCarryForward: toggleMealCarryForward,
             runNazardariScan: runNazardariScan,
+            askNazardariDeleteDuplicates: askNazardariDeleteDuplicates,
             clearAnnouncement: clearAnnouncement,
             saveUrgentAnnouncement: saveUrgentAnnouncement,
             clearUrgentAnnouncement: clearUrgentAnnouncement,

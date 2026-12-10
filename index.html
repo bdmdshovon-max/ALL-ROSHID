@@ -3443,6 +3443,10 @@
         .meal-pdf-side { flex: 1 1 0; min-width: 0; }
         .meal-pdf-table { width: 100%; border-collapse: collapse; table-layout: fixed; border: 2px solid #000000; }
         .meal-pdf-table th, .meal-pdf-table td { border: 1px solid #666666; padding: 2px 4px; font-size: 9.5pt; line-height: 1.3; text-align: center; }
+        /* বড় মেম্বার সারি (2026-12-10): শুধু মেম্বার ডেটা সারি (td) বড় —
+           হেডার সারি <th> বলে ছোঁয়া হয়নি, আর মোটের সারিগুলো আলাদা
+           .meal-pdf-totals টেবিলে থাকে বলে সেগুলোও আগের মতোই আছে। */
+        .meal-pdf-table td { padding: 2.1px 4px; font-size: 10pt; }
         .meal-pdf-table th { background: #F2F2F2 !important; font-weight: 700; font-size: 9pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
         .meal-pdf-table td.meal-pdf-no { background: #D9D9D9 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }
         .meal-pdf-table td.meal-pdf-room { background: #FFFFFF !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; color-adjust: exact; }

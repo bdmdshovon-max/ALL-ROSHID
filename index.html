@@ -2570,6 +2570,17 @@
             border: 1px solid #A7F3D0; border-radius: 999px;
             padding: 0.2rem 0.6rem; white-space: nowrap;
         }
+        /* — মিল হিস্ট্রি পেজে শিরোনাম ও স্ট্যাট বক্সের মাঝের ফাঁক অর্ধেক
+           (2026-12-10): শিরোনামের নিচের প্যাডিং 0.75rem→0.375rem আর
+           স্ট্যাট গ্রিডের উপরের মার্জিন 1.5rem→0.75rem (640px+ এ
+           1.75rem→0.875rem) — মোট ফাঁক ফোনে 36px→18px, ডেস্কটপে
+           40px→20px। শুধু মিল হিস্ট্রি পেজেই (member-tab-content--meals);
+           অন্য ট্যাবের শিরোনাম-ফাঁক আগের মতোই থাকে। */
+        #app .member-tab-content--meals .member-tab-title { padding-bottom: 0.375rem; }
+        #app .member-tab-content--meals .member-stats-grid { margin-top: 0.75rem !important; }
+        @media (min-width: 640px) {
+            #app .member-tab-content--meals .member-stats-grid { margin-top: 0.875rem !important; }
+        }
         /* — অন্যান্য সাব-ট্যাব বাটন: সাদা; অ্যাক্টিভ = সবুজ গ্রেডিয়েন্ট — */
         #app button.other-subtab-btn,
         #app button.other-subtab-btn.other-subtab-btn--expense,
@@ -3055,6 +3066,14 @@
         #app .member-panel-main .member-stat-card--meal .text-emerald-700 { color: #065F46 !important; }
         #app .member-panel-main .member-stat-card--meal .text-rose-600 { color: #BE123C !important; }
         #app .member-panel-main .member-stat-card--meal .text-amber-600 { color: #B45309 !important; }
+        /* — মার্জড মিল হিস্ট্রি বক্সের ব্যাকগ্রাউন্ড (2026-12-10): আগের
+           নিজস্ব মিল অন বক্সের হালকা সবুজ টিন্ট #D1FAE5 ফিরিয়ে দেওয়া
+           হলো — মার্জের আগে --on কার্ডের রংটাই। ভেতরের সাদা লাইন-বক্স
+           আর উপরের সবুজ হেডলাইন স্ট্রিপ আগের মতোই আছে। */
+        #app .member-panel-main .bg-white.member-stat-card--meal {
+            background-color: #D1FAE5 !important;
+            background-image: none !important;
+        }
         #app .member-panel-main .member-stat-card--cost .text-white { color: #4338CA !important; }
         /* — মিল হিস্ট্রির স্ট্যাট বক্সের ভেতরের সাদা চিকন লাইন-বক্স (2026-12-08) —
            প্রতিটা লাইন নিজের সাদা বক্সে, লেখার মাপেই চিকন; লেবেলের প্রস্থ
@@ -15499,19 +15518,21 @@
             }
             const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
             // একটাই মার্জড বক্সে তিন গ্রুপের বেলাভিত্তিক হিসাব (2026-12-10) —
-            // দুপুর / রাত / সকাল আলাদা করে, নিচে মোট। প্রতিটা লাইন নিজের
-            // সাদা চিকন বক্সে: আইকন + নির্দিষ্ট প্রস্থের লেবেল, যাতে সব
-            // কোলন (:) এক লাইনে থাকে। গ্রুপগুলো শুধু ছোট মোটা লেবেলে
-            // আলাদা (মিল অন / মিল অফ ছিল / গেস্ট মিল) — আলাদা স্ট্রিপ নেই।
-            const statLine = (icon, label, labelW, valueHtml) => `
-                <div class="stat-line bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 flex items-center gap-1 whitespace-nowrap">
-                    <span class="member-stat-row-icon shrink-0">${icon}</span>
+            // দুপুর / রাত / সকাল আলাদা করে, নিচে মোট। তিন গ্রুপ পাশাপাশি
+            // তিন কলামে (মিল অন → মিল অফ ছিল → গেস্ট মিল); প্রতিটা লাইন
+            // নিজের সাদা চিকন বক্সে: নির্দিষ্ট প্রস্থের লেবেল, যাতে সব
+            // কোলন (:) এক লাইনে থাকে। সরু কলামে জায়গা বাঁচাতে লাইনগুলো
+            // কমপ্যাক্ট — আইকন নেই, লেখা 10px, লেবেল w-9 (সর্বমোট 32.8px),
+            // প্যাডিং px-1 py-0.5, গ্যাপ gap-0.5। ফোনে (360px) সবচেয়ে
+            // চওড়া লাইন ~87px, কলাম ~97px — জায়গা থাকে।
+            const statLine = (label, labelW, valueHtml) => `
+                <div class="stat-line bg-white rounded-lg border border-slate-200/70 px-1 py-0.5 flex items-center gap-0.5 whitespace-nowrap">
                     <span class="shrink-0 ${labelW}">${label}</span><span class="shrink-0">:</span>
                     <span class="font-extrabold">${valueHtml}</span>
                 </div>
             `;
             const slotLines = (bySlot, unit) => ['lunch', 'dinner', 'morning'].map(sk =>
-                statLine(ICONS.utensils, MEAL_SLOTS[sk].label, 'w-12', `${bySlot[sk]} ${unit}`)
+                statLine(MEAL_SLOTS[sk].label, 'w-9', `${bySlot[sk]} ${unit}`)
             ).join('');
 
             return `
@@ -15519,18 +15540,18 @@
                     <div class="member-stats-grid">
                         <div class="member-stat-card member-stat-card--meal bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
                             <div class="box-head-strip" style="background-color:#059669">মিল হিস্ট্রি</div>
-                            <div class="mt-1.5 space-y-2.5">
+                            <div class="mt-1.5 grid grid-cols-3 gap-1.5">
                                 <div>
                                     <div class="text-left text-[12px] font-extrabold text-emerald-700 mb-1">মিল অন</div>
-                                    <div class="space-y-1 text-[11px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.onCount} বেলা`)}</div>
+                                    <div class="space-y-1 text-[10px] font-bold text-left text-emerald-700">${slotLines(summary.onBySlot, 'বেলা')}${statLine('সর্বমোট', 'w-9', `${summary.onCount} বেলা`)}</div>
                                 </div>
                                 <div>
                                     <div class="text-left text-[12px] font-extrabold text-rose-600 mb-1">মিল অফ ছিল</div>
-                                    <div class="space-y-1 text-[11px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.offCount} বেলা`)}</div>
+                                    <div class="space-y-1 text-[10px] font-bold text-left text-rose-600">${slotLines(summary.offBySlot, 'বেলা')}${statLine('সর্বমোট', 'w-9', `${summary.offCount} বেলা`)}</div>
                                 </div>
                                 <div>
                                     <div class="text-left text-[12px] font-extrabold text-amber-600 mb-1">গেস্ট মিল</div>
-                                    <div class="space-y-1 text-[11px] font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}${statLine(ICONS.utensils, 'সর্বমোট', 'w-12', `${summary.guestMealCount}টি`)}</div>
+                                    <div class="space-y-1 text-[10px] font-bold text-left text-amber-600">${slotLines(summary.guestBySlot, 'টি')}${statLine('সর্বমোট', 'w-9', `${summary.guestMealCount}টি`)}</div>
                                 </div>
                             </div>
                         </div>
@@ -16315,7 +16336,7 @@
                     <!-- খোলা হিস্ট্রি পেজ (আলাদা পেজ): মেনুর বাটনে টিপ দিলেই
                          এই পেজ খোলে — হোমে (মেনুতে) নিচে আর দেখায় না;
                          বড় শিরোনামে কোন হিস্ট্রি খোলা বোঝা যায় -->
-                    <section id="member-tab-content" class="member-tab-content" tabindex="-1">
+                    <section id="member-tab-content" class="member-tab-content${activeMemberTab === 'meals' ? ' member-tab-content--meals' : ''}" tabindex="-1">
                         <div class="member-tab-title">
                             ${activeNavItem.icon}
                             <span>${activeNavItem.label}</span>

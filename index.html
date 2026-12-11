@@ -52,8 +52,8 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
-    <div id="spl" style="display:none"><div id="splWrap"><img id="splLogo" alt=""><div id="splShine"></div></div><div id="splName">আল-রশিদ ছাত্রাবাস</div><div id="splSub">মালোপাড়া, রাজশাহী</div><div id="splPanel">মেম্বার প্যানেল</div><div id="splDots"><span></span><span></span><span></span></div><div id="splVer">ভার্সন 1.3<div style="font-size:11px;font-weight:500;color:rgba(255,255,255,.6);margin-top:2px">powered by: MD SHOVON</div></div></div>
-    <script>(function(){try{var q=new URLSearchParams(location.search),p=(q.get('panel')||q.get('view')||'').toLowerCase();if(q.get('sheet')==='1')return;try{if(sessionStorage.getItem('mess_spl_v1'))return;sessionStorage.setItem('mess_spl_v1','1')}catch(e){}var s=document.getElementById('spl'),w=s.children[0],n=s.children[1],u=s.children[2],d={},mt=null;try{mt=JSON.parse(localStorage.getItem('mess_spl_meta_v1')||'null')}catch(e){}if(mt&&typeof mt==='object'){d={messName:mt.n,messSubtitle:mt.u,messLogo:''};try{d.messLogo=localStorage.getItem('mess_spl_logo_v1')||''}catch(e){}}else{try{d=JSON.parse(localStorage.getItem('mess_hisab_mini_app_v2')||'{}')||{}}catch(e){}}var h=location.hash.toLowerCase(),adm=p==='admin'||(!p&&h.indexOf('superadmin')<0&&h.indexOf('member')<0&&h.indexOf('admin')>-1);if(!p&&!h){try{var ss=JSON.parse(localStorage.getItem('mess_hisab_session_v1_all')||'null'),su=ss&&d.users?d.users.filter(function(x){return x&&x.id===ss.userId})[0]:null;adm=mt?!!(ss&&mt.a&&mt.a.indexOf(ss.userId)>-1):!!(su&&su.role==='admin')}catch(e){}}if(adm){s.classList.add('adm');s.children[3].textContent='অ্যাডমিন প্যানেল';s.children[5].innerHTML='ভার্সন 1.0<div style="font-size:11px;font-weight:500;color:rgba(255,255,255,.6);margin-top:2px">powered by: MD SHOVON</div>'}if(d.messName)n.textContent=d.messName;if(d.messSubtitle)u.textContent=d.messSubtitle;var lg=adm?'data:image/jpeg;base64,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':d.messLogo;if(typeof lg==='string'&&lg){w.children[0].onerror=function(){w.style.display='none';n.style.marginTop='0'};w.children[0].src=lg}else{w.style.display='none';n.style.marginTop='0'}[[12,68,.45],[22,76,.85],[84,72,.6],[74,82,1],[50,86,.75],[34,90,1.15],[66,92,.4],[90,58,1.05],[8,56,.95],[44,78,1.25]].forEach(function(a){var e=document.createElement('span');e.className='spk';e.style.cssText='left:'+a[0]+'%;top:'+a[1]+'%;animation-delay:'+a[2]+'s';s.insertBefore(e,w)});window.__spl=1;document.body.classList.add('splOn');s.style.display='';setTimeout(function(){try{var a=document.getElementById('app');if(a){void a.offsetHeight}}catch(e){}},2600);var t0=Date.now(),min=matchMedia('(prefers-reduced-motion: reduce)').matches?350:3200,done=0,iv=setInterval(function(){var a=document.getElementById('app'),el=Date.now()-t0;if(el>=5000||(el>=min&&a&&a.innerHTML)){clearInterval(iv);out()}},100);function out(){if(done)return;done=1;s.classList.add('out');setTimeout(function(){s.remove();requestAnimationFrame(function(){requestAnimationFrame(function(){window.__spl=0;document.body.classList.remove('splOn');try{if(window.__splDirty){window.__splDirty=0;requestAnimationFrame(function(){if(window.render)render()})}else if(window.startHomeAnims)startHomeAnims()}catch(e){}})})},560)}setTimeout(function(){clearInterval(iv);out()},5000)}catch(e){}})();</script>
+    <div id="spl" style="display:none"><div id="splWrap"><img id="splLogo" alt=""><div id="splShine"></div></div><div id="splName">আল-রশিদ ছাত্রাবাস</div><div id="splSub">মালোপাড়া, রাজশাহী</div><div id="splPanel">মেম্বার প্যানেল</div><div id="splDots"><span></span><span></span><span></span></div><div id="splVer">ভার্সন 1.5<div style="font-size:11px;font-weight:500;color:rgba(255,255,255,.6);margin-top:2px">powered by: MD SHOVON</div></div></div>
+    <script>(function(){try{var q=new URLSearchParams(location.search),p=(q.get('panel')||q.get('view')||'').toLowerCase();if(q.get('sheet')==='1')return;try{if(sessionStorage.getItem('mess_spl_v1'))return;sessionStorage.setItem('mess_spl_v1','1')}catch(e){}var s=document.getElementById('spl'),w=s.children[0],n=s.children[1],u=s.children[2],d={},mt=null;try{mt=JSON.parse(localStorage.getItem('mess_spl_meta_v1')||'null')}catch(e){}if(mt&&typeof mt==='object'){d={messName:mt.n,messSubtitle:mt.u,messLogo:''};try{d.messLogo=localStorage.getItem('mess_spl_logo_v1')||''}catch(e){}}else{try{d=JSON.parse(localStorage.getItem('mess_hisab_mini_app_v2')||'{}')||{}}catch(e){}}var h=location.hash.toLowerCase(),adm=p==='admin'||(!p&&h.indexOf('superadmin')<0&&h.indexOf('member')<0&&h.indexOf('admin')>-1);if(!p&&!h){try{var ss=JSON.parse(localStorage.getItem('mess_hisab_session_v1_all')||'null'),su=ss&&d.users?d.users.filter(function(x){return x&&x.id===ss.userId})[0]:null;adm=mt?!!(ss&&mt.a&&mt.a.indexOf(ss.userId)>-1):!!(su&&su.role==='admin')}catch(e){}}if(adm){s.classList.add('adm');s.children[3].textContent='অ্যাডমিন প্যানেল';s.children[5].innerHTML='ভার্সন 1.2<div style="font-size:11px;font-weight:500;color:rgba(255,255,255,.6);margin-top:2px">powered by: MD SHOVON</div>'}if(d.messName)n.textContent=d.messName;if(d.messSubtitle)u.textContent=d.messSubtitle;var lg=adm?'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAEsASwDASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAAECBgQFBwMI/8QAXRAAAQMDAgMDBgcICg8GBwAAAQACAwQFEQYhEjFBBxNRFCJhcYGRFTJClKGx0hY0UmRyk7LRIyQzNTZDYnSCwRclJkRFU1RVhJKis8Lh4ggYRmOV8XWDo6TDxPD/xAAaAQEAAwEBAQAAAAAAAAAAAAAAAQIDBAUG/8QANxEAAgECBAMFBwIFBQAAAAAAAAECAxEEEiExE0FRIlKRsfAyYXGBocHRBVMjMzVE4RQ0QrLx/9oADAMBAAIRAxEAPwDgRKEICAYT5oTHNAMIQhACEIQAhCEAJhJMIB5SyEFJANNIc1JAIpJ9UIAynklCEAkZTQgEp42UFNAACfMo6IQBhCEIAwjCaEAIQhAJGE0IAyhCEAIQjKAxEDmgphANMc0kwgGhCEAIQhACEIQAmOSSkgEUkzzQEABNCaAimjCMIBoSTygBJCEA1IKI3UhyQDQEIQAhCEA0JJoB9ElJIBAGFFT3ykUBFCE0AkYTA3TIQGGUwkmOSAakOSipDkgBCEIAQhCAEIQgAc1JIAk4AXqIHkcvegPFML28lf6EvJnjwQHmmvQU7/Qg07sdEB5oU+5cn3LvEIDyQvTuXeIR3LvEKLg80L07lyO5clwRbyUlIRkDmlwFTcCQmWkI4SlwIJowQhACYSTAwgGhCEAIQhAGEIQgBCEIDCUhyUVLogBSHJRUkAIQhACEIQAvSGF0p8G9SlHGZZA0e0rZNYGNDW7AKGSjybG2MYaFMJkIUEiSKklhCBdEhlMnCCgPMlMJJoSIoTSUICQUJZUgaEIQgg7kodVN3JRCIkaWU1FCB8kBLKYViBoQeSEAIQhACEIQAhB2QNwgMPCaEIAUlFSQAhCEAIQgIDOomYjLzzJwPUsgqMAxTs9SkqkiKXgOpT5Lr2jNP01stMFTJCx1bOwSPkcMloO4aPDbC5sViY4eGZ6m1Kk6jsjkLmuYcPaWnwcMKK7FqO8S0FQ5tw075dZ+EcVQMPLSeeQRtj2etVC9aUo6q0uv+mpjNQDJlpzkuixzx126g7jnuFnRximk5q1/mv8ABadDLs7lMUXbKSF2GB5dUym4dVFSAQhbvTWkrxqyt8mtdMXtaQJZ37RRflO/qG5VXJRV2DRr2paKqrn8FHSz1DvCGNz/AKgu60nZ5orQ9C2v1NWxVc43DqraMnwZEN3e3PsWFW9tFloWGnstmnkibs0nhp2exoBP1LleKlP+VG/v2RooL/kzlQ0jqQt4hYblj+bO/UtdV0NZQP4ayknpneE0TmfWF0uTttr3PyLJSBvgZ359+Fs7b2r2+9Tx2+5WaZpncGNbHioa4npwkA/WqutiY6yp6fEsoU3opHGHLzIXatUdmNurw+os4ZQ1PPuv4l59XyT6Rt6Fx6so6i31ktJVwvhnidwvY8bj/l6VtQxNOsuzv0K1KUobmNnxSTKS6DMXVNIobzUohkuaMpcihSQSyhIJoAQhLKAR3QDsgoQGMhCEAKSipIAQhCAExzSTQGzh+92epTUIf3Bn5Kkd1UsRIyCPQu8WaZs9nopWEFr4GEH+iFwhdN7O70yooHWmV2JqfLo8/KYT/UfoK8z9UpOVJSXI6sJNKdnzL40Agg8jsVTaylGjtUUtfSDu7PcpBBVwD4kbzycB4f8AMK5s3Vd13TVlfZ6Sgo6SSZ89ZHl7G5EQG/EfD/3Xk4WXbyvZ7nXWXZvzRzTWdnjsep6qkgbw07sSxN/Ba7p7DkKvq8dqM8MuqIoo3Bz4KZrJCPEkkfQR71R19Fh5OVKLlvY82okptIEsboBythZbPV3+8U9soWgzzuxk8mNHNx9AG61bSV2UNzojRNTrG6lmXQW6Ag1NQBuPBjfFx+gbn09V1RrW0dm9rjsNio4nV7IwWQ/IhB+XIebnHnjmeuAjUl7t/ZjpCntdpY3y6RhbTNIyc/Kmf47+84HILgU881VUSTzyvlmkcXPkeeJziepPUrhhF4qWeXsrZdTV2grLcyLrd6+93GSvuVVJVVL+ckh5DwA5AegbLDyuk23sYvlw06LhJUQ0ldJ58VFO0gln8p3yXejG3XCo1XYbtQ3dtpqbfUR17nBrICzLnk8uHo4ekbLqhVpu8YvYzcXzMKCnmqqmOnp43yzSuDWMYMlxPIALp9JRW/swtDa+4tjqtR1LD3MAOREOu/QeLuvIL1paK29ldobcK9sdXqWqYRDADkRDrv0Hi7ryC5lc7nWXi4zV9dM6WolOXOPTwAHQDoFi28Q7L2PP/Bov4evPyOndnElVeqm63qsrql1SZmscwPxG8FucFuOnTGMLy7S7W+419mgpomGqnMsbXYwXYaCG59/vXp2RfvTdf5xH+gVstWSNi1TpV0jwxnlUg4j4loA+khedOThjHl5J/wDU6oq9HXn+TiZaWktc0tcDggjcFeZCuPaDZm2zUBqYhiKtBlx4P+UPqPtVPOy9mjUVSCmuZxTi4ScWIpBNA5laooPmlhHRCkge6aWUZQBgoxhGUZQCOxSymSokIDwQhCAFJRUkAIQhACaSaA2cH3vH+SpKMP3vH+SFNVLECvWlqpqKqiqaeQxzRO4mPbzBXmUkaurMHTLV2n03ctZdKOVko5yU4Dmu9PCSCPpVnsGsrXqCtlpKTvmyxs4wJmhvGOuNzy2964WVkW+vqLZcYK2lfwzQvD2np6j6DyK86r+m0pJ5NGdMMVNNXN3rexVVl1BM6eR80NW500U7zkvBO4J8Ry9yrJK7xPBb+0HR4MZDTIOKNx3NPMOYP1HxBVPi7Hbm+DifdqJkuPiCN7gD6/8AklDGQUctV2ktCKlF5rw1TOcBdo7KbNT2bTtXqe4Yj75ji2R3yIG7k+0j6AqHc9BXG01tsoaqppnVVxqO5iihJcQ3IBeSQMDfkugdqtzisekKPT1FhgqQI8DpBHj6zw/SpxNRVVGnB+15IrCLjeT5HKNT3+o1Lf6m5zkgSOxEw/xcY+K33fSSuh6Q0pbtG2lusdYDge3DqKicMu4ubSW9XnoPkjc+jx0lpW36VtI1fq1vBwYdRUbhlxdzaS083HoOnM+iu3Cp1P2pX2eWkpHzinZxR0scjQ2CMnHyiMknmeZ9Su5KayQdord/ZFbW1e5hah13e9QahbdzVS0j4CfJY4JC0QN8AepPUnn6tla7f2yVDbcRdbXFWXKBhFNVNAaMnY8Y6enh5+AVKvmjdQabpYqm7259LDK/u2OdIx2XYzjzSegXVLB2U6ZuWmrZX1Da7v6mljlk4anA4i3JwMbKK7w8YLMrrlYQzt6HPNKTv1P2j0Ul7Da41Mj+9bMMtdhjsDHQDAwOi6ZqzSmn6PSt1qKay0MU0dK97HsiALSBsQqba7TSWHtvgttEJBTQSkM7x3E7eEk5PrJXStafwMvJ/E5PqXHiqj41PI7JpeZvSj2ZXKL2RZ+Cbr4eUR/oFYva1I6P4Icw4c18rmnwI4cLL7ItrRdf5yz9BYHa4f3p9cv/AAqF/UPXQv8A2/rqe+uQ276IpLowDLO6mz6HjDvpI9y5VzOCup0xNZ2QPDtyykeB/QecfUuV56rswGkZQ6NoxxGrUuqA+hIbFGUc16COZj5nKMbpck8qSAwlgoyjKAewSJykhAB5pJoQGOn0SQgBSCimOSAaEIQAmkmgNlAf2vH+SFNRgH7Xj/JUlUsJJMr2o6Kor6uOlpInSzyHDWN6o2krsJXMmy2Wrv1yZR0bRkjie93xY2+J/wD7ddRoezGwxQhtT5RVS43eZCwZ9AH9eVkaL007T1BKJ3xvqp3Bzyzk0AbNz16+9WtnNeBi8dOU8tN2SPQpYdKN5LU5TZ66o7N9U1FvuJkkts44g5jc8Q+TIB4/JI/UFYZO2K0RScMdtrnt/CLmNz7Mq2XKw2u99yLjRR1HdHLC7II8RkHl6FkU2m7JCwRRWigaw7Y8nafrCq8RQqWlUi3LmRw5x0i9Cj2C6Qa47Uqe6QRyx0ttoS5jJQMh+cdCRzefcqv2oV7rjryaCMl3kjI6Zgb+FzOPTxO+hXXswgp3ag1VVQQshi8rbDGxjcNa0OecAeHJcsrKs12spqzOe+uJePbLsu+hFcd22ikvuc828mvNm0vtJrrUc0U11tl1qDAzgZmkc0NHU4Axk9T1Vo7Bv4T3YfiTf94F2uX9zm/Jd9RXFuwYf3R3g/ibP94qRxHFoTVrWsRKGWS1LD29NP3MWp3QVx/3blbtI4OiLH/MIf0Aqn28DOlLafCu/wDxuVu0qA3RdkA/yCH9ALmq/wC2j8WaQ9tnK5gf+8Jn/wA7/wDXV71qP7i7zn/I5PqVFc4n/tCuzv8As2P/ALdXrWzSdF3rH+RyfUlf+ZS+CL0/Zl8yi9kZzarqPxhn6Cwe174to8eKX/hWb2RuxaLsPxhn6CwO1x370+jvT+irr+oeug/t/XU97QO77JJ3Hkaac+9zlypdauTfgzsoEJHC51JGzB8XkE/WVyUrrwGvEl1kzLEaZV7hFIc00hzXoo5mNCE8KSBITwkgBCEIATSTQGMhCEAyMBATRhACEIQAE0k0BtYPvaP8kKRXnCf2vH6gpKpYSsWldQ0WnZ6ieekknmkaGMcx7Rwt5nn47e5V3O66voaKgk0pDK+np+JrpO9e9gJyDzJPowuTG1IwpdpXT0NqEXKejsYzO1OgaN7bU/nWL0b2s25o/eyq/OsWybqnSA2NTR/Nj9lerdW6OAx5VSbfip+yvLyU/wBl+LOq8u+jWN7YLaP8FVf55i9mdstraQfgqrODn92jWxZrDReMmqo/mh+yshmtNEY3rKMeukP2FOSn+y/qVcpd9FD0h2hUWmYbm2WhmndWVJmaWStHCMHAOeu6pFLVMgr4Kh+HCOZsjgHDJw4Ehd4brbQnI1dF8zP2F6s1toAbmroPmR+wuqFdxbkqTu/j+DGULq2ZaGnd252lweDZqzzsj93j6qh9nmuKPRNzrqqopZaptTC2NrYpGtLcOzk5XXG677PhzrLeP9CP2F7N1/2djGa23/MXfYVINRi4qk7P4kO7d7nMe0TtLoNa2eloaagnpXw1HfF0srHAjhIxt61uLP2zWy22Kgtz7TVvfTU7IXPbNGAS1oGR7ldXa+7O98V1v+Yn7C8X687PulbQb/iR+wkpJwUHSdl8RHe+Y5C7WlI7tKOqfJZBAZOPuO8bx/ufBz5elWO/drNuu1irrfHbaqN9TA6IPdMwhpI5nCuT9daCB82tofZRn7Cx3a20KTtWUWf5mfsKJTUmm6T023LxVk0pLU5jovWtJpakrIZ6SWoNRI14McjQAAMb5WPrPV1Hqh9F3VNLA2Av4+N7TxB2OWPUumS6x0U5pxV0fzQ/YXhDqHSlfVR0tLPRPmlPCxvk/Dk+G7VV1lGpxnRd+uv4LqF45M6sc/1TrSnvtnit9JSywMbI1zi97TkNBAGypq6X2lQ0cFro2x08LJ3znhcxgaeEN35dNwuaFd+BcHRTgrIwrqSnaTuJIc0FILsMGSTykhSQCEIQAhCEAJpIygMdCEIBhNIc00AIQhACEIQG0h+94/yQpKMH3vH+SFJVLCIV97Nq1jzXWmfDmSN71rTyIxwuHuwqGVl2m5S2i6U9fDu6F2S38JvIj2jKwxNLi0nBbmlKeSaZ1gaA06933rMPQKhy9G9nem+Lekn3/GHrOqP7d6fmFBUlnlcB7mZpxjI29Xgfaql2e3+WirpdO3Nzo3h5EAkO7X/Kj38eY9vivDhLEThKSm7x5HdJU1JLLuWVvZtpg/3nP85f+te7ezHSx28jqPnT/wBaszCslnNYrE1u8/El04dCrt7LdJkfeVR86f8ArXqzsp0iedHU/O3q2M6LJjCssTW7z8TOUI9Cot7JdHnnQ1Pzt/605+ynQ1JSyVNVTSwwRjifJJXPa1o8SSdldWrR69ktkWhbk+8UtRU0PA3jjpzh+eIcJB6YODk7Ba061WUkszMpRilsV8dmPZ8+gbXsaXUbhltR8Iu7sjOPjZxzWG/QXZuAf2xB/wCq/wDUva2y6af2QU72WC411n7zeiI72Yv7w5dkEZGd8jbCqpfoXBx2cXr5s/7S6VxG32paP3fkpp0Run6G7OhyqYP/AFT/AKl5O0T2et5VMBP/AMT/AOpaV0miRuOzu8j/AEZ/2l5Ok0ZzHZ9dx/o7/tKctTvS+n5NFl6L18jc/cToeaURU745JHfFay4FxPqAcnBoawW6ujqoKWTvInB7OOZzgCORwlpi3abrKp9ZQ6XqLdPSua5klVG5u5z8XJOcLZ6ju0VktU9dL/Ftwxv4Tz8Ue/8ArXFWqVc/DjKWvX/06IRhbM0jlvaJchW6jFMw5ZRx92cfhnd39QVPXrPNJU1Ek8zy+WRxe93iTuSvIr6CjTVKmoLkedOWeTkIqJ5qSiVsig8pqJTG6kgaEIQAhCEAkJoQGME1FSQApKKYKAaEIQAhCEBs4fvdn5Kmow7U8f5IUlUsIqKkUkBd9BapbbagWuukxSTOzE9x2ieeh/kn6D61Zdc6PddY/hW3NIuMIBcxmxlA5Y/lDp4+5cjXQNG6+FDGy23qRxpxhsNSdzGPwXdS309PUvNxOHnCfHo7811OmlUUo8OZvdF9oEVcGWy9yCCuaeBk8nmtlPg78F/r2PrXSowqFqTQ9t1TEK2llZBWPbltRH5zJh04gOfrG/rVap73rPs/4ae40xrbc3ZrnkvYB/JkG7fU73LhdGnX7VJ2fR/Y2zShpPVdTtLCshi51au1vTdW0eWeU0Mh595H3jPY5ufqVsterNP3epZTUF4pJ6h4y2Jr8OOOeAQFzyw9WHtRYc4vZliZusLUvwv9zdb8BGnFx7v9i8oxwYz53PbOM4zt4rNYsLUdhh1Np6qtFRPLBHUAfskR3aQQRt1G24PNTTspJspLY01tj1hLoSBr6u209+zkTFgfCI+LbPB5ueHqNlqn0HagR/CCxHPLFM77K3NHoK1Uui26WnlqqmjD+8c8yFjy7i4tuHkM9OSdXbafTGha+kthmjipaOd0TnyF7mnhcc5PpK3zxu8tnd9PXgVS6miunaRZrBGykuFea25xsDZ2ULC5veAeduTgb9M5Wl/smXKu3tuj7tUM6OJdv7mn61SNEagsdlaBcqN0c7yS2sMfecQ8PEY9C7DZ9Z6bqGNLb9Qj0STBhHsdhXq0o05W4bfv5fQvGTcb5rFRm1xfYm8dboe7xM/CAcfrYuda11XJqKsjiZFLT0sAy2GXZxeebnD6B/zX0JctZ6ZihydRW0YHyalrj9GVyLW2sNOXinmpaWnNxqC08EoiLeA/hBxHFt6FfD2jUTVLz+5Em5QaczlyCmole0cYiodVNRUohiTCSeFJBJCQ2QOeUA0iQEZCid0BLiCiTukpcOUBjphIpZQE0IQgJISCaAEIS6IDZ07uKnZ6BheixKKQcLoz6wsrKqWBJBKSAagTumVE80IN5p/Vt203IBRzh9PnLqaXzoz6vwT6QupWbtUsVewRXFslvkcMO7wccR/pAcvWFxFbfS9uprvqa326sL2wVMvduLHcLtwcYPrwuTEYWjNOUlr1RtTqzWiO3O0zonUg7+Olt07n78dJKGOP+oR9SyLL2bafst3gulJBV9/CSYhLMXNaSMZxjnueqptR2KwOfx0N7kjPQTwBxHtaR9Sg3sr1XAQ2l1PGGDlieZn0DK85ZGrRrO3vubO/OJ2yNrsfFPuWTG12Pin3LiA7M9du5asaP9Mn/UvUdlmu3jH3XM+eVH6lRUKX7iKuUuh2qQEDJaR7FUNZ3y1UenLnDU3KkjllpZY2ROmbxPcWEAADfmqC/sb1RVbV+qoXM6gyTSfQSFGu7GaCz2K43CputRVT09LJKxkUTY2lzWkjPMkK8aVFSV53+CGaVtip6bvdRa7JDHcrB8I2dznFjxGHFpz53MEc/HHrW9gvPZNVgGutEtM/q0RPH6D1qNIzatt9oZWWaGKvonvcDTOOXNIO+Nwd+exPqVoZrmohH9t+zyeR45kQcQP+tGfrXRNfxHlXPlK3iib9lX+q+5hz3fsbpQDS2ued4+SY5SP9p4C1dfqdlZbqun0vpZ1LTGJwkqDCGhrMHJ225Z5kqzHX/GP7WdmlQ2To7ycN3/oxrR32u1xerfUmot0NoohE50jXHDy0Akjck7+oKso6rOvGX2Qg9NPojl3QKJTykV6xyiUT1UlElSiGIKWQo5QpIBCEYQCTBwkmQgA80xyUVMckBjY3SwmhAMJqKkgAKSimCgGooyUkBNriwgg4IWwhlbK3I59R4LWqTHljuJpwVFgbNCx46trh5/mn6F7hwcMtIPqUFhqPVSSwgI9U2ucxwe1xa5pyCDgg+KCEjyQG8brbVDQAL/cMDYfsybdc6pB/hBcfzxWgwjCz4VPurwJzS6lgOu9WA7aiuQ/+eVMa/wBXDlqS5fnlXEk4UO6hdljOvtXH/wASXL8+Vj1estS19JLSVd9r5qeUcL43zEhw8D6FpcJYThw6IXZn2u93OyymS31ksBd8ZrTlrvW07FW2j7X9VUbQ3ioZcdX0+D/skKhpKJ0Kc3eUUyVOSVkzodZ21asqo+AC3xbc205J+lxVSvGrb5fGmOvuD3xE5MTAGMPsHP2rUHkvMpGhSi7qKGeVrXJBRRxAcyol3gtSgiUkIViAQhPIQAThLcqWxQgI4SKmkcICKkCMKKMoDxPNJB5oQApAqITzugJIQhAGMhHJMFetPTSVlVFTQgGWV4YwFwaCScAZOw9qA8gjCtp7MNZAb2bGPGqh+2m3sx1k4gCyuJ8BUQn/AI1nxafeXiTlfQqITVtj7NtUSRztFteKqB7A+Bz2Nyx4Ja9ri7hcMtI2Kj/Y11eP8DO+cQ/bTi0+8icsuhVcnxPvRk+J96stT2e6qo6SWqns8jYYmlz3NljdgDc7BxJ9i1VnsNyv88kNrphUSxt43M7xjTjlnziM+xSqkGrpqxGV7WNdk+J96kxskj2sYHvedg1uST7FaB2bauJwLO4+qeL7SuNksGp9N6OlNoswZf6ipMc1Q+SIvhhwOHgJdgZOc9c9OWMp4iEV2Wm/iXjTk90conhnp3hk0csTj8mRpafpXnxHHM+9XxsvaDNdRZq+kqrlJK3jNJcIxNG5n4Qcfij+U1w9a18mh7vcJKuW2WqaEwVPcTUUsreOB3CHfGcRxN3OOuMc+asq0V7TXiQ4PkVTJ8T70AkdT71Zj2earYcOtD2nwM0f2lrrrpu72SKOW40T4I5DwtdxNcCfDzSce1WVWnJ2Ul4kOElq0arJ8T708nHM+9b226M1BeKBtbb7f5RTOJAe2aMYI2wQXZB9ayx2das/zQfnEX2kdWmnZyXiMknyKuM+J96MnxKtTOzrUs1M2WC3PdIJJIpoXvZG6JzSNjxEZBBBBCf9jXV/+Zj84i+2o41PvLxGSXQqm/ijKs8/Z5qqlp31E9olEEY4pHxyRyFreruFricD1LLqey3V0NVNFHau+Yx5a2RtREA8A7EZdnfmp4tPvIZX0KahW8dl2tCMixvOBk4qIftqLezXVMtOHw2uV07ZnwzU7nNY+NzQ0jmRkEOyCM8k4tPvIjK+hUk1Z5OznVsR/ZLNIw/ypox/xLCr9I3610bquttskUDfjP42OA6Z2J29KKtTbspLxJyS6GlQhC0KgjKEIAJSTQUAkk0IDwQg80IAQhCAYKkopgoBr0hkEUzJCxsgY4O4HjIdg8j6CvNCA6np+r03obUVRdbrZzXWa6U4ntVQ2FsojBOXR4cccQPmHqOHwKyLKKS7Xu16mprXDbvKprnTd1CwMY9jKdzmOwNuIBxaSOfDnnlUrTeurrpyilt7YaKvt0j+M0dfCJYw/wDCaOh9SsNi7TrlUakb8LTU8Vrmp5KYUsUQZBTZY4Mcxo+KQ47nnhxXJOnPVrz+xdNGvoHGr7KhS1M7hTNv0DGlxyI2uidxYzyHVXeutVmpvLpZ9E29umrTVmmfVMlIq3FhA43AbuYSW5Hg7K5rDX0w7Nqq2mZoq/hWGcRHmY+6e0keODt7QsWo1bfqqz/BM90qJKHDQYiR5wbyDjjLgMDGSeQ8FMqUpPTTX3+4lSSLNf663XPs1jrLfa2WwvvWJqeJxMQeITuzO4BBGR4g+KptpoG3O7UtC+qhpWzyCPv5s8DM9ThbP4TpHdnnwX3n7cF28p7sg7xmHhyD6x9S0C1pxaTRWTu0dqorZYtDaxstmhsFTWV9TURt+FK9vCwZO5haNsj6PEqj0ufuK1ngf37Sn/6r1uLPqex2GfTccFxrK+kc5klwgqwS2kmBGJIiR5pB4sgZBaN+ar9NcKSPTOrKJ9QwT1NRBJAz/GNbK7iIPoBB9S5YQlu7vbX5/Q1cl5+R0uw6v0LbdM0FkbcHxxTQET7SAseQOPicN2knOOHZUW+1zK7QkTY53VMNNfH08FRJ8eWERkx8RO5wDj1KiLdi4033CutnGRVNuYqOHGxYYi3IPoI+kK0cKqcs0W3dh1XJWZ0bUelLNR6oq71qSoc+Ouqg2it9OcPm2aMuPQZ/9+i59rShtts1bcKG1NkbTQScBa5/Fh4HnAHwB2Gd9lgG9VtTcqKsrqmaqfSmMMMruIhjHZDcr11LNBUanulRTTtngmqpJY5G8nNc7I+tXo0pwks0r6fIic4yWiLL2dCSWm1FS01NS1lXNRx91R1JHDPiQFzdyOngcjmtnd7LpmtFfbLXaoqert9udWVNdS1L5Yop2jJhJcSHNPxc88+oqh2O5U9qusdVV22nuNOAWyU042eCOhwcEHfKvVbqW0assgsdsmbpkuOfJHMYKWpd0DpWgOafyvN8VWrCaqZlez9fPwEWnGzNTd4qy9aT0VAHGapkFXCwvO+GyANBPoAx7FuuzfRouumbjfqe30NyuMUphpaaucRCzDQ4uc0DznHIABwFoqm7yWO26WbHwi6WWqqjPTyDdju8a4B3iCM7j0rax620fRwVDrfp270stUP2emguz4YHZ/JOSNz0UTVTJlgub8370Rpe7Ma4P7qfRV+pooaKvruJ05o4xCwls/APMbsPN2Pj1WdDo+DWPa3qOhnrhSxQ1c8ro2N4pZWh+7Yxyz6+XgVrNQ3qyVNHpF1qbLBTUJkE1PK/vHwHvg8jOPOGCcHqPSCtHq+ujqNcXquoajiilrZJYpY3EZaTkEH1K0Yye2js/MhtHRZa6xQWPWFgs2l5LV5Jay6Wprc+VSnvWDDgeQ3zjPgqzXy3Gt0NottPLK6tFfVQ0zxJhwIcwMAd0wTtvsvO2a3fVaevNtvbzUVcltfTUdbIcyBvE13dPPym+blpO4ORyK1tzuNLP2fWGiina6qpa2rMsfIsD+AtPqODv6EVNprTn8eRFy1xipu+mK2r7QpasU1DVNjpZTG1tS+TDg+JpxuDtz6j1qtawio4bVpxtvmkmozSSuifK3hfwmVxw4DbI5HG2y0921Jeb7HTR3S4z1bKZvDEJXZ4f1n0ndZN7r6ersGnoYZA6WlpZIpm43a7vC4e8EJGlKMk312Wy0ZdzTi163NGhIJrrMRpIQgDKEIQAmkmgMdCE0AkIQgGkmkgJApqCkCgGgIQgGVuaDSN+udubcKO2yy0bnFgmDmhvEOYyTz9C0qu/Z4+wj4VGor3LR0TYcijA4mVZOQQW4OSNsYwc4IIwqVJOMbolK7NaNB6mwS60yt8zjBc5oBGRyOcdc78wDjkou0NqWOJsr7VIyN/xXukYA71Eu3VgucIp6G50wnjmiZp2jzJCcseBPFhw9h67jks7z7fqqpvF2jFFZ5X+QW2tdTtmjgjYWEd2wggExA4dwkZcT4rLiT9xbKin/cVqLgc8WuVzW/GLHsdj2Ak+Oy8/uQv5qqinZa55X0/7oYwHN9GDnBJ6Ab+hWOrvMdzt1x8kjpmUtLc6NlLNBSMp3ubmXzncIG5I4sdCTjA2XlW6rNtut8t9XSR1sUNwnmoYpWN7uGcynMjtuJ2w5ZweuyKdTaxOWJoodI3uopo6iKic+KSLvWP4gARnBG52PPY45HCPuPv/CHfBr+EnAd3jME+viVgutdUXCmqqupfxTVGnYZJSGgB7/KG+cQNs539ZK2FrssNZSMqYrGbhQSTvqaeYzMZS0/eNaJGz9WmPhOBtnA9Cq60kru3r5llBN2RRq3T10t1J5VV0joouPgJJGx294OeY2WNQ26ruczoqOLvZGt4iOJrdvaQt1cqYz2O1U1A2WpjbV1ogDWlznMBjIIA9G/vWqsr6CO80jrnRy1lGJB3kETuFzx0A9uNtsrZSbi3zM2lexnx6L1BIW4tsnCXhnEHNcASRzwT47+A3U2aG1LIHllpleIwS8tewho6k+dsFdqt9RFdLCwxw08cV8EcVPDSimdAOFnEx7BuHb8yTkHIJWDpGmjrbOBR0wqCyVjquGCuipJGujL+EvLxh0LmvGccnNKw408t9PXzLuEb2KrPpPUbmumkoJpSxgzwyNkdwgYGwcScAe4L1Gg9TAO7y0zxOa1jyx4w7hfnDgOuOE5A3HgrHValo9K6gtFzt9qtdY6OnqCyeOEQiQmV7Gu8wAZaGDfG/EfRj0m1TNqqJ1xdRw0T/hm3OcyAnBl4ZQ6TfkTgf6o581biVd7aFbRCwaSfRUs0V0tZjqWSkOndRRVkbm7ADeZvAM56EnPPotTqrR9VSULrvBbmU8Mcz4ahsEodFlpHDLHlxcGuB+Kc4x4Ha26enZIy/wBrprrZ6KpqLrM+dstL3lZKxr893GHeY8HGAD1JGN8ql3kxHSVUYKR9HCdQTmOnkbh0Te6GGEdCOXsUQlJz3DSsVFGEJgrqKCQmTlJACkFFCAkhLKMoBoSyjKAaEsoygPE800kIAQhNACe2FFCAaEIQDClhQUgcoAQhCA9WVdS1j42zyBj4+6c0O2LM8XCfRkA+tTmr6yopYaWarnkp4M91E+QlseefCDsFjoUWB6MmkZG6Nsj2tcQXAOwCRy9yc00lRM+aZ7pJZHFz3uOS4nmSvJbeO3wQQxvqg+SZ7Q/umu4Qxp3GTzJI3wOWyN2JNeKqoDC0TScJj7ojiOODOeH1Z3wsqG4sistVbjRU73zyskFS7PeRhufNG+MFbqz6Znv5qhbbZ33ksXfS5qC3DfRnmdjsp2vS012t7q6loqYU7Ze64p68RZfgHA4iM7FZSqQW/Isoy5GltF6q7PX01XTzSg0znPja2QtAJGD7DgZHUDCwHOc55eT5xPFkbb81a49J10jriwWTD7c3iqGPqiHNGCQQPlbAnZSo9I11fbKG4wWeM01dVNpKdzqwtL5HEgbHkMg78k4tO97hwkVfy+s77vvKpjL3gl4zIS7jHJ2eefSscniJLtyd9wrbW6UrqCzvus9mYKNlW+jfIyrLuGVri0ggdMgjPJay629tnuc9ur6DuqiBwbIIqkuxkA7HBB2IV1OL0RFmaqSpmlghhfK50UPF3bCdmZOTj1ndKOaWJpbHK9gLg4hriNxyPrGVKohEL2lj+ON44mOxgkctx0I5LxVipOWWSaV8szzJJI4ve525cScklZVbda6vijjqah8jW4+Mc8RAwCfEgbZ54AHRYRQpsAQhPbCASEIQAhNCAMIwkhAPCNsJIQAhCEB5IQhACEIQAmhCAEIQgBJNMDKAYOyFFMFANCEIA6KwVLxUOFW39zmAIPgcDLfWD/Uq+vaCqnpie5lczi5gHY+sclDRKOm6Y1NZdL6fpXPdUVFfPXConjpZAwxsj2Y1/EDlpy44C87h9zdZZblaKbUFFTwG7mrp3SxyOBiMeMABvMEkb+C578KVp/j/APYb+pP4Urf8f/sN/UuZ4btZk9TVVbKx0uDW1rpayuliqC6NnkNPH3jSHVEcZLZHY6eaTsVmRat09AaKhguMbbfbrxQmm4g7eCMEvk5fhOPpXKPhWt/xw/Ns/UmLtXD+OH5pn6lX/RwJdZtHUZdcWeG309C6pZV0FVdLh8IU4B+95ZA6OQZHMHDh12VH1zcKS660udZQztqKaaRpjkbnzvMaOu/MLTG71x5zD80z9SRulaeVQWnxY1rT7wMrWFBQlmRnnurEasGKKGB4xIzic8H5JcRsfTgfSsVBOeaFsijBCEKQCaSEAIQhACaSEAIQhACEIQAhCEB5JoQgEhCOiAE0IQAhCSAaYOEkIAQjG6kQEAgmkBlA5lANCfRIc0A87IyghJAMppDknhAGUJEJICSEBCAEIQgBCEIAQhCAEIQgBCEIAQhCAEIUgNkB/9k=':d.messLogo;if(typeof lg==='string'&&lg){w.children[0].onerror=function(){w.style.display='none';n.style.marginTop='0'};w.children[0].src=lg}else{w.style.display='none';n.style.marginTop='0'}[[12,68,.45],[22,76,.85],[84,72,.6],[74,82,1],[50,86,.75],[34,90,1.15],[66,92,.4],[90,58,1.05],[8,56,.95],[44,78,1.25]].forEach(function(a){var e=document.createElement('span');e.className='spk';e.style.cssText='left:'+a[0]+'%;top:'+a[1]+'%;animation-delay:'+a[2]+'s';s.insertBefore(e,w)});window.__spl=1;document.body.classList.add('splOn');s.style.display='';setTimeout(function(){try{var a=document.getElementById('app');if(a){void a.offsetHeight}}catch(e){}},2600);var t0=Date.now(),min=matchMedia('(prefers-reduced-motion: reduce)').matches?350:3200,done=0,iv=setInterval(function(){var a=document.getElementById('app'),el=Date.now()-t0;if(el>=5000||(el>=min&&a&&a.innerHTML)){clearInterval(iv);out()}},100);function out(){if(done)return;done=1;s.classList.add('out');setTimeout(function(){s.remove();requestAnimationFrame(function(){requestAnimationFrame(function(){window.__spl=0;document.body.classList.remove('splOn');try{if(window.__splDirty){window.__splDirty=0;requestAnimationFrame(function(){if(window.render)render()})}else if(window.startHomeAnims)startHomeAnims()}catch(e){}})})},560)}setTimeout(function(){clearInterval(iv);out()},5000)}catch(e){}})();</script>
 
     <div id="app" class="min-h-screen flex flex-col"></div>
 
@@ -1678,7 +1678,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     /* =====================================================================
        অ্যাডমিন হোম — লিংক কার্ড + মাসভিত্তিক ব্যালেন্স কার্ডের কালার থিম
        (সর্বশেষ লেয়ার) — শুধুমাত্র এই দুইটি কার্ড:
-       (১) "অ্যাপের তিনটি লিংক" (.app-links-card): কার্ডে নরম
+       (১) "অ্যাপের চারটি লিংক" (.app-links-card): কার্ডে নরম
        ইন্ডিগো-টিন্টেড গ্রেডিয়েন্ট; মেম্বার লিংকের বাক্সে ইন্ডিগো টিন্ট
        ও কপি বাটনে ইন্ডিগো→ভায়োলেট গ্রেডিয়েন্ট; অ্যাডমিন লিংকের
        বাক্সে সোনালি/অ্যাম্বার টিন্ট ও কপি বাটনে সোনালি গ্রেডিয়েন্ট;
@@ -2613,41 +2613,39 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
         box-shadow: 0 1px 2px rgba(31, 41, 55, 0.05), 0 14px 30px -18px rgba(5, 150, 105, 0.22) !important;
     }
     #app .app-links-card h3 { color: #1F2937 !important; }
-    #app .app-links-card p { color: #6B7280 !important; }
-    #app .app-links-card p strong { color: #1F2937 !important; }
     #app .app-links-card .link-box--member,
-    #app .app-links-card .link-box--admin {
+    #app .app-links-card .link-box--admin,
+    #app .app-links-card .link-box--app {
         background-color: #ECFDF5 !important;
         background-image: none !important;
         border-color: #A7F3D0 !important;
         box-shadow: none !important;
     }
     #app .app-links-card .link-box--member > span,
-    #app .app-links-card .link-box--admin > span { color: #059669 !important; }
+    #app .app-links-card .link-box--admin > span,
+    #app .app-links-card .link-box--app > span { color: #059669 !important; }
     #app .app-links-card .link-box--member .text-emerald-900,
-    #app .app-links-card .link-box--admin .text-slate-900 { color: #1F2937 !important; }
+    #app .app-links-card .link-box--admin .text-slate-900,
+    #app .app-links-card .link-box--app .text-emerald-900 { color: #1F2937 !important; }
     #app .app-links-card .link-box--member .text-emerald-800\/80,
-    #app .app-links-card .link-box--admin .text-slate-500 { color: #6B7280 !important; }
-    #app .app-links-card button.link-copy-btn--member {
-        background-color: #059669 !important;
-        background-image: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
-        color: #FFFFFF !important;
-        border-color: transparent !important;
-        box-shadow: 0 8px 18px -8px rgba(5, 150, 105, 0.55) !important;
-        text-shadow: none !important;
-    }
-    #app .app-links-card button.link-copy-btn--member:hover {
-        background-image: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
-    }
-    #app .app-links-card button.link-copy-btn--admin {
+    #app .app-links-card .link-box--admin .text-slate-500,
+    #app .app-links-card .link-box--app .text-emerald-800\/80 { color: #6B7280 !important; }
+    /* — চারটি কপি বাটনই সাদা ব্যাকগ্রাউন্ড, সবুজ লেখা ও সবুজ কপি আইকন — */
+    #app .app-links-card button.link-copy-btn {
         background-color: #FFFFFF !important;
         background-image: none !important;
-        color: #1F2937 !important;
-        border: 1px solid #D1D5DB !important;
+        color: #059669 !important;
+        border: 1px solid #A7F3D0 !important;
         box-shadow: none !important;
         text-shadow: none !important;
     }
-    #app .app-links-card button.link-copy-btn--admin:hover { background-color: #F0FDF4 !important; }
+    #app .app-links-card button.link-copy-btn svg { color: #059669 !important; }
+    #app .app-links-card button.link-copy-btn:hover {
+        background-color: #ECFDF5 !important;
+        background-image: none !important;
+        color: #047857 !important;
+    }
+    #app .app-links-card button.link-copy-btn:hover svg { color: #047857 !important; }
     #app .app-links-card .cloud-status-line .cloud-status-text { color: #6B7280 !important; }
     #app .app-links-card .cloud-status-line:has(.cloud-status-dot.bg-emerald-500) .cloud-status-text { color: #059669 !important; }
     #app .app-links-card .cloud-status-line:has(.cloud-status-dot.bg-rose-500) .cloud-status-text { color: #DC2626 !important; }
@@ -2886,8 +2884,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     #modal-root button.bg-white.text-teal-800:hover, #modal-root button.bg-white.text-indigo-700:hover,
     #modal-root button.bg-white.text-violet-700:hover, #modal-root button.bg-white.text-amber-700:hover,
     #modal-root button.bg-white.text-amber-800:hover, #modal-root button.bg-white.text-rose-600:hover,
-    #modal-root button.bg-white.text-rose-700:hover,
-    #app .app-links-card button.link-copy-btn--admin:hover {
+    #modal-root button.bg-white.text-rose-700:hover {
         background-image: none !important;
     }
     /* =====================================================================
@@ -6583,6 +6580,91 @@ video {
         return HOSTED_APP_URL + '?sheet=1';
     }
 
+    // অ্যাপ ডাউনলোডের লিংক — app.html পাতা থেকে মেম্বাররা মোবাইলে
+    // অ্যাপটি (APK) ডাউনলোড করে নিতে পারে
+    function getAppDownloadLink() {
+        return HOSTED_APP_URL + 'app.html';
+    }
+
+    /* ---------------------------------------------------------------------
+       অ্যাপ আপডেট ব্যানার (fix29): শুধু অ্যান্ড্রয়েড অ্যাপের ভিতরে
+       (window.MessAppBridge থাকলেই) মেম্বার হোম ও অ্যাডমিন হোমে দেখায়।
+       সর্বশেষ ভার্সন — মেম্বার অ্যাপ 1.5, অ্যাডমিন অ্যাপ 1.2।
+       কোন অ্যাপ চলছে তা URL-এর panel প্যারামিটার দিয়ে বোঝা হয়:
+       ?panel=admin হলে অ্যাডমিন অ্যাপ (সর্বশেষ 1.2, admin-app.html),
+       নাহলে মেম্বার অ্যাপ (সর্বশেষ 1.5, app.html)। সাব-অ্যাডমিন মেম্বার
+       অ্যাপ ব্যবহার করে (?panel=member) — অ্যাডমিন প্যানেলে গেলেও তার
+       জন্য মেম্বার অ্যাপের ভার্সন/ডাউনলোডই ঠিক।
+       পুরনো অ্যাপে bridge.getAppVersion নেই — তখন ব্যানার দেখায়।
+       'পরে করবো' চাপলে আজকের তারিখ localStorage-এ থাকে; সেদিন আর
+       দেখায় না, পরের দিন আবার দেখায় (যদি তখনো পুরনো ভার্সন থাকে)।
+       সাধারণ ব্রাউজারে ব্রিজ নেই — ব্যানার কখনোই দেখায় না।
+       --------------------------------------------------------------------- */
+    const APP_LATEST_VERSION_MEMBER = '1.5';
+    const APP_LATEST_VERSION_ADMIN = '1.2';
+    const APP_UPDATE_DISMISS_KEY = 'mess_app_update_dismissed_v1';
+    function getAppUpdateVariant() {
+        try {
+            const panel = (new URLSearchParams(window.location.search || '').get('panel') || '').toLowerCase();
+            return panel === 'admin' ? 'admin' : 'member';
+        } catch (e) { return 'member'; }
+    }
+    function getLatestAppVersion() {
+        return getAppUpdateVariant() === 'admin' ? APP_LATEST_VERSION_ADMIN : APP_LATEST_VERSION_MEMBER;
+    }
+    function compareAppVersions(a, b) {
+        const pa = String(a || '').trim().replace(/^v/i, '').match(/\d+(?:\.\d+)*/);
+        const pb = String(b || '').trim().replace(/^v/i, '').match(/\d+(?:\.\d+)*/);
+        if (!pa) return -1;
+        if (!pb) return 1;
+        const va = pa[0].split('.').map(Number);
+        const vb = pb[0].split('.').map(Number);
+        const len = Math.max(va.length, vb.length);
+        for (let i = 0; i < len; i++) {
+            const d = (va[i] || 0) - (vb[i] || 0);
+            if (d !== 0) return d < 0 ? -1 : 1;
+        }
+        return 0;
+    }
+    function appUpdateTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function shouldShowAppUpdateBanner() {
+        try {
+            const bridge = window.MessAppBridge;
+            if (!bridge) return false;
+            try {
+                if (localStorage.getItem(APP_UPDATE_DISMISS_KEY + '_' + getAppUpdateVariant()) === appUpdateTodayKey()) return false;
+            } catch (e) { /* localStorage না পেলে ব্যানার দেখানোই নিরাপদ */ }
+            if (typeof bridge.getAppVersion !== 'function') return true;
+            const cur = bridge.getAppVersion();
+            if (cur === null || cur === undefined || String(cur).trim() === '') return true;
+            return compareAppVersions(String(cur), getLatestAppVersion()) < 0;
+        } catch (e) {
+            try { return !!window.MessAppBridge; } catch (e2) { return false; }
+        }
+    }
+    function renderAppUpdateBanner() {
+        if (!shouldShowAppUpdateBanner()) return '';
+        const latest = getLatestAppVersion();
+        return `<div class="app-update-banner" style="background:#DBEAFE;border:1.5px solid #93C5FD;border-radius:20px;padding:16px 18px;box-sizing:border-box">
+                        <div style="color:#1E40AF;font-size:20px;font-weight:800;line-height:1.35">নতুন আপডেট এসেছে</div>
+                        <div style="color:#475569;font-size:14px;font-weight:600;margin-top:4px;line-height:1.5">ভার্সন ${latest} — আপডেট করলে নতুন সুবিধা পাবেন</div>
+                        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+                            <button type="button" data-fn-click="dismissAppUpdateBanner" style="flex:1 1 130px;min-width:0;background:#FFFFFF;border:1.5px solid #60A5FA;color:#1D4ED8;border-radius:999px;padding:10px 14px;font-size:15px;font-weight:800;cursor:pointer">পরে করবো</button>
+                            <button type="button" data-fn-click="openAppUpdateDownload" style="flex:1.3 1 150px;min-width:0;background:#EAB308;border:1.5px solid #EAB308;color:#FFFFFF;border-radius:999px;padding:10px 14px;font-size:15px;font-weight:800;cursor:pointer">আপডেট করুন</button>
+                        </div>
+                    </div>`;
+    }
+    function dismissAppUpdateBanner() {
+        try { localStorage.setItem(APP_UPDATE_DISMISS_KEY + '_' + getAppUpdateVariant(), appUpdateTodayKey()); } catch (e) {}
+        render();
+    }
+    function openAppUpdateDownload() {
+        window.location.href = HOSTED_APP_URL + (getAppUpdateVariant() === 'admin' ? 'admin-app.html' : 'app.html');
+    }
+
     // মিলশীটের পাসওয়ার্ডের হ্যাশ (djb2, হেক্স) — শেয়ার করা ডকে শুধু
     // এই হ্যাশটাই থাকে, আসল পাসওয়ার্ড কোথাও লেখা হয় না। সাদামাটা
     // হ্যাশ: মেসের সিটের জন্য নৈমিত্তিক সুরক্ষা, ব্যাংক-মানের
@@ -7072,6 +7154,7 @@ video {
 
     const ICONS = {
         link: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`,
+        download: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4"/></svg>`,
         copy: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`,
         phone: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>`,
         home: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`,
@@ -7097,7 +7180,6 @@ video {
         lock: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>`,
         unlock: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>`,
         ban: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>`,
-        refresh: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`,
         camera: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
         building: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`,
         flame: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/></svg>`,
@@ -13542,32 +13624,114 @@ video {
         pendingResetMonths = [];
     }
 
+    /* =========================================================================
+       ডেমো ডেটা রিসেট (2026-12-12, fix26) — হেডারের রিসেট আইকন সরানোই
+       আছে; রিসেট এখন শুধু সব-হিস্ট্রি-ডিলিট পেজের একদম নিচে, শুধুমাত্র
+       মেইন অ্যাডমিনের জন্য। ধাপ: (১) অ্যাডমিন প্যানেলের পাসওয়ার্ড যাচাই
+       (hashAdminPassword বনাম state.adminPasswordHash — ভুল/খালি পাসওয়ার্ডে
+       বা পাসওয়ার্ড সেট না থাকলে রিসেট হবে না), (২) দুই ধাপে নিশ্চিতকরণ,
+       (৩) মূল রিসেট লজিক (fix24-এর askResetDemoData-র মতোই)। প্রতিটি
+       হ্যান্ডলারেই মেইন-অ্যাডমিন যাচাই আছে — সাব-অ্যাডমিন/মেম্বার সরাসরি
+       হ্যান্ডলার ডাকলেও প্রত্যাখ্যান হবে।
+       ========================================================================= */
     function askResetDemoData() {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            return;
+        }
+        if (!state.adminPasswordHash) {
+            showToast('অ্যাডমিন প্যানেলের পাসওয়ার্ড সেট করা নেই — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর রিসেট করা যাবে।', 'error');
+            return;
+        }
+        openModal(`
+                <form data-fn-submit="verifyResetDemoPassword" data-args-submit="e" class="p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="text-lg font-bold text-slate-900">ডেমো ডেটা রিসেট — পাসওয়ার্ড দিন</h3>
+                        <button type="button" data-fn-click="closeModal" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">নিরাপত্তার জন্য অ্যাডমিন প্যানেলের পাসওয়ার্ড দিন। পাসওয়ার্ড ঠিক হলেই পরের ধাপে নিশ্চিতকরণ চাওয়া হবে — ভুল পাসওয়ার্ডে রিসেট হবে না।</p>
+                    <div class="relative">
+                        <input id="reset-demo-password" type="password" autocomplete="current-password" placeholder="অ্যাডমিন প্যানেলের পাসওয়ার্ড"
+                            class="w-full px-4 py-2.5 pr-12 rounded-2xl border border-slate-300 focus:border-rose-500 outline-none text-sm font-bold text-slate-800">
+                        <button type="button" data-fn-click="togglePasswordVisibility" data-args-click="s:reset-demo-password|t" aria-label="পাসওয়ার্ড দেখান বা লুকান"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-xl text-slate-400 hover:text-rose-600 transition">${ICONS.eye}</button>
+                    </div>
+                    <div class="flex items-center justify-end gap-2.5 pt-2">
+                        <button type="button" data-fn-click="closeModal" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">বাতিল</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow transition">পাসওয়ার্ড যাচাই করুন</button>
+                    </div>
+                </form>
+            `);
+    }
+
+    function verifyResetDemoPassword(ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            return;
+        }
+        const pw = ((document.getElementById('reset-demo-password') || {}).value || '').trim();
+        if (!pw) {
+            showToast('পাসওয়ার্ড লিখুন।', 'error');
+            return;
+        }
+        if (!state.adminPasswordHash || hashAdminPassword(pw) !== state.adminPasswordHash) {
+            showToast('ভুল পাসওয়ার্ড — ডেমো ডেটা রিসেট করা হয়নি।', 'error');
+            return;
+        }
+        askResetDemoDataConfirm();
+    }
+
+    function askResetDemoDataConfirm() {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            return;
+        }
         openConfirmModal(
             'ডেমো ডেটা রিসেট করবেন?',
-            'এতে আপনার করা সব পরিবর্তন মুছে গিয়ে অ্যাপটি আবার শুরুর ডেমো অবস্থায় ফিরে যাবে।',
-            'হ্যাঁ, রিসেট করুন',
+            'এতে আপনার করা সব পরিবর্তন মুছে গিয়ে অ্যাপটি আবার শুরুর ডেমো অবস্থায় ফিরে যাবে — মেম্বারদের অ্যাকাউন্ট, সব হিসাব, মেসের নাম-লোগো ও পাসওয়ার্ডসহ সবকিছু মুছে যাবে। এই কাজটি আর ফেরানো যাবে না।',
+            'আমি বুঝেছি, পরের ধাপে যান',
             'bg-rose-600 hover:bg-rose-700',
-            () => {
-                // রিসেট: সব মাসের ডকুমেন্ট খালি করা হবে — পুরনো মাসের
-                // তালিকা মনে রাখা হলো, seedDemoData-র saveData() সেগুলো লিখবে
-                pendingResetMonths = getMonthsIndex();
-                Object.keys(monthCache).forEach(k => { MONTH_FIELDS.forEach(f => { monthCache[k][f] = []; }); });
-                monthStatsCache = {};
-                persistMonthStatsCache();
-                setMonthsIndex([]);
-                seedDemoData();
-                // রিসেটের পর কোনো অ্যাডমিন অ্যাকাউন্ট থাকে না — লগআউট করে
-                // সেশন মুছে দেওয়া হলো, যাতে অ্যাডমিন সেটআপ স্ক্রিন থেকে
-                // নতুন করে মেইন অ্যাডমিন অ্যাকাউন্ট তৈরি করা যায়
-                state.currentUserId = null;
-                clearSession();
-                state.authMode = 'login';
-                syncMealDraftWithExisting();
-                showToast('সব ডেটা রিসেট করা হয়েছে।', 'info');
-                render();
-            }
+            () => { askResetDemoDataFinal(); }
         );
+    }
+
+    function askResetDemoDataFinal() {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            return;
+        }
+        openConfirmModal(
+            'শেষ নিশ্চিতকরণ — সত্যিই ডেমো ডেটা রিসেট করবেন?',
+            'এটি শেষ ধাপ। নিচের বাটনে চাপলেই সব ডেটা মুছে অ্যাপটি শুরুর ডেমো অবস্থায় ফিরে যাবে এবং কোনোভাবেই ফেরত আনা যাবে না।',
+            'হ্যাঁ, রিসেট করুন',
+            'bg-rose-700 hover:bg-rose-800',
+            () => { doResetDemoData(); }
+        );
+    }
+
+    function doResetDemoData() {
+        if (!isMainAdmin(getCurrentUser())) {
+            showToast('দুঃখিত, ডেমো ডেটা রিসেট করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            return;
+        }
+        // রিসেট: সব মাসের ডকুমেন্ট খালি করা হবে — পুরনো মাসের
+        // তালিকা মনে রাখা হলো, seedDemoData-র saveData() সেগুলো লিখবে
+        pendingResetMonths = getMonthsIndex();
+        Object.keys(monthCache).forEach(k => { MONTH_FIELDS.forEach(f => { monthCache[k][f] = []; }); });
+        monthStatsCache = {};
+        persistMonthStatsCache();
+        setMonthsIndex([]);
+        seedDemoData();
+        // রিসেটের পর কোনো অ্যাডমিন অ্যাকাউন্ট থাকে না — লগআউট করে
+        // সেশন মুছে দেওয়া হলো, যাতে অ্যাডমিন সেটআপ স্ক্রিন থেকে
+        // নতুন করে মেইন অ্যাডমিন অ্যাকাউন্ট তৈরি করা যায়
+        state.currentUserId = null;
+        clearSession();
+        state.authMode = 'login';
+        syncMealDraftWithExisting();
+        showToast('সব ডেটা রিসেট করা হয়েছে।', 'info');
+        render();
     }
 
     /* =========================================================================
@@ -14405,14 +14569,14 @@ video {
         render();
     }
 
-    // অ্যাডমিন হোমের লিংক কার্ড থেকে তিনটি লিংকের যেকোনোটি কপি করা
+    // লিংক কার্ড থেকে চারটি লিংকের যেকোনোটি কপি করা
     function copyEntryLink(mode) {
         if (mode === 'admin' && !isMainAdmin(getCurrentUser())) {
             showToast('দুঃখিত, অ্যাডমিন লিংক কপি করার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
         }
-        const link = mode === 'sheet' ? getSheetLink() : getEntryLink(mode);
-        const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
+        const link = mode === 'sheet' ? getSheetLink() : mode === 'app' ? getAppDownloadLink() : getEntryLink(mode);
+        const done = () => showToast(mode === 'member' ? 'মেম্বার লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : mode === 'sheet' ? 'মিলশীট লিংক কপি হয়েছে।' : mode === 'app' ? 'অ্যাপ ডাউনলোড লিংক কপি হয়েছে — মেম্বারদের পাঠিয়ে দিন।' : 'মেইন অ্যাডমিন লিংক কপি হয়েছে।', 'success');
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopyText(link, done));
         } else {
@@ -15720,7 +15884,7 @@ video {
                 : 'position:relative;width:min(44vw,210px);border-radius:30px;overflow:hidden;opacity:0;transform:translateY(70px);animation:splFade 1.05s cubic-bezier(.22,1.25,.36,1) .15s forwards;box-shadow:0 22px 55px rgba(0,0,0,.5)';
             var panelText = variant === 'sub' ? 'সাব-অ্যাডমিন প্যানেল' : variant === 'adm' ? 'অ্যাডমিন প্যানেল' : 'মেম্বার প্যানেল';
             var panelBg = variant === 'sub' ? '#7C3AED' : variant === 'adm' ? '#B45309' : '#059669';
-            var ver = variant === 'adm' ? 'ভার্সন 1.0' : 'ভার্সন 1.3';
+            var ver = variant === 'adm' ? 'ভার্সন 1.2' : 'ভার্সন 1.5';
             var sparks = [[12,68,.45],[22,76,.85],[84,72,.6],[74,82,1],[50,86,.75],[34,90,1.15],[66,92,.4],[90,58,1.05],[8,56,.95],[44,78,1.25]].map(function(a){return '<span class="spk" style="left:'+a[0]+'%;top:'+a[1]+'%;animation-delay:'+a[2]+'s"></span>'}).join('');
             s.innerHTML = sparks
                 + '<div style="' + wrapStyle + '">' + logoHtml + '<div style="position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:splShine .9s ease 1.05s forwards"></div></div>'
@@ -19657,19 +19821,11 @@ video {
         if (!user) return;
 
         const amountVal = Number(document.getElementById('adj-amount')?.value);
-        const noteVal = (document.getElementById('adj-note')?.value || '').trim();
 
         if (isNaN(amountVal) || amountVal <= 0) {
             showToast('সঠিক টাকার পরিমাণ লিখুন।', 'error');
             return;
         }
-        // অডিট ঠিক (2026-12-10, F6/b3): পরিশোধের নোট শুধু আসল
-        // পরিশোধের জন্য — হাতে লিখে পরিশোধ বানানো যাবে না
-        if (noteVal === 'বকেয়া পরিশোধ') {
-            showToast('এই নোটটি শুধুমাত্র পরিশোধের জন্য ব্যবহৃত হয়।', 'error');
-            return;
-        }
-
         const signedAmount = direction === 'add' ? amountVal : -amountVal;
         // লেনদেনের তারিখ মডালে দেখানো মাসের ভেতরেই থাকে — চলতি মাসে
         // আজকের তারিখ, আগের মাসে ওই মাসের শেষ দিন (পরিশোধের নিয়মেই)।
@@ -19688,8 +19844,8 @@ video {
         const txSlice = adjSlice || state;
         // অডিট ঠিক (2026-12-10, M2): একই অ্যাডজাস্ট পরপর দুবার ডাকলে
         // (ডাবল-ক্লিক/ডাবল-ইনভোক) দ্বিতীয়বার আটকায় — একই মেম্বার,
-        // দিক, টাকা, নোট ও তারিখের পুনরাবৃত্তি ১ সেকেন্ডের ভেতরে এলে বাতিল
-        const adjustKey = `${user.id}|${direction}|${amountVal}|${noteVal}|${date}`;
+        // দিক, টাকা ও তারিখের পুনরাবৃত্তি ১ সেকেন্ডের ভেতরে এলে বাতিল
+        const adjustKey = `${user.id}|${direction}|${amountVal}|${date}`;
         if (lastBalanceAdjustKey === adjustKey && Date.now() - lastBalanceAdjustAt < 1000) return;
         // নজরদারি (2026-12-11): আসল লেখাটা এক জায়গায় (doWrite) —
         // জমার ডাবল-সতর্কতা (নিচে) কনফার্ম করলেও এই লেখাই চলবে, আর
@@ -19707,7 +19863,7 @@ video {
                 date,
                 type: direction === 'add' ? 'deposit' : 'deduct',
                 amount: signedAmount,
-                description: noteVal || (direction === 'add' ? 'অ্যাডমিন ব্যালেন্স অ্যাড' : 'অ্যাডমিন ব্যালেন্স মাইনাস')
+                description: direction === 'add' ? 'অ্যাডমিন ব্যালেন্স অ্যাড' : 'অ্যাডমিন ব্যালেন্স মাইনাস'
             });
 
             saveData({ months: [monthKey(modal.year, modal.month)], shared: true });
@@ -19726,7 +19882,7 @@ video {
         // বৈধভাবে দুবার জমা (যেমন দুই কিস্তি) কনফার্ম করলেই যাবে।
         // 'deduct' (মাইনাস) এই সতর্কতার বাইরে — সেটা জমা নয়।
         if (direction === 'add') {
-            const desc = noteVal || 'অ্যাডমিন ব্যালেন্স অ্যাড';
+            const desc = 'অ্যাডমিন ব্যালেন্স অ্যাড';
             const dupExists = (txSlice.transactions || []).some(tx => tx && tx.type === 'deposit' && !tx.settle && tx.userId === user.id && tx.date === date && (Number(tx.amount) || 0) === amountVal && (tx.description || '') === desc);
             if (dupExists) {
                 openConfirmModal(
@@ -20416,33 +20572,11 @@ video {
                         </div>
                     </div>` : ''}
 
-                    <!-- সাব-অ্যাডমিন অবস্থা ও অ্যাকশন -->
-                    ${targetIsSubAdmin ? `
-                    <div class="p-4 rounded-2xl bg-violet-50 border border-violet-200 space-y-2">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-xs font-extrabold text-violet-900">এই মেম্বার বর্তমানে সাব-অ্যাডমিন</span>
-                            ${renderSubAdminBadge(user)}
-                        </div>
-                        <div class="text-xs text-violet-900">
-                            মাস: ${formatSubAdminMonths(user)}
-                        </div>
-                        ${viewerIsMain ? `
-                        <div class="flex flex-wrap gap-2 pt-1">
-                            <button type="button" data-fn-click="openSubAdminModal" data-args-click="s:${user.id}|s:extend" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">মেয়াদ বাড়ান</button>
-                            <button type="button" data-fn-click="askRemoveSubAdmin" data-args-click="s:${user.id}" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold transition">সাব-অ্যাডমিন রিমুভ করুন</button>
-                        </div>` : ''}
-                    </div>` : ''}
-
-
                     <!-- Balance Add / Minus Form -->
                     <form class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                         <div class="text-xs font-extrabold text-slate-700">ব্যালেন্স অ্যাড / মাইনাস করুন — ${MONTHS_BN[modal.month]} ${modal.year}</div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <input id="adj-amount" type="number" min="1" placeholder="টাকার পরিমাণ (যেমন: ৫০০)"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 outline-none text-sm font-bold">
-                            <input id="adj-note" type="text" placeholder="কারণ / নোট (ঐচ্ছিক)"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 outline-none text-sm">
-                        </div>
+                        <input id="adj-amount" type="number" min="1" placeholder="টাকার পরিমাণ (যেমন: ৫০০)"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 outline-none text-sm font-bold">
                         <div class="grid grid-cols-2 gap-2.5">
                             <button type="button" data-fn-click="handleBalanceAdjust" data-args-click="e|s:add"
                                 class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition">
@@ -20878,6 +21012,7 @@ video {
 
         return `
                 <div class="space-y-5 animate-fade-up">
+                    ${renderAppUpdateBanner()}
                     <!-- Quick Summary Cards -->
                     ${viewerIsMain && !state.adminPasswordHash ? `
                     <div class="rounded-3xl border border-amber-200 bg-amber-50 p-4 flex items-center justify-between gap-3">
@@ -20982,11 +21117,10 @@ video {
         const viewer = getCurrentUser();
         const viewerIsMain = isMainAdmin(viewer);
         return `
-<!-- তিনটি আলাদা লিংক (শুধু মেইন অ্যাডমিন দেখবেন) -->
+<!-- চারটি আলাদা লিংক (শুধু মেইন অ্যাডমিন দেখবেন) -->
                     ${viewerIsMain ? `
                     <div class="app-links-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের তিনটি লিংক</h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বারদের শুধু <strong class="text-slate-700">মেম্বার লিংকটি</strong> পাঠান — ওই লিংকে মেম্বাররা নাম্বার-পাসওয়ার্ড দিয়ে লগইন করবে, নতুন মেম্বার রেজিস্ট্রেশন করবে। <strong class="text-slate-700">মেইন অ্যাডমিন লিংকটি</strong> শুধু নিজের কাছে রাখুন — এই লিংক খুললেই কোনো লগইন ছাড়াই সরাসরি মেইন অ্যাডমিন প্যানেল খুলে যায়, তাই লিংকটি যার কাছে থাকবে সে-ই মেইন অ্যাডমিন হিসেবে ঢুকতে পারবে। কারো সাথে এই লিংকটি শেয়ার করবেন না। <strong class="text-slate-700">মিলশীট প্রিন্ট লিংকটি</strong> পাসওয়ার্ড দিয়ে খোলে — লিংকটি যাকে দেবেন, তাকে পাসওয়ার্ডটিও জানিয়ে দিন।</p>
+                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.link}</span> অ্যাপের চারটি লিংক</h3>
                         <div class="space-y-2">
                             <div class="link-box link-box--member flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
                                 <span class="text-emerald-700 shrink-0">${ICONS.users}</span>
@@ -20996,7 +21130,7 @@ video {
                                 </div>
                                 <div class="flex flex-col gap-1.5 shrink-0">
                                     <button data-fn-click="copyEntryLink" data-args-click="s:member"
-                                        class="link-copy-btn link-copy-btn--member px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
+                                        class="link-copy-btn link-copy-btn--member px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
                                         ${ICONS.copy} কপি
                                     </button>
                                 </div>
@@ -21009,7 +21143,7 @@ video {
                                 </div>
                                 <div class="flex flex-col gap-1.5 shrink-0">
                                     <button data-fn-click="copyEntryLink" data-args-click="s:admin"
-                                        class="link-copy-btn link-copy-btn--admin px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1 transition">
+                                        class="link-copy-btn link-copy-btn--admin px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
                                         ${ICONS.copy} কপি
                                     </button>
                                 </div>
@@ -21022,7 +21156,20 @@ video {
                                 </div>
                                 <div class="flex flex-col gap-1.5 shrink-0">
                                     <button data-fn-click="copyEntryLink" data-args-click="s:sheet"
-                                        class="link-copy-btn link-copy-btn--sheet px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold flex items-center gap-1 transition">
+                                        class="link-copy-btn link-copy-btn--sheet px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
+                                        ${ICONS.copy} কপি
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="link-box link-box--app flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                <span class="text-emerald-700 shrink-0">${ICONS.download}</span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-extrabold text-emerald-900">অ্যাপ ডাউনলোড লিংক</div>
+                                    <div class="text-[11px] text-emerald-800/80 truncate" dir="ltr">${escapeHtml(getAppDownloadLink())}</div>
+                                </div>
+                                <div class="flex flex-col gap-1.5 shrink-0">
+                                    <button data-fn-click="copyEntryLink" data-args-click="s:app"
+                                        class="link-copy-btn link-copy-btn--app px-3 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 transition">
                                         ${ICONS.copy} কপি
                                     </button>
                                 </div>
@@ -21281,6 +21428,23 @@ video {
                         ` : `
                         <p class="text-[11px] text-slate-400 font-semibold leading-snug" style="color:#fecdd3">এখন কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে সব মাসের হিস্ট্রি একবারে ডিলিট করা যাবে।</p>
                         `}
+                    </div>
+                    <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
+                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
+                                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center" style="background-image:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.4)">${ICONS.shield}</span>
+                                ডেমো ডেটা রিসেট (সব ডেটা মুছে শুরুর অবস্থা)
+                            </h3>
+                            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold" style="background-image:linear-gradient(135deg,#f43f5e 0%,#e11d48 55%,#fb7185 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">শুধুমাত্র মেইন অ্যাডমিন</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 leading-snug" style="color:#f8fafc">
+                            এটি উপরের হিস্ট্রি ডিলিটের চেয়ে অনেক বড় কাজ — <strong>সবকিছু</strong> মুছে যাবে: মেম্বারদের অ্যাকাউন্ট, সব মাসের সব হিসাব, মেসের নাম-লোগো, সাব-অ্যাডমিন অ্যাক্সেস ও পাসওয়ার্ডসহ সবকিছু, আর অ্যাপটি আবার <strong>শুরুর ডেমো অবস্থায়</strong> ফিরে যাবে। নিরাপত্তার জন্য আগে <strong>অ্যাডমিন প্যানেলের পাসওয়ার্ড</strong> দিতে হবে, তারপর দুই ধাপে নিশ্চিতকরণ চাওয়া হবে। এই ক্ষমতা <strong>শুধু আপনার (মেইন অ্যাডমিন)</strong> — সাব-অ্যাডমিন বা কোনো মেম্বার এটি করতে পারবেন না।
+                        </p>
+                        ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" style="color:#fda4af">অ্যাডমিন প্যানেলের পাসওয়ার্ড এখনো সেট করা হয়নি — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর এখান থেকে রিসেট করা যাবে।</p>` : ''}
+                        <button data-fn-click="askResetDemoData" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition" style="background-image:linear-gradient(135deg,#fb7185 0%,#e11d48 55%,#be123c 100%);box-shadow:0 5px 14px rgba(225,29,72,.4)">
+                            ${ICONS.shield} ডেমো ডেটা রিসেট করুন
+                        </button>
+                        <p class="text-[10px] text-rose-500 font-semibold leading-snug" style="color:#fda4af">সতর্কতা: রিসেট হয়ে গেলে কোনো ডেটাই আর ফেরত আনা যাবে না — তাই পাসওয়ার্ড ও দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
                     </div>` : ''}
                         </div>
                 </div>
@@ -24644,11 +24808,6 @@ video {
                             <div class="min-w-0${headerNameAnimClass()}">
                                 <div class="flex items-center gap-1.5">
                                     <h1 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">${escapeHtml(state.messName)}</h1>
-                                    ${mainAdmin ? `
-                                    <button data-fn-click="openEditMessNameModal" title="মেসের নাম ও লোগো এডিট করুন (শুধুমাত্র মেইন অ্যাডমিন)"
-                                        class="p-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-500 hover:text-emerald-700 transition shrink-0">
-                                        ${ICONS.edit}
-                                    </button>` : ''}
                                 </div>
                                 <div class="text-[11px] text-slate-500 truncate">${mainAdmin ? 'মেইন অ্যাডমিন প্যানেল' : 'সাব-অ্যাডমিন প্যানেল'} • ${escapeHtml(state.messSubtitle)}</div>
                             </div>
@@ -24669,11 +24828,6 @@ video {
                         </nav>
 
                         <div class="flex items-center gap-2">
-                            ${mainAdmin ? `
-                            <button data-fn-click="askResetDemoData" title="ডেমো ডেটা রিসেট"
-                                class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
-                                ${ICONS.refresh}
-                            </button>` : ''}
                             <button data-fn-click="openNotifications" title="নোটিফিকেশন"
                                 class="header-bell-btn${headerBellEnterAnimClass()}${unreadNotifCount > 0 ? ' header-bell-anim' : ''} relative p-2 rounded-full bg-white border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-50 transition shrink-0">
                                 ${ICONS.bell}
@@ -25782,6 +25936,7 @@ video {
                 </div>
 
                 <main class="member-panel-main flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-6 space-y-5">
+                    ${isMemberHome ? renderAppUpdateBanner() : ''}
                     ${isMemberHome ? renderUrgentAnnouncementBox() : ''}
                     ${isMemberHome ? `
                     <!-- Balance Hero Card — নির্বাচিত মাসের ব্যালেন্স (প্রতি মাসের হিসাব আলাদা) -->
@@ -26645,6 +26800,8 @@ ${drawerShowMain ? `
        tv = element.value, s: = string, n: = number, b: = boolean.
        ========================================================================= */
     const HANDLER_MAP = {
+        dismissAppUpdateBanner: dismissAppUpdateBanner,
+        openAppUpdateDownload: openAppUpdateDownload,
         approveMember: approveMember,
         openNotifications: openNotifications,
         clearNotifications: clearNotifications,
@@ -26678,13 +26835,14 @@ ${drawerShowMain ? `
         askDeleteOtherExpense: askDeleteOtherExpense,
         askDeleteFine: askDeleteFine,
         askDeleteAllHistory: askDeleteAllHistory,
+        askResetDemoData: askResetDemoData,
+        verifyResetDemoPassword: verifyResetDemoPassword,
         askDeleteMonthHistory: askDeleteMonthHistory,
         askDeleteMonthCategory: askDeleteMonthCategory,
         openBazarMemberPicker: openBazarMemberPicker,
         toggleBazarPickerMember: toggleBazarPickerMember,
         toggleBazarPickerSelectAll: toggleBazarPickerSelectAll,
         confirmBazarPickerSelection: confirmBazarPickerSelection,
-        askResetDemoData: askResetDemoData,
         cancelBazarEdit: cancelBazarEdit,
         cancelDailyBazarEdit: cancelDailyBazarEdit,
         cancelGasEdit: cancelGasEdit,

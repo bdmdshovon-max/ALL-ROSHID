@@ -7845,6 +7845,9 @@ video {
             urgentAnnouncementDraft: '', // জরুরি ঘোষণা এডিটের খসড়া
             emergencyContacts: [], // জরুরি যোগাযোগের তালিকা — নাম, পদবি, মোবাইল (মেইন অ্যাডমিন যোগ করে)
             dismissedNotifications: [], // মুছে ফেলা নোটিফিকেশনের id — ক্লিয়ার করা আইটেম আর দেখাবে না
+            hiddenLedgerTxIdsByUserByMonth: {}, // CHANGE 7 (সংশোধিত, 2026-12-11): জমা-খরচ পেজ থেকে লুকানো সারির লেনদেন id — মাসের চাবি (YYYY-MM) ধরে, তার ভেতরে প্রতি ব্যবহারকারীর আলাদা তালিকা; লেনদেন ডেটায় থাকে, শুধু ওই ব্যবহারকারীর নিজের দলবদ্ধ ভিউ থেকে লুকায়
+            ledgerSelection: [], // CHANGE 7 (সংশোধিত): জমা-খরচ পেজে সিলেক্ট করা সারির চাবি — অ্যাডমিন ও মেম্বার দুই পেজেই একই সিলেকশন; ক্ষণস্থায়ী (পেজ/মাস বদলে মুছে যায়)
+            adminDrawerFilter: 'none', // CHANGE 8: মেইন-অ্যাডমিন ড্রয়ারে কোন গ্রুপ দেখাবে — 'none' | 'main' | 'sub'; ক্ষণস্থায়ী, ড্রয়ার খুললে 'none'
             emergencyContactDraft: { name: '', title: '', mobile: '' }, // যোগাযোগ যোগ/এডিটের খসড়া
             emergencyContactEditingId: null, // এডিট চলছে এমন যোগাযোগের id
             messBrandingDraft: null, // { name, subtitle, logo } — নাম ও লোগো এডিট মোডালের খসড়া
@@ -7877,7 +7880,6 @@ video {
             billDraft: {
                 editId: null,
                 date: getTodayStr(),
-                title: '',
                 amount: '',
                 memberToggles: {} // userId -> true হলে ওই মেম্বারের কাছ থেকে বিল কাটা হবে; ডিফল্ট সবাই অফ
             },
@@ -8502,6 +8504,11 @@ video {
                 p.cleanupV3DeletedIds = src.cleanupV3DeletedIds.slice();
                 cleanupV3AdoptTombstone(p.cleanupV3DeletedIds);
             }
+            // CHANGE 7 (সংশোধিত): লুকানো লেজার সারির প্রতি-ব্যবহারকারী
+            // ম্যাপ মাসের পেলোডের সাথেই থাকে
+            if (src && src.hiddenLedgerTxIdsByUser && typeof src.hiddenLedgerTxIdsByUser === 'object' && Object.keys(src.hiddenLedgerTxIdsByUser).length > 0) {
+                p.hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(src.hiddenLedgerTxIdsByUser);
+            }
             return p;
         }
 
@@ -8559,6 +8566,23 @@ video {
                 out.cleanupV3DeletedIds = base.cleanupV3DeletedIds.slice();
                 cleanupV3AdoptTombstone(out.cleanupV3DeletedIds);
             }
+            // CHANGE 7 (সংশোধিত): লুকানো লেজার সারির id মাসের ডকুমেন্টেই
+            // থাকে — প্রতি ব্যবহারকারীর আলাদা তালিকা (hiddenLedgerTxIdsByUser)।
+            // চলতি মাস হলে state-এর ম্যাপ থেকে, অন্য মাস হলে ক্যাশে /
+            // ক্লাউডের জানা কপি থেকে; state-এর ম্যাপের তালিকাও ইউনিয়নে
+            // ধরা হয় — একজনের সেভে আরেকজনের লুকানো id হারাবে না
+            const _hidKey = monthKey(year, month);
+            let _hidMap = {};
+            if (isSelected) {
+                _hidMap = copyHiddenLedgerMap(state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
+            } else if (monthCache[_hidKey] && monthCache[_hidKey].hiddenLedgerTxIdsByUser && typeof monthCache[_hidKey].hiddenLedgerTxIdsByUser === 'object') {
+                _hidMap = copyHiddenLedgerMap(monthCache[_hidKey].hiddenLedgerTxIdsByUser);
+            } else if (base && base.hiddenLedgerTxIdsByUser && typeof base.hiddenLedgerTxIdsByUser === 'object') {
+                _hidMap = copyHiddenLedgerMap(base.hiddenLedgerTxIdsByUser);
+            }
+            unionHiddenLedgerMapInto(_hidMap, state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[_hidKey]);
+            Object.keys(_hidMap).forEach(uid => { if (!Array.isArray(_hidMap[uid]) || _hidMap[uid].length === 0) delete _hidMap[uid]; });
+            if (Object.keys(_hidMap).length > 0) out.hiddenLedgerTxIdsByUser = _hidMap;
             return out;
         }
 
@@ -8630,6 +8654,7 @@ video {
                 if (emptyMonths.has(key)) {
                     payload = { updateTime: Date.now() };
                     MONTH_FIELDS.forEach(k => { payload[k] = []; });
+                    payload.hiddenLedgerTxIdsByUser = {}; // CHANGE 7 (সংশোধিত): খালি মাসে লুকানো ম্যাপও খালি
                 } else {
                     payload = buildMonthPayload(y, m);
                 }
@@ -8650,7 +8675,7 @@ video {
                     if (ix !== -1) idx.splice(ix, 1);
                 }
                 // লেখা পেলোডই ক্যাশের নতুন সত্য — পরে ডিফে এটাই মিলবে
-                if (monthCache[key]) monthCache[key] = monthPayloadArraysOnly(payload);
+                if (monthCache[key]) { monthCache[key] = monthPayloadArraysOnly(payload); if (payload.hiddenLedgerTxIdsByUser && typeof payload.hiddenLedgerTxIdsByUser === 'object') monthCache[key].hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(payload.hiddenLedgerTxIdsByUser); }
                 updateMonthStatsCache(y, m, monthPayloadArraysOnly(payload));
                 if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && stripUpdateTime(json) !== stripUpdateTime(lastCloudJsonByDoc[key])) {
                     pendingCloudJsonByDoc[key] = json;
@@ -8794,6 +8819,7 @@ video {
             MONTH_FIELDS.forEach(k => {
                 arrs[k] = (state[k] || []).filter(it => it && it.year === state.selectedYear && it.month === state.selectedMonth);
             });
+            arrs.hiddenLedgerTxIdsByUser = getHiddenLedgerTxIdsByUserMap(state.selectedYear, state.selectedMonth);
             monthCache[key] = arrs;
             updateMonthStatsCache(state.selectedYear, state.selectedMonth, arrs);
             try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: Date.now(), ...arrs })); } catch (e) { /* ignore */ }
@@ -8812,6 +8838,11 @@ video {
                     ownInState.forEach(it => { if (cleanupV3IsTombstoned(it && it.id)) return; if (!merged.some(x => x && x.id === it.id)) merged.push(it); });
                     state[k] = merged.concat(strays);
                 });
+                // CHANGE 7 (সংশোধিত): ক্যাশে থাকা মাসের লুকানো ম্যাপ state-এর ম্যাপে ফেরে
+                if (cached.hiddenLedgerTxIdsByUser && typeof cached.hiddenLedgerTxIdsByUser === 'object') {
+                    if (!state.hiddenLedgerTxIdsByUserByMonth || typeof state.hiddenLedgerTxIdsByUserByMonth !== 'object') state.hiddenLedgerTxIdsByUserByMonth = {};
+                    state.hiddenLedgerTxIdsByUserByMonth[monthKey(year, month)] = copyHiddenLedgerMap(cached.hiddenLedgerTxIdsByUser);
+                }
                 syncMealDraftWithExisting();
             }
             return true;
@@ -9546,13 +9577,31 @@ video {
         }
 
         // একটি মাসের মার্জ — ১১টি মাসের কালেকশন
+        // লুকানো লেজার ম্যাপের মার্জ (CHANGE 7, সংশোধিত): ক্লাউডের ম্যাপ +
+        // লোকালের ম্যাপের প্রতি-userId ইউনিয়ন। কোনো ব্যবহারকারীর তালিকা
+        // কখনো অন্যের সেভে মুছে যায় না (dismissedNotifications-এর
+        // আদিম-অ্যারে ইউনিয়নের একই নিয়ম, ম্যাপের প্রতি চাবিতে)।
+        function mergeHiddenLedgerMaps(cloudPayload, localPayload) {
+            const cloudMap = (cloudPayload.hiddenLedgerTxIdsByUser && typeof cloudPayload.hiddenLedgerTxIdsByUser === 'object') ? cloudPayload.hiddenLedgerTxIdsByUser : {};
+            const localMap = (localPayload.hiddenLedgerTxIdsByUser && typeof localPayload.hiddenLedgerTxIdsByUser === 'object') ? localPayload.hiddenLedgerTxIdsByUser : {};
+            const merged = copyHiddenLedgerMap(cloudMap);
+            unionHiddenLedgerMapInto(merged, localMap);
+            if (JSON.stringify(merged) === JSON.stringify(cloudMap)) return false;
+            cloudPayload.hiddenLedgerTxIdsByUser = merged;
+            return true;
+        }
         function mergeMonthLocalChanges(cloudJson, localJson, baseJson) {
             try {
                 const cloudPayload = JSON.parse(cloudJson);
                 const localPayload = JSON.parse(localJson);
                 if (!cloudPayload || !localPayload) return null;
                 const basePayload = baseJson ? JSON.parse(baseJson) : null;
-                const changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload, MONTH_FIELDS);
+                let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload, MONTH_FIELDS);
+                // CHANGE 7 (সংশোধিত): লুকানো ম্যাপ mergeCollectionsInto-তে
+                // যায় না — সেটি শুধু অ্যারে বোঝে; ম্যাপের ইউনিয়ন আলাদা
+                // (প্রতি userId-র তালিকা আলাদা করে) — একজনের সেভে
+                // আরেকজনের লুকানো id হারাবে না
+                if (mergeHiddenLedgerMaps(cloudPayload, localPayload)) changed = true;
                 if (!changed) return null;
                 return JSON.stringify(cloudPayload);
             } catch (e) {
@@ -13193,12 +13242,26 @@ video {
                     }
                 });
             });
+            // CHANGE 7 (সংশোধিত): লুকানো লেজার সারির প্রতি-ব্যবহারকারী
+            // ম্যাপ — ক্লাউডের ম্যাপ + এই ফোনে এখনো না-ওঠা ম্যাপের
+            // ইউনিয়ন (প্রতি userId-র তালিকা আলাদা করে); এই মাসের
+            // লেনদেনে আর নেই এমন মরে-যাওয়া id ছেঁটে ফেলা হয়
+            // (ডিলিট-হিস্ট্রির খালি মাসেও পুরনো লুকানো id ফিরে আসে না)
+            let _hidMap = copyHiddenLedgerMap(parsed && parsed.hiddenLedgerTxIdsByUser);
+            const _hidBeforeMerge = JSON.stringify(_hidMap);
+            unionHiddenLedgerMapInto(_hidMap, getHiddenLedgerTxIdsByUserMap(year, month));
+            const _monthTxIds = new Set(arrs.transactions.map(tx => tx && tx.id).filter(Boolean));
+            Object.keys(_hidMap).forEach(uid => {
+                _hidMap[uid] = (_hidMap[uid] || []).filter(id => _monthTxIds.has(id));
+                if (_hidMap[uid].length === 0) delete _hidMap[uid];
+            });
+            if (JSON.stringify(_hidMap) !== _hidBeforeMerge) assignMonthExtrasMerged = true;
             const finalArrs = monthPayloadArraysOnly({ ...arrs });
-            monthCache[key] = finalArrs;
+            monthCache[key] = { ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap };
             updateMonthStatsCache(year, month, finalArrs);
-            try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: (parsed && parsed.updateTime) || Date.now(), ...finalArrs })); } catch (e) { /* ignore */ }
+            try { localStorage.setItem(monthLocalKey(key), JSON.stringify({ updateTime: (parsed && parsed.updateTime) || Date.now(), ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap })); } catch (e) { /* ignore */ }
             if (assignMonthExtrasMerged) {
-                markDocDirty(key, JSON.stringify({ updateTime: Date.now(), ...finalArrs }));
+                markDocDirty(key, JSON.stringify({ updateTime: Date.now(), ...finalArrs, hiddenLedgerTxIdsByUser: _hidMap }));
             }
             if (year === state.selectedYear && month === state.selectedMonth) {
                 MONTH_FIELDS.forEach(k => {
@@ -13208,6 +13271,10 @@ video {
             } else {
                 removeStateRecordsForMonth(year, month);
             }
+            // CHANGE 7 (সংশোধিত): লুকানো ম্যাপটি state-এর মাস-চাবির
+            // ম্যাপেও বসে — চলতি মাস না হলেও (অন্য মাসের ম্যাপ এখানেই থাকে)
+            if (!state.hiddenLedgerTxIdsByUserByMonth || typeof state.hiddenLedgerTxIdsByUserByMonth !== 'object') state.hiddenLedgerTxIdsByUserByMonth = {};
+            state.hiddenLedgerTxIdsByUserByMonth[key] = _hidMap;
             return migrated;
         }
 
@@ -14804,12 +14871,14 @@ video {
                 monthCache: {},
                 balances: {},
                 monthsIndex: getMonthsIndex().slice(),
-                dismissed: (state.dismissedNotifications || []).slice()
+                dismissed: (state.dismissedNotifications || []).slice(),
+                hiddenLedger: JSON.parse(JSON.stringify(state.hiddenLedgerTxIdsByUserByMonth || {}))
             };
             MONTH_FIELDS.forEach(k => { snap.arrays[k] = (state[k] || []).slice(); });
             Object.keys(monthCache).forEach(k => {
                 snap.monthCache[k] = {};
                 MONTH_FIELDS.forEach(f => { snap.monthCache[k][f] = (monthCache[k][f] || []).slice(); });
+                if (monthCache[k].hiddenLedgerTxIdsByUser && typeof monthCache[k].hiddenLedgerTxIdsByUser === 'object') snap.monthCache[k].hiddenLedgerTxIdsByUser = JSON.parse(JSON.stringify(monthCache[k].hiddenLedgerTxIdsByUser));
             });
             state.users.forEach(u => {
                 snap.balances[u.id] = { balance: u.balance, finalBalanceBeforeClose: u.finalBalanceBeforeClose, closedSettlementAmount: u.closedSettlementAmount };
@@ -14821,6 +14890,7 @@ video {
             Object.keys(snap.monthCache).forEach(k => {
                 if (!monthCache[k]) monthCache[k] = {};
                 MONTH_FIELDS.forEach(f => { monthCache[k][f] = (snap.monthCache[k][f] || []).slice(); });
+                if (snap.monthCache[k].hiddenLedgerTxIdsByUser && typeof snap.monthCache[k].hiddenLedgerTxIdsByUser === 'object') monthCache[k].hiddenLedgerTxIdsByUser = JSON.parse(JSON.stringify(snap.monthCache[k].hiddenLedgerTxIdsByUser));
             });
             state.users.forEach(u => {
                 if (snap.balances.hasOwnProperty(u.id)) {
@@ -14831,6 +14901,7 @@ video {
             });
             setMonthsIndex(snap.monthsIndex.slice());
             state.dismissedNotifications = snap.dismissed.slice();
+            state.hiddenLedgerTxIdsByUserByMonth = JSON.parse(JSON.stringify(snap.hiddenLedger || {}));
             monthStatsCache = {};
             persistMonthStatsCache();
         }
@@ -14931,7 +15002,7 @@ video {
             state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
             state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
             state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
-            state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+            state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
             state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
             syncMealDraftWithExisting();                saveData({ months: deletedMonths, emptyMonths: deletedMonths, shared: true }); // লোকাল বুককিপিং; গার্ড ক্লাউড পুশ আটকায়
                 // যাচাই (ইন-মেমরি): সব অ্যারে খালি, সব ব্যালেন্স ০
@@ -15132,7 +15203,7 @@ video {
                 state.dailyBazarDraft = { editId: null, date: getTodayStr(), userId: keepUserId(state.dailyBazarDraft.userId), userIds: [], budget: '', spent: '' };
                 state.gasDraft = { editId: null, date: getTodayStr(), gasPrice: '', transportCost: '', note: '' };
                 state.otherDraft = { date: getTodayStr(), title: '', amount: '' };
-                state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+                state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
                 state.fineDraft = { date: getTodayStr(), kind: 'fine', amount: '', memberToggles: {} };
             }
             syncMealDraftWithExisting();                saveData({ months: [docId], shared: true }); // লোকাল বুককিপিং; গার্ড ক্লাউড পুশ আটকায়
@@ -15382,7 +15453,7 @@ video {
                 reverseTxs(settleTx);
                 reverseTxs(closeSettleTx);
                 state.otherBills = state.otherBills.filter(b => !inMonth(b));
-                if (isCurrentMonth) state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+                if (isCurrentMonth) state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
             } else if (catKey === 'fine') {
                 reverseTxs(fineTx);
                 reverseTxs(settleTx);
@@ -15772,6 +15843,7 @@ video {
             // দিয়েও তিনি নিজের মেম্বার ভিউ থেকে অ্যাডমিন প্যানেলে যেতে পারবেন
             state.panelMode = state.panelMode === 'member' ? 'admin' : 'member';
             savePanelMode();
+            clearLedgerSelection(); // CHANGE 7 (সংশোধিত): ভিউ বদলে সিলেকশন মুছে যায় — অ্যাডমিন পেজের সিলেকশন মেম্বার পেজে যাবে না
             // 'bazar', 'other', 'foodquality', 'memberinfo' ও 'ledger' দুই প্যানেলেই আছে, তাই সেগুলো 그대로 থাকে; বাকি ট্যাবগুলো মিলিয়ে নেওয়া হয়
             if (state.panelMode === 'admin' && ['meals', 'bazar_log', 'gas', 'bill'].includes(state.activeTab)) {
                 state.activeTab = 'home';
@@ -15795,7 +15867,7 @@ video {
            ========================================================================= */
         function setActiveTab(tab) {
             state.activeTab = tab;
-            if (tab === 'announcement') { state.announcementDraft = state.announcement || ''; state.urgentAnnouncementDraft = state.urgentAnnouncement || ''; }
+            clearLedgerSelection(); // CHANGE 7 (সংশোধিত): পেজ বদলে সিলেকশন মুছে যায়            if (tab === 'announcement') { state.announcementDraft = state.announcement || ''; state.urgentAnnouncementDraft = state.urgentAnnouncement || ''; }
             if (tab === 'meal') syncMealDraftWithExisting();
             if (tab === 'bazar') {
                 const approved = getApprovedMembers();
@@ -15824,6 +15896,7 @@ video {
 
         function selectYear(year) {
             stashCurrentMonthToCache();
+            clearLedgerSelection(); // CHANGE 7 (সংশোধিত): বছর বদলে সিলেকশন মুছে যায়
             const prevYear = state.selectedYear;
             const prevMonth = state.selectedMonth;
             state.selectedYear = Number(year);
@@ -15854,6 +15927,7 @@ video {
 
         function selectMonth(monthIndex) {
             stashCurrentMonthToCache();
+            clearLedgerSelection(); // CHANGE 7 (সংশোধিত): মাস বদলে সিলেকশন মুছে যায়
             const prevYear = state.selectedYear;
             const prevMonth = state.selectedMonth;
             state.selectedMonth = Number(monthIndex);
@@ -18314,13 +18388,15 @@ video {
 
         function confirmOtherBill(event) {
             event.preventDefault();
-            const { date, title, amount } = state.billDraft;
-            const cleanTitle = (title || '').trim();
+            const { date, amount } = state.billDraft;
+            // গ্যাস বিল ফর্ম (2026-12-11, file D): বিবরণের ঘর নেই —
+            // শিরোনাম সবসময় অটো 'গ্যাস বাবদ' (file B-র গ্যাস মোড)।
+            const cleanTitle = 'গ্যাস বাবদ';
             const numAmt = Number(amount);
             const selectedMembers = getBillSelectedMembers();
 
-            if (!date || !cleanTitle) {
-                showToast('তারিখ এবং বিলের বিবরণ লিখুন।', 'error');
+            if (!date) {
+                showToast('তারিখ লিখুন।', 'error');
                 return;
             }
             if (isNaN(numAmt) || numAmt <= 0) {
@@ -18354,7 +18430,7 @@ video {
                     }
                 }
                 const res = applyOtherBillEdit(oldBill, date, cleanTitle, numAmt, selectedMembers.map(u => u.id));
-                state.billDraft = { editId: null, date: getTodayStr(), title: '', amount: '', memberToggles: {} };
+                state.billDraft = { editId: null, date: getTodayStr(), amount: '', memberToggles: {} };
                 saveData();
                 showToast(`"${cleanTitle}" আপডেট হয়েছে — ${res.kept} জন আগের মতো, ${res.added} জন নতুন করে চার্জ, ${res.removed} জনের চার্জ মুছে ফেলা হয়েছে।${res.skippedClosed > 0 ? ` বন্ধ হিসাবের ${res.skippedClosed} জনের চার্জ ছোঁয়া হয়নি।` : ''}`, 'success');
                 render();
@@ -18397,7 +18473,6 @@ video {
                 });
             });
 
-            state.billDraft.title = '';
             state.billDraft.amount = '';
             state.billDraft.memberToggles = {};
             saveData();
@@ -18411,13 +18486,13 @@ video {
             state.adminOtherSubTab = 'bill';
             const toggles = {};
             (bill.memberIds || []).forEach(id => { toggles[id] = true; });
-            state.billDraft = { editId: bill.id, date: bill.date, title: bill.title, amount: bill.amount, memberToggles: toggles };
+            state.billDraft = { editId: bill.id, date: bill.date, amount: bill.amount, memberToggles: toggles };
             render();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function cancelBillEdit() {
-            state.billDraft = { editId: null, date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth), title: '', amount: '', memberToggles: {} };
+            state.billDraft = { editId: null, date: getDefaultDateForMonth(state.selectedYear, state.selectedMonth), amount: '', memberToggles: {} };
             render();
         }
 
@@ -22504,6 +22579,271 @@ video {
         // দিনভিত্তিক দলবদ্ধ সারি (মিল / গেস্ট অতিরিক্ত / জমা / বিল /
         // জরিমানা...) ও একই রঙিন আইকন; শুধু অঙ্কগুলো সব মেম্বারের যোগফল।
         // মেম্বার প্যানেলের নিজের লেজার যেমন আছে তেমনই আছে।
+        /* =========================================================================
+           জমা-খরচ — সারি লুকানো (CHANGE 7, সংশোধিত 2026-12-11: লং-প্রেস)
+           লুকানো মানে ডেটা মোছা নয়: লেনদেন state.transactions-এই থাকে,
+           শুধু ওই হিস্ট্রি পেজের দলবদ্ধ ভিউ থেকে বাদ যায়। ব্যালেন্স
+           (ডেরাইভড + স্টোরড) ও পেজের মোট অঙ্ক সব লেনদেন থেকেই হিসাব হয়,
+           তাই লুকালে কিছুই বদলায় না। লুকানো id মাসের ডকুমেন্টে থাকে —
+           প্রতি ব্যবহারকারীর আলাদা তালিকা (hiddenLedgerTxIdsByUser) —
+           তাই একজন লুকালে শুধু তারই অ্যাকাউন্টে লুকায়, অন্যরা আগের
+           মতোই দেখে। সিলেকশন ক্ষণস্থায়ী (state-এই থাকে)।
+           লং-প্রেস: সারিতে ~৫০০ মিলিসেকেন্ড ধরে রাখলে সিলেকশন মোড
+           চালু হয়; তারপর এক ট্যাপে সিলেক্ট/আনসিলেক্ট। স্ক্রল করলে
+           (১০px-এর বেশি সরা) লং-প্রেস বাতিল হয়।
+           মেইন অ্যাডমিনের ড্রয়ার ফিল্টার (CHANGE 8) — হ্যান্ডলারটিও এখানে।
+           ========================================================================= */
+        function copyHiddenLedgerMap(map) {
+            const out = {};
+            if (!map || typeof map !== 'object') return out;
+            Object.keys(map).forEach(uid => { if (Array.isArray(map[uid])) out[uid] = map[uid].slice(); });
+            return out;
+        }
+        function unionHiddenLedgerMapInto(target, src) {
+            if (!src || typeof src !== 'object') return;
+            Object.keys(src).forEach(uid => {
+                const list = Array.isArray(src[uid]) ? src[uid] : [];
+                if (!target[uid]) target[uid] = [];
+                list.forEach(id => { if (typeof id === 'string' && id && target[uid].indexOf(id) === -1) target[uid].push(id); });
+            });
+        }
+        function getHiddenLedgerTxIdsByUserMap(year, month) {
+            const key = monthKey(year, month);
+            const fromState = state.hiddenLedgerTxIdsByUserByMonth && state.hiddenLedgerTxIdsByUserByMonth[key];
+            if (fromState && typeof fromState === 'object') return copyHiddenLedgerMap(fromState);
+            const cached = monthCache[key];
+            if (cached && cached.hiddenLedgerTxIdsByUser && typeof cached.hiddenLedgerTxIdsByUser === 'object') return copyHiddenLedgerMap(cached.hiddenLedgerTxIdsByUser);
+            return {};
+        }
+        function getHiddenLedgerTxIds(year, month) {
+            const user = getCurrentUser();
+            if (!user) return [];
+            const map = getHiddenLedgerTxIdsByUserMap(year, month);
+            const list = map[user.id];
+            return Array.isArray(list) ? list.slice() : [];
+        }
+        function setHiddenLedgerTxIdsForUser(year, month, userId, ids) {
+            if (!userId) return;
+            const key = monthKey(year, month);
+            const clean = (Array.isArray(ids) ? ids : []).filter(id => typeof id === 'string' && id);
+            if (!state.hiddenLedgerTxIdsByUserByMonth || typeof state.hiddenLedgerTxIdsByUserByMonth !== 'object') state.hiddenLedgerTxIdsByUserByMonth = {};
+            const map = copyHiddenLedgerMap(state.hiddenLedgerTxIdsByUserByMonth[key]);
+            if (clean.length > 0) map[userId] = clean.slice();
+            else delete map[userId];
+            state.hiddenLedgerTxIdsByUserByMonth[key] = map;
+            if (monthCache[key]) monthCache[key].hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(map);
+        }
+        function ledgerRowKey(row) {
+            return (row.txIds || []).slice().sort().join(',');
+        }
+        function isAdminLedgerPageShowing() {
+            if (state.activeTab !== 'ledger') return false;
+            const user = getCurrentUser();
+            if (!user) return false;
+            if (isMainAdmin(user)) return true;
+            if (isSubAdminActive(user)) return state.panelMode === 'admin';
+            return false;
+        }
+        function getVisibleLedgerRows() {
+            const hiddenIds = new Set(getHiddenLedgerTxIds(state.selectedYear, state.selectedMonth));
+            if (isAdminLedgerPageShowing()) {
+                const txs = (state.transactions || [])
+                    .filter(tx => tx.year === state.selectedYear && tx.month === state.selectedMonth)
+                    .sort((a, b) => a.date.localeCompare(b.date));
+                return groupLedgerTxs(txs.filter(tx => !hiddenIds.has(tx.id)));
+            }
+            const user = getCurrentUser();
+            if (!user) return [];
+            const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
+            return groupLedgerTxs((summary.txs || []).filter(tx => !hiddenIds.has(tx.id)));
+        }
+        function clearLedgerSelection() {
+            state.ledgerSelection = [];
+        }
+        function getLedgerSelectedKeys(rows) {
+            return (Array.isArray(state.ledgerSelection) ? state.ledgerSelection : [])
+                .filter(k => rows.some(r => ledgerRowKey(r) === k));
+        }
+        function toggleLedgerRow(rowKey) {
+            if (state.activeTab !== 'ledger') return;
+            const rows = getVisibleLedgerRows();
+            const validKeys = new Set(rows.map(ledgerRowKey));
+            if (!validKeys.has(rowKey)) return;
+            const sel = Array.isArray(state.ledgerSelection) ? state.ledgerSelection.slice() : [];
+            // সিলেকশন মোড বন্ধ থাকলে (খালি সিলেকশন) এক ট্যাপে কিছু হয় না —
+            // মোড চালু হয় শুধু লং-প্রেসে
+            if (sel.length === 0) return;
+            const ix = sel.indexOf(rowKey);
+            if (ix >= 0) sel.splice(ix, 1); else sel.push(rowKey);
+            state.ledgerSelection = sel;
+            render();
+        }
+        function toggleLedgerSelectAll() {
+            if (state.activeTab !== 'ledger') return;
+            const keys = getVisibleLedgerRows().map(ledgerRowKey);
+            const sel = Array.isArray(state.ledgerSelection) ? state.ledgerSelection : [];
+            const allSelected = keys.length > 0 && keys.every(k => sel.indexOf(k) !== -1);
+            state.ledgerSelection = allSelected ? [] : keys.slice();
+            render();
+        }
+        function askDeleteLedgerSelected() {
+            if (state.activeTab !== 'ledger') return;
+            const rows = getVisibleLedgerRows();
+            const validKeys = new Set(rows.map(ledgerRowKey));
+            const sel = (Array.isArray(state.ledgerSelection) ? state.ledgerSelection : []).filter(k => validKeys.has(k));
+            if (sel.length === 0) { showToast('প্রথমে মুছতে চাওয়া সারি সিলেক্ট করুন।', 'error'); return; }
+            const count = sel.length;
+            openConfirmModal(
+                'সিলেক্ট করা সারি মুছে ফেলবেন?',
+                count + 'টি সারি এই পেজ থেকে লুকানো হবে। লেনদেনের ডেটা মুছে ফেলা হবে না — কোনো মেম্বারের ব্যালেন্স বা এই পেজের মোট জমা/খরচে কোনো পরিবর্তন হবে না।',
+                'হ্যাঁ, মুছুন',
+                'bg-rose-600 hover:bg-rose-700',
+                () => hideLedgerSelectedRows()
+            );
+        }
+        function hideLedgerSelectedRows() {
+            if (state.activeTab !== 'ledger') return;
+            const user = getCurrentUser();
+            if (!user) return;
+            const rows = getVisibleLedgerRows();
+            const byKey = {};
+            rows.forEach(r => { byKey[ledgerRowKey(r)] = r; });
+            const sel = (Array.isArray(state.ledgerSelection) ? state.ledgerSelection : []).filter(k => byKey[k]);
+            if (sel.length === 0) return;
+            const idsToHide = [];
+            sel.forEach(k => { (byKey[k].txIds || []).forEach(id => { if (idsToHide.indexOf(id) === -1) idsToHide.push(id); }); });
+            const year = state.selectedYear, month = state.selectedMonth;
+            const merged = getHiddenLedgerTxIds(year, month);
+            idsToHide.forEach(id => { if (merged.indexOf(id) === -1) merged.push(id); });
+            setHiddenLedgerTxIdsForUser(year, month, user.id, merged);
+            const count = sel.length;
+            clearLedgerSelection();
+            saveData();
+            render();
+            showToast(count + 'টি সারি লুকানো হয়েছে। ব্যালেন্সে কোনো পরিবর্তন হয়নি।', 'success');
+        }
+        // সিলেকশন বার + সারির তালিকা — অ্যাডমিন ও মেম্বার দুই পেজেই একই
+        // মার্কআপ (একটাই ফাংশন, দুই পেজ থেকে ডাকা হয়): সিলেকশন মোডে
+        // (কমপক্ষে এক সারি সিলেক্ট) প্রতিটি সারির পাশে টিক বৃত্ত, আর
+        // উপরে 'সব সিলেক্ট' + মুছুন বাটন; মোড বন্ধ থাকলে শুধু সারিগুলোই
+        // দেখায়। সারি খালি হলে hasAnyTx দেখে 'সব সারি লুকানো' নাকি
+        // 'কোনো লেনদেন নেই' ঠিক হয়। টিক বৃত্ত ও মুছুন বাটনের রং পিন
+        // করা hex (ইনলাইন style) — Tailwind bg ক্লাস নয়।
+        function ledgerListSectionHtml(rows, hasAnyTx, emptyText) {
+            const selectedKeys = getLedgerSelectedKeys(rows);
+            const selectionMode = selectedKeys.length > 0;
+            const allSelected = rows.length > 0 && rows.every(r => selectedKeys.indexOf(ledgerRowKey(r)) !== -1);
+            if (rows.length === 0) {
+                return `<div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">${hasAnyTx ? 'এই মাসের সব সারি লুকানো হয়েছে।' : emptyText}</div>`;
+            }
+            return `
+                ${selectionMode ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <button data-fn-click="toggleLedgerSelectAll" class="inline-flex items-center gap-2 text-sm font-bold text-slate-700">
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid ${allSelected ? '#059669' : '#CBD5E1'};background:${allSelected ? '#059669' : '#FFFFFF'};color:#FFFFFF">${allSelected ? '✓' : ''}</span>
+                        সব সিলেক্ট করুন
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500">${selectedKeys.length}টি সিলেক্ট হয়েছে</span>
+                        <button data-fn-click="askDeleteLedgerSelected" class="px-3.5 py-2 rounded-xl text-white text-xs font-extrabold shadow-sm transition" style="background:#DC2626">মুছুন (${selectedKeys.length})</button>
+                    </div>
+                </div>` : ''}
+                <div class="space-y-2.5">
+                    ${rows.map(row => {
+                        const rowKey = ledgerRowKey(row);
+                        const isRowSelected = selectedKeys.indexOf(rowKey) !== -1;
+                        return `
+                        <div data-ledger-row="${rowKey}" data-fn-click="toggleLedgerRow" data-args-click="s:${rowKey}" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/80 select-none${selectionMode ? ' cursor-pointer' : ''}" style="-webkit-touch-callout:none;${isRowSelected ? 'background:#EFF6FF;border-color:#2563EB;' : ''}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                ${selectionMode ? `<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid ${isRowSelected ? '#059669' : '#CBD5E1'};background:${isRowSelected ? '#059669' : '#FFFFFF'};color:#FFFFFF">${isRowSelected ? '✓' : ''}</span>` : ''}
+                                ${ledgerRowIconHtml(row.kind)}
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 text-sm">${escapeHtml(row.title)}</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
+                                </div>
+                            </div>
+                            <span class="shrink-0 font-extrabold text-sm ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                                ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
+                            </span>
+                        </div>
+                    `;}).join('')}
+                </div>
+            `;
+        }
+        // ---- লং-প্রেস (সিলেকশন মোড চালু) ----
+        // টাইমার/ফ্ল্যাগগুলো মডিউল-স্তরের — লং-প্রেসের হ্যান্ডলারগুলোই
+        // শুধু এগুলো ছোঁয়; ফাংশন ডাকা হয় স্ক্রিপ্ট চলার পরে, তাই
+        // এখানে (হেল্পারের পরে) থাকলেও নিরাপদ।
+        let ledgerLongPressTimer = null;
+        let ledgerLongPressKey = null;
+        let ledgerLongPressStartX = 0;
+        let ledgerLongPressStartY = 0;
+        let ledgerLongPressSuppressClick = false;
+        function ledgerRowFromEventTarget(target) {
+            let node = target;
+            while (node && node !== document) {
+                if (node.nodeType === 1 && node.getAttribute && node.getAttribute('data-ledger-row')) return node;
+                node = node.parentNode;
+            }
+            return null;
+        }
+        function ledgerLongPressStart(ev) {
+            const rowEl = ledgerRowFromEventTarget(ev.target);
+            if (!rowEl) return;
+            if (ev.pointerType === 'mouse' && ev.button !== undefined && ev.button !== 0) return;
+            ledgerLongPressCancel();
+            ledgerLongPressKey = rowEl.getAttribute('data-ledger-row');
+            ledgerLongPressStartX = ev.clientX || 0;
+            ledgerLongPressStartY = ev.clientY || 0;
+            ledgerLongPressTimer = setTimeout(function () {
+                ledgerLongPressTimer = null;
+                ledgerLongPressSuppressClick = true;
+                ledgerLongPressActivate(ledgerLongPressKey);
+            }, 500);
+        }
+        function ledgerLongPressCancel() {
+            if (ledgerLongPressTimer !== null) { clearTimeout(ledgerLongPressTimer); ledgerLongPressTimer = null; }
+            ledgerLongPressKey = null;
+        }
+        function ledgerLongPressMove(ev) {
+            if (ledgerLongPressTimer === null) return;
+            const dx = (ev.clientX || 0) - ledgerLongPressStartX;
+            const dy = (ev.clientY || 0) - ledgerLongPressStartY;
+            if (dx * dx + dy * dy > 100) ledgerLongPressCancel();
+        }
+        function ledgerLongPressEnd() {
+            ledgerLongPressCancel();
+            if (ledgerLongPressSuppressClick) {
+                setTimeout(function () { ledgerLongPressSuppressClick = false; }, 500);
+            }
+        }
+        function ledgerLongPressActivate(rowKey) {
+            if (!rowKey || state.activeTab !== 'ledger') return;
+            const rows = getVisibleLedgerRows();
+            if (!rows.some(r => ledgerRowKey(r) === rowKey)) return;
+            const sel = Array.isArray(state.ledgerSelection) ? state.ledgerSelection.slice() : [];
+            if (sel.length === 0) {
+                sel.push(rowKey);
+            } else {
+                const ix = sel.indexOf(rowKey);
+                if (ix >= 0) sel.splice(ix, 1); else sel.push(rowKey);
+            }
+            state.ledgerSelection = sel;
+            render();
+        }
+        function ledgerRowClickAfterLongPress(ev) {
+            if (!ledgerLongPressSuppressClick) return false;
+            ledgerLongPressSuppressClick = false;
+            return Boolean(ledgerRowFromEventTarget(ev.target));
+        }
+        function setAdminDrawerFilter(filter) {
+            if (!isMainAdmin(getCurrentUser())) return;
+            const next = (filter === 'sub') ? 'sub' : (filter === 'main') ? 'main' : 'none';
+            if (state.adminDrawerFilter === next) return; // চালু বাটনে আবার টিপলে কিছুই হয় না (বন্ধ হয় না)
+            state.adminDrawerFilter = next;
+            render();
+        }
+
         function renderAdminLedger() {
             const txs = (state.transactions || [])
                 .filter(tx => tx.year === state.selectedYear && tx.month === state.selectedMonth)
@@ -22513,7 +22853,12 @@ video {
             const totalSpent = txs.filter(tx => tx.amount < 0 && tx.type !== 'deduct').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
             const deductTotal = txs.filter(tx => tx.type === 'deduct').reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
             const monthNet = txs.reduce((sum, tx) => sum + tx.amount, 0); // নিট = সব লেনদেনের যোগফল — ফেরত/সেটেলমেন্টও ধরা থাকে
-            return `
+            // CHANGE 7 (সংশোধিত): মোট অঙ্কগুলো সব লেনদেন (txs) থেকেই —
+            // লুকানো সারি মোটে ধরা থাকে; শুধু নিচের দলবদ্ধ তালিকাটি
+            // লগইন করা ব্যবহারকারীর নিজের লুকানো তালিকা বাদ দেয়
+            const hiddenLedgerIds = new Set(getHiddenLedgerTxIds(state.selectedYear, state.selectedMonth));
+            const visibleLedgerTxs = txs.filter(tx => !hiddenLedgerIds.has(tx.id));
+            const ledgerRows = groupLedgerTxs(visibleLedgerTxs);            return `
                 <div class="space-y-4 animate-fade-up">
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
@@ -22542,26 +22887,7 @@ video {
                     </div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — জমা ও খরচের বিস্তারিত</h3>
-                        ${txs.length === 0 ? `
-                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো লেনদেন পাওয়া যায়নি।</div>
-                        ` : `
-                            <div class="space-y-2.5">
-                                ${groupLedgerTxs(txs).map(row => `
-                                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            ${ledgerRowIconHtml(row.kind)}
-                                            <div class="min-w-0">
-                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(row.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
-                                            </div>
-                                        </div>
-                                        <span class="shrink-0 font-extrabold text-sm ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
-                                            ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
-                                        </span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        `}
+                        ${ledgerListSectionHtml(ledgerRows, txs.length > 0, 'এই মাসে কোনো লেনদেন পাওয়া যায়নি।')}
                     </div>
                 </div>`;
         }
@@ -22952,7 +23278,7 @@ video {
             }
 
             if (isBill) {
-                const { date, title, amount } = state.billDraft;
+                const { date, amount } = state.billDraft;
                 const numAmt = Number(amount) || 0;
                 const billToggles = state.billDraft.memberToggles || {};
                 const selectedBillMembers = approved.filter(u => Boolean(billToggles[u.id]));
@@ -22971,24 +23297,17 @@ video {
                     <form data-fn-submit="confirmOtherBill" data-args-submit="e" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-5">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                                <h2 class="font-extrabold text-slate-900 text-base">${state.billDraft.editId ? 'অন্যান্য বিল এডিট করুন' : 'অন্যান্য বিল যোগ করুন'}</h2>
-                                <p class="text-xs text-slate-500">প্রতি মাসের নির্দিষ্ট বিল (যেমন বুয়া, Wi-Fi) — বিল অটো সবার থেকে কাটা হবে না। নিচের তালিকা থেকে যাদের অন করে দেবেন, শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি এই অঙ্ক কেটে নেওয়া হবে</p>
+                                <h2 class="font-extrabold text-slate-900 text-base">${state.billDraft.editId ? 'গ্যাস বিল এডিট করুন' : 'গ্যাস বিল কাটুন'}</h2>
                                 ${!state.billDraft.editId && monthGasBill ? `<p class="text-xs font-bold text-amber-700 mt-1">এই মাসে গ্যাস বিল ইতিমধ্যে কাটা হয়েছে — আরেকটা গ্যাস বিল কাটা যাবে না, নিচের তালিকা থেকে ওই বিলটাই এডিট করুন।</p>` : ''}
                             </div>
                             ${state.billDraft.editId ? `<button type="button" data-fn-click="cancelBillEdit" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">বাতিল</button>` : ''}
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ *</label>
                                 <input type="date" required value="${date}" data-fn-change="setBillDraftField" data-args-change="s:date|tv"
                                     class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-500 outline-none text-sm font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1.5">বিলের বিবরণ *</label>
-                                <input type="text" required value="${escapeHtml(title)}" data-fn-input="setBillDraftField" data-args-input="s:title|tv"
-                                    placeholder="যেমন: বুয়া ও Wi-Fi বিল"
-                                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-indigo-500 outline-none text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">জনপ্রতি টাকার পরিমাণ *</label>
@@ -23006,8 +23325,8 @@ video {
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">কার কার কাছ থেকে বিল কাটা হবে? (অন: ${selectedCount}/${approved.length} জন)</span>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] font-bold ${allBillOn ? 'text-indigo-700' : 'text-slate-400'}">${allBillOn ? 'সব অন' : 'সব অফ'}</span>
-                                    <button type="button" role="switch" aria-checked="${allBillOn}" aria-label="সবার বিল অন/অফ করুন" data-fn-click="toggleAllBillDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors ${allBillOn ? 'bg-indigo-600' : 'bg-rose-500'}">
+                                    <span class="text-[11px] font-bold" style="${allBillOn ? 'color:#059669' : 'color:#94A3B8'}">${allBillOn ? 'সব অন' : 'সব অফ'}</span>
+                                    <button type="button" role="switch" aria-checked="${allBillOn}" aria-label="সবার বিল অন/অফ করুন" data-fn-click="toggleAllBillDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors" style="${allBillOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
                                         <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${allBillOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                     </button>
                                 </div>
@@ -23021,8 +23340,8 @@ video {
                                         return `
                                             <div role="button" tabindex="0" data-fn-click="toggleBillDraftMember" data-args-click="s:${u.id}"
                                                 class="cursor-pointer select-none p-3 rounded-2xl border-2 transition ${
-                                                    isOn ? 'border-indigo-500 bg-indigo-50/50' : 'border-slate-200 bg-slate-50/60'
-                                                }">
+                                                    isOn ? '' : 'border-slate-200 bg-slate-50/60'
+                                                }" style="${isOn ? 'border-color:#10B981;background-color:#ECFDF5' : ''}">
                                                 <!-- প্রোফাইল ছবি + নাম উপরে, রুম নাম্বার নামের নিচে; সিরিয়াল ব্যাজ ও টগল ডান দিকে -->
                                                 <div class="flex items-start justify-between gap-2">
                                                 <div class="flex items-start gap-2.5 min-w-0">
@@ -23039,8 +23358,8 @@ video {
                                                 <div class="flex flex-col items-end gap-2 shrink-0">
                                                     ${getMemberSerial(u) !== null ? renderSerialBadge(u) : ''}
                                                     <div class="flex items-center gap-2">
-                                                    <span class="text-xs font-bold ${isOn ? 'text-indigo-700' : 'text-slate-400'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
-                                                    <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? 'bg-indigo-600' : 'bg-rose-500'}">
+                                                    <span class="text-xs font-bold" style="${isOn ? 'color:#059669' : 'color:#94A3B8'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
+                                                    <div class="w-11 h-6 rounded-full p-0.5 transition-colors" style="${isOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
                                                         <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                                     </div>
                                                     </div>
@@ -23099,9 +23418,12 @@ video {
             if (isFine) {
                 const { date, amount } = state.fineDraft;
                 const isOther = (state.fineDraft.kind || 'fine') === 'other';
+                // রং পিন করা hex (2026-12-11, file D): নীল Tailwind
+                // ক্লাসগুলো কম্পাইল করা CSS-এ নেই বলে অন্যান্য মোড
+                // অদৃশ্য হতো — তাই এই পেজের সব রং inline style-এ পিন করা।
                 const fc = isOther
-                    ? { text: 'text-blue-700', on: 'bg-blue-600', off: 'bg-blue-400', border: 'border-blue-500 bg-blue-50/50', btn: 'bg-blue-600 hover:bg-blue-500' }
-                    : { text: 'text-rose-700', on: 'bg-rose-600', off: 'bg-rose-500', border: 'border-rose-500 bg-rose-50/50', btn: 'bg-rose-600 hover:bg-rose-500' };
+                    ? { text: 'color:#2563EB', on: 'background-color:#059669', off: 'background-color:#DC2626', card: 'border-color:#2563EB;background-color:#EFF6FF', btn: 'background-color:#2563EB' }
+                    : { text: 'color:#DC2626', on: 'background-color:#059669', off: 'background-color:#DC2626', card: 'border-color:#DC2626;background-color:#FEF2F2', btn: 'background-color:#DC2626' };
                 const numAmt = Number(amount) || 0;
                 const fineToggles = state.fineDraft.memberToggles || {};
                 const selectedFineMembers = approved.filter(u => Boolean(fineToggles[u.id]));
@@ -23130,8 +23452,8 @@ video {
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">অন্যান্য / জরিমানা *</label>
                                 <div class="flex gap-2">
-                                    <button type="button" data-fn-click="setFineDraftKind" data-args-click="s:fine" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${isOther ? 'bg-white text-slate-500' : 'bg-rose-600 text-white'}">জরিমানা</button>
-                                    <button type="button" data-fn-click="setFineDraftKind" data-args-click="s:other" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${isOther ? 'bg-blue-600 text-white' : 'bg-white text-slate-500'}">অন্যান্য</button>
+                                    <button type="button" data-fn-click="setFineDraftKind" data-args-click="s:fine" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" style="${isOther ? 'background-color:#FFFFFF;color:#64748B;border:1px solid #CBD5E1' : 'background-color:#DC2626;color:#FFFFFF'}">জরিমানা</button>
+                                    <button type="button" data-fn-click="setFineDraftKind" data-args-click="s:other" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" style="${isOther ? 'background-color:#2563EB;color:#FFFFFF' : 'background-color:#FFFFFF;color:#64748B;border:1px solid #CBD5E1'}">অন্যান্য</button>
                                 </div>
                             </div>
                             <div>
@@ -23150,8 +23472,8 @@ video {
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-slate-700">${isOther ? 'কাকে বা কাদের অন্যান্য বিল করা হবে?' : 'কাকে/কাদের জরিমানা করা হবে?'} (অন: ${selectedCount}/${approved.length} জন)</span>
                                 <div class="flex items-center gap-1.5">
-                                    <span class="text-[11px] font-bold ${allFineOn ? fc.text : 'text-slate-400'}">${allFineOn ? 'সব অন' : 'সব অফ'}</span>
-                                    <button type="button" role="switch" aria-checked="${allFineOn}" aria-label="${isOther ? 'সবার অন্যান্য বিল অন/অফ করুন' : 'সবার জরিমানা অন/অফ করুন'}" data-fn-click="toggleAllFineDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors ${allFineOn ? fc.on : fc.off}">
+                                    <span class="text-[11px] font-bold" style="${allFineOn ? 'color:#059669' : 'color:#94A3B8'}">${allFineOn ? 'সব অন' : 'সব অফ'}</span>
+                                    <button type="button" role="switch" aria-checked="${allFineOn}" aria-label="${isOther ? 'সবার অন্যান্য বিল অন/অফ করুন' : 'সবার জরিমানা অন/অফ করুন'}" data-fn-click="toggleAllFineDraft" class="w-11 h-6 rounded-full p-0.5 transition-colors" style="${allFineOn ? 'background-color:#059669' : 'background-color:#DC2626'}">
                                         <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${allFineOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                     </button>
                                 </div>
@@ -23166,8 +23488,8 @@ video {
                                         return `
                                             <div role="button" tabindex="0" data-fn-click="toggleFineDraftMember" data-args-click="s:${u.id}"
                                                 class="cursor-pointer select-none p-3 rounded-2xl border-2 transition ${
-                                                    isOn ? fc.border : 'border-slate-200 bg-slate-50/60'
-                                                }">
+                                                    isOn ? '' : 'border-slate-200 bg-slate-50/60'
+                                                }" style="${isOn ? fc.card : ''}">
                                                 <!-- জরিমানার মেম্বার কার্ড: প্রোফাইল ছবি + নাম উপরে, রুম নাম্বার নামের নিচে বড় মোটা কালারিং, জমা তার নিচে, সিরিয়াল ব্যাজ ও টগল বাটন ডান দিকে -->
                                                 <div class="flex items-start justify-between gap-3">
                                                     <div class="flex items-start gap-3 min-w-0">
@@ -23188,8 +23510,8 @@ video {
                                                     <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
                                                         ${getMemberSerial(u) !== null ? renderSerialBadge(u) : ''}
                                                         <div class="flex items-center gap-2">
-                                                        <span class="text-xs font-bold ${isOn ? fc.text : 'text-slate-400'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
-                                                        <div class="w-11 h-6 rounded-full p-0.5 transition-colors ${isOn ? fc.on : fc.off}">
+                                                        <span class="text-xs font-bold" style="${isOn ? fc.text : 'color:#94A3B8'}">${isOn ? `অন (-৳${numAmt})` : 'অফ'}</span>
+                                                        <div class="w-11 h-6 rounded-full p-0.5 transition-colors" style="${isOn ? fc.on : fc.off}">
                                                             <div class="w-5 h-5 rounded-full bg-white shadow toggle-dot ${isOn ? 'translate-x-5' : 'translate-x-0'}"></div>
                                                         </div>
                                                         </div>
@@ -23206,7 +23528,7 @@ video {
                             <div id="fine-draft-summary" class="text-sm font-bold">
                                 অন করা মেম্বার: ${selectedCount} জন • জনপ্রতি ${isOther ? 'অন্যান্য বিল' : 'জরিমানা'} ৳${numAmt} • মোট কাটা হবে: ৳${selectedCount * numAmt}
                             </div>
-                            <button type="submit" class="px-6 py-3 rounded-2xl ${fc.btn} text-white font-extrabold text-sm shadow transition shrink-0">
+                            <button type="submit" class="px-6 py-3 rounded-2xl text-white font-extrabold text-sm shadow transition shrink-0" style="${fc.btn}">
                                 ${isOther ? 'কনফার্ম ও অন্যান্য বিল কাটুন' : 'কনফার্ম ও জরিমানা কাটুন'}
                             </button>
                         </div>
@@ -23226,7 +23548,7 @@ video {
                                             <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)} • ${(fine.memberIds || []).length} জন মেম্বারকে ${fine.kind === 'other' ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
-                                            <span class="font-extrabold ${fine.kind === 'other' ? 'text-blue-600' : 'text-rose-600'} text-sm">৳${fine.amount * (fine.memberIds || []).length}</span>
+                                            <span class="font-extrabold text-sm" style="color:${fine.kind === 'other' ? '#2563EB' : '#DC2626'}">৳${fine.amount * (fine.memberIds || []).length}</span>
                                             <button data-fn-click="askDeleteFine" data-args-click="s:${fine.id}" title="মুছে চার্জ সরান"
                                                 class="p-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 transition">
                                                 ${ICONS.trash}
@@ -24170,23 +24492,23 @@ video {
                 <div class="space-y-4 animate-fade-up">
                     <div class="grid grid-cols-2 gap-3">
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} আপনার অন্যান্য বিল</div>
+                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} আপনার গ্যাস বিল</div>
                             <div class="text-xl font-extrabold text-rose-600 mt-1">-৳${myTotal}</div>
                             <div class="text-[11px] text-slate-500 mt-0.5">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মেসের মোট অন্যান্য বিল</div>
+                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মেসের মোট গ্যাস বিল</div>
                             <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthTotal}</div>
                             <div class="text-[11px] text-slate-500 mt-0.5">${monthBills.length}টি বিলের এন্ট্রি</div>
                         </div>
                     </div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <div>
-                            <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — অন্যান্য বিলের তালিকা</h3>
+                            <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — গ্যাস বিলের তালিকা</h3>
                             <p class="text-xs text-slate-500 mt-0.5">প্রতি মাসের নির্দিষ্ট বিল — অ্যাডমিন যাদের অন করে দেন, শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি কাটা হয়</p>
                         </div>
                         ${monthBills.length === 0 ? `
-                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো অন্যান্য বিল এন্ট্রি করা হয়নি।</div>
+                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো গ্যাস বিল এন্ট্রি করা হয়নি।</div>
                         ` : `
                             <div class="space-y-2.5">
                                 ${monthBills.map(bill => {
@@ -24221,22 +24543,56 @@ video {
             const monthFines = state.fines
                 .filter(f => f.year === state.selectedYear && f.month === state.selectedMonth)
                 .sort((a, b) => a.date.localeCompare(b.date));
-            const myTotal = monthFines
+            // জরিমানা / অন্যান্য — আলাদা দুই সেকশন (2026-12-11, file D)।
+            // kind 'other'-ই অন্যান্য; গ্যাস state.otherBills-এ থাকে, এখানে
+            // আসে না — তবু বিবরণে 'গ্যাস' থাকা রেকর্ড অন্যান্য থেকে বাদ।
+            const fineList = monthFines.filter(f => fineRecordKind(f) === 'fine');
+            const otherList = monthFines.filter(f => fineRecordKind(f) === 'other' && !isGasDescription(f.title));
+            const sumMine = list => list
                 .filter(f => (f.memberIds || []).includes(user.id))
                 .reduce((s, f) => s + (Number(f.amount) || 0), 0);
-            const monthTotal = monthFines.reduce((s, f) => s + (Number(f.amount) || 0) * (f.memberIds || []).length, 0);
+            const sumMess = list => list.reduce((s, f) => s + (Number(f.amount) || 0) * (f.memberIds || []).length, 0);
+            const myFineTotal = sumMine(fineList);
+            const monthFineTotal = sumMess(fineList);
+            const myOtherTotal = sumMine(otherList);
+            const monthOtherTotal = sumMess(otherList);
+            // একটা সারির HTML — kind অনুযায়ী লেখা; অন্যান্যর নীল রং পিন
+            // করা hex (নীল Tailwind ক্লাসগুলো CSS-এ নেই)।
+            const fineRowHtml = (fine, kind) => {
+                const included = (fine.memberIds || []).includes(user.id);
+                const isOtherKind = kind === 'other';
+                const rowStyle = included && isOtherKind ? ' style="background-color:#EFF6FF;border-color:#BFDBFE"' : '';
+                const rowCls = included
+                    ? (isOtherKind ? '' : 'bg-rose-50/50 border-rose-200')
+                    : 'bg-slate-50 border-slate-200/80';
+                const noteStyle = included && isOtherKind ? ' style="color:#2563EB"' : '';
+                const noteCls = included && !isOtherKind ? 'text-rose-700' : '';
+                const amtStyle = isOtherKind ? ' style="color:#2563EB"' : '';
+                const amtCls = isOtherKind ? '' : 'text-rose-600';
+                return `
+                                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border ${rowCls}"${rowStyle}>
+                                            <div class="min-w-0">
+                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(fine.title)}</div>
+                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)} • ${(fine.memberIds || []).length} জন মেম্বারকে ${isOtherKind ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
+                                                ${included ? `<div class="text-[11px] font-bold ${noteCls} mt-1"${noteStyle}>আপনার থেকে কাটা হয়েছে: ৳${fine.amount}</div>` : `<div class="text-[11px] text-slate-400 mt-1">${isOtherKind ? 'এই অন্যান্য বিলে আপনি ছিলেন না — আপনার থেকে কাটা হয়নি' : 'এই জরিমানায় আপনি ছিলেন না — আপনার থেকে কাটা হয়নি'}</div>`}
+                                            </div>
+                                            <span class="font-extrabold ${amtCls} text-sm shrink-0"${amtStyle}>৳${fine.amount * (fine.memberIds || []).length}</span>
+                                        </div>
+                                    `;
+            };
             return `
                 <div class="space-y-4 animate-fade-up">
+                    <h3 class="font-extrabold text-slate-900 text-base">জরিমানা</h3>
                     <div class="grid grid-cols-2 gap-3">
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
                             <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} আপনার জরিমানা</div>
-                            <div class="text-xl font-extrabold text-rose-600 mt-1">-৳${myTotal}</div>
+                            <div class="text-xl font-extrabold text-rose-600 mt-1">-৳${myFineTotal}</div>
                             <div class="text-[11px] text-slate-500 mt-0.5">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
                             <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মেসের মোট জরিমানা</div>
-                            <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${monthFines.length}টি জরিমানার এন্ট্রি</div>
+                            <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthFineTotal}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${fineList.length}টি জরিমানার এন্ট্রি</div>
                         </div>
                     </div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
@@ -24244,23 +24600,37 @@ video {
                             <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — জরিমানার তালিকা</h3>
                             <p class="text-xs text-slate-500 mt-0.5">অ্যাডমিন যাদের জরিমানা করেন, শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি কাটা হয়</p>
                         </div>
-                        ${monthFines.length === 0 ? `
+                        ${fineList.length === 0 ? `
                             <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো জরিমানা এন্ট্রি করা হয়নি।</div>
                         ` : `
                             <div class="space-y-2.5">
-                                ${monthFines.map(fine => {
-                                    const included = (fine.memberIds || []).includes(user.id);
-                                    return `
-                                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border ${included ? (fine.kind === 'other' ? 'bg-blue-50/50 border-blue-200' : 'bg-rose-50/50 border-rose-200') : 'bg-slate-50 border-slate-200/80'}">
-                                            <div class="min-w-0">
-                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(fine.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)} • ${(fine.memberIds || []).length} জন মেম্বারকে ${fine.kind === 'other' ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
-                                                ${included ? `<div class="text-[11px] font-bold ${fine.kind === 'other' ? 'text-blue-700' : 'text-rose-700'} mt-1">আপনার থেকে কাটা হয়েছে: ৳${fine.amount}</div>` : `<div class="text-[11px] text-slate-400 mt-1">${fine.kind === 'other' ? 'এই অন্যান্য বিলে আপনি ছিলেন না — আপনার থেকে কাটা হয়নি' : 'এই জরিমানায় আপনি ছিলেন না — আপনার থেকে কাটা হয়নি'}</div>`}
-                                            </div>
-                                            <span class="font-extrabold ${fine.kind === 'other' ? 'text-blue-600' : 'text-rose-600'} text-sm shrink-0">৳${fine.amount * (fine.memberIds || []).length}</span>
-                                        </div>
-                                    `;
-                                }).join('')}
+                                ${fineList.map(f => fineRowHtml(f, 'fine')).join('')}
+                            </div>
+                        `}
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 text-base">অন্যান্য</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
+                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} আপনার অন্যান্য</div>
+                            <div class="text-xl font-extrabold text-rose-600 mt-1">-৳${myOtherTotal}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
+                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মেসের মোট অন্যান্য</div>
+                            <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthOtherTotal}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${otherList.length}টি অন্যান্যর এন্ট্রি</div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — অন্যান্যর তালিকা</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">অ্যাডমিন যাদের অন্যান্য বিল করেন, শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি কাটা হয়</p>
+                        </div>
+                        ${otherList.length === 0 ? `
+                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো অন্যান্য এন্ট্রি করা হয়নি।</div>
+                        ` : `
+                            <div class="space-y-2.5">
+                                ${otherList.map(f => fineRowHtml(f, 'other')).join('')}
                             </div>
                         `}
                     </div>
@@ -24273,6 +24643,23 @@ video {
         // মোট মিল খরচ এক লাইনে দেখায়; গেস্টের ৳১০ অতিরিক্ত চার্জ আলাদা
         // লাইনে থাকে; একই দিনের জমাও এক লাইনে। গ্যাস বিল, জরিমানা, ফেরত
         // ইত্যাদি অন্য লেনদেন আগের মতো আলাদা লাইনেই থাকে।
+        // লেজারে দেখানো চার্জের শিরোনাম (2026-12-11, file D — শুধু
+        // দেখানোর সময়ের ম্যাপিং; সংরক্ষিত বিবরণ/টাকা/ধরন বদলায় না):
+        // গ্যাস চার্জ (type other_bill + বিবরণে 'গ্যাস') -> 'গ্যাস বিল বাবদ',
+        // জরিমানা (type fine) -> 'জরিমানা বাবদ', ফাইন পেজের অন্যান্য
+        // (type other_bill, গ্যাস নয়) -> 'অন্যান্য বাবদ'। ফেরত/জমা/মিল
+        // ইত্যাদি আগের মতোই নিজের বিবরণ/শিরোনামে থাকে।
+        function isGasDescription(desc) {
+            return typeof desc === 'string' && desc.indexOf('গ্যাস') !== -1;
+        }
+        function ledgerChargeTitle(tx) {
+            if (!tx) return '';
+            if (tx.type === 'other_bill' && isGasDescription(tx.description)) return 'গ্যাস বিল বাবদ';
+            if (tx.type === 'fine') return 'জরিমানা বাবদ';
+            if (tx.type === 'other_bill') return 'অন্যান্য বাবদ';
+            return tx.description;
+        }
+
         function groupLedgerTxs(txs) {
             const byDate = new Map();
             for (const tx of txs) {
@@ -24299,7 +24686,7 @@ video {
                 for (const tx of settleTxs) rows.push({ title: 'পরিশোধ', date, amount: tx.amount, kind: 'settle', txIds: [tx.id] });
                 for (const tx of dayTxs) {
                     if (tx.type === 'meal' || tx.type === 'guest_fee' || tx.type === 'deposit' || settleIds.has(tx.id)) continue;
-                    rows.push({ title: tx.description, date, amount: tx.amount, kind: tx.type, txIds: [tx.id] });
+                    rows.push({ title: ledgerChargeTitle(tx), date, amount: tx.amount, kind: tx.type, txIds: [tx.id] });
                 }
             }
             return rows;
@@ -24327,6 +24714,11 @@ video {
         function renderMemberLedger(user) {
             const summary = getMemberMonthSummary(user.id, state.selectedYear, state.selectedMonth);
             const monthNet = summary.monthNet;
+            // CHANGE 7 (সংশোধিত): মোট অঙ্ক ও খরচের হিসাব সব লেনদেন
+            // (summary) থেকেই — লুকানো সারি মোটে ধরা থাকে; শুধু নিচের
+            // দলবদ্ধ তালিকাটি লগইন করা মেম্বারের নিজের লুকানো তালিকা বাদ দেয়
+            const hiddenLedgerIds = new Set(getHiddenLedgerTxIds(state.selectedYear, state.selectedMonth));
+            const memberLedgerRows = groupLedgerTxs(summary.txs.filter(tx => !hiddenLedgerIds.has(tx.id)));
             // খরচের হিসাব বক্সের লাইন (2026-12-10: মিল হিস্ট্রি থেকে
             // জমা-খরচ পেজে সরানো হলো) — renderMemberMeals-এর statLine-এর
             // হুবহু একই মার্কআপ, যাতে বক্সটা দেখতে একই থাকে।
@@ -24375,26 +24767,7 @@ video {
 
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — জমা ও খরচের বিস্তারিত</h3>
-                        ${summary.txs.length === 0 ? `
-                            <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো লেনদেন পাওয়া যায়নি।</div>
-                        ` : `
-                            <div class="space-y-2.5">
-                                ${groupLedgerTxs(summary.txs).map(row => `
-                                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                                        <div class="flex items-center gap-2.5 min-w-0">
-                                            ${ledgerRowIconHtml(row.kind)}
-                                            <div class="min-w-0">
-                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(row.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
-                                            </div>
-                                        </div>
-                                        <span class="shrink-0 font-extrabold text-sm ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
-                                            ${row.amount >= 0 ? `+৳${row.amount}` : `-৳${Math.abs(row.amount)}`}
-                                        </span>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        `}
+                        ${ledgerListSectionHtml(memberLedgerRows, summary.txs.length > 0, 'এই মাসে কোনো লেনদেন পাওয়া যায়নি।')}
                     </div>
                 </div>
             `;
@@ -24602,7 +24975,7 @@ video {
                 { id: 'bill', label: 'গ্যাস বিল', icon: ICONS.wallet, color: '#DB2777' },
                 { id: 'gas', label: 'গ্যাস ক্রয় হিসাব', icon: ICONS.flame, color: '#D97706' },
                 { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
-                { id: 'fine', label: 'জরিমানা', icon: ICONS.fine, color: '#7C3AED' },
+                { id: 'fine', label: 'জরিমানা / অন্যান্য', icon: ICONS.fine, color: '#7C3AED' },
                 { id: 'memberinfo', label: 'মেম্বার ইনফরমেশন', icon: ICONS.users },
                 { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone },
                 { id: 'monthlyincome', label: 'পুরো মাসের আয় ব্যয়', icon: ICONS.wallet }
@@ -24774,7 +25147,7 @@ video {
         // বাংলা → ইংরেজি অভিধান — মেনু, বাটন, শিরোনাম, ফর্ম, মেসেজের লেখা।
         const I18N = {
             'জানুয়ারি': 'January', 'ফেব্রুয়ারি': 'February', 'মার্চ': 'March', 'এপ্রিল': 'April', 'মে': 'May', 'জুন': 'June', 'জুলাই': 'July', 'আগস্ট': 'August', 'সেপ্টেম্বর': 'September', 'অক্টোবর': 'October', 'নভেম্বর': 'November', 'ডিসেম্বর': 'December',
-            'মিল হিস্ট্রি': 'Meal History', 'মিল হিস্ট্রি / অন অফ': 'Meal History / On-Off', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'পুরো মাসের আয় ব্যয়': 'Monthly income & expense', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'অন্যান্য বিল': 'Other Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines', 'মাসিক বাজার |': 'Monthly bazar |', 'বাজার না করলে ২০০ টাকা জরিমানা': '200 taka fine if bazar is not done', 'অন্যান্য / জরিমানা': 'Other / Fine', 'অন্যান্য / জরিমানা যোগ করুন': 'Add Other / Fine', 'অন্যান্য / জরিমানার তালিকা': 'Other / Fine List', 'জনপ্রতি অন্যান্য পরিমাণ': 'Other amount per person', 'কাকে বা কাদের অন্যান্য বিল করা হবে?': 'Who will be charged the other bill?', 'জন মেম্বারকে অন্যান্য বিল করা হয়েছে': 'members were charged the other bill', 'এই মাসে কোনো অন্যান্য / জরিমানা এন্ট্রি করা হয়নি।': 'No other / fine entries this month.', 'কনফার্ম ও অন্যান্য বিল কাটুন': 'Confirm & Charge Other Bill', 'জনপ্রতি অন্যান্য বিল': 'Other bill per person', 'এই অন্যান্য বিলে আপনি ছিলেন না — আপনার থেকে কাটা হয়নি': 'You were not in this other bill — nothing was deducted from you',
+            'মিল হিস্ট্রি': 'Meal History', 'মিল হিস্ট্রি / অন অফ': 'Meal History / On-Off', 'বাজার হিসাব': 'Bazar Accounts', 'বাজারের ডেট': 'Bazar Dates', 'বাজার ডেট নিন': 'Take a Bazar Date', 'পুরো মাসের আয় ব্যয়': 'Monthly income & expense', 'জমা-খরচ': 'Deposits & Expenses', 'অন্যান্য খরচ': 'Other Expenses', 'অন্যান্য বিল': 'Other Bills', 'গ্যাস বিল': 'Gas Bill', 'গ্যাস বিল কাটুন': 'Charge Gas Bill', 'গ্যাস বিল এডিট করুন': 'Edit Gas Bill', 'অন্যান্য বিল': 'Other Bill', 'গ্যাস ক্রয় হিসাব': 'Gas Purchase Records', 'জরিমানা': 'Fines', 'মাসিক বাজার |': 'Monthly bazar |', 'বাজার না করলে ২০০ টাকা জরিমানা': '200 taka fine if bazar is not done', 'অন্যান্য / জরিমানা': 'Other / Fine', 'জরিমানা / অন্যান্য': 'Fines / Other', 'অন্যান্য / জরিমানা যোগ করুন': 'Add Other / Fine', 'অন্যান্য / জরিমানার তালিকা': 'Other / Fine List', 'জনপ্রতি অন্যান্য পরিমাণ': 'Other amount per person', 'কাকে বা কাদের অন্যান্য বিল করা হবে?': 'Who will be charged the other bill?', 'জন মেম্বারকে অন্যান্য বিল করা হয়েছে': 'members were charged the other bill', 'এই মাসে কোনো অন্যান্য / জরিমানা এন্ট্রি করা হয়নি।': 'No other / fine entries this month.', 'কনফার্ম ও অন্যান্য বিল কাটুন': 'Confirm & Charge Other Bill', 'জনপ্রতি অন্যান্য বিল': 'Other bill per person', 'এই অন্যান্য বিলে আপনি ছিলেন না — আপনার থেকে কাটা হয়নি': 'You were not in this other bill — nothing was deducted from you',
             'হোম': 'Home', 'মিল': 'Meals', 'বাজার': 'Bazar', 'অন্যান্য': 'Other', 'মেম্বার': 'Members',
             'বাতিল': 'Cancel', 'সেভ করুন': 'Save', 'এডিট': 'Edit', 'কপি': 'Copy', 'কল': 'Call', 'কল করুন': 'Call', 'লগআউট': 'Logout', 'ঠিক আছে': 'OK', 'ডিলিট': 'Delete', 'অ্যাপ্রুভ': 'Approve', 'আনব্লক': 'Unblock', 'হ্যাঁ, মুছুন': 'Yes, Delete', 'হ্যাঁ, মুছুন ও চার্জ সরান': 'Yes, delete & remove charge', 'লগইন': 'Login', 'রেজিস্ট্রেশন': 'Registration', 'পাসওয়ার্ড': 'Password', 'নাম': 'Name', 'রুম নাম্বার': 'Room No.', 'মোবাইল নাম্বার': 'Mobile No.', 'সিরিয়াল': 'Serial', 'তারিখ': 'Date', 'মাস': 'Month', 'বছর': 'Year', 'দিন': 'Days', 'ঘণ্টা': 'hours', 'জন': '', 'টি': '', 'মোট': 'Total', 'খরচ': 'Expense', 'জমা': 'Deposit', 'বাকি': 'Due', 'বকেয়া': 'Due', 'সব': 'All', 'সবাই': 'Everyone', 'নতুন': 'New', 'আজ': 'Today', 'টাকা': 'Taka', 'পরিমাণ': 'Amount', 'নোট': 'Note', 'দেখুন': 'View',
             'ভাষা বদলান': 'Switch language', 'ভাষা': 'Language', 'মেনু': 'Menu', 'হোমে ফিরুন': 'Back to Home', 'হিস্ট্রিতে ফিরুন': 'Back to History', 'অ্যাডমিন প্যানেলে যান': 'Go to Admin Panel', 'আমার মেম্বার ভিউ': 'My Member View', 'আমার মেম্বার ভিউ দেখুন': 'View My Member Page', 'মেম্বার প্যানেল': 'Member Panel', 'অ্যাডমিন প্যানেল': 'Admin Panel', 'মেইন অ্যাডমিন': 'Main Admin', 'সাব-অ্যাডমিন': 'Sub-Admin', 'জরুরি ঘোষণা': 'Urgent Announcement', 'জরুরি যোগাযোগ': 'Emergency Contacts', 'আমার বাজার ডেট': 'My Bazar Dates', 'এই মাসে আপনার কোনো বাজার ডেট নেই।': 'You have no bazar dates this month.', 'এখনো কোনো জরুরি যোগাযোগ যোগ করা হয়নি।': 'No emergency contacts added yet.', 'পদবি': 'Designation', 'যোগ করুন': 'Add', 'নতুন রেজিস্ট্রেশন রিকোয়েস্ট': 'New Registration Requests', 'মেম্বার ইনফরমেশন': 'Member Information', 'খাবারের মান': 'Food Quality', 'আজকের খাবারের মান': "Today's food quality", 'আপনার আজকের ভোট': 'Your vote today', 'আপনার ভোট': 'Your vote', 'জন ভোট দিয়েছেন': 'members voted', 'এই মাসে এখনো কোনো ভোট পড়েনি।': 'No votes yet this month.', 'ভোট দিন': 'Vote', 'ভোট বদলান': 'Change vote', 'বেলা মিল চলছে': 'meals running', 'মিল খরচ': 'Meal cost', 'আপনি': 'You', 'সব নোটিফিকেশন মুছুন': 'Clear all notifications', 'কোনো নোটিফিকেশন নেই।': 'No notifications yet.', 'সব নোটিফিকেশন মুছে ফেলা হয়েছে।': 'All notifications cleared.', 'এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।': 'No new registration requests yet.', 'নতুন কেউ আবেদন করলেই এখানে দেখা যাবে।': 'New requests will appear here when someone applies.', 'এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।': 'Only the main admin can view this page.', 'নতুন আবেদন অপেক্ষমাণ': 'new applications pending', 'দেখতে ও অ্যাপ্রুভ করতে চাপ দিন': 'Tap to view and approve', 'ঘোষণা': 'Announcement', 'মুছুন': 'Delete', 'লিংক': 'Links', 'নাম ও লোগো': 'Name & Logo', 'লিংক, নাম ও লোগো': 'Link, Name & Logo', 'নাম ও লোগো পরিবর্তন করুন': 'Change Name & Logo', 'সাব-অ্যাডমিন অ্যাক্সেস': 'Sub-Admin Access', 'মিল এক্সেস': 'Meal Access', 'মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।': 'Choose whether members can turn their own meals on or off.', 'চালু আছে': 'Turned on', 'বন্ধ আছে': 'Turned off', 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।': 'Members can use the meal on/off feature (including the midnight-to-11-PM rule).', 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।': 'Members can see the feature but cannot use it.', 'মিল এক্সেস চালু করা হয়েছে।': 'Meal access turned on.', 'মিল এক্সেস বন্ধ করা হয়েছে।': 'Meal access turned off.', 'দুঃখিত, মিল এক্সেস বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change meal access.', 'সব হিস্ট্রি ডিলিট': 'Delete All History', 'সব হিস্ট্রি ডিলিট (সব মাস)': 'Delete All History (All Months)', 'শুধু এই মাসের হিস্ট্রি ডিলিট': "Delete Only This Month's History", 'শুধু এই মাসের হিস্ট্রি ডিলিট করুন': "Delete Only This Month's History", 'শুধু একটি হিসাব ডিলিট': 'Delete Only One Category', 'সব মাসের সব হিস্ট্রি ডিলিট করুন': 'Delete All History of All Months', 'অ্যাপের তিনটি লিংক': 'Three App Links', 'মিলশীট প্রিন্ট': 'Meal Sheet Print', 'মিলশীট প্রিন্টের পাসওয়ার্ড': 'Meal Sheet Print Password', 'মিলশীট প্রিন্ট লিংকটি': 'Meal Sheet Print Link', 'পাসওয়ার্ড দিয়ে খোলে — লিংকটি যাকে দেবেন, তাকে পাসওয়ার্ডটিও জানিয়ে দিন।': 'It opens with a password — please also share the password with anyone you give the link to.', 'পাসওয়ার্ড সেট করা আছে': 'Password is set', 'পাসওয়ার্ড সেট করা নেই': 'No password set', 'মিলশীট প্রিন্ট লিংকটি খুলতে এই পাসওয়ার্ড লাগবে — এখান থেকে যেকোনো সময় বদলানো যায়; বদলালেই পুরনো পাসওয়ার্ড আর চলবে না।': 'This password opens the meal sheet print link — it can be changed here any time; changing it stops the old password from working.', 'নতুন পাসওয়ার্ড লিখুন': 'Enter a new password', 'সেভ করুন': 'Save', 'মিলশীট দেখতে পাসওয়ার্ড দিন।': 'Enter the password to view the meal sheet.', 'পাসওয়ার্ড': 'Password', 'প্রবেশ করুন': 'Enter', 'পাসওয়ার্ড লিখুন।': 'Please enter the password.', 'ভুল পাসওয়ার্ড — আবার চেষ্টা করুন।': 'Wrong password — please try again.', 'পাসওয়ার্ড এখনো সেট করা হয়নি। মেইন অ্যাডমিনকে বলুন।': 'No password has been set yet. Please ask the main admin.', 'মিলশীট লিংক কপি হয়েছে।': 'Meal sheet link copied.', 'মিলশীট প্রিন্টের পাসওয়ার্ড সেট করা হয়েছে।': 'Meal sheet print password has been set.', 'দুঃখিত, মিলশীটের পাসওয়ার্ড বদলানোর অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।': 'Sorry, only the main admin can change the meal sheet password.', 'প্রথমে নতুন পাসওয়ার্ড লিখুন — খালি রাখলে আগের পাসওয়ার্ড বহাল থাকবে।': 'Please enter a new password first — leaving it blank keeps the old password.', 'মিলশীট লোড হচ্ছে…': 'Loading the meal sheet…', 'মেসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন।': 'Loading the mess information — please wait a moment.', 'ইন্টারনেট সংযোগ নেই — সংযোগ ফিরলেই সিট খুলবে।': 'No internet connection — the sheet will open when the connection returns.', 'মেইন অ্যাডমিন প্যানেল': 'Main Admin Panel', 'সাব-অ্যাডমিন প্যানেল': 'Sub-Admin Panel', 
@@ -24851,7 +25224,7 @@ video {
         // ভাষা, লগআউট মেনু খুললে ডান দিক থেকে স্লাইড করে আসা ড্রয়ারে থাকে।
         // এটা শুধু দেখার অবস্থা (state-এ নয়, ডেটা নয়) — তাই আলাদা ভেরিয়েবল।
         let sideMenuOpen = false;
-        function openSideMenu() { sideMenuOpen = true; render(); }
+        function openSideMenu() { state.adminDrawerFilter = 'none'; sideMenuOpen = true; render(); }
         function closeSideMenu() { sideMenuOpen = false; render(); }
         function menuOpenProfile() { sideMenuOpen = false; render(); openEditProfileModal(); }
         function menuToggleLanguage() { sideMenuOpen = false; toggleLanguage(); }
@@ -25033,6 +25406,12 @@ video {
         }
         function renderAdminSideMenu(user) {
             const viewerIsMain = isMainAdmin(user);
+            // CHANGE 8 (drill-down, 2026-12-11): ড্রয়ারে কোন স্তর দেখাবে —
+            // ড্রয়ার খুললে রুট মেনু ('none'); সাব-অ্যাডমিনের নিজের ড্রয়ারে
+            // (viewerIsMain false) রুটই সবসময় — কার্ডগুলো আগের মতোই দেখায়
+            const drawerIsRoot = !viewerIsMain || state.adminDrawerFilter === 'none';
+            const drawerShowSub = viewerIsMain && state.adminDrawerFilter === 'sub';
+            const drawerShowMain = viewerIsMain && state.adminDrawerFilter === 'main';
             const historyStats = getAllHistoryStats();
             const activeSubAdmins = getActiveSubAdmins();
             return `
@@ -25063,9 +25442,15 @@ video {
                             </div>
                         </div>
                         <div class="px-3 pt-3 space-y-3">
-                            <button data-fn-click="menuOpenProfile" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
+                            ${drawerIsRoot ? `
+<button data-fn-click="menuOpenProfile" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="text-blue-600">${ICONS.edit}</span> প্রোফাইল
-                            </button>
+                            </button>` : ''}
+                            ${viewerIsMain && drawerIsRoot ? `
+                            <div class="grid grid-cols-2 gap-2">
+                                <button data-fn-click="setAdminDrawerFilter" data-args-click="s:main" style="background:${drawerShowMain ? '#059669' : '#FFFFFF'};color:${drawerShowMain ? '#FFFFFF' : '#334155'};border:1px solid ${drawerShowMain ? '#059669' : '#CBD5E1'}" class="w-full px-2 py-2.5 rounded-xl text-sm font-extrabold transition">মেইন অ্যাডমিন</button>
+                                <button data-fn-click="setAdminDrawerFilter" data-args-click="s:sub" style="background:${drawerShowSub ? '#059669' : '#FFFFFF'};color:${drawerShowSub ? '#FFFFFF' : '#334155'};border:1px solid ${drawerShowSub ? '#059669' : '#CBD5E1'}" class="w-full px-2 py-2.5 rounded-xl text-sm font-extrabold transition">সাব-অ্যাডমিন</button>
+                            </div>` : ''}
                             ${isSubAdminActive(user) ? `
                             <button data-fn-click="menuGoMemberView" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm hover:bg-blue-100 text-slate-800 transition">
                                 <div class="flex items-center gap-2.5">
@@ -25076,7 +25461,11 @@ video {
                                 </div>
                             </button>
                             <div class="border-t border-blue-100 my-5"></div>` : ''}
-                    <!-- Quick Action Shortcuts — মেনুতে ছোট কার্ড (দুই লাইন, ক্লিক করলেই পেজ খুলবে) -->
+                    
+                            ${viewerIsMain && !drawerIsRoot ? `
+                            <button data-fn-click="setAdminDrawerFilter" data-args-click="s:none" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">← মেনুতে ফিরুন</button>` : ''}
+${!viewerIsMain || drawerShowSub ? `
+<!-- Quick Action Shortcuts — মেনুতে ছোট কার্ড (দুই লাইন, ক্লিক করলেই পেজ খুলবে) -->
                     <div class="grid grid-cols-1 gap-2">
 <button data-fn-click="menuGoAdminMealHistory" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealhistory">
                             <div class="flex items-center gap-2.5">
@@ -25141,8 +25530,9 @@ video {
                                 </div>
                             </div>
                         </button>
-                    </div>
-${viewerIsMain ? `
+                    </div>` : ''}
+
+${drawerShowMain ? `
                             <div class="space-y-1">
                                 <button data-fn-click="menuGoAdminLinkBranding" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                     <span class="text-emerald-600">${ICONS.link}</span> লিংক, নাম ও লোগো
@@ -25167,16 +25557,16 @@ ${viewerIsMain ? `
                                 </button>
                             </div>` : ''}
                         </div>
-                        <nav class="p-3 space-y-1">
+                        ${drawerIsRoot ? `
+<nav class="p-3 space-y-1">
                             <button data-fn-click="menuToggleLanguage" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
                                 <span class="text-blue-600">${ICONS.globe}</span> ভাষা
                                 <span class="ml-auto text-xs font-bold text-slate-500">${getLang() === 'en' ? 'বাংলা' : 'English'}</span>
                             </button>
-                            ${isAdminEntry() ? '' : `
                             <button data-fn-click="menuLogout" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-rose-50 text-rose-600 text-sm font-bold transition">
                                 <span>${ICONS.logout}</span> লগআউট
-                            </button>`}
-                        </nav>
+                            </button>
+                        </nav>` : ''}
                     </aside>
                 </div>
             `;
@@ -25465,6 +25855,10 @@ ${viewerIsMain ? `
             askDeleteGasPurchase: askDeleteGasPurchase,
             askDeleteMealSlot: askDeleteMealSlot,
             askDeleteLedgerRow: askDeleteLedgerRow,
+            toggleLedgerRow: toggleLedgerRow,
+            toggleLedgerSelectAll: toggleLedgerSelectAll,
+            askDeleteLedgerSelected: askDeleteLedgerSelected,
+            setAdminDrawerFilter: setAdminDrawerFilter,
             askDeleteOtherBill: askDeleteOtherBill,
             askDeleteOtherExpense: askDeleteOtherExpense,
             askDeleteFine: askDeleteFine,
@@ -25685,7 +26079,7 @@ ${viewerIsMain ? `
             }
         }
 
-        document.addEventListener('click', function (ev) { dispatchDelegated('click', ev); });
+        document.addEventListener('click', function (ev) { if (ledgerRowClickAfterLongPress(ev)) return; dispatchDelegated('click', ev); });
         // মেম্বার মেনু বাটনে আঙুল ছোঁয়ার সাথে সাথেই (ক্লিক/রেন্ডারের আগেই)
         // ওই বাটনটা সবুজ হয়ে যায় — কোন বাটনে টিপ দেওয়া হয়েছে তা
         // তাৎক্ষণিক বোঝা যায়; রেন্ডারের পরও শেষ টিপ দেওয়া বাটনটাই
@@ -25705,6 +26099,14 @@ ${viewerIsMain ? `
                 node = node.parentNode;
             }
         });
+        // জমা-খরচের সারিতে লং-প্রেস (CHANGE 7, সংশোধিত): ~৫০০ মিলিসেকেন্ড
+        // ধরে রাখলে সিলেকশন মোড চালু হয়; স্ক্রল করলে (১০px-এর বেশি
+        // সরা) বাতিল হয়; লং-প্রেসের পর আসা ক্লিকটি চাপা দেওয়া হয়,
+        // যাতে সারিটি দুবার টগল না হয় (F15a-এর ফ্ল্যাগ দেখুন)
+        document.addEventListener('pointerdown', function (ev) { ledgerLongPressStart(ev); });
+        document.addEventListener('pointerup', function (ev) { ledgerLongPressEnd(); });
+        document.addEventListener('pointercancel', function (ev) { ledgerLongPressEnd(); });
+        document.addEventListener('pointermove', function (ev) { ledgerLongPressMove(ev); });
         document.addEventListener('change', function (ev) { dispatchDelegated('change', ev); });
         document.addEventListener('input', function (ev) { dispatchDelegated('input', ev); });
         document.addEventListener('submit', function (ev) { dispatchDelegated('submit', ev); }, true);

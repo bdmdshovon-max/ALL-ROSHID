@@ -3088,7 +3088,7 @@
     #app button.admin-menu-card--subadmins div.flex > span.shrink-0 { color: #7C3AED !important; }
     #app button.admin-menu-card--memberserial div.font-bold { color: #0D9488 !important; }
     #app button.admin-menu-card--memberserial div.flex > span.shrink-0 { color: #0D9488 !important; }
-    #app button.admin-menu-card--memberonline div.font-bold { color: #059669 !important; }
+    #app button.admin-menu-card--memberonline div.font-bold { color: #DB2777 !important; }
     #app button.admin-menu-card--memberonline div.flex > span.shrink-0 { color: #059669 !important; }
     #app button.admin-menu-card--announcement div.font-bold { color: #EA580C !important; }
     #app button.admin-menu-card--announcement div.flex > span.shrink-0 { color: #EA580C !important; }
@@ -24338,25 +24338,69 @@ video {
         } catch (e) { /* উপস্থিতি-সংকেত কখনো অ্যাপ আটকাবে না */ }
     }
 
+    let presenceFetchInFlight = false;
     function fetchPresenceMap() {
         try {
-            if (!isMainAdmin(getCurrentUser()) || !cloudDb || !cloudReady) return false;
+            if (!isMainAdmin(getCurrentUser())) return false;
+            if (presenceFetchInFlight) return true;
+            // ক্লাউড তৈরি না হলে ২ সেকেন্ড পর আবার চেষ্টা (পেজে থাকলেই);
+            // তালিকা এর মধ্যে ডিফল্ট অবস্থায় দেখা যাবে, আটকে থাকবে না।
+            if (!cloudDb || !cloudReady) {
+                presenceFetchInFlight = true;
+                setTimeout(function () {
+                    presenceFetchInFlight = false;
+                    if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) {
+                        if (!fetchPresenceMap() && presenceMap === null) { presenceMap = {}; presenceLoadError = true; render(); }
+                    }
+                }, 2000);
+                return true;
+            }
+            presenceFetchInFlight = true;
+            let settled = false;
+            // ৫ সেকেন্ডে উত্তর না এলে তালিকা ডিফল্ট অবস্থায় দেখিয়ে দাও;
+            // পরে উত্তর এলে তালিকা নিজে থেকেই হালনাগাদ হবে।
+            const timeoutId = setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                presenceFetchInFlight = false;
+                if (presenceMap === null) presenceMap = {};
+                presenceLoadError = true;
+                if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) render();
+            }, 5000);
             const p = cloudDocRef('presence').get();
             if (p && typeof p.then === 'function') {
                 p.then(function (snap) {
+                    const wasSettled = settled;
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    presenceFetchInFlight = false;
                     try {
                         presenceMap = (snap && snap.exists && snap.data()) || {};
                         presenceLoadError = false;
                         if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) render();
                     } catch (e) { /* ignore */ }
                 }).catch(function () {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    presenceFetchInFlight = false;
                     if (presenceMap === null) presenceMap = {};
                     presenceLoadError = true;
                     if (state.activeTab === 'memberonline' && isMainAdmin(getCurrentUser())) render();
                 });
+            } else {
+                settled = true;
+                clearTimeout(timeoutId);
+                presenceFetchInFlight = false;
+                if (presenceMap === null) presenceMap = {};
+                presenceLoadError = true;
             }
             return true;
-        } catch (e) { return false; }
+        } catch (e) {
+            presenceFetchInFlight = false;
+            if (presenceMap === null) presenceMap = {};
+            presenceLoadError = true;
+            return false;
+        }
     }
 
     // অনলাইন-অবস্থা পেজ খোলা থাকলেই ৩০ সেকেন্ড পরপর হালকা রিফ্রেশ;
@@ -24418,14 +24462,15 @@ video {
         }
         const members = sortMembersBySerial(getApprovedMembers());
         const now = Date.now();
+        // তথ্য আসার আগেই তালিকা দেখাও (ডিফল্ট অফলাইন/কখনো নয়);
+        // তথ্য এলে render() আবার ডেকে অবস্থা হালনাগাদ করে।
+        const map = presenceMap || {};
         let body;
-        if (presenceMap === null) {
-            body = `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">অনলাইন তথ্য লোড হচ্ছে…</div>`;
-        } else if (members.length === 0) {
+        if (members.length === 0) {
             body = `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">এখনো কোনো মেম্বার নেই।</div>`;
         } else {
             body = `<div class="space-y-2.5">${members.map(u => {
-                const st = presenceStatus(presenceMap[u.id], now);
+                const st = presenceStatus(map[u.id], now);
                 const color = st.online ? '#059669' : '#DC2626';
                 return `
                         <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm flex items-start gap-3">
@@ -24449,7 +24494,7 @@ video {
                         ${ICONS.users}
                         <span>মেম্বার অনলাইন অবস্থা</span>
                     </div>
-                    ${presenceLoadError ? `<div class="bg-white rounded-3xl border shadow-sm p-4 text-center text-xs font-bold" style="border-color:#FECACA;color:#DC2626">অনলাইন তথ্য আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>` : ''}
+                    ${presenceLoadError ? `<div class="bg-white rounded-3xl border shadow-sm p-4 text-center text-xs font-bold" style="border-color:#FECACA;color:#DC2626">অনলাইন তথ্য আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>` : presenceMap === null ? `<div class="text-center text-xs text-slate-400">অনলাইন তথ্য লোড হচ্ছে…</div>` : ''}
                     ${body}
                 </div>`;
     }

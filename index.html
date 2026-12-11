@@ -5,16 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:,">
     <title>আল-রশিদ ছাত্রাবাস — মালোপাড়া, রাজশাহী</title>
-    <!-- Tailwind CSS utilities, pre-compiled (Play CDN runtime removed to shrink the file) -->
-    <!-- Firebase (compat builds) — Firestore ক্লাউড ডাটাবেইজ: সব ফোনে একই শেয়ার করা ডেটা ও লাইভ আপডেটের জন্য -->
-    <!-- Firebase SDK এখন পেজ আঁকার পর পেছনে লোড হয় (আইটেম ১৬) —
-         head-এ ব্লকিং স্ক্রিপ্ট থাকলে নেটওয়ার্ক ধীর হলেই অ্যাপ আটকে থাকত;
-         লোড হলেই initCloudSync ক্লাউড সিঙ্ক শুরু করে (loadFirebaseSdk) -->
-    <!-- Google Fonts: Hind Siliguri (Bengali) & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+#spl{position:fixed;inset:0;background:radial-gradient(circle at 50% 34%,#0a5a68 0%,#014B56 55%,#01333c 100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:11vh;z-index:9999;overflow:hidden;text-align:center}
+#spl.out{animation:splOut .55s ease forwards}@keyframes splOut{to{opacity:0;transform:scale(1.05);visibility:hidden}}
+.spk{position:absolute;width:6px;height:6px;border-radius:50%;background:#F5C542;opacity:0;animation:spk 1.9s ease forwards}
+@keyframes spk{0%{opacity:0;transform:translateY(30px) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translateY(-95px) scale(1.15)}}
+#splWrap{position:relative;width:min(44vw,210px);border-radius:30px;overflow:hidden;opacity:0;transform:translateY(70px);animation:splFade 1.05s cubic-bezier(.22,1.25,.36,1) .15s forwards;box-shadow:0 22px 55px rgba(0,0,0,.5)}
+#splLogo{width:100%;display:block}
+#splShine{position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:splShine .9s ease 1.05s forwards}
+@keyframes splShine{to{left:120%}}
+#splName,#splSub{opacity:0;animation:splFade .7s ease forwards}
+#splName{margin-top:26px;color:#fff;font-size:30px;font-weight:800;transform:translateY(16px);animation-delay:.85s}
+#splSub{margin-top:6px;color:#F5C542;font-size:16px;font-weight:600;transform:translateY(12px);animation-delay:1.05s}
+@keyframes splFade{to{opacity:1;transform:translateY(0)}}
+#splPanel{margin-top:16px;color:#34D399;border:1.5px solid #34D399;background:transparent;border-radius:99px;padding:6px 22px;font-size:16px;font-weight:800;letter-spacing:1px;opacity:0;transform:translateY(12px);animation:splFade .7s ease 1.25s forwards;z-index:2}
+#splVer{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:13px;font-weight:600;opacity:0;animation:splFade .6s ease 1.6s forwards;z-index:2}
+#spl.adm{background:radial-gradient(circle at 50% 34%,#2a2110 0%,#0a0805 55%,#000 100%)}
+#spl.adm #splPanel{color:#F5C542;border-color:#F5C542}
+#spl.adm #splWrap{box-shadow:0 22px 55px rgba(0,0,0,.7)}
+#splDots{margin-top:24px;display:flex;gap:8px;opacity:0;animation:splFade .5s ease 1.45s forwards}
+#splDots span{width:9px;height:9px;border-radius:50%;background:#fff;animation:splBounce 1s infinite}
+#splDots span:nth-child(2){animation-delay:.15s;background:#F5C542}
+#splDots span:nth-child(3){animation-delay:.3s}
+@keyframes splBounce{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
+.splOn #app *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#spl,#spl *{animation-duration:.01s!important;animation-delay:0s!important}}
         
         /* Hide scrollbars cleanly for horizontal month pills */
         .no-scrollbar::-webkit-scrollbar {
@@ -96,13 +114,9 @@
         
         
         
-        /* সাদা কার্ডগুলোর প্রিমিয়াম ছায়া: হালকা সবুজাভ গভীরতা */
         
-        /* গভীর ব্যাকগ্রাউন্ডের (লগইন/লোডিং) বড় কার্ডে আরও গভীর ছায়া */
         
-        /* হেডারের নিচে সোনালি হেয়ারলাইন-আভা ও নরম ছায়া */
         
-        /* লগইন ও অ্যাডমিন-লোডিং স্ক্রিনের গভীর এমারাল্ড প্রিমিয়াম ব্যাকগ্রাউন্ড */
         
         /* স্ক্রলবারেও প্রিমিয়াম এমারাল্ড ছোঁয়া */
         ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -118,10 +132,8 @@
            হালকা রঙ একদমই বদলায় না। যেসব বাটন আগে থেকেই গাঢ় (bg-*-500/600,
            bg-slate-900), সেগুলোতেও মিলিয়ে হালকা গ্লো শ্যাডো যোগ হয়।
            ===================================================================== */
-        /* — এমারাল্ড — */
         
         
-        /* — টিল — */
         
         
         /* — ইনডিগো — */
@@ -184,7 +196,6 @@
         #modal-root button.bg-orange-50:hover, #modal-root button.bg-orange-100:hover {
             background-image: linear-gradient(135deg, #fb923c 0%, #ea580c 55%, #9a3412 100%);
         }
-        /* — স্লেট (ধূসর ফ্যাকাশে বাটন → গাঢ় স্লেট) — */
         
         
         /* — আগে থেকেই গাঢ় বাটনগুলোতে মিলিয়ে হালকা গ্লো — */
@@ -207,10 +218,6 @@
            কমেছে। নিয়মগুলো শুধু #app ও #modal-root-এর ভেতরে প্রযোজ্য, তাই
            লেআউট, বাটনের অবস্থান, হিসাবের নিয়ম বা কোনো ফিচার বদলায় না।
            ===================================================================== */
-        /* — কোণ: বড় গোল কোণগুলো ছোট — */
-        
-        
-        /* — কার্ডের ভেতরের প্যাডিং ছোট — */
         
         
         
@@ -221,12 +228,12 @@
         
         
         
-        /* — উপাদানের মাঝের ফাঁক (space-y) ছোট — */
         
         
         
         
-        /* — ফ্লেক্স/গ্রিডের গ্যাপ ছোট — */
+        
+        
         
         
         
@@ -244,20 +251,15 @@
            লেআউট, বাটনের অবস্থান, হিসাবের নিয়ম বা কোনো ফিচার বদলায় না —
            শুধু আকার (প্যাডিং/গ্যাপ/কোণ) আর রঙের গভীরতা বদলেছে।
            ===================================================================== */
-        /* — পেজ ব্যাকগ্রাউন্ড: নরম মিন্ট-আইভরি + হালকা এমারাল্ড/শ্যাম্পেন আভা — */
-        
-        /* — মূল গ্রেডিয়েন্টগুলো আরও গভীর ও সমৃদ্ধ — */
         
         
         
         
         
         
-        /* — লগইন/লোডিং স্ক্রিন: আরও গভীর এমারাল্ড, উষ্ণতর সোনালি আভা — */
         
-        /* — সাদা কার্ড: শ্যাম্পেন-গোল্ড কিনারা + উষ্ণ গভীর ছায়া — */
         
-        /* — মেম্বার কার্ড: হালকা সবুজাভ গ্রেডিয়েন্ট শাইন + নরম গভীর ছায়া — */
+        
         
         
         /* — আরও ছোট বক্স: কোণ আরও টাইট — */
@@ -301,11 +303,9 @@
            সতর্ক অবস্থা আলাদা করে বোঝা যায়; শুধু মেম্বার কার্ডের
            সিরিয়াল/এডিট/জমা গ্রেডিয়েন্টটি ওশান টিল→সায়ান→#f59e0b হয়েছে।
            ===================================================================== */
-        /* — পেজ ব্যাকগ্রাউন্ড: #ecfeff + হালকা সায়ান/হলুদ আভা — */
         
         
         
-        /* — সলিড ব্র্যান্ড ব্যাকগ্রাউন্ড: এমারাল্ড/টিল → ওশান সায়ান — */
         
         
         
@@ -1945,13 +1945,11 @@
         .bg-indigo-50\/50 { background-color: #ECFDF5 !important; }
         .bg-violet-50 { background-color: #ECFDF5 !important; }
         .bg-violet-50\/40 { background-color: #ECFDF5 !important; }
-        .bg-violet-50\/60 { background-color: #ECFDF5 !important; }
         
         .bg-orange-50 { background-color: #ECFDF5 !important; }
         .bg-orange-50\/40 { background-color: #ECFDF5 !important; }
         .bg-amber-50 { background-color: #ECFDF5 !important; }
         .bg-amber-50\/40 { background-color: #ECFDF5 !important; }
-        .bg-amber-50\/50 { background-color: #ECFDF5 !important; }
         .bg-amber-100 { background-color: #D1FAE5 !important; }
         .bg-rose-50 { background-color: #FEF2F2 !important; }
         .bg-rose-50\/30 { background-color: #FEF2F2 !important; }
@@ -2191,7 +2189,7 @@
         }
         /* — হেডার: সাদা, গাঢ় লেখা, হালকা সবুজ ছায়া — */
         header.sticky, header.member-header {
-            background-color: rgba(255, 255, 255, 0.94) !important;
+            background-color: #ffffff !important;
             background-image: none !important;
             border-bottom: 1px solid #E5E7EB !important;
             box-shadow: 0 1px 0 rgba(16, 185, 129, 0.18), 0 12px 26px -18px rgba(5, 150, 105, 0.30) !important;
@@ -2779,13 +2777,6 @@
            না। এখানে শুধু সেই বাদ-পড়া ম্যাপিংগুলোই ঠিক করা হলো; লেআউট,
            সাইজ ও হিসাবের নিয়মে কোনো বদল নেই।
            ===================================================================== */
-        /* — স্বচ্ছ সাদা ব্যাকগ্রাউন্ড → আসল সাদাই: পেন্ডিং নোটিফিকেশনের
-           সাদা কার্ডটি (bg-white/95) গাঢ় নীল-ধূসর হয়ে যাওয়ায় কার্ডের
-           শিরোনাম ও মেসেজের গাঢ় লেখা পড়া যাচ্ছিল না; হেডারের
-           bg-white/90-ও একই কারণে সাদা করা হলো (নিচের নেভের নিজস্ব
-           নিয়ম আগের মতোই থাকবে) — */
-        .bg-white\/90 { background-color: rgba(255, 255, 255, 0.94) !important; }
-        .bg-white\/95 { background-color: rgba(255, 255, 255, 0.97) !important; }
         /* — হালকা ধূসর টিন্ট (bg-slate-50/50, /70, /80) → হালকা ধূসরই:
            গ্যাস ক্রয় কার্ড, বাজার লগ কার্ড, মিল হিস্ট্রি মডালের অফ
            মেম্বার সারি ও মেম্বার-এলাকার ভেতরের কার্ড গাঢ় হয়ে গাঢ় লেখা
@@ -3288,7 +3279,7 @@
         #app .header-name-anim { animation: header-name-fadein 0.7s ease-out both; }
         /* বেল দোলা (2026-12-09): না-দেখা নোটিফিকেশন থাকলে বেলটা ঘণ্টার মতো দুলবে; দেখা হয়ে গেলে থামবে। */
         @keyframes header-bell-ring { 0%, 100% { transform: rotate(0deg); } 5% { transform: rotate(14deg); } 10% { transform: rotate(-11deg); } 15% { transform: rotate(8deg); } 20% { transform: rotate(-5deg); } 25% { transform: rotate(0deg); } }
-        #app .header-bell-anim svg { animation: header-bell-ring 2.5s ease-in-out infinite; transform-origin: top center; }
+        #app .header-bell-anim svg { animation: header-bell-ring 2.5s ease-in-out infinite; transform-origin: top center; will-change: transform; }
         /* বেল + মেনু প্রবেশ অ্যানিমেশন (2026-12-09): অ্যাপে ঢুকলে বা রিফ্রেশ করলে প্রথম লোডে একবার নড়বে; না-দেখা নোটিফিকেশন থাকলে বেল তারপরও দুলতেই থাকবে। */
         @keyframes header-bell-ring-once { 0% { transform: rotate(0deg); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-11deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 75%, 100% { transform: rotate(0deg); } }
         #app .header-bell-enter-anim svg { animation: header-bell-ring-once 0.8s ease-in-out 1; transform-origin: top center; }
@@ -3296,8 +3287,8 @@
         @keyframes header-menu-shake { 0% { transform: translateX(0); } 20% { transform: translateX(-3px); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(1px); } 100% { transform: translateX(0); } }
         #app .header-menu-enter-anim { animation: header-menu-shake 0.8s ease-in-out 1; }
         /* গড় খাবারের মানের বার ভরা + সংখ্যা গোনা (2026-12-09): অ্যাপে ঢুকলে বা রিফ্রেশ করলে বারটা ০ থেকে ভরে ওঠে; নতুন পেজে ঢুকলে বা মাস/বছর বদলালেও আবার চলে। */
-        @keyframes food-quality-avg-fill { from { width: 0%; } }
-        #app .food-quality-avg-fill-anim { animation: food-quality-avg-fill 1s ease-out; }
+        @keyframes food-quality-avg-fill { from { transform: scaleX(0); } }
+        #app .food-quality-avg-fill-anim { animation: food-quality-avg-fill 1s ease-out; transform-origin: left; }
         /* মাসের পিল একটা একটা করে ভেসে ওঠা (2026-12-09): অ্যাপে ঢুকলে বা রিফ্রেশ করলে জানুয়ারি থেকে ডিসেম্বর পর্যন্ত পিলগুলো একটার পর একটা ওঠে; নতুন পেজে ঢুকলে বা মাস/বছর বদলালেও আবার চলে। */
         @keyframes month-btn-enter { from { opacity: 0; transform: translateY(4px); } }
         #app .month-bar .month-btn-enter { animation: month-btn-enter 0.4s ease-out both; }
@@ -3457,6 +3448,13 @@
             .meal-pdf-screen-wrap { overflow: visible; }
             .meal-pdf-screen-only { display: none !important; }
         }
+        /* পারফরম্যান্স (আইটেম ৩): লম্বা তালিকার সারি স্ক্রিনের বাইরে থাকলে
+           লেআউট/পেইন্ট/ছবি-ডিকোড বাদ — স্ক্রল হালকা হয়; দেখতে হুবহু একই। */
+        .cv, #app .member-card, #app .bazar-log-card { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+        #app .member-card { contain-intrinsic-size: auto 52px; }
+        #app .bazar-log-card, .cvm { contain-intrinsic-size: auto 124px; }
+        .cvt { contain-intrinsic-size: auto 196px; }
+        @media print { .cv, .cvm, .cvt, #app .member-card, #app .bazar-log-card { content-visibility: visible; } }
 </style>
     <style>
 *, ::before, ::after {
@@ -3498,15 +3496,6 @@
   --tw-saturate:  ;
   --tw-sepia:  ;
   --tw-drop-shadow:  ;
-  --tw-backdrop-blur:  ;
-  --tw-backdrop-brightness:  ;
-  --tw-backdrop-contrast:  ;
-  --tw-backdrop-grayscale:  ;
-  --tw-backdrop-hue-rotate:  ;
-  --tw-backdrop-invert:  ;
-  --tw-backdrop-opacity:  ;
-  --tw-backdrop-saturate:  ;
-  --tw-backdrop-sepia:  ;
   --tw-contain-size:  ;
   --tw-contain-layout:  ;
   --tw-contain-paint:  ;
@@ -3552,15 +3541,6 @@
   --tw-saturate:  ;
   --tw-sepia:  ;
   --tw-drop-shadow:  ;
-  --tw-backdrop-blur:  ;
-  --tw-backdrop-brightness:  ;
-  --tw-backdrop-contrast:  ;
-  --tw-backdrop-grayscale:  ;
-  --tw-backdrop-hue-rotate:  ;
-  --tw-backdrop-invert:  ;
-  --tw-backdrop-opacity:  ;
-  --tw-backdrop-saturate:  ;
-  --tw-backdrop-sepia:  ;
   --tw-contain-size:  ;
   --tw-contain-layout:  ;
   --tw-contain-paint:  ;
@@ -4440,9 +4420,6 @@ video {
   flex: 1 1 0%;
 }
 
-.shrink {
-  flex-shrink: 1;
-}
 
 .shrink-0 {
   flex-shrink: 0;
@@ -4954,10 +4931,6 @@ video {
   background-color: rgb(255 251 235 / 0.4);
 }
 
-.bg-amber-50\/50 {
-  background-color: rgb(255 251 235 / 0.5);
-}
-
 .bg-amber-500 {
   --tw-bg-opacity: 1;
   background-color: rgb(245 158 11 / var(--tw-bg-opacity, 1));
@@ -5145,11 +5118,6 @@ video {
   background-color: rgb(248 250 252 / 0.8);
 }
 
-.bg-slate-500 {
-  --tw-bg-opacity: 1;
-  background-color: rgb(100 116 139 / var(--tw-bg-opacity, 1));
-}
-
 .bg-slate-700 {
   --tw-bg-opacity: 1;
   background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
@@ -5202,10 +5170,6 @@ video {
   background-color: rgb(245 243 255 / 0.4);
 }
 
-.bg-violet-50\/60 {
-  background-color: rgb(245 243 255 / 0.6);
-}
-
 .bg-violet-600 {
   --tw-bg-opacity: 1;
   background-color: rgb(124 58 237 / var(--tw-bg-opacity, 1));
@@ -5220,24 +5184,12 @@ video {
   background-color: rgb(255 255 255 / 0.1);
 }
 
-.bg-white\/15 {
-  background-color: rgb(255 255 255 / 0.15);
-}
-
 .bg-white\/20 {
   background-color: rgb(255 255 255 / 0.2);
 }
 
 .bg-white\/25 {
   background-color: rgb(255 255 255 / 0.25);
-}
-
-.bg-white\/90 {
-  background-color: rgb(255 255 255 / 0.9);
-}
-
-.bg-white\/95 {
-  background-color: rgb(255 255 255 / 0.95);
 }
 
 .bg-yellow-300 {
@@ -6116,22 +6068,8 @@ video {
 }
 
 
-.backdrop-blur-md {
-  --tw-backdrop-blur: blur(12px);
-  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
-  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
-}
-
-.backdrop-blur-sm {
-  --tw-backdrop-blur: blur(4px);
-  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
-  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
-}
-
 .transition {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-backdrop-filter;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
@@ -6214,11 +6152,6 @@ video {
 .hover\:bg-blue-200:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(191 219 254 / var(--tw-bg-opacity, 1));
-}
-
-.hover\:bg-blue-50:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(239 246 255 / var(--tw-bg-opacity, 1));
 }
 
 .hover\:bg-emerald-100:hover {
@@ -6338,10 +6271,6 @@ video {
 .hover\:bg-violet-700:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(109 40 217 / var(--tw-bg-opacity, 1));
-}
-
-.hover\:bg-white\/20:hover {
-  background-color: rgb(255 255 255 / 0.2);
 }
 
 .hover\:text-emerald-600:hover {
@@ -6563,14 +6492,13 @@ video {
     </style>
 </head>
 <body class="bg-stone-100 text-slate-800 min-h-screen antialiased selection:bg-gold-200 selection:text-emerald-950">
+    <div id="spl" style="display:none"><div id="splWrap"><img id="splLogo" alt=""><div id="splShine"></div></div><div id="splName">আল-রশিদ ছাত্রাবাস</div><div id="splSub">মালোপাড়া, রাজশাহী</div><div id="splPanel">মেম্বার প্যানেল</div><div id="splDots"><span></span><span></span><span></span></div><div id="splVer">ভার্সন 1.3</div></div>
+    <script>(function(){try{var q=new URLSearchParams(location.search),p=(q.get('panel')||q.get('view')||'').toLowerCase();if(q.get('sheet')==='1')return;var s=document.getElementById('spl'),w=s.children[0],n=s.children[1],u=s.children[2],d={};try{d=JSON.parse(localStorage.getItem('mess_hisab_mini_app_v2')||'{}')||{}}catch(e){}var h=location.hash.toLowerCase(),adm=p==='admin'||(!p&&h.indexOf('superadmin')<0&&h.indexOf('member')<0&&h.indexOf('admin')>-1);if(!p&&!h){try{var ss=JSON.parse(localStorage.getItem('mess_hisab_session_v1_all')||'null'),su=ss&&d.users?d.users.filter(function(x){return x&&x.id===ss.userId})[0]:null;adm=!!(su&&su.role==='admin')}catch(e){}}if(adm){s.classList.add('adm');s.children[3].textContent='অ্যাডমিন প্যানেল';s.children[5].textContent='ভার্সন 1.0'}if(d.messName)n.textContent=d.messName;if(d.messSubtitle)u.textContent=d.messSubtitle;if(typeof d.messLogo==='string'&&d.messLogo){w.children[0].onerror=function(){w.style.display='none';n.style.marginTop='0'};w.children[0].src=d.messLogo}else{w.style.display='none';n.style.marginTop='0'}[[12,68,.45],[22,76,.85],[84,72,.6],[74,82,1],[50,86,.75],[34,90,1.15],[66,92,.4],[90,58,1.05],[8,56,.95],[44,78,1.25]].forEach(function(a){var e=document.createElement('span');e.className='spk';e.style.cssText='left:'+a[0]+'%;top:'+a[1]+'%;animation-delay:'+a[2]+'s';s.insertBefore(e,w)});window.__spl=1;document.body.classList.add('splOn');s.style.display='';var t0=Date.now(),min=matchMedia('(prefers-reduced-motion: reduce)').matches?350:1900,done=0,iv=setInterval(function(){var a=document.getElementById('app'),el=Date.now()-t0;if(el>=3500||(el>=min&&a&&a.innerHTML)){clearInterval(iv);out()}},100);function out(){if(done)return;done=1;s.classList.add('out');setTimeout(function(){window.__spl=0;document.body.classList.remove('splOn');s.remove();try{if(window.render)render()}catch(e){}},560)}setTimeout(function(){clearInterval(iv);out()},3500)}catch(e){}})();</script>
 
-    <!-- Main Application Root -->
     <div id="app" class="min-h-screen flex flex-col"></div>
 
-    <!-- Custom Modal Container -->
-    <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"></div>
+    <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60"></div>
 
-    <!-- Toast Notification Container -->
     <div id="toast-root" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
@@ -7528,7 +7456,7 @@ video {
             if (state.messLogo) {
                 return `
                     <div class="${sizeClass} ${roundedClass} overflow-hidden bg-white border border-gold-200 shrink-0 flex items-center justify-center ${shadowClass} ${animClass}">
-                        <img src="${state.messLogo}" alt="${escapeHtml(state.messName)}-এর লোগো"
+                        <img src="${state.messLogo}" alt="${escapeHtml(state.messName)}-এর লোগো" decoding="async"
                             class="w-full h-full object-contain"
                             data-fn-error="messLogoImgError">
                         <span style="display:none" class="w-full h-full items-center justify-center bg-emerald-600 text-white">${ICONS.building}</span>
@@ -7734,6 +7662,7 @@ video {
             mealCarryForward: false, // মিল ক্যারি-ফরওয়ার্ড: আগের দিনের মিল কপি করে নতুন তারিখের খসড়া ভরানো (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
             mealSheetPasswordHash: '',
             adminPasswordHash: '', // অ্যাডমিন প্যানেলের পাসওয়ার্ডের হ্যাশ (শেয়ার করা সেটিং; খালি = পাসওয়ার্ড সেট হয়নি)
+            adminFcmTokens: [], // fix8: অ্যাডমিন ডিভাইসের FCM টোকেন (main ডক)
             adminRecoveryCodeHash: '', // অ্যাডমিন প্যানেলের রিকভারি কোডের হ্যাশ (শেয়ার করা সেটিং; পাসওয়ার্ডের সঙ্গেই সেট হয়) // মিলশীট প্রিন্ট লিংকের পাসওয়ার্ডের হ্যাশ (শেয়ার করা সেটিং; খালি = পাসওয়ার্ড সেট হয়নি)
             linkCodes: { member: '', admin: '', sheet: '' }, // তিন এন্ট্রি লিংকের গোপন কোড (ঘোরানো তুলে দেওয়া হয়েছে — কোড আর কোথাও যাচাই হয় না)
             memberMealChoices: [], // মেম্বারদের আগাম জানানো মিলের পছন্দ — মাসভিত্তিক ডেটা (আকার MONTH_FIELDS-এর মন্তব্যে)
@@ -8208,7 +8137,8 @@ video {
             'setMemberDetailPeriod', 'onUserSearchInput',
             'copyMobileNumber', 'copyEntryLink', 'copyMemberDetailField', 'copyJustSetSheetPassword',
             'stopContactPropagation', 'removeParentEl',
-            'dismissUserMessages', 'markBlockedMessagesSeen', 'clearNotifications'
+            'dismissUserMessages', 'markBlockedMessagesSeen', 'clearNotifications',
+            'saveUrgentAnnouncement', 'clearUrgentAnnouncement', 'setUrgentAnnouncementDraft'
         ]);
         function isSubAdminMonthActionBlocked(fnName) {
             if (SUBADMIN_MONTH_ALLOWED_HANDLERS.has(fnName)) return false;
@@ -8242,7 +8172,7 @@ video {
         // messApp/main ডকুমেন্টে, (২) প্রতিটি মাসের ১১টি অ্যারে messApp/YYYY-MM ডকুমেন্টে।
 
         // শেয়ার করা (মাস-নিরপেক্ষ) ফিল্ড — messApp/main-এ থাকে
-        const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
+        const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
         // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
         const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices'];
         // মেম্বার মিল অন/অফের পছন্দ (2026-12-10) — রেকর্ডের আকার:
@@ -8819,6 +8749,7 @@ video {
         }
         let perfBalanceCache = { version: -1, map: null };
         let perfNotifCache = { key: '', value: null };
+        let perfSummaryCache = { v: -1, map: {} };
         let perfSavedMonthRef = {};
         function perfLengthsFingerprint() {
             let fp = 0;
@@ -8888,6 +8819,14 @@ video {
             return fp + h + (c.ledgerHiddenAll === true ? 'H' : '');
         }
         let perfLastWrittenStripped = {};
+        // আইটেম ৩: একই HTML আবার বসানো নয় — ক্লাউড আপডেটে পেজ না বদলালে
+        // পুরো DOM ভেঙে আবার বানানো (ছবিসহ) বাদ; স্ক্রল/অ্যানিমেশন অটুট থাকে।
+        function perfSetAppHtml(root, html) {
+            if (root.__ph === html) return false;
+            root.__ph = html;
+            root.innerHTML = html;
+            return true;
+        }
 
         function collectAllMonthRecords() {
             const out = {};
@@ -9585,6 +9524,8 @@ video {
                 let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload,
                     ['users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'emergencyContacts', 'dismissedNotifications']);
                 if (mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudFcmTokensById)) changed = true;
+                const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || [])); // fix8: adminFcmTokens ইউনিয়ন মার্জ
+                if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
                 // মেসের নাম/সাবটাইটেল/লোগো/ঘোষণা — লোকালে বদলে থাকলে লোকালটাই থাকবে
                 ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
                     // P2: শিট-পাসওয়ার্ড / অ্যাডমিন-পাসওয়ার্ড / রিকভারি-কোডের
@@ -13266,6 +13207,7 @@ video {
             state.blockedUsers = Array.isArray(parsed.blockedUsers) ? parsed.blockedUsers : [];
             state.userLicenses = Array.isArray(parsed.userLicenses) ? parsed.userLicenses : [];
             state.ownerMessages = Array.isArray(parsed.ownerMessages) ? parsed.ownerMessages : [];
+            state.adminFcmTokens = normalizeFcmTokens((state.adminFcmTokens || []).concat(parsed.adminFcmTokens || [])); // fix8: ইউনিয়ন — ক্যাপচার করা টোকেন ক্লাউড অ্যাপ্লাইয়ে হারাবে না
             state.memberMealAccess = parsed.memberMealAccess === true;
             state.mealCarryForward = parsed.mealCarryForward === true;
             // P4: ক্লাউডের খালি হ্যাশ এই সেশনের জানা সেট করা হ্যাশ মুছবে না —
@@ -13745,7 +13687,7 @@ video {
                 </div>
             `;
             root.onclick = (e) => { if (e.target === root) closeModal(); };
-            root.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm';
+            root.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60';
         }
 
         // সাইড প্যানেল (নোটিফিকেশনের মতো) — ডান দিকে লম্বা প্যানেল, মেনু ড্রয়ারের মতো
@@ -13766,13 +13708,13 @@ video {
                 </div>
             `;
             root.onclick = (e) => { if (e.target === root) closeModal(); };
-            root.className = 'fixed inset-0 z-50 flex items-center justify-end bg-black/70 backdrop-blur-sm';
+            root.className = 'fixed inset-0 z-50 flex items-center justify-end bg-black/70';
         }
 
         function closeModal() {
             const root = document.getElementById('modal-root');
             if (!root) return;
-            root.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm';
+            root.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60';
             root.innerHTML = '';
             // বাতিল/বন্ধে ঝুলে থাকা কনফার্ম অ্যাকশনও মুছে যাবে (Fix 3) —
             // নইলে বাতিলের পরও পুরনো ডিলিট অ্যাকশনটি থেকে যায়
@@ -13849,8 +13791,11 @@ video {
                 const me = getCurrentUser();
                 if (!me || (me.status && me.status !== 'approved') || isAccessBlocked(me)) return false;
                 const cur = normalizeFcmTokens(me.fcmTokens);
-                if (cur.indexOf(t) !== -1) return false;
-                me.fcmTokens = cur.concat([t]).slice(-5);
+                const admCur = normalizeFcmTokens(state.adminFcmTokens);
+                const admAdd = isAdminEntry() && admCur.indexOf(t) === -1; // fix8: অ্যাডমিন এন্ট্রিতে main ডকের adminFcmTokens-এও
+                if (cur.indexOf(t) !== -1 && !admAdd) return false;
+                if (cur.indexOf(t) === -1) me.fcmTokens = cur.concat([t]).slice(-5);
+                if (admAdd) state.adminFcmTokens = admCur.concat([t]).slice(-5);
                 fcmTokenSaving = true;
                 try { saveData(); } finally { fcmTokenSaving = false; }
                 return true;
@@ -18429,7 +18374,6 @@ video {
             const diffPositive = stats.diff >= 0;
 
             return `
-                <!-- Monthly Bazar Budget vs Actual Summary Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মোট বাজেট</div>
@@ -19598,6 +19542,11 @@ video {
 
         // একটি বছরের যেসব মাসে লেনদেন হয়েছে, সেগুলোর মাসভিত্তিক মেস ব্যালেন্সের তালিকা
         function getMemberMonthSummary(userId, year, month) {
+            // আইটেম ৩: একই ডেটায় প্রতি মেম্বারের মাস-সারসংক্ষেপ একবারই হিসাব —
+            // মিল এন্ট্রি/মেম্বার হিসাব পেজে ৪৬ বার পুরো মাস স্ক্যান বাদ।
+            if (perfSummaryCache.v !== perfDataVersion) perfSummaryCache = { v: perfDataVersion, map: {} };
+            const _sumKey = year + '-' + month + '|' + userId + '|' + perfLengthsFingerprint();
+            if (perfSummaryCache.map[_sumKey]) return perfSummaryCache.map[_sumKey];
             const slice = monthArraysOrEmpty(year, month);
             const monthMeals = slice.meals.filter(m => m.year === year && m.month === month);
             let onCount = 0;
@@ -19679,7 +19628,9 @@ video {
             const mealBaseCost = mealCost - guestExtraTotal;
             const totalCost = mealCost + billCost + fineCost + settleCost + otherFineCost;
 
-            return { onCount, offCount, guestMealCount, guestExtraTotal, mealCost, txs, totalAdded, totalSpent, deductTotal, monthNet, onBySlot, offBySlot, guestBySlot, billCost, fineCost, mealBaseCost, settleCost, totalCost, otherFineCost };
+            const _summary = { onCount, offCount, guestMealCount, guestExtraTotal, mealCost, txs, totalAdded, totalSpent, deductTotal, monthNet, onBySlot, offBySlot, guestBySlot, billCost, fineCost, mealBaseCost, settleCost, totalCost, otherFineCost };
+            perfSummaryCache.map[_sumKey] = _summary;
+            return _summary;
         }
 
         function openMemberDetailModal(userId, year = state.selectedYear, month = state.selectedMonth) {
@@ -20854,7 +20805,7 @@ video {
         function buildDueMemberRowHtml(u) {
             return `
                                     <div role="button" tabindex="0" data-fn-click="openMemberDetailModal" data-args-click="s:${u.id}"
-                                        class="cursor-pointer flex items-center justify-between p-3.5 rounded-2xl bg-rose-50/70 hover:bg-rose-50 border border-rose-200/80 transition">
+                                        class="cv cursor-pointer flex items-center justify-between p-3.5 rounded-2xl bg-rose-50/70 hover:bg-rose-50 border border-rose-200/80 transition">
                                         <div class="flex items-center gap-3 min-w-0">
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                             <div class="min-w-0">
@@ -20978,7 +20929,6 @@ video {
 
                     
                     ${renderMonthlyIncomeExpense()}
-                    <!-- Pending Registration Requests Notification -->
                     ${viewerIsMain ? `
                         <div class="bg-amber-50 rounded-3xl border border-amber-200 p-5 space-y-3">
                             <div class="flex items-center justify-between">
@@ -21223,7 +21173,7 @@ video {
                         ${members.length > 0 ? `
                             <div class="space-y-2">
                                 ${members.map(u => `
-                                    <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+                                    <div class="cv cvm p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                                         <div class="flex items-center gap-3 min-w-0">
                                             ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                             <div class="min-w-0">
@@ -21414,8 +21364,9 @@ video {
         function setUrgentAnnouncementDraft(value) { state.urgentAnnouncementDraft = value; }
 
         function saveUrgentAnnouncement() {
-            if (!isMainAdmin(getCurrentUser())) {
-                showToast('দুঃখিত, জরুরি ঘোষণা লেখার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            const viewer = getCurrentUser();
+            if (!isMainAdmin(viewer) && !isSubAdminActive(viewer)) {
+                showToast('দুঃখিত, জরুরি ঘোষণা লেখার অনুমতি আপনার নেই।', 'error');
                 return;
             }
             const draft = state.urgentAnnouncementDraft;
@@ -21428,8 +21379,9 @@ video {
         }
 
         function clearUrgentAnnouncement() {
-            if (!isMainAdmin(getCurrentUser())) {
-                showToast('দুঃখিত, জরুরি ঘোষণা লেখার অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            const viewer = getCurrentUser();
+            if (!isMainAdmin(viewer) && !isSubAdminActive(viewer)) {
+                showToast('দুঃখিত, জরুরি ঘোষণা লেখার অনুমতি আপনার নেই।', 'error');
                 return;
             }
             state.urgentAnnouncement = '';
@@ -21451,9 +21403,22 @@ video {
                 return new Set(Array.isArray(arr) ? arr : []);
             } catch (e) { return new Set(); }
         }
+        let ntfKnown = null, ntfUser = '', ntfCtx = null, ntfLast = 0;
+        function ntfInitAudio() { try { if (!ntfCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ntfCtx = new AC(); } if (ntfCtx && ntfCtx.state === 'suspended') ntfCtx.resume(); } catch (e) {} }
+        ['pointerdown', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, ntfInitAudio, { once: true, passive: true }));
+        function ntfChime() { try { const now = Date.now(); if (!ntfCtx || now - ntfLast < 1500) return; ntfLast = now; if (ntfCtx.state === 'suspended') ntfCtx.resume(); [880, 1318.5].forEach((f, i) => { const o = ntfCtx.createOscillator(), g = ntfCtx.createGain(), t = ntfCtx.currentTime + i * .14; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .45); o.connect(g); g.connect(ntfCtx.destination); o.start(t); o.stop(t + .5); }); } catch (e) {} }
         function getUnreadNotifCount() {
             const seen = getSeenNotifIds();
-            return getNotifications().filter(n => !seen.has(n.id)).length;
+            const items = getNotifications();
+            const me = getCurrentUser(), uid = me ? me.id : '';
+            if (ntfKnown === null || ntfUser !== uid) {
+                ntfKnown = new Set(items.map(n => n.id)); ntfUser = uid;
+            } else {
+                const fresh = items.some(n => !ntfKnown.has(n.id) && !seen.has(n.id));
+                ntfKnown = new Set(items.map(n => n.id));
+                if (fresh) ntfChime();
+            }
+            return items.filter(n => !seen.has(n.id)).length;
         }
         function markNotifsSeen() {
             try { localStorage.setItem(NOTIF_SEEN_KEY, JSON.stringify(getNotifications().map(n => n.id))); } catch (e) {}
@@ -21583,6 +21548,10 @@ video {
                     items.push({ id: 'ntf:mealtimeover:' + today, kind: 'mealtimeover', date: today, title: 'মিল অন/অফ', desc: `আপনার ${digitsToBn(String(todayParts[2]))} তারিখের মিল অন অফের সময় শেষ` });
                 }
             }
+            // খাবারের মানের ভোট স্মরণ: রাত ৯টার পর আজ ভোট না দিলে (মেইন অ্যাডমিন বাদে)
+            if (me.role !== 'admin' && new Date().getHours() >= 21 && !all.foodQualityVotes.some(v => v && v.userId === userId && v.date === today)) {
+                items.push({ id: 'ntf:votereminder:' + today, kind: 'votereminder', date: today, title: 'খাবারের মান', desc: 'আজকের খাবারের মানের ভোট দিন' });
+            }
             // জরুরি ঘোষণা — সবার জন্য; লেখা বদলালে id-ও বদলায়
             const urgent = (state.urgentAnnouncement || '').trim();
             if (urgent) {
@@ -21590,7 +21559,7 @@ video {
             }
             const dismissed = new Set(state.dismissedNotifications || []);
             const visible = items.filter(i => !dismissed.has(i.id));
-            const prio = { urgent: 0, bazarreminder: 1, mealreminder: 1, mealtimeover: 1, deposit: 2, fine: 2, gasbill: 2, otherbill: 2, refund: 2, meal: 3 };
+            const prio = { urgent: 0, bazarreminder: 1, mealreminder: 1, mealtimeover: 1, votereminder: 1, deposit: 2, fine: 2, gasbill: 2, otherbill: 2, refund: 2, meal: 3 };
             visible.sort((a, b) => a.date !== b.date
                 ? (a.date < b.date ? 1 : -1)
                 : ((prio[a.kind] ?? 2) - (prio[b.kind] ?? 2)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -21605,9 +21574,9 @@ video {
             markNotifsSeen();
             render(); // ব্যাজ সাথে সাথে পরিষ্কার হয় — প্যানেল #modal-root-এ থাকে, রেন্ডারে মুছে না
             const items = getNotifications();
-            const iconFor = { meal: ICONS.utensils, deposit: ICONS.wallet, fine: ICONS.fine, gasbill: ICONS.flame, otherbill: ICONS.wallet, refund: ICONS.wallet, bazarreminder: ICONS.calendar, mealreminder: ICONS.utensils, mealtimeover: ICONS.utensils, urgent: ICONS.bell };
+            const iconFor = { meal: ICONS.utensils, deposit: ICONS.wallet, fine: ICONS.fine, gasbill: ICONS.flame, otherbill: ICONS.wallet, refund: ICONS.wallet, bazarreminder: ICONS.calendar, mealreminder: ICONS.utensils, mealtimeover: ICONS.utensils, votereminder: ICONS.percent, urgent: ICONS.bell };
             const bgFor = { meal: 'bg-rose-500' };
-            const bgHexFor = { deposit: '#059669', fine: '#7C3AED', gasbill: '#EA580C', otherbill: '#2563EB', refund: '#15803D', bazarreminder: '#2563EB', mealreminder: '#D97706', mealtimeover: '#DC2626', urgent: '#DC2626' };
+            const bgHexFor = { deposit: '#059669', fine: '#7C3AED', gasbill: '#EA580C', otherbill: '#2563EB', refund: '#15803D', bazarreminder: '#2563EB', mealreminder: '#D97706', mealtimeover: '#DC2626', votereminder: '#EA580C', urgent: '#DC2626' };
             openSidePanel(`
                 <div class="flex items-center justify-between gap-3 px-4 py-4 border-b border-slate-200 shrink-0">
                     <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2"><span class="text-amber-500">${ICONS.bell}</span> নোটিফিকেশন</h3>
@@ -21615,7 +21584,7 @@ video {
                 </div>
                 <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2">
                     ${items.length ? items.map(n => `
-                    <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-white border border-slate-200">
+                    <div class="cv flex items-center gap-2 p-2.5 rounded-2xl bg-white border border-slate-200">
                         <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || ''} w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0"${bgHexFor[n.kind] ? ` style="background:${bgHexFor[n.kind]}"` : ''}>${iconFor[n.kind] || ICONS.bell}</span>
                         <div class="min-w-0">
                             <div class="font-bold text-slate-900 text-[11px] leading-tight">${n.descHtml || escapeHtml(n.desc)}</div>
@@ -21907,7 +21876,8 @@ video {
                             <div class="text-[11px] font-bold text-slate-500 mb-1.5">প্রিভিউ — মেম্বাররা এভাবে দেখবে:</div>
                             ${renderAnnouncementMarquee()}
                         </div>` : ''}
-                    </div>
+                    </div>` : ''}
+                    ${(viewerIsMain || isSubAdminActive(viewer)) ? `
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
                             <span class="text-rose-600">${ICONS.fine}</span> জরুরি ঘোষণা
@@ -22813,7 +22783,7 @@ video {
                                         }
 
                                         return `
-                                            <div class="px-3 pb-3 pt-2 rounded-2xl border-2 transition space-y-2.5 ${
+                                            <div class="cv cvt px-3 pb-3 pt-2 rounded-2xl border-2 transition space-y-2.5 ${
                                                 anyOn
                                                 ? 'border-emerald-500 bg-emerald-50/40'
                                                 : (totalG > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-slate-50/60')
@@ -23006,7 +22976,7 @@ video {
             const serial = getMemberSerial(u);
             const serialHtml = serial === null ? '' : `<span class="inline-flex items-center px-1.5 py-px rounded-md text-white text-[10px] font-extrabold shrink-0" style="background-color: #2563EB;">সিরিয়াল ${pad2(serial)}</span>`;
             return `
-                                    <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
+                                    <div class="cv cvm p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                                         <div class="flex items-start justify-between gap-3">
                                             <div role="button" tabindex="0" data-fn-click="openMemberDetailModal" data-args-click="s:${u.id}" class="cursor-pointer min-w-0 flex-1">
                                                 <div class="flex items-center gap-3 min-w-0">
@@ -23347,7 +23317,7 @@ video {
                         const rowKey = ledgerRowKey(row);
                         const isRowSelected = selectedKeys.indexOf(rowKey) !== -1;
                         return `
-                        <div data-ledger-row="${rowKey}" data-fn-click="toggleLedgerRow" data-args-click="s:${rowKey}" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/80 select-none${selectionMode ? ' cursor-pointer' : ''}" style="-webkit-touch-callout:none;${isRowSelected ? 'background:#EFF6FF;border-color:#2563EB;' : ''}">
+                        <div data-ledger-row="${rowKey}" data-fn-click="toggleLedgerRow" data-args-click="s:${rowKey}" class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/80 select-none${selectionMode ? ' cursor-pointer' : ''}" style="-webkit-touch-callout:none;${isRowSelected ? 'background:#EFF6FF;border-color:#2563EB;' : ''}">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 ${selectionMode ? `<span class="w-5 h-5 shrink-0 rounded-md flex items-center justify-center text-xs leading-none" style="border:2px solid ${isRowSelected ? '#059669' : '#CBD5E1'};background:${isRowSelected ? '#059669' : '#FFFFFF'};color:#FFFFFF">${isRowSelected ? '✓' : ''}</span>` : ''}
                                 ${ledgerRowIconHtml(row.kind)}
@@ -23542,7 +23512,7 @@ video {
 
                                     return `
                                         <div role="button" tabindex="0" data-fn-click="openMealHistoryDetail" data-args-click="s:${dateKey}|s:${firstSlot}|b:false"
-                                            class="cursor-pointer group p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/30 transition space-y-3">
+                                            class="cv cvm cursor-pointer group p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/30 transition space-y-3">
                                             <div class="flex items-center justify-between gap-2">
                                                 <span class="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700 shrink-0">${formatDateBN(dateKey)}</span>
                                                 ${dayTotalFeeCount > 0 ? `
@@ -23642,7 +23612,6 @@ video {
                     </div>
 
                     ${isDaily ? `
-                        <!-- Daily Bazar Cost Entry / Edit Form (Admin Only) -->
                         <form data-fn-submit="saveDailyBazarLog" data-args-submit="e" class="daily-bazar-form bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-4">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
@@ -23735,7 +23704,6 @@ video {
                             </div>
                         </form>
 
-                        <!-- Monthly Bazar List: every date of the month -->
                         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                             <div class="flex items-center justify-between">
                                 <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — বাজার সিডিউল</h3>
@@ -23749,7 +23717,7 @@ video {
                                     const isPast = isPastBazarDate(dateStr);
                                     if (!entries.length) {
                                         return `
-                                            <div class="flex items-center justify-between gap-3 p-4 rounded-2xl ${isPast ? 'bg-slate-50 border border-slate-200/80 opacity-70' : 'bg-slate-50 border border-dashed border-slate-300'}">
+                                            <div class="cv flex items-center justify-between gap-3 p-4 rounded-2xl ${isPast ? 'bg-slate-50 border border-slate-200/80 opacity-70' : 'bg-slate-50 border border-dashed border-slate-300'}">
                                                 <div class="flex items-center gap-3 min-w-0">
                                                     <span class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 font-extrabold text-sm">${digitsToBn(String(day))}</span>
                                                     <div class="min-w-0">
@@ -23763,7 +23731,7 @@ video {
                                     return entries.map(b => {
                                         const member = getUserById(b.userId);
                                         return `
-                                            <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                                            <div class="cv flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                                                 <div class="flex items-center gap-3 min-w-0">
                                                     ${renderAvatar(member, 'w-10 h-10', 'text-sm')}
                                                     <div class="min-w-0">
@@ -24445,7 +24413,7 @@ video {
             // মাস-স্কোপ (2026-12-11, সুরক্ষা): বরাদ্দের বাইরের মাসে সাব-অ্যাডমিন
             // কোনো পেজের কনটেন্টই দেখতে পাবেন না — মাসের বার উপরে থাকায় সেখান
             // থেকে বরাদ্দ মাসে ফিরতে পারবেন (বারে শুধু বরাদ্দ মাসই দেখায়)
-            if (subAdmin && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
+            if (subAdmin && state.activeTab !== 'announcement' && !isMonthAllocatedForUser(user, state.selectedYear, state.selectedMonth)) {
                 const _noAccessMonths = formatSubAdminMonths(user);
                 content = `
                     <div class="bg-white rounded-3xl border p-6 sm:p-8 text-center space-y-3" style="border-color:#DDD6FE">
@@ -24457,7 +24425,7 @@ video {
 
             return `
                 <!-- Top App Bar (Hostel Name in Headline) -->
-                <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gold-300/50">
+                <header class="sticky top-0 z-30 border-b border-gold-300/50" style="background-color:#ffffff">
                     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5 min-w-0">
                             ${renderMessLogo('w-10 h-10', 'rounded-2xl', '', 'header-logo-anim')}
@@ -24537,7 +24505,7 @@ video {
                 </main>
 
                 <!-- Mobile Bottom Navigation -->
-                <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-gold-300/50 shadow-[0_-10px_28px_-16px_rgba(6,78,59,0.35)] px-2 py-1.5">
+                <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-gold-300/50 shadow-[0_-10px_28px_-16px_rgba(6,78,59,0.35)] px-2 py-1.5" style="background-color:#ffffff">
                     <div class="grid grid-cols-5 gap-1">
                         ${navItems.map(item => `
                             <button data-fn-click="setActiveTab" data-args-click="s:${item.id}"
@@ -24839,7 +24807,7 @@ video {
                                     const slots = byDate[dateKey] || {};
                                     const dayFeeCount = getUserGuestFeeCount(dateKey, user.id);
                                     return `
-                                        <div class="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2.5">
+                                        <div class="cv cvm p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2.5">
                                             <div class="flex flex-wrap items-center justify-between gap-2">
                                                 <div class="font-bold text-slate-900 text-sm">${formatDateBN(dateKey)}</div>
                                                 ${dayFeeCount > 0 ? `
@@ -24933,7 +24901,6 @@ video {
                         `}
                     </div>
 
-                    <!-- Full Mess Bazar Schedule: every date of the month -->
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <h3 class="font-bold text-slate-900 text-base">পুরো মেসের বাজার সিডিউল (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</h3>
                         <div class="space-y-2.5">
@@ -24943,7 +24910,7 @@ video {
                                     const isPast = isPastBazarDate(dateStr);
                                 if (!entries.length) {
                                     return `
-                                        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl ${isPast ? 'border border-slate-200/80 bg-slate-50 opacity-70' : 'border border-dashed border-slate-300 bg-slate-50'}">
+                                        <div class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl ${isPast ? 'border border-slate-200/80 bg-slate-50 opacity-70' : 'border border-dashed border-slate-300 bg-slate-50'}">
                                             <div>
                                                 <div class="font-bold text-slate-900 text-sm">${formatDateBN(dateStr)}</div>
                                                 <div class="text-xs text-slate-500 mt-0.5">${isPast ? 'পার হয়ে গেছে' : 'ফাঁকা — এখনো কেউ বাজার নেননি'}</div>
@@ -24960,7 +24927,7 @@ video {
                                     const member = getUserById(b.userId);
                                     const isMe = b.userId === user.id;
                                     return `
-                                        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${
+                                        <div class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${
                                             isMe ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200/80'
                                         }">
                                             <div>
@@ -25354,7 +25321,7 @@ video {
                     ${members.map(u => {
                         const tel = u.mobile ? getTelHref(u.mobile) : '';
                         return `
-                        <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                        <div class="cv bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
                                 <div class="min-w-0">
@@ -25434,7 +25401,7 @@ video {
                             ${days.map(d => {
                                 const bandColor = foodQualityBandColor(d.avg);
                                 return `
-                                <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2">
+                                <div class="cv p-3 rounded-2xl bg-slate-50/80 border border-slate-200/90 space-y-2">
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="font-extrabold text-slate-900 text-sm">${formatDateBN(d.date)}</div>
                                         <div class="font-extrabold text-sm" style="color:${bandColor}">${d.avg}%</div>
@@ -25575,9 +25542,8 @@ video {
             const isPositive = heroMonthNet >= 0;
 
             return `
-                <!-- Top App Bar (Hostel Name in Headline + Member Profile Edit Shortcut) -->
                 <div class="sticky top-0 z-30">
-                <header class="member-header bg-white/90 backdrop-blur-md border-b border-gold-300/50">
+                <header class="member-header border-b border-gold-300/50" style="background-color:#ffffff">
                     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5 min-w-0">
                             ${renderMessLogo('w-10 h-10', 'rounded-2xl', '', 'header-logo-anim')}
@@ -25882,7 +25848,7 @@ video {
         function renderSideMenu(user) {
             return `
                 <div class="fixed inset-0 z-50">
-                    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm side-menu-backdrop" data-fn-click="closeSideMenu"></div>
+                    <div class="absolute inset-0 bg-black/70 side-menu-backdrop" data-fn-click="closeSideMenu"></div>
                     <aside class="side-menu-panel absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-blue-50 shadow-2xl flex flex-col overflow-y-auto">
                         <div class="drawer-menu-header flex items-center justify-between px-4 py-3 border-b border-blue-100">
                             <div class="drawer-menu-title flex items-center gap-2 font-extrabold text-emerald-600 text-sm">${ICONS.menu} <span>মেনু</span></div>
@@ -25963,9 +25929,17 @@ video {
             const drawerIsRoot = !viewerIsMain || state.adminDrawerFilter === 'none';
             const drawerShowSub = viewerIsMain && state.adminDrawerFilter === 'sub';
             const drawerShowMain = viewerIsMain && state.adminDrawerFilter === 'main';
+            const announcementCard = `<button data-fn-click="menuGoAdminAnnouncement" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--announcement">
+                            <div class="flex items-center gap-2.5">
+                                <span class="shrink-0">${ICONS.bell}</span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm">ঘোষণা</div>
+                                </div>
+                            </div>
+                        </button>`;
             return `
                 <div class="fixed inset-0 z-50">
-                    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm side-menu-backdrop" data-fn-click="closeSideMenu"></div>
+                    <div class="absolute inset-0 bg-black/70 side-menu-backdrop" data-fn-click="closeSideMenu"></div>
                     <aside class="side-menu-panel absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-blue-50 shadow-2xl flex flex-col overflow-y-auto">
                         <div class="drawer-menu-header flex items-center justify-between px-4 py-3 border-b border-blue-100">
                             <div class="drawer-menu-title flex items-center gap-2 font-extrabold text-emerald-600 text-sm">${ICONS.menu} <span>মেনু</span></div>
@@ -26079,6 +26053,7 @@ ${!viewerIsMain || drawerShowSub ? `
                                 </div>
                             </div>
                         </button>
+                        ${announcementCard}
                     </div>` : ''}
 
 ${drawerShowMain ? `
@@ -26108,14 +26083,7 @@ ${drawerShowMain ? `
                                 </div>
                             </div>
                         </button>
-                        <button data-fn-click="menuGoAdminAnnouncement" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--announcement">
-                            <div class="flex items-center gap-2.5">
-                                <span class="shrink-0">${ICONS.bell}</span>
-                                <div class="min-w-0">
-                                    <div class="font-bold text-sm">ঘোষণা</div>
-                                </div>
-                            </div>
-                        </button>
+                        ${announcementCard}
                         <button data-fn-click="menuGoAdminMealAccess" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealaccess">
                             <div class="flex items-center gap-2.5">
                                 <span class="shrink-0">${ICONS.shield}</span>
@@ -26243,7 +26211,7 @@ ${drawerShowMain ? `
             // না এলে (নতুন ডিভাইসে ডেমো সিড দিয়ে বুট) লোডিং দেখায়,
             // যাতে প্যানেল/লগইন এক ঝলকও না দেখা যায়।
             if (bootSeededFresh && !cloudReady) {
-                root.innerHTML = isSheetEntry() ? renderSheetLoading() : isAdminEntry() ? renderAdminEntryLoading() : renderLinkCheckLoading();
+                perfSetAppHtml(root, isSheetEntry() ? renderSheetLoading() : isAdminEntry() ? renderAdminEntryLoading() : renderLinkCheckLoading());
                 return;
             }
 
@@ -26254,10 +26222,10 @@ ${drawerShowMain ? `
             // applySharedPayload/applyMonthPayload-এর render() সিট আঁকে।
             if (isSheetEntry()) {
                 if (bootSeededFresh && !cloudReady) {
-                    root.innerHTML = renderSheetLoading();
+                    perfSetAppHtml(root, renderSheetLoading());
                     return;
                 }
-                root.innerHTML = renderSheetView();
+                perfSetAppHtml(root, renderSheetView());
                 return;
             }
             // অ্যাডমিন লিংকে লগইন/রেজিস্ট্রেশন পেজ কখনোই আসে না — মেইন
@@ -26269,14 +26237,14 @@ ${drawerShowMain ? `
                 // প্রবেশ নয় — আগে পাসওয়ার্ডের পাতা দেখাবে। সাব-অ্যাডমিন
                 // এই পথে আসেন না (তাঁরা মেম্বার লিংকে লগইন করে ভিউ বদলান)
                 if (state.adminPasswordHash && !isAdminPanelUnlocked()) {
-                    root.innerHTML = renderAdminPasswordGate();
+                    perfSetAppHtml(root, renderAdminPasswordGate());
                     return;
                 }
                 tryAdminLinkAutoEnter();
             }
             const user = getCurrentUser();
             if (!user) {
-                root.innerHTML = isAdminEntry() ? renderAdminEntryLoading() : renderAuthView();
+                perfSetAppHtml(root, isAdminEntry() ? renderAdminEntryLoading() : renderAuthView());
                 return;
             }
 
@@ -26284,7 +26252,7 @@ ${drawerShowMain ? `
             // অ্যাডমিনও) প্যানেলের বদলে শুধু ব্লক স্ক্রিন দেখবেন। লাইসেন্সের
             // মেয়াদ শেষ হলেও একই স্ক্রিন দেখায়।
             if (isAccessBlocked(user)) {
-                root.innerHTML = renderBlockedScreen(user);
+                perfSetAppHtml(root, renderBlockedScreen(user));
                 return;
             }
 
@@ -26297,7 +26265,7 @@ ${drawerShowMain ? `
             if (isAdminEntry() && isMainAdmin(user)) {
                 const blockedAdmin = getBlockedMainAdminRecord();
                 if (blockedAdmin && blockedAdmin.id !== user.id) {
-                    root.innerHTML = renderBlockedScreen(blockedAdmin);
+                    perfSetAppHtml(root, renderBlockedScreen(blockedAdmin));
                     return;
                 }
             }
@@ -26306,22 +26274,23 @@ ${drawerShowMain ? `
             // পুরনো সেশন / ক্লাউড আসার আগের অটো-প্রবেশে ঢুকে থাকলেও গেট
             // আবার আটকায় — হ্যাশ বদলে গেলে মনে রাখা আনলক আর মেলে না
             if (isAdminEntry() && isMainAdmin(user) && state.adminPasswordHash && !isAdminPanelUnlocked()) {
-                root.innerHTML = renderAdminPasswordGate();
+                perfSetAppHtml(root, renderAdminPasswordGate());
                 return;
             }
 
+            let _appChanged = true;
             if (isMainAdmin(user)) {
                 // মেইন অ্যাডমিন মেম্বার লিংকে ঢুকতেই পারেন না (লগইন/সেশনেই
                 // আটকানো হয়) — বাকি সব ক্ষেত্রে তিনি অ্যাডমিন প্যানেলেই থাকবেন
-                root.innerHTML = renderAdminLayout(user);
+                _appChanged = perfSetAppHtml(root, renderAdminLayout(user));
             } else if (isSubAdminActive(user)) {
                 // সক্রিয় সাব-অ্যাডমিন যেকোনো লিংকেই নিজের বেছে নেওয়া ভিউ
                 // দেখবেন: মেম্বার লিংকে লগইন করলে প্রথমে মেম্বার ভিউ খোলে,
                 // সেখান থেকে "অ্যাডমিন প্যানেল" বাটনে তিনি অ্যাডমিন প্যানেলে
                 // যেতে পারবেন — আগের মতো মেম্বার ভিউতে আটকে থাকবেন না
-                root.innerHTML = state.panelMode === 'member' ? renderMemberLayout(user) : renderAdminLayout(user);
+                _appChanged = perfSetAppHtml(root, state.panelMode === 'member' ? renderMemberLayout(user) : renderAdminLayout(user));
             } else {
-                root.innerHTML = renderMemberLayout(user);
+                _appChanged = perfSetAppHtml(root, renderMemberLayout(user));
             }
 
             // এই ব্যবহারকারীর জন্য অপঠিত মেসেজ থাকলে নোটিফিকেশন হিসেবে
@@ -26332,12 +26301,12 @@ ${drawerShowMain ? `
             // rAF-এ চালানো হয়, যাতে লেআউট বসার পরে মাপা হয় — প্রথম
             // লোডে বার জানুয়ারিতে আটকে থাকত, এতে সব পেজেই সিলেক্ট করা
             // মাসটা সামনে চলে আসে
-            requestAnimationFrame(function () { restoreMonthBarScroll(); });
+            if (_appChanged) requestAnimationFrame(function () { restoreMonthBarScroll(); });
             // গড় খাবারের মানের সংখ্যা গোনা (2026-12-09): বার ভরার সঙ্গে
             // % সংখ্যাটা ০ থেকে গুনে ওঠে; নতুন পেজে ঢুকলে বা মাস/বছর
             // বদলালেও আবার চলবে (selectMonth/selectYear ফ্ল্যাগ রিসেট করে) —
             // সাধারণ ট্যাপে (মিল অন/অফ) render() চললেও আর চলবে না
-            if (!foodQualityAvgAnimPlayed) {
+            if (!foodQualityAvgAnimPlayed && !window.__spl) {
                 foodQualityAvgAnimPlayed = true;
                 document.querySelectorAll('.food-quality-avg-badge-anim').forEach(function (el) {
                     const target = parseInt(el.getAttribute('data-avg'), 10) || 0;
@@ -26353,7 +26322,7 @@ ${drawerShowMain ? `
             // হিরোর সর্বমোট জমা/খরচের সংখ্যা গোনা (2026-12-10): ০ থেকে
             // গুনে আসল সংখ্যায় ওঠে; নতুন পেজে ঢুকলে বা মাস/বছর বদলালেও
             // আবার চলবে (selectMonth/selectYear ফ্ল্যাগ রিসেট করে)
-            if (!memberHomeAnimPlayed) {
+            if (!memberHomeAnimPlayed && !window.__spl) {
                 memberHomeAnimPlayed = true;
                 document.querySelectorAll('.hero-count-anim').forEach(function (el) {
                     // অডিট ঠিক (2026-12-10, A1/F9): parseInt ভগ্নাংশ কেটে
@@ -26372,10 +26341,10 @@ ${drawerShowMain ? `
             // মাসের পিলের অ্যানিমেশন নতুন পেজে ঢুকলে বা মাস/বছর বদলালেও
             // আবার চলবে (selectMonth/selectYear ফ্ল্যাগ রিসেট করে) —
             // সাধারণ ট্যাপে render() চললেও আর চলবে না
-            monthBarAnimPlayed = true;
+            if (!window.__spl) monthBarAnimPlayed = true;
             // প্রবেশ অ্যানিমেশন (বেল + মেনু) শুধু প্রথম লোডেই চলবে —
             // এরপর প্রত্যেক ট্যাপে render() চললেও আর নড়বে না
-            headerEnterPlayed = true;
+            if (!window.__spl) headerEnterPlayed = true;
         }
 
         // Boot the application safely
@@ -26413,7 +26382,7 @@ ${drawerShowMain ? `
             } catch (err) {
                 const root = document.getElementById('app');
                 if (root) {
-                    root.innerHTML = `<div class="p-6 text-center text-rose-600 font-bold">অ্যাপটি লোড করতে সমস্যা হয়েছে। অনুগ্রহ করে পেজটি রিফ্রেশ করুন।</div>`;
+                    perfSetAppHtml(root, `<div class="p-6 text-center text-rose-600 font-bold">অ্যাপটি লোড করতে সমস্যা হয়েছে। অনুগ্রহ করে পেজটি রিফ্রেশ করুন।</div>`);
                 }
             }
         }
@@ -26709,15 +26678,15 @@ ${drawerShowMain ? `
                 }
                 node = node.parentNode;
             }
-        });
+        }, { passive: true });
         // জমা-খরচের সারিতে লং-প্রেস (CHANGE 7, সংশোধিত): ~৫০০ মিলিসেকেন্ড
         // ধরে রাখলে সিলেকশন মোড চালু হয়; স্ক্রল করলে (১০px-এর বেশি
         // সরা) বাতিল হয়; লং-প্রেসের পর আসা ক্লিকটি চাপা দেওয়া হয়,
         // যাতে সারিটি দুবার টগল না হয় (F15a-এর ফ্ল্যাগ দেখুন)
-        document.addEventListener('pointerdown', function (ev) { ledgerLongPressStart(ev); });
-        document.addEventListener('pointerup', function () { ledgerLongPressEnd(); });
-        document.addEventListener('pointercancel', function () { ledgerLongPressEnd(); });
-        document.addEventListener('pointermove', function (ev) { ledgerLongPressMove(ev); });
+        document.addEventListener('pointerdown', function (ev) { ledgerLongPressStart(ev); }, { passive: true });
+        document.addEventListener('pointerup', function () { ledgerLongPressEnd(); }, { passive: true });
+        document.addEventListener('pointercancel', function () { ledgerLongPressEnd(); }, { passive: true });
+        document.addEventListener('pointermove', function (ev) { ledgerLongPressMove(ev); }, { passive: true });
         document.addEventListener('change', function (ev) { dispatchDelegated('change', ev); });
         document.addEventListener('input', function (ev) { dispatchDelegated('input', ev); });
         document.addEventListener('submit', function (ev) { dispatchDelegated('submit', ev); }, true);

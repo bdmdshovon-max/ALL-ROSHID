@@ -1470,7 +1470,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
        শুধুমাত্র অ্যাডমিন হোমের উপরের ৪টি কার্ড: প্রতিটিতে আলাদা
        প্রিমিয়াম গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড, হালকা গ্লো আর সাদা স্পষ্ট
        লেখা, যাতে কার্ডগুলো আর কালো/ফ্ল্যাট না দেখায়।
-       (১) মোট মেম্বার — ইন্ডিগো→ভায়োলেট, (২) মেস ব্যালেন্স —
+       (১) মোট মেম্বার — ইন্ডিগো→ভায়োলেট, (২) ছাত্রাবাস ব্যালেন্স —
        এমারাল্ড/সবুজ, (৩) মিল এন্ট্রি — সোনালি/অ্যাম্বার,
        (৪) বকেয়া আছে — লাল/রোজ। অন্য কোনো কার্ড, প্যানেল, লেআউট,
        হিসাবের নিয়ম বা ফিচার বদলায়নি — ক্লাসগুলো শুধু এই ৪টি
@@ -1492,7 +1492,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     }
     /* (১) মোট মেম্বার — ইন্ডিগো → ভায়োলেট */
     
-    /* (২) মেস ব্যালেন্স — এমারাল্ড / সবুজ */
+    /* (২) ছাত্রাবাস ব্যালেন্স — এমারাল্ড / সবুজ */
     
     /* (৩) মিল এন্ট্রি — সোনালি / অ্যাম্বার */
     
@@ -1683,7 +1683,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
        ও কপি বাটনে ইন্ডিগো→ভায়োলেট গ্রেডিয়েন্ট; অ্যাডমিন লিংকের
        বাক্সে সোনালি/অ্যাম্বার টিন্ট ও কপি বাটনে সোনালি গ্রেডিয়েন্ট;
        Firebase লাইনে আসল সবুজ ডট (#10B981) ও হালকা সবুজ লেখা।
-       (২) "মাসভিত্তিক মেস ব্যালেন্স" (.monthly-balance-card): বাকি
+       (২) "মাসভিত্তিক ছাত্রাবাস ব্যালেন্স" (.monthly-balance-card): বাকি
        থাকা মাসের সারিতে হালকা লাল/রোজ টিন্ট, জমা থাকা মাসের সারিতে
        ইন্ডিগো→ভায়োলেট গ্রেডিয়েন্ট (নির্বাচিত মাসে পূর্ণ গ্রেডিয়েন্ট),
        নিচের মোট ব্যালেন্সের লাইনে সোনালি টিন্ট; সব টাকার অঙ্ক সাদা
@@ -2517,6 +2517,10 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
        বাটনের উপর-নিচের প্যাডিং কমানো — পুরনো গ্রেডিয়েন্ট নিয়মের
        0.8rem প্যাডিং ও 3rem ন্যূনতম উচ্চতা যাতে না ফেরে। */
     #app .member-nav-btn > span.rounded-full svg { width: 14px !important; height: 14px !important; }
+    /* — ডিলিট পেজ (fix31): ক্যাটাগরি বৃত্ত 24px, ভেতরের চিহ্ন 14px;
+       হেডিং চিপ ও বাটনের আইকন 20px — সব এক মাপ। — */
+    #app .delete-cat-icon svg { width: 14px !important; height: 14px !important; }
+    #app .delete-head-icon svg { width: 20px !important; height: 20px !important; }
     #app .member-nav-btn { padding-top: 0.625rem !important; padding-bottom: 0.625rem !important; min-height: 0 !important; }
     /* — টিপ দিলে যে হিস্ট্রি পেজটা খোলে: স্টিকি হেডারের নিচে যেন
        ঢাকা না পড়ে, আর শিরোনাম বড় ও স্পষ্ট থাকে — */
@@ -3018,7 +3022,6 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
        নির্দিষ্ট বলে সব কোলন (:) এক লাইনে থাকে; আইকন ছোট (13px)। */
     #app .member-stat-row-icon { display: inline-flex; line-height: 0; }
     #app .member-stat-row-icon svg { width: 13px !important; height: 13px !important; }
-    #app .meal-footer-cell { color: #111827; }
     #app .income-box--gas { background: #FFF7ED !important; border-color: #FED7AA !important; }
     #app .income-box--other { background: #FFFBEB !important; border-color: #FDE68A !important; }
     #app .income-box--guest { background: #EFF6FF !important; border-color: #BFDBFE !important; }
@@ -3029,9 +3032,6 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
        জরিমানা=জরিমানা, বাকি/জমা=ওয়ালেট। আইকন ১৪px, লেবেলের রঙেই। */
     #app .income-row-icon { display: inline-flex; line-height: 0; }
     #app .income-row-icon svg { width: 14px !important; height: 14px !important; }
-    #app .meal-footer-num--member { color: #047857; }
-    #app .meal-footer-num--guest { color: #CA8A04; }
-    #app .meal-footer-num--total { color: #DC2626; }
 
     /* =====================================================================
        অ্যাডমিন হোমের ৪টি স্ট্যাট কার্ড — মেম্বার মিল হিস্ট্রির মতো ডিজাইন
@@ -3040,7 +3040,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
        মেম্বারের ৪টি বক্সের মতো হালকা টিন্টের কার্ড করা হলো — হালকা
        বর্ডার, গাঢ় লেখা, নরম ছায়া। প্রতিটি কার্ড তার নিজের রঙের
        হালকা টিন্ট পায় (আগের থিমের রঙই ফিরিয়ে আনা হলো):
-       (১) মোট মেম্বার — হালকা ইন্ডিগো, (২) মেস ব্যালেন্স — হালকা সবুজ,
+       (১) মোট মেম্বার — হালকা ইন্ডিগো, (২) ছাত্রাবাস ব্যালেন্স — হালকা সবুজ,
        (৩) মিল এন্ট্রি — হালকা সোনালি/অ্যাম্বার, (৪) বকেয়া আছে —
        হালকা লাল/রোজ। শুধু এই ৪টি কার্ডই বদলেছে — মেম্বারের বক্স,
        বেগুনি সাব-এডমিন, হিসাবের নিয়ম বা অন্য কিছু বদলায়নি।
@@ -3255,8 +3255,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
        সাইজ দিত বলে নিজস্ব ক্লাসে সরাসরি সাইজ ও রঙ বসানো হলো।
        জমা/বাকি ব্যাজ যেমন ছিল তেমনই আছে, শুধু সিরিয়াল ব্যাজ বদলেছে। */
     #app .member-card .member-list-actions > span.ml-serial-badge-green {
-        background-color: #0D9488 !important;
-        background-image: none !important;
+        background: linear-gradient(90deg,#5EEAD4,#0D9488) !important;
         color: #FFFFFF !important;
         border: none !important;
         padding: 1px 6px !important;
@@ -3339,7 +3338,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     #app .home-food-quality-avg-box { background-color: #EFF6FF !important; border-color: #BFDBFE !important; }
     #app .home-food-quality-avg-box:hover { background-color: #DBEAFE !important; }
 
-    /* মেম্বার হেডারের মেসের নাম ও ঠিকানা — একটু বড় */
+    /* মেম্বার হেডারের ছাত্রাবাসের নাম ও ঠিকানা — একটু বড় */
     #app header.member-header h1 { font-size: 1rem !important; }
     @media (min-width: 640px) {
         #app header.member-header h1 { font-size: 1.125rem !important; }
@@ -3377,6 +3376,8 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     /* মেম্বার মেনুর আইকন ও লেখা এক লাইনে — সব আইকন একই সাইজ, একই বক্স */
     #app .drawer-nav-icon { width: 24px !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
     #app .drawer-nav-icon svg { width: 20px !important; height: 20px !important; }
+    #app .drawer-circle-icon { width: 32px !important; height: 32px !important; border-radius: 9999px !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; color: #FFFFFF !important; }
+    #app .drawer-circle-icon svg { width: 16px !important; height: 16px !important; color: #FFFFFF !important; }
 /* — অ্যাডমিন মেম্বার কার্ড: নাম উপরে উঠে কাটা পড়ত — বাংলা স্বরচিহ্ন যাতে
 truncate-এ কাটা না পড়ে নামের line-height বাড়ানো, কার্ডের প্যাডিং বাড়ানো — */
 #app .member-card { padding: 8px 10px !important; }
@@ -3393,7 +3394,7 @@ truncate-এ কাটা না পড়ে নামের line-height বা
 #app .member-accounts-spent .ma-spent-label { color: #1D4ED8 !important; }
 #app .member-accounts-spent .ma-spent-amount { color: #2563EB !important; }
 /* — মিল কার্ডের সিরিয়াল ব্যাজ: নীল — জমা ব্যাজের সবুজ থেকে আলাদা (শুধু মিল কার্ডে; অন্য জায়গার সিরিয়াল ব্যাজ আগের মতোই; warm গ্রেডিয়েন্ট থিমে সবুজ হয়ে যায় বলে পিন করা) — */
-#app .meal-serial-badge.meal-serial-badge { background: #2563EB !important; background-image: none !important; box-shadow: none !important; }
+#app .meal-serial-badge.meal-serial-badge { background: linear-gradient(90deg,#93C5FD,#2563EB) !important; box-shadow: none !important; }
     /* — বক্সের হেডলাইন স্ট্রিপ (2026-12-10) — রেফারেন্স কার্ডের মতো:
        বক্সের উপরে পুরো চওড়া রঙিন বার, সাদা মোটা লেখা মাঝখানে;
        বক্সের হালকা রং ও ভেতরের ডিজাইন আগের মতোই, শুধু হেডলাইন
@@ -6698,7 +6699,7 @@ video {
 
     // মিলশীটের পাসওয়ার্ডের হ্যাশ (djb2, হেক্স) — শেয়ার করা ডকে শুধু
     // এই হ্যাশটাই থাকে, আসল পাসওয়ার্ড কোথাও লেখা হয় না। সাদামাটা
-    // হ্যাশ: মেসের সিটের জন্য নৈমিত্তিক সুরক্ষা, ব্যাংক-মানের
+    // হ্যাশ: ছাত্রাবাসের সিটের জন্য নৈমিত্তিক সুরক্ষা, ব্যাংক-মানের
     // নিরাপত্তা নয় — লিংকটি যার কাছে থাকবে সে-ই পাসওয়ার্ড জেনে
     // ঢুকতে পারবে, তাই পাসওয়ার্ডটি শুধু বিশ্বস্তদের জানাবেন।
     function hashMealSheetPassword(pw) {
@@ -6786,7 +6787,7 @@ video {
                                 <span class="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-emerald-600 animate-spin"></span>
                             </div>
                             <h2 class="font-extrabold text-slate-900 text-base">লিংক যাচাই করা হচ্ছে…</h2>
-                            <p class="text-xs text-slate-500 leading-relaxed">মেসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন।</p>
+                            <p class="text-xs text-slate-500 leading-relaxed">ছাত্রাবাসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন।</p>
                             ${cloudStatus === 'offline' ? `<p class="text-[11px] text-rose-500 font-semibold leading-relaxed">ইন্টারনেট সংযোগ নেই — সংযোগ ফিরলেই লিংক যাচাই হবে।</p>` : ''}
                         </div>
                     </div>
@@ -7216,6 +7217,9 @@ video {
         flame: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/></svg>`,
         fine: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`,
         menu: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>`,
+        calendarX: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 3v4m8-4v4M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 12l4 4m0-4l-4 4"/></svg>`,
+        history: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l4 2"/></svg>`,
+        reset: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-2.64-6.36L21 8"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 3v5h-5"/></svg>`,
     };
 
     /* =========================================================================
@@ -7486,7 +7490,7 @@ video {
         const avatarSrc = user && typeof user.avatar === 'string' ? user.avatar.trim() : '';
         if (avatarSrc) {
             return `
-                    <div class="${sizeClass} rounded-2xl overflow-hidden bg-emerald-600 ring-2 ring-emerald-500 shadow-md shadow-emerald-600/30 shrink-0 flex items-center justify-center">
+                    <div class="${sizeClass} rounded-2xl overflow-hidden bg-emerald-600 shadow-md shadow-emerald-600/30 shrink-0 flex items-center justify-center" style="border:1.5px solid #059669">
                         <img src="${avatarSrc}" alt="${escapeHtml(user.name || 'প্রোফাইল')}" loading="lazy" decoding="async"
                             class="w-full h-full object-cover"
                             data-fn-error="avatarImgError">
@@ -7495,7 +7499,7 @@ video {
                 `;
         }
         return `
-                <div class="${sizeClass} avatar-fallback rounded-full text-white flex items-center justify-center shrink-0 ring-2 ring-emerald-100" role="img" aria-label="${escapeHtml((user && user.name) || 'প্রোফাইল')}">
+                <div class="${sizeClass} avatar-fallback rounded-full text-white flex items-center justify-center shrink-0" style="border:1.5px solid #059669" role="img" aria-label="${escapeHtml((user && user.name) || 'প্রোফাইল')}">
                     ${AVATAR_SILHOUETTE}
                 </div>
             `;
@@ -7531,7 +7535,7 @@ video {
         reader.readAsDataURL(file);
     }
 
-    // মেসের লোগোর জন্য: ছবি কাটাছেঁড়া না করে অনুপাত ঠিক রেখে 240x240-এর ভেতরে
+    // ছাত্রাবাসের লোগোর জন্য: ছবি কাটাছেঁড়া না করে অনুপাত ঠিক রেখে 240x240-এর ভেতরে
     // ফিট করা হয়, যাতে চওড়া বা লম্বা লোগোও পুরোটা দেখায়। PNG রাখা হয় যেন
     // স্বচ্ছ (transparent) ব্যাকগ্রাউন্ডের লোগো নষ্ট না হয়।
     function compressLogoFile(file, callback) {
@@ -7563,7 +7567,7 @@ video {
         reader.readAsDataURL(file);
     }
 
-    // মেসের লোগো টাইল: লোগো আপলোড করা থাকলে ছবি, না থাকলে ডিফল্ট বিল্ডিং আইকন।
+    // ছাত্রাবাসের লোগো টাইল: লোগো আপলোড করা থাকলে ছবি, না থাকলে ডিফল্ট বিল্ডিং আইকন।
     // লোগো লোড হতে ব্যর্থ হলে আইকন টাইলে ফিরে যাওয়া হয় (messLogoImgError)।
     function renderMessLogo(sizeClass = 'w-10 h-10', roundedClass = 'rounded-2xl', shadowClass = '', animClass = '') {
         if (state.messLogo) {
@@ -7659,7 +7663,7 @@ video {
     const state = {
         messName: 'আল-রশিদ ছাত্রাবাস',
         messSubtitle: 'মালোপাড়া, রাজশাহী',
-        messLogo: '', // মেইন অ্যাডমিনের আপলোড করা মেসের লোগো (data URL); খালি থাকলে ডিফল্ট বিল্ডিং আইকন দেখাবে
+        messLogo: '', // মেইন অ্যাডমিনের আপলোড করা ছাত্রাবাসের লোগো (data URL); খালি থাকলে ডিফল্ট বিল্ডিং আইকন দেখাবে
         announcement: '', // মেইন অ্যাডমিনের লেখা চলমান ঘোষণা — মেম্বার পেজের উপরে স্ক্রল করে দেখায়
         announcementDraft: '', // ঘোষণা এডিট পেজের খসড়া
         urgentAnnouncement: '', // মেইন অ্যাডমিনের লেখা জরুরি ঘোষণা — মেম্বার হোম পেজের উপরে লাল বক্সে দেখায়
@@ -7849,10 +7853,10 @@ video {
         if (user && isSubAdminActive(user)) return '';
         const serial = getMemberSerial(user);
         if (serial === null) return '';
-        const colorCls = warm
-            ? 'bg-gradient-to-r from-red-600 via-orange-500 to-amber-500 shadow-sm shadow-orange-600/40'
-            : 'bg-teal-600';
-        return `<span class="inline-flex items-center px-1.5 py-px rounded-md ${colorCls} text-white text-[10px] font-extrabold shrink-0 ${extraClass}">সিরিয়াল ${pad2(serial)}</span>`;
+        const bg = warm
+            ? 'linear-gradient(90deg,#93C5FD,#2563EB)'
+            : 'linear-gradient(90deg,#5EEAD4,#0D9488)';
+        return `<span class="inline-flex items-center px-1.5 rounded-md text-white font-extrabold shrink-0 ${extraClass}" style="background:${bg};height:16px;box-sizing:border-box"><span style="font-size:8px;line-height:1;align-self:flex-end;margin-bottom:2px">সিরিয়াল</span><span style="font-size:13px;line-height:1;margin-left:5px">${pad2(serial)}</span></span>`;
     }
 
     // সিরিয়াল অনুযায়ী সাজানো (ছোট সিরিয়াল আগে); সিরিয়াল না থাকলে শেষে — সেখানে রুম নম্বরের ক্রমই থাকে
@@ -7956,8 +7960,8 @@ video {
         return changed;
     }
     let subAdminMonthsMigrated = false; // মাইগ্রেশনে কিছু বদলালে applySharedPayload saveData() ডাকবে
-    let messNameMigrated = false; // মেসের নামের মাইগ্রেশনে বদলালে applySharedPayload saveData() ডাকবে
-    // মেসের নাম সংশোধন (2026-12-11, file G): কোডে ভুল নাম
+    let messNameMigrated = false; // ছাত্রাবাসের নামের মাইগ্রেশনে বদলালে applySharedPayload saveData() ডাকবে
+    // ছাত্রাবাসের নাম সংশোধন (2026-12-11, file G): কোডে ভুল নাম
     // ('আদর্শ ছাত্রাবাস') রয়ে গিয়েছিল — আসল নাম 'আল-রশিদ
     // ছাত্রাবাস', সাবটাইটেল 'মালোপাড়া, রাজশাহী'। লাইভে সংরক্ষিত
     // নাম পুরনো ডিফল্টের হুবহু সমান হলে শুধু তখনই বদলানো হয় —
@@ -8253,7 +8257,7 @@ video {
     let lastSetAdminPassword = '';
 
     // ডেটা-স্প্লিট (2026-12-10): পেলোড এখন দুই ভাগে —
-    // (১) শেয়ার করা ডেটা (ইউজার/মেসের নাম-লোগো/ঘোষণা/জরুরি যোগাযোগ/
+    // (১) শেয়ার করা ডেটা (ইউজার/ছাত্রাবাসের নাম-লোগো/ঘোষণা/জরুরি যোগাযোগ/
     // ব্লক/লাইসেন্স/মালিকের মেসেজ/মুছে ফেলা নোটিফিকেশন + months[] ইনডেক্স)
     // messApp/main ডকুমেন্টে, (২) প্রতিটি মাসের ১১টি অ্যারে messApp/YYYY-MM ডকুমেন্টে।
 
@@ -9609,7 +9613,7 @@ video {
             if (mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudFcmTokensById)) changed = true;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || [])); // fix8: adminFcmTokens ইউনিয়ন মার্জ
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
-            // মেসের নাম/সাবটাইটেল/লোগো/ঘোষণা — লোকালে বদলে থাকলে লোকালটাই থাকবে
+            // ছাত্রাবাসের নাম/সাবটাইটেল/লোগো/ঘোষণা — লোকালে বদলে থাকলে লোকালটাই থাকবে
             ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
                 // P2: শিট-পাসওয়ার্ড / অ্যাডমিন-পাসওয়ার্ড / রিকভারি-কোডের
                 // খালি লোকাল মান কখনো সেট করা ক্লাউড মানকে ঢাকবে না — base
@@ -13596,7 +13600,7 @@ video {
         state.otherExpenses = [
             {
                 id: generateId('oth'), year: y, month: m, date: day1,
-                title: 'মেসের পানির ফিল্টার ও পরিষ্কার সামগ্রী', amount: 1200
+                title: 'ছাত্রাবাসের পানির ফিল্টার ও পরিষ্কার সামগ্রী', amount: 1200
             }
         ];
 
@@ -13720,7 +13724,7 @@ video {
         }
         openConfirmModal(
             'ডেমো ডেটা রিসেট করবেন?',
-            'এতে আপনার করা সব পরিবর্তন মুছে গিয়ে অ্যাপটি আবার শুরুর ডেমো অবস্থায় ফিরে যাবে — মেম্বারদের অ্যাকাউন্ট, সব হিসাব, মেসের নাম-লোগো ও পাসওয়ার্ডসহ সবকিছু মুছে যাবে। এই কাজটি আর ফেরানো যাবে না।',
+            'এতে আপনার করা সব পরিবর্তন মুছে গিয়ে অ্যাপটি আবার শুরুর ডেমো অবস্থায় ফিরে যাবে — মেম্বারদের অ্যাকাউন্ট, সব হিসাব, ছাত্রাবাসের নাম-লোগো ও পাসওয়ার্ডসহ সবকিছু মুছে যাবে। এই কাজটি আর ফেরানো যাবে না।',
             'আমি বুঝেছি, পরের ধাপে যান',
             'bg-rose-600 hover:bg-rose-700',
             () => { askResetDemoDataFinal(); }
@@ -14081,7 +14085,7 @@ video {
        অ্যাকাউন্ট থাকলে সাথে সাথেই প্রবেশ; না থাকলে ক্লাউডের ডেটা আসা
        পর্যন্ত অপেক্ষা (তখন শুধু "প্যানেল খুলছে" অবস্থা দেখায়)।
        ক্লাউড নিশ্চিত করলে যে কোথাও কোনো মেইন অ্যাডমিন অ্যাকাউন্টই নেই
-       (একদম নতুন মেস), তখন কোনো ফর্ম ছাড়াই অ্যাকাউন্টটি তৈরি হয়ে
+       (একদম নতুন ছাত্রাবাস), তখন কোনো ফর্ম ছাড়াই অ্যাকাউন্টটি তৈরি হয়ে
        সরাসরি প্রবেশ হয় — নাম/মোবাইল/পাসওয়ার্ড পরে প্রোফাইল এডিট
        থেকে ঠিক করে নেওয়া যাবে। তবে মেইন অ্যাডমিন ব্লক করা থাকলে বা
        তার লাইসেন্সের মেয়াদ শেষ হয়ে গিয়ে থাকলে এই সরাসরি প্রবেশও
@@ -14142,7 +14146,7 @@ video {
                                 <span class="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-emerald-600 animate-spin"></span>
                             </div>
                             <h2 class="font-extrabold text-slate-900 text-base">অ্যাডমিন প্যানেল খুলছে…</h2>
-                            <p class="text-xs text-slate-500 leading-relaxed">মেসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন। লোড হলেই সরাসরি অ্যাডমিন প্যানেল খুলে যাবে।</p>
+                            <p class="text-xs text-slate-500 leading-relaxed">ছাত্রাবাসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন। লোড হলেই সরাসরি অ্যাডমিন প্যানেল খুলে যাবে।</p>
                             <div class="flex items-center justify-center gap-2 pt-1">
                                 <span class="cloud-status-dot w-2 h-2 rounded-full shrink-0 ${cloudStatus === 'online' ? 'bg-emerald-500' : cloudStatus === 'offline' ? 'bg-rose-500' : 'bg-amber-400'}"></span>
                                 <span class="cloud-status-text text-[11px] font-semibold text-slate-500">${escapeHtml(cloudStatusText())}</span>
@@ -14156,7 +14160,7 @@ video {
 
     /* প্রথমবার সেটআপ (শুধু পূর্ণ লিংকের জন্য): অ্যাপের কোডে কোনো অ্যাডমিন
        নাম্বার/পাসওয়ার্ড থাকে না। কোনো মেইন অ্যাডমিন অ্যাকাউন্ট না থাকলে
-       পূর্ণ লিংকে মেসের মালিক নিজের নাম, মোবাইল, রুম ও পাসওয়ার্ড দিয়ে
+       পূর্ণ লিংকে ছাত্রাবাসের মালিক নিজের নাম, মোবাইল, রুম ও পাসওয়ার্ড দিয়ে
        একবার অ্যাকাউন্টটি তৈরি করবেন — সেটাই হবে একমাত্র মেইন অ্যাডমিন
        অ্যাকাউন্ট। মেম্বার লিংকে এই সেটআপ কখনোই দেখাবে না, আর অ্যাডমিন
        লিংকে কোনো ফর্মই আসে না — ওখানে অ্যাকাউন্ট ফর্ম ছাড়াই তৈরি হয়ে
@@ -14299,10 +14303,10 @@ video {
         if (inp) inp.value = '';
     }
 
-    /* ----- মেসের নাম ও লোগো (শুধুমাত্র মেইন অ্যাডমিন আপলোড/পরিবর্তন করতে পারবেন) ----- */
+    /* ----- ছাত্রাবাসের নাম ও লোগো (শুধুমাত্র মেইন অ্যাডমিন আপলোড/পরিবর্তন করতে পারবেন) ----- */
     function openEditMessNameModal() {
         if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, মেসের নাম ও লোগো পরিবর্তনের অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            showToast('দুঃখিত, ছাত্রাবাসের নাম ও লোগো পরিবর্তনের অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
         }
         state.messBrandingDraft = {
@@ -14325,7 +14329,7 @@ video {
                 <form data-fn-submit="saveMessName" data-args-submit="e" class="p-6 space-y-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h3 class="text-lg font-bold text-slate-900">মেসের নাম ও লোগো</h3>
+                            <h3 class="text-lg font-bold text-slate-900">ছাত্রাবাসের নাম ও লোগো</h3>
                             <p class="text-xs text-slate-500 mt-0.5">নাম, সাবটাইটেল ও লোগো অ্যাডমিন প্যানেল, মেম্বার প্যানেল ও লগইন পেজে দেখাবে — শুধুমাত্র মেইন অ্যাডমিন পরিবর্তন করতে পারবেন</p>
                         </div>
                         <button type="button" data-fn-click="closeModal" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">${ICONS.x}</button>
@@ -14335,12 +14339,12 @@ video {
                     <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
                         <div class="w-20 h-20 rounded-3xl overflow-hidden border-4 border-white shadow bg-emerald-600 flex items-center justify-center shrink-0">
                             ${draft.logo
-                            ? `<img src="${draft.logo}" alt="মেসের লোগো" class="w-full h-full object-contain bg-white">`
+                            ? `<img src="${draft.logo}" alt="ছাত্রাবাসের লোগো" class="w-full h-full object-contain bg-white">`
                             : `<span class="text-white">${ICONS.building}</span>`
                         }
                         </div>
                         <div class="flex-1 text-center sm:text-left space-y-2">
-                            <div class="text-xs font-bold text-slate-700">মেসের লোগো</div>
+                            <div class="text-xs font-bold text-slate-700">ছাত্রাবাসের লোগো</div>
                             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                 <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition">
                                     ${ICONS.camera}
@@ -14359,7 +14363,7 @@ video {
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">ছাত্রাবাস / মেসের নাম *</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">ছাত্রাবাসের নাম *</label>
                         <input id="edit-mess-name" type="text" required value="${escapeHtml(draft.name)}"
                             data-fn-input="setMessBrandingField" data-args-input="s:name|tv"
                             placeholder="যেমন: আল-রশিদ ছাত্রাবাস"
@@ -14399,7 +14403,7 @@ video {
     function saveMessName(event) {
         event.preventDefault();
         if (!isMainAdmin(getCurrentUser())) {
-            showToast('দুঃখিত, মেসের নাম ও লোগো পরিবর্তনের অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
+            showToast('দুঃখিত, ছাত্রাবাসের নাম ও লোগো পরিবর্তনের অনুমতি শুধুমাত্র মেইন অ্যাডমিনের আছে।', 'error');
             return;
         }
         const draft = state.messBrandingDraft;
@@ -14415,7 +14419,7 @@ video {
         syncDocumentTitle();
         saveData();
         closeModal();
-        showToast('মেসের নাম ও লোগো সফলভাবে আপডেট হয়েছে!', 'success');
+        showToast('ছাত্রাবাসের নাম ও লোগো সফলভাবে আপডেট হয়েছে!', 'success');
         render();
     }
 
@@ -14454,7 +14458,7 @@ video {
 
                     <!-- Profile Photo Section -->
                     <div class="member-profile-banner flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl border border-slate-200">
-                        <div class="w-20 h-20 ${draft.avatar ? 'rounded-3xl bg-emerald-600' : 'avatar-fallback rounded-full ring-2 ring-emerald-100'} overflow-hidden border-4 border-white shadow flex items-center justify-center shrink-0">
+                        <div class="w-20 h-20 ${draft.avatar ? 'rounded-3xl bg-emerald-600' : 'avatar-fallback rounded-full'} overflow-hidden shadow flex items-center justify-center shrink-0" style="border:1.5px solid #059669">
                             ${draft.avatar
                             ? `<img src="${draft.avatar}" alt="প্রোফাইল ছবি" class="w-full h-full object-cover">`
                             : `<span class="text-white flex items-center justify-center w-full h-full">${AVATAR_SILHOUETTE}</span>`
@@ -15016,7 +15020,7 @@ video {
                 state.users = state.users.filter(item => item.id !== userId);
                 // মেম্বারের সব রেকর্ড মুছে ফেলা — ভাগ করা রেকর্ড (মিল/বিল/জরিমানা)
                 // থেকে শুধু তার নামই বাদ যাবে, অন্য মেম্বারদের অংশ অক্ষত থাকবে;
-                // গ্যাস ও অন্যান্য খরচ মেস-লেভেল রেকর্ড (কোনো মেম্বার আইডি নেই),
+                // গ্যাস ও অন্যান্য খরচ ছাত্রাবাস-লেভেল রেকর্ড (কোনো মেম্বার আইডি নেই),
                 // তাই সেখানে মুছার কিছু নেই
                 // (ডেটা-স্প্লিট: চলতি মাস state-এ, ক্যাশে থাকা অন্য মাসগুলোও
                 // একইভাবে পরিষ্কার হয়; এখনো না-খোলা মাসগুলো পেছনে লোড করে মুছা হয়)
@@ -15060,7 +15064,7 @@ video {
        পারবেন — মিল (অন/অফ ও গেস্ট), বাজারের ডেট, দৈনিক বাজার হিসাব,
        অন্যান্য খরচ, অন্যান্য বিল, গ্যাস ক্রয় হিসাব এবং সব জমা-খরচ
        (ট্রান্স্যাকশন) রেকর্ড; সেই সঙ্গে সবার ব্যালেন্স ৳0 হয়ে যাবে।
-       মেম্বারদের অ্যাকাউন্ট (নাম, মোবাইল, রুম, পাসওয়ার্ড), মেসের নাম-লোগো
+       মেম্বারদের অ্যাকাউন্ট (নাম, মোবাইল, রুম, পাসওয়ার্ড), ছাত্রাবাসের নাম-লোগো
        ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। সাব-অ্যাডমিন বা কোনো মেম্বার এই
        কাজটি করতে পারবেন না। ভুল করে চাপ পড়া ঠেকাতে দুই ধাপে নিশ্চিতকরণ
        নেওয়া হয়, আর ডিলিট হয়ে গেলে তা আর ফেরানো যাবে না।
@@ -15077,7 +15081,7 @@ video {
         }
         openConfirmModal(
             'সব মাসের সব হিস্ট্রি ডিলিট করবেন?',
-            `${stats.monthCount}টি মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (অন/অফ ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। সবার ব্যালেন্স ৳0 হয়ে যাবে। মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+            `${stats.monthCount}টি মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (অন/অফ ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। সবার ব্যালেন্স ৳0 হয়ে যাবে। মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
             'আমি বুঝেছি, পরের ধাপে যান',
             'bg-rose-600 hover:bg-rose-700',
             () => { askDeleteAllHistoryFinal(); }
@@ -15340,7 +15344,7 @@ video {
         }
         openConfirmModal(
             `${MONTHS_BN[month]} ${year}-এর হিস্ট্রি ডিলিট করবেন?`,
-            `${MONTHS_BN[month]} ${year} মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (অন/অফ ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।${settleNote} মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+            `${MONTHS_BN[month]} ${year} মাসের মোট ${stats.totalEntries}টি রেকর্ড স্থায়ীভাবে মুছে যাবে — মিল এন্ট্রি ${stats.mealCount}টি (অন/অফ ও গেস্ট মিলসহ), জমা-খরচ রেকর্ড ${stats.txCount}টি (মোট জমা ৳${stats.totalDeposits}, মোট কাটা/খরচ ৳${stats.totalCharges}${stats.deductTotal > 0 ? `, মাইনাস ৳${stats.deductTotal}` : ''}), বাজারের ডেট ${stats.bazarScheduleCount}টি, দৈনিক বাজার হিসাব ${stats.dailyBazarCount}টি, অন্যান্য খরচ ${stats.otherExpenseCount}টি, অন্যান্য বিল ${stats.otherBillCount}টি, জরিমানা ${stats.fineCount}টি ও গ্যাস ক্রয় হিসাব ${stats.gasCount}টি। ওই মাসের জমা-খরচ অনুযায়ী সবার ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে।${settleNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
             'আমি বুঝেছি, পরের ধাপে যান',
             'bg-rose-600 hover:bg-rose-700',
             () => { askDeleteMonthHistoryFinal(year, month); }
@@ -15500,7 +15504,7 @@ video {
             { key: 'fine', label: 'জরিমানা', balanceNote: 'ওই মাসের জরিমানার চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হবে।' },
             { key: 'gas', label: 'গ্যাস ক্রয়', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
             { key: 'expense', label: 'অন্যান্য খরচ', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না।' },
-            { key: 'history', label: 'হিস্টোরি', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না — লেনদেনের ডেটা থেকে যাবে, শুধু ওই মাসের জমা ও খরচের বিস্তারিত (হিস্টোরি) সবার কাছে আর দেখা যাবে না।' },
+            { key: 'history', label: 'হিস্ট্রি', balanceNote: 'কারো ব্যালেন্সে কোনো পরিবর্তন হবে না — লেনদেনের ডেটা থেকে যাবে, শুধু ওই মাসের জমা ও খরচের বিস্তারিত (হিস্টোরি) সবার কাছে আর দেখা যাবে না।' },
         ];
     }
 
@@ -15565,7 +15569,7 @@ video {
         }
         openConfirmModal(
             `${MONTHS_BN[month]} ${year}-এর ${meta.label} ডিলিট করবেন?`,
-            `${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${count}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে — শুধু এই হিসাবটাই যাবে, ওই মাসের বাকি হিসাব যেমন আছে তেমনই থাকবে, আর অন্য মাসের হিসাবেও কোনো হাত পড়বে না। ${meta.balanceNote}${settleNote}${settlementNote} মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
+            `${MONTHS_BN[month]} ${year} মাসের ${meta.label} (${count}টি রেকর্ড) স্থায়ীভাবে মুছে যাবে — শুধু এই হিসাবটাই যাবে, ওই মাসের বাকি হিসাব যেমন আছে তেমনই থাকবে, আর অন্য মাসের হিসাবেও কোনো হাত পড়বে না। ${meta.balanceNote}${settleNote}${settlementNote} মেম্বারদের অ্যাকাউন্ট, ছাত্রাবাসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই কাজটি আর ফেরানো যাবে না।`,
             'আমি বুঝেছি, পরের ধাপে যান',
             'bg-rose-600 hover:bg-rose-700',
             () => { askDeleteMonthCategoryFinal(catKey, year, month); }
@@ -16373,7 +16377,7 @@ video {
         let onCount = 0;
         let guestCount = 0;
         let mealBill = 0;
-        let newExtraFeeDelta = 0;
+        let guestFeeTotal = 0;
         const slotStats = {};
 
         approved.forEach(u => {
@@ -16383,9 +16387,8 @@ video {
             const dinnerG = sanitizeGuestCount(slots.dinner.guests[u.id]);
             const morningG = sanitizeGuestCount(slots.morning.guests[u.id]);
             guestCount += lunchG + dinnerG + morningG;
-            const oldFeeCount = getUserGuestFeeCount(date, u.id);
             const newFeeCount = Math.max(lunchG, dinnerG);
-            newExtraFeeDelta += (newFeeCount - oldFeeCount) * GUEST_MEAL_EXTRA_FEE;
+            guestFeeTotal += newFeeCount * GUEST_MEAL_EXTRA_FEE;
         });
 
         ['lunch', 'dinner', 'morning'].forEach(sk => {
@@ -16401,59 +16404,47 @@ video {
             // mealBill-এ (slotOn + slotGuests)-ই থাকে, extras-এর কোনো দাম নেই।
             const extra = sanitizeExtraMealCount((state.mealDraft.extras || {})[sk]);
             mealBill += (slotOn + slotGuests) * numRate;
-            slotStats[sk] = { on: slotOn, guests: slotGuests, extras: extra, total: slotOn + slotGuests + extra };
+            slotStats[sk] = { on: slotOn, guests: slotGuests, extras: extra, total: slotOn + slotGuests + extra, bill: (slotOn + slotGuests) * numRate };
         });
 
-        // অডিট ঠিক (2026-12-10, F7): প্রিভিউতে দিনের মোট বিল নয়,
-        // কনফার্মে যতটুকু বদলাবে সেটাই দেখাবে — সেভ করা দিনের বিল
-        // বাদ দিয়ে ডেল্টা; নতুন দিনে পুরোনো বিল ৳০, তাই ডেল্টাই মোট বিল
-        let oldMealBill = 0;
-        (state.meals || []).filter(m => m.date === date).forEach(m => {
-            const numRate = Number(m.rate) || 0;
-            approved.forEach(u => {
-                if (m.records && m.records[u.id]) oldMealBill += numRate;
-                const g = m.guestRecords ? sanitizeGuestCount(m.guestRecords[u.id]) : 0;
-                if (g > 0) oldMealBill += g * numRate;
-            });
-        });
-        const mealBillDelta = mealBill - oldMealBill;
-
-        return { onCount, guestCount, mealBill, mealBillDelta, newExtraFeeDelta, slotStats };
+        return { onCount, guestCount, mealBill, guestFeeTotal, slotStats };
     }
 
-    // ফুটারের সারাংশ: প্রতি বেলায় মেম্বার মিল / গেস্ট মিল / সর্বমোট,
-    // তারপর মোট মিল বিল। রেট টাইপের লাইভ প্রিভিউও একই লেখা দেখায়।
+    // ফুটারের সারাংশ (fix32): গাঢ় সবুজ বক্সে প্রতি বেলায় ঘোরানো
+    // বেলার নাম + মেম্বার/গেস্ট/অতিরিক্ত/সর্বমোট বক্স (সংখ্যা ছোট
+    // সাদা বক্সে), তারপর সাদা মিল-বিল বক্স (বেলাভিত্তিক বিল +
+    // অতিরিক্ত মিল চার্জ আলাদা লাইনে) ও হালকা লাল সর্বমোট মিল বিল।
+    // সর্বমোট = মেম্বার+গেস্ট মিলের চার্জ; অতিরিক্ত চার্জ (গেস্ট ফি
+    // মোট) সর্বমোটে যোগ হয় না — হিসাব আগের মতোই।
     function renderMealDraftSummaryHtml(s) {
-        // প্রতিটা বেলার লাইনে চারটা আলাদা ছোট সাদা বক্স:
-        // ১) বেলার নাম, ২) মেম্বার মিল, ৩) গেস্ট মিল, ৪) সর্বমোট।
-        // লেখা সব কালো; শুধু সংখ্যাগুলো রঙিন — মেম্বার মিল সবুজ,
-        // গেস্ট মিল হলুদ, সর্বমোট লাল। রেট টাইপের লাইভ প্রিভিউও
-        // একই বক্সগুলো দেখায়।
-        const cell = (inner) => `
-                <div class="meal-footer-cell bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 text-[11px] text-center">${inner}</div>
-            `;
-        const labelCell = (icon, label) => cell(`
-                <span class="inline-flex items-center justify-center gap-1"><span class="member-stat-row-icon shrink-0">${icon}</span><span>${label}</span></span>
-            `);
-        const numCell = (label, num, numCls) => cell(`${label} <span class="font-extrabold ${numCls}">${num}</span>`);
+        const bn = (n) => digitsToBn(String(n));
+        const numBox = (num, color) => `<span class="shrink-0 text-center font-extrabold" style="min-width:18px;padding:1px 3px;border:1px solid #E2E8F0;border-radius:6px;background:#FFFFFF;color:${color};font-size:10px;line-height:1.3">${bn(num)}</span>`;
+        const cell = (label, num, color, total) => `
+                <div class="flex-1 flex items-center justify-between" style="min-width:0;gap:2px;padding:7px 5px;border-radius:10px;background:${total ? '#F87171' : '#FFFFFF'}">
+                    <span class="truncate" style="font-size:10.5px;color:${total ? '#FFFFFF' : '#111827'}">${label}</span>${numBox(num, color)}
+                </div>`;
         const rows = ['lunch', 'dinner', 'morning'].map(sk => {
             const st = s.slotStats[sk];
-            return `<div class="grid grid-cols-4 gap-1">${labelCell(ICONS.utensils, MEAL_SLOTS[sk].label)}${numCell('মেম্বার মিল', st.on, 'meal-footer-num--member')}${numCell('গেস্ট মিল', st.guests, 'meal-footer-num--guest')}${numCell('সর্বমোট', st.total, 'meal-footer-num--total')}</div>`;
-        }).join('');
-        // অডিট ঠিক (2026-12-10, F7): মিল বিলও ডেল্টা হিসেবে দেখাবে —
-        // সেভ করা দিন আবার কনফার্ম করলে শুধু পরিবর্তনটুকুই দেখায়
-        const billDelta = (typeof s.mealBillDelta === 'number' ? s.mealBillDelta : s.mealBill);
-        const billTxt = billDelta > 0 ? `৳${billDelta}` : billDelta < 0 ? `−৳${Math.abs(billDelta)}` : '৳0';
-        let extraTxt = '';
-        if (s.newExtraFeeDelta > 0) extraTxt = ` • নতুন গেস্ট চার্জ: ৳${s.newExtraFeeDelta}`;
-        else if (s.newExtraFeeDelta < 0) extraTxt = ` • গেস্ট চার্জ কমবে: +৳${Math.abs(s.newExtraFeeDelta)}`;
-        return rows + `
-                <div class="meal-footer-cell stat-line bg-white rounded-lg border border-slate-200/70 px-1.5 py-1 flex items-center gap-1 whitespace-nowrap text-[11px]">
-                    <span class="member-stat-row-icon shrink-0">${ICONS.wallet}</span>
-                    <span class="shrink-0 w-16">মিল বিল</span><span class="shrink-0">:</span>
-                    <span class="font-extrabold">${billTxt}${extraTxt}</span>
+            return `<div class="flex" style="gap:6px;min-width:0">
+                <div class="shrink-0 flex items-center justify-center" style="width:30px;border-radius:10px;background:#FFFFFF;color:#047857;overflow:hidden">
+                    <span class="whitespace-nowrap font-extrabold" style="font-size:11px;transform:rotate(-90deg)">${MEAL_SLOTS[sk].label}</span>
                 </div>
-            `;
+                ${cell('মেম্বার', st.on, '#059669')}${cell('গেস্ট', st.guests, '#D97706')}${cell('অতিরিক্ত', st.extras, '#2563EB')}${cell('সর্বমোট', st.total, '#DC2626', true)}
+            </div>`;
+        }).join('');
+        const billCells = ['lunch', 'dinner', 'morning'].map(sk => `
+                    <div class="flex-1 text-center font-extrabold" style="min-width:0;padding:6px 2px;border:1px solid #A7F3D0;border-radius:8px;background:#ECFDF5;color:#047857;font-size:11px">${MEAL_SLOTS[sk].label} ৳${bn(s.slotStats[sk].bill || 0)}</div>`).join('');
+        return rows + `
+                <div style="padding:10px 12px;border-radius:12px;background:#FFFFFF;color:#111827">
+                    <div class="font-extrabold" style="font-size:13px;margin-bottom:8px">মিল বিল</div>
+                    <div class="flex" style="gap:6px;min-width:0">${billCells}
+                    </div>
+                    <div class="font-extrabold" style="font-size:12px;margin-top:8px;color:#2563EB">অতিরিক্ত মিল চার্জ: ৳${bn(s.guestFeeTotal || 0)}</div>
+                </div>
+                <div class="flex items-center justify-between" style="gap:8px;padding:9px 12px;border-radius:12px;background:#F87171;color:#FFFFFF">
+                    <span class="font-extrabold" style="font-size:13px">সর্বমোট মিল বিল</span>
+                    <span class="shrink-0 text-center font-extrabold" style="min-width:72px;padding:4px 10px;border-radius:8px;background:#FFFFFF;color:#DC2626;font-size:13px">৳${bn(s.mealBill || 0)}</span>
+                </div>`;
     }
     function setMealDraftRate(slot, val) {
         const d = state.mealDraft.slots[slot];
@@ -17607,7 +17598,7 @@ video {
         return `
                 <div class="space-y-5">
                     <div class="meal-pdf-screen-only flex items-center gap-2.5 flex-wrap">
-                        <button data-fn-click="goBackFromMealPdf" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                        <button data-fn-click="goBackFromMealPdf" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                             ${backLabel}
                         </button>
                     </div>
@@ -17687,7 +17678,7 @@ video {
                                 <span class="w-10 h-10 rounded-full border-[3px] border-slate-200 border-t-emerald-600 animate-spin"></span>
                             </div>
                             <h2 class="font-extrabold text-slate-900 text-base">মিলশীট লোড হচ্ছে…</h2>
-                            <p class="text-xs text-slate-500 leading-relaxed">মেসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন।</p>
+                            <p class="text-xs text-slate-500 leading-relaxed">ছাত্রাবাসের তথ্য লোড হচ্ছে — একটু অপেক্ষা করুন।</p>
                             ${cloudStatus === 'offline' ? `<p class="text-[11px] text-rose-500 font-semibold leading-relaxed">ইন্টারনেট সংযোগ নেই — সংযোগ ফিরলেই সিট খুলবে।</p>` : ''}
                         </div>
                     </div>
@@ -17787,7 +17778,7 @@ video {
             `;
     }
 
-    // মিলশীট প্রিন্টের শিট-অনলি পাতা — শুধু সিট: মেসের নাম, তারিখ
+    // মিলশীট প্রিন্টের শিট-অনলি পাতা — শুধু সিট: ছাত্রাবাসের নাম, তারিখ
     // পিকার, সিটের টেবিল, সবুজ প্রিন্ট বোতাম। কোনো লগইন/মেনু/বেল/
     // ফেরত বোতাম নেই, অন্য কোনো পেজে যাওয়ার পথ নেই, আর এই মোডে
     // কিছু সেভ হয় না (read-only)।
@@ -17934,7 +17925,7 @@ video {
        তারটাই দেখাবে, না থাকলে সিলুয়েট), পাশে নাম, নামের নিচে রুম
        নম্বর, ডান কর্নারে সিরিয়াল ব্যাজ, আর সিলেক্টেড রো-তে সবুজ
        রেডিও। তালিকা সিরিয়াল অনুযায়ী সাজানো (sortMembersBySerial)।
-       দৈনিক বাজারে "মেস যৌথ বাজার" অপশনটাও প্রথম রো হিসেবে থাকে।
+       দৈনিক বাজারে "ছাত্রাবাস যৌথ বাজার" অপশনটাও প্রথম রো হিসেবে থাকে।
        ========================================================================= */
     function openBazarMemberPicker(which) {
         state.bazarPickerFor = which;
@@ -17995,7 +17986,7 @@ video {
                             class="w-full flex items-center gap-3 p-3 rounded-2xl border ${selection.includes('joint') ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200 bg-white hover:bg-slate-50'} transition text-left">
                             <span class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">${ICONS.users}</span>
                             <div class="min-w-0 flex-1">
-                                <div class="font-bold text-slate-900 text-sm truncate">মেস যৌথ বাজার</div>
+                                <div class="font-bold text-slate-900 text-sm truncate">ছাত্রাবাস যৌথ বাজার</div>
                                 <div class="text-[11px] text-slate-500 mt-0.5">কোনো নির্দিষ্ট মেম্বার নয়</div>
                             </div>
                             ${checkHtml(selection.includes('joint'))}
@@ -18345,7 +18336,7 @@ video {
             // আগের তারিখের নির্বাচন মুছে যাবে, নইলে ভুল লোকের নামে সেভ হয়
             if (!applyDailyBazarAutoWho()) { state.dailyBazarDraft.userId = ''; state.dailyBazarDraft.userIds = []; }
             const whoBtn = document.getElementById('daily-bazar-who-btn');
-            if (whoBtn) whoBtn.innerHTML = bazarPickerButtonLabel(state.dailyBazarDraft, 'মেস যৌথ বাজার', false) + '<span class="text-slate-400 text-xs shrink-0">▼</span>';
+            if (whoBtn) whoBtn.innerHTML = bazarPickerButtonLabel(state.dailyBazarDraft, 'ছাত্রাবাস যৌথ বাজার', false) + '<span class="text-slate-400 text-xs shrink-0">▼</span>';
         }
         if (field === 'budget' || field === 'spent') {
             const preview = document.getElementById('daily-bazar-live-preview');
@@ -18580,7 +18571,7 @@ video {
                             <p class="text-xs text-slate-500 mt-0.5">
                                 ${isAdmin
                                 ? 'প্রতিদিনের বাজার বাজেট ও প্রকৃত খরচ — যেকোনো হিসাব এডিট বা ডিলিট করতে পারবেন'
-                                : 'মেসের প্রতিদিনের বাজারের বাজেট ও কত টাকার বাজার হয়েছে তা সব মেম্বার এখানে দেখতে পারবেন'}
+                                : 'ছাত্রাবাসের প্রতিদিনের বাজারের বাজেট ও কত টাকার বাজার হয়েছে তা সব মেম্বার এখানে দেখতে পারবেন'}
                             </p>
                         </div>
                         <span class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">${stats.dayLogs.length} দিন</span>
@@ -18609,7 +18600,7 @@ video {
                                                 <div class="min-w-0">
                                                     <div class="bazar-log-date font-extrabold text-slate-900 text-sm">${formatDateBN(item.date)}</div>
                                                     <div class="bazar-log-by text-xs text-slate-500 truncate">
-                                                        বাজারকারী: <strong class="text-slate-700">${escapeHtml(member ? `${member.name} (${member.room})` : 'মেস যৌথ বাজার')}</strong>
+                                                        বাজারকারী: <strong class="text-slate-700">${escapeHtml(member ? `${member.name} (${member.room})` : 'ছাত্রাবাস যৌথ বাজার')}</strong>
                                                     </div>
                                                 </div>
                                             </div>
@@ -18629,9 +18620,9 @@ video {
 
                                                                                 <!-- Budget vs Actual Breakdown -->
                                         <div class="grid grid-cols-3 gap-2">
-                                            <div class="p-2 rounded-xl bg-white border border-slate-200/80">
+                                            <div class="p-2 rounded-xl border" style="background:#FFFFFF;border-color:#FED7AA">
                                                 <div class="text-[10px] text-slate-500">বাজেট</div>
-                                                <div class="text-sm font-extrabold text-slate-900 mt-0.5">৳${budget}</div>
+                                                <div class="text-sm font-extrabold mt-0.5" style="color:#EA580C">৳${budget}</div>
                                             </div>
                                             <div class="bazar-day-spent-box p-2 rounded-xl bg-white border">
                                                 <div class="text-[10px] text-slate-500">বাজার হয়েছে</div>
@@ -18655,7 +18646,7 @@ video {
 
     /* =========================================================================
        9. ADMIN OTHER EXPENSES (শুধু দেখার হিসাব) & OTHER BILLS (অন করা মেম্বারদের থেকে কাটা)
-       অন্যান্য খরচ: মেসে কী খরচ হয়েছে তার রেকর্ড মাত্র — কারো ব্যালেন্স থেকে
+       অন্যান্য খরচ: ছাত্রাবাসে কী খরচ হয়েছে তার রেকর্ড মাত্র — কারো ব্যালেন্স থেকে
        কোনো টাকা কাটা হয় না, সব মেম্বার শুধু দেখতে পাবেন।
        অন্যান্য বিল: প্রতি মাসের নির্দিষ্ট অঙ্ক (যেমন ৳২৫০) — অটো সবার থেকে
        কাটা হয় না। ফর্মে সব মেম্বার দেখানো হয়; অ্যাডমিন যাদের অন করে দেবেন,
@@ -19653,8 +19644,8 @@ video {
     }
 
     /* =========================================================================
-       মাসভিত্তিক মেস ব্যালেন্স
-       নিয়ম: "মোট মেস ব্যালেন্স" এখন প্রতি মাস অনুযায়ী দেখানো হয় — কোনো
+       মাসভিত্তিক ছাত্রাবাস ব্যালেন্স
+       নিয়ম: "মোট ছাত্রাবাস ব্যালেন্স" এখন প্রতি মাস অনুযায়ী দেখানো হয় — কোনো
        নির্দিষ্ট মাসের ব্যালেন্স = সেই মাসের সব লেনদেনের যোগফল (জমা শুধু আসল জমা — ফেরত নয়)
        − সেই মাসের মোট খরচ/কাটা (ঋণাত্মক লেনদেন)। মাস বদলালে (জানুয়ারি–
        ডিসেম্বর সিলেক্টর) ব্যালেন্সও সেই মাসেরটাই দেখায়। সব মাস মিলিয়ে
@@ -19716,7 +19707,7 @@ video {
         return { totalDue, totalCredit };
     }
 
-    // একটি বছরের যেসব মাসে লেনদেন হয়েছে, সেগুলোর মাসভিত্তিক মেস ব্যালেন্সের তালিকা
+    // একটি বছরের যেসব মাসে লেনদেন হয়েছে, সেগুলোর মাসভিত্তিক ছাত্রাবাস ব্যালেন্সের তালিকা
     function getMemberMonthSummary(userId, year, month) {
         // আইটেম ৩: একই ডেটায় প্রতি মেম্বারের মাস-সারসংক্ষেপ একবারই হিসাব —
         // মিল এন্ট্রি/মেম্বার হিসাব পেজে ৪৬ বার পুরো মাস স্ক্যান বাদ।
@@ -20669,14 +20660,14 @@ video {
                     <div class="h-8"></div>
                     ${viewerIsMain ? `
                     <!-- মেম্বার ব্লক ও মেম্বার ডিলিট — শুধুমাত্র মেইন অ্যাডমিন -->
-                    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
-                        <div class="text-xs text-amber-900 leading-relaxed">
+                    <div class="p-4 rounded-2xl border space-y-2.5" style="background:#FFF1F2;border-color:#FECDD3">
+                        <div class="text-xs leading-relaxed" style="color:#7F1D1D">
                             মেম্বারকে সাময়িকভাবে ব্লক করলে তিনি আনব্লক না করা পর্যন্ত আইডি ব্যবহার (লগইন) করতে পারবেন না। তার হিসাব ও পুরনো রেকর্ড যেমন আছে তেমনই থাকবে।
                             ${targetIsBlocked ? `<br><strong class="text-rose-700">এই মেম্বার বর্তমানে ব্লক করা আছেন।</strong>` : ''}
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" data-fn-click="askToggleMemberBlock" data-args-click="s:${user.id}" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition flex items-center gap-1.5">${targetIsBlocked ? ICONS.unlock : ICONS.lock} ${targetIsBlocked ? 'আনব্লক' : 'ব্লক'}</button>
-                            <button type="button" data-fn-click="deleteMember" data-args-click="s:${user.id}" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition">${ICONS.trash} মেম্বার ডিলিট</button>
+                            <button type="button" data-fn-click="askToggleMemberBlock" data-args-click="s:${user.id}" class="flex-1 px-4 py-2.5 rounded-xl text-xs font-extrabold shadow transition flex items-center justify-center gap-1.5" style="background:${targetIsBlocked ? '#EAB308' : '#DC2626'};color:${targetIsBlocked ? '#111827' : '#FFFFFF'}">${targetIsBlocked ? 'আনব্লক করুন' : 'ব্লক করুন'}</button>
+                            <button type="button" data-fn-click="deleteMember" data-args-click="s:${user.id}" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">${ICONS.trash} মেম্বার ডিলিট</button>
                         </div>
                     </div>` : ''}
                 </div>
@@ -20724,17 +20715,17 @@ video {
                         <div class="bg-white rounded-3xl shadow-2xl shadow-black/40 border border-white/60 ring-1 ring-gold-200/50 p-6 space-y-5">
                             ${showAdminSetup ? `
                                 <!-- প্রথমবার সেটআপ: এখনো কোনো মেইন অ্যাডমিন অ্যাকাউন্ট নেই।
-                                     শুধু মেসের মালিকই নিজের নাম্বার-পাসওয়ার্ড দিয়ে তৈরি করবেন।
+                                     শুধু ছাত্রাবাসের মালিকই নিজের নাম্বার-পাসওয়ার্ড দিয়ে তৈরি করবেন।
                                      (মেম্বার লিংকে এই ফর্ম কখনোই আসে না।) -->
                                 <form data-fn-submit="handleAdminSetup" data-args-submit="e" class="space-y-4">
                                     <div class="text-center space-y-1">
                                         <div class="flex justify-center text-slate-900">${ICONS.shield}</div>
                                         <h2 class="font-extrabold text-slate-900 text-base">প্রথমবার সেটআপ — মেইন অ্যাডমিন অ্যাকাউন্ট</h2>
-                                        <p class="text-xs text-slate-500 leading-relaxed">এই অ্যাপে এখনো কোনো মেইন অ্যাডমিন অ্যাকাউন্ট নেই। মেসের মালিক/ম্যানেজার নিজের নাম, মোবাইল নাম্বার ও পাসওয়ার্ড দিয়ে একবার অ্যাকাউন্টটি তৈরি করুন — এরপর থেকে এই নাম্বার-পাসওয়ার্ড দিয়েই অ্যাডমিন লগইন হবে। পাসওয়ার্ডটি গোপন রাখুন, কারো সাথে শেয়ার করবেন না।</p>
+                                        <p class="text-xs text-slate-500 leading-relaxed">এই অ্যাপে এখনো কোনো মেইন অ্যাডমিন অ্যাকাউন্ট নেই। ছাত্রাবাসের মালিক/ম্যানেজার নিজের নাম, মোবাইল নাম্বার ও পাসওয়ার্ড দিয়ে একবার অ্যাকাউন্টটি তৈরি করুন — এরপর থেকে এই নাম্বার-পাসওয়ার্ড দিয়েই অ্যাডমিন লগইন হবে। পাসওয়ার্ডটি গোপন রাখুন, কারো সাথে শেয়ার করবেন না।</p>
                                     </div>
                                     <div>
                                         <label class="block text-xs font-bold text-slate-700 mb-1.5">অ্যাডমিনের নাম *</label>
-                                        <input id="setup-name" type="text" required placeholder="যেমন: মেস ম্যানেজারের নাম"
+                                        <input id="setup-name" type="text" required placeholder="যেমন: ছাত্রাবাস ম্যানেজারের নাম"
                                             class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium">
                                     </div>
                                     <div>
@@ -20806,7 +20797,7 @@ video {
                                     </div>
                                     <!-- Optional Profile Picture Picker -->
                                     <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                                        <div id="reg-avatar-preview" class="w-14 h-14 rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+                                        <div id="reg-avatar-preview" class="w-14 h-14 rounded-2xl bg-white overflow-hidden flex items-center justify-center shrink-0" style="border:1.5px solid #059669">
                                             ${state.regAvatarData
                                             ? `<img src="${state.regAvatarData}" alt="প্রিভিউ" class="w-full h-full object-cover">`
                                             : `<span class="text-slate-400">${ICONS.camera}</span>`
@@ -20966,7 +20957,7 @@ video {
                                     </div>`;
     }
 
-    // মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব — অ্যাডমিন হোম আর
+    // মাস ভিত্তিক ছাত্রাবাসের সর্বমোট আয় ব্যয় হিসাব — অ্যাডমিন হোম আর
     // মেম্বার প্যানেলের 'পুরো মাসের আয় ব্যয়' পেজ, দুই জায়গাতেই একই
     // ফাংশন, একই হিসাব (2026-12-09)।
     function renderMonthlyIncomeExpense() {
@@ -20976,10 +20967,10 @@ video {
         const membersDueTotal = monthMemberTotals.totalDue;
         const membersCreditTotal = monthMemberTotals.totalCredit;
         return `
-<!-- মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব — নির্বাচিত মাসের বাজারের হিসাব -->
+<!-- মাস ভিত্তিক ছাত্রাবাসের সর্বমোট আয় ব্যয় হিসাব — নির্বাচিত মাসের বাজারের হিসাব -->
                     <div class="monthly-balance-card bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.wallet}</span> মাস ভিত্তিক মেসের সর্বমোট আয় ব্যয় হিসাব</h3>
+                            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span class="text-emerald-600">${ICONS.wallet}</span> মাস ভিত্তিক ছাত্রাবাসের সর্বমোট আয় ব্যয় হিসাব</h3>
                         </div>
                         <div class="text-[11px] text-slate-500"><span style="color:#047857;font-weight:700">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span> • নির্বাচিত মাস</div>
                         <div class="month-balance-row month-balance-row--selected w-full p-3.5 rounded-2xl border bg-emerald-50 border-emerald-300 space-y-1.5">
@@ -21035,7 +21026,6 @@ video {
         const viewer = getCurrentUser();
         const viewerIsMain = isMainAdmin(viewer);
         const approved = getApprovedMembers();
-        const pending = getPendingMembers();
         const totalBalance = approved.reduce((s, u) => s + getDerivedBalance(u.id), 0);
         const dueMembers = approved.filter(u => getDerivedBalance(u.id) < 0);
         const monthMeals = state.meals.filter(m => m.year === state.selectedYear && m.month === state.selectedMonth);
@@ -21057,7 +21047,7 @@ video {
                             <div class="text-[11px] text-emerald-600 font-bold mt-1">অনুমোদিত</div>
                         </div>
                         <div role="button" tabindex="0" data-fn-click="menuGoAdminLedger" class="admin-stat-card admin-stat-card--balance bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md">
-                            <div class="box-head-strip box-head-strip--admin" style="background-color:#059669">${MONTHS_BN[state.selectedMonth]} মেস ব্যালেন্স</div>
+                            <div class="box-head-strip box-head-strip--admin" style="background-color:#059669">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাস ব্যালেন্স</div>
                             <div class="text-2xl font-extrabold ${monthBalance.balance >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">৳${monthBalance.balance}</div>
                             <div class="text-[11px] text-slate-500 mt-1">এই মাসে জমা ৳${monthBalance.totalDeposits} • খরচ ৳${monthBalance.totalCharges}${monthBalance.deductTotal > 0 ? ` • মাইনাস ৳${monthBalance.deductTotal}` : ''}</div>
                             <div class="text-[11px] text-slate-400 mt-0.5">সব মাস মিলিয়ে মোট ব্যালেন্স: ৳${totalBalance}</div>
@@ -21076,40 +21066,6 @@ video {
 
                     
                     ${renderMonthlyIncomeExpense()}
-                    ${viewerIsMain ? `
-                        <div class="bg-amber-50 rounded-3xl border border-amber-200 p-5 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                                    ${ICONS.bell}
-                                    <span>নতুন রেজিস্ট্রেশন আবেদন (${pending.length} জন অপেক্ষমাণ)</span>
-                                </div>
-                            </div>
-                            <div class="space-y-2.5">
-                                ${pending.length === 0 ? '<p class="text-xs text-amber-800">এখনো কোনো নতুন রেজিস্ট্রেশন আবেদন আসেনি।</p>' : ''}
-                                ${pending.map(u => `
-                                    <div class="bg-white p-3.5 rounded-2xl border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
-                                        <div class="flex items-center gap-2.5">
-                                            ${renderAvatar(u, 'w-10 h-10', 'text-sm')}
-                                            <div>
-                                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(u.name)}</div>
-                                                <div class="text-xs text-slate-500">${escapeHtml(u.room)} • ${renderMobileContact(u)}</div>
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center gap-2">
-                                            <button data-fn-click="approveMember" data-args-click="s:${u.id}"
-                                                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition">
-                                                ${ICONS.check} অ্যাপ্রুভ
-                                            </button>
-                                            <button data-fn-click="rejectMember" data-args-click="s:${u.id}"
-                                                class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
-                                                বাতিল
-                                            </button>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    ` : ''}
 
                     
                     
@@ -21241,7 +21197,7 @@ video {
         if (!isMainAdmin(viewer)) {
             return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
@@ -21249,7 +21205,7 @@ video {
         }
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     ${renderAdminLinks()}
@@ -21264,7 +21220,7 @@ video {
         if (!viewerIsMain) {
             return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
@@ -21272,7 +21228,7 @@ video {
         }
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
 <!-- Sub-Admin Overview (শুধুমাত্র মেইন অ্যাডমিনের জন্য) -->
@@ -21315,7 +21271,7 @@ video {
         if (!viewerIsMain) {
             return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
@@ -21324,7 +21280,7 @@ video {
         const members = sortMembersBySerial(getApprovedMembers());
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
@@ -21361,7 +21317,7 @@ video {
         if (!viewerIsMain) {
             return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
@@ -21370,112 +21326,102 @@ video {
         const historyStats = getAllHistoryStats();
         const monthStats = getMonthHistoryStats(state.selectedYear, state.selectedMonth);
         const catCounts = getMonthCategoryCounts(state.selectedYear, state.selectedMonth);
+        // ক্যাটাগরি সারির রঙিন বৃত্ত-আইকন (fix31) — রঙ পিন করা, থিম বদলাতে পারবে না
+        const catIcon = {
+            meal: [ICONS.utensils, '#DC2626'],
+            bazar: [ICONS.calendar, '#059669'],
+            dailybazar: [ICONS.bazar, '#2563EB'],
+            deposit: [ICONS.wallet, '#7C3AED'],
+            bill: [ICONS.wallet, '#2563EB'],
+            fine: [ICONS.fine, '#7C3AED'],
+            gas: [ICONS.flame, '#D97706'],
+            expense: [ICONS.expense, '#0891B2'],
+            history: [ICONS.history, '#475569'],
+        };
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
-<!-- সব হিস্ট্রি ডিলিট — শুধুমাত্র মেইন অ্যাডমিন (সাব-অ্যাডমিন/মেম্বার দেখতেই পাবেন না) -->
+<!-- হিস্ট্রি ডিলিট — শুধুমাত্র মেইন অ্যাডমিন (সাব-অ্যাডমিন/মেম্বার দেখতেই পাবেন না) -->
                     ${viewerIsMain ? `
-                    <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
-                        <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
-                                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center" style="background-image:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.4)">${ICONS.trash}</span>
-                                শুধু একটি হিসাব ডিলিট (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})
-                            </h3>
-                            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold" style="background-image:linear-gradient(135deg,#f43f5e 0%,#e11d48 55%,#fb7185 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">শুধুমাত্র মেইন অ্যাডমিন</span>
+                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
+                        <div class="flex items-center gap-2.5">
+                            <span class="delete-head-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
+                            <h3 class="font-extrabold text-base" style="color:#0F172A">একটি হিসাব ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
                         </div>
-                        <p class="text-[11px] text-slate-600 leading-snug" style="color:#f8fafc">
-                            উপরের মাস নির্বাচন থেকে <strong>${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</strong> বাছা আছে — চাইলে ওই মাসের শুধু একটি হিসাব আলাদাভাবে মুছে ফেলতে পারবেন: মিল, বাজারের ডেট, দৈনিক বাজার হিসাব, টাকা জমা, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয়, অন্যান্য খরচ বা হিস্টোরি। যে হিসাবটা মুছবেন শুধু সেটাই যাবে — <strong>ওই মাসের বাকি হিসাব যেমন আছে তেমনই থাকবে</strong>, আর অন্য মাসের হিসাবেও কোনো হাত পড়বে না। মিল/বিল/জরিমানা মুছলে ওই মাসের খরচের চার্জ সরিয়ে ব্যালেন্স ঠিক করা হবে (কোনো ফেরতের সারি আসবে না), আর জমা মুছলে ওই মাসের জমার টাকা ব্যালেন্স থেকে বাদ যাবে। এই ক্ষমতা <strong>শুধু আপনার (মেইন অ্যাডমিন)</strong> — সাব-অ্যাডমিন বা কোনো মেম্বার এটি করতে পারবেন না।
-                        </p>
-                        <div class="space-y-1">
+                        <div>
                             ${getMonthDeleteCategoryMeta().map(cat => {
                             const count = catCounts[cat.key] || 0;
+                            const ci = catIcon[cat.key] || [ICONS.wallet, '#475569'];
                             return `
-                            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-white/10 last:border-0">
-                                <div class="min-w-0">
-                                    <div class="font-bold text-slate-900 text-sm">${cat.label}</div>
-                                    <div class="text-[11px]" style="color:#fda4af">${count > 0 ? `${count}টি রেকর্ড` : 'এই মাসে কিছু নেই'}</div>
+                            <div class="flex items-center gap-2.5 py-2" style="border-bottom:1px solid #F1F5F9">
+                                <span class="delete-cat-icon w-6 h-6 rounded-full flex items-center justify-center shrink-0" style="background:${ci[1]};color:#FFFFFF">${ci[0]}</span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-bold text-sm" style="color:#0F172A">${cat.label}</div>
+                                    <div class="text-[11px]" style="color:#94A3B8">${count > 0 ? `${count}টি রেকর্ড` : 'এই মাসে কিছু নেই'}</div>
                                 </div>
                                 ${count > 0 ? `
-                                <button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-3 py-1.5 rounded-xl text-white text-xs font-extrabold shrink-0 shadow transition" style="background-image:linear-gradient(135deg,#fb7185 0%,#e11d48 55%,#be123c 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">ডিলিট</button>
-                                ` : `<span class="text-[11px] font-bold shrink-0" style="color:#fda4af">নেই</span>`}
+                                <button type="button" data-fn-click="askDeleteMonthCategory" data-args-click="s:${cat.key}|n:${state.selectedYear}|n:${state.selectedMonth}" class="px-4 py-1.5 rounded-full text-xs font-extrabold shrink-0 shadow transition" style="background:#DC2626;color:#FFFFFF">ডিলিট</button>
+                                ` : `<span class="text-[11px] font-bold shrink-0 px-2" style="color:#94A3B8">নেই</span>`}
                             </div>`;
                         }).join('')}
                         </div>
-                        <p class="text-[10px] text-rose-500 font-semibold leading-snug" style="color:#fda4af">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+                        <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C">সতর্কতা: ডিলিট হয়ে গেলে ওই হিসাব আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
                     </div>
-                    <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
-                        <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
-                                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center" style="background-image:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.4)">${ICONS.trash}</span>
-                                শুধু এই মাসের হিস্ট্রি ডিলিট (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})
-                            </h3>
-                            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold" style="background-image:linear-gradient(135deg,#f43f5e 0%,#e11d48 55%,#fb7185 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">শুধুমাত্র মেইন অ্যাডমিন</span>
+                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FED7AA">
+                        <div class="flex items-center gap-2.5">
+                            <span class="delete-head-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#EA580C;color:#FFFFFF">${ICONS.calendarX}</span>
+                            <h3 class="font-extrabold text-base" style="color:#0F172A">মাসের হিস্ট্রি ডিলিট <span class="text-sm font-bold" style="color:#64748B">(${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</span></h3>
                         </div>
-                        <p class="text-[11px] text-slate-600 leading-snug" style="color:#f8fafc">
-                            উপরের মাস নির্বাচন থেকে <strong>${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</strong> বাছা আছে — চাইলে শুধু ওই মাসের হিস্ট্রিই মুছে ফেলতে পারবেন: মিল অন/অফ ও গেস্ট হিসাব, বাজারের ডেট ও দৈনিক বাজার হিসাব, অন্যান্য খরচ, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয় হিসাব এবং ওই মাসের জমা-খরচের রেকর্ড। ওই মাসের জমা-খরচ অনুযায়ী প্রত্যেকের ব্যালেন্স শুধু ওই মাসের অংশটুকুই ঠিক করা হবে — <strong>অন্য মাসের হিসাব যেমন আছে তেমনই থাকবে</strong>। মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই ক্ষমতা <strong>শুধু আপনার (মেইন অ্যাডমিন)</strong> — সাব-অ্যাডমিন বা কোনো মেম্বার এটি করতে পারবেন না।
-                        </p>
                         ${monthStats.totalEntries > 0 ? `
                         <div class="flex flex-wrap gap-1 text-[10px] font-bold">
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">মোট ${monthStats.totalEntries}টি রেকর্ড</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(245,158,11,.20);border-color:rgba(251,191,36,.55);color:#fff">মিল ${monthStats.mealCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(99,102,241,.24);border-color:rgba(129,140,248,.60);color:#fff">জমা-খরচ ${monthStats.txCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(244,63,94,.20);border-color:rgba(251,113,133,.55);color:#fff">মোট জমা ৳${monthStats.totalDeposits}</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">মোট কাটা/খরচ ৳${monthStats.totalCharges}</span>${monthStats.deductTotal > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">মাইনাস ৳${monthStats.deductTotal}</span>` : ''}
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট ${monthStats.totalEntries}টি রেকর্ড</span>
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মিল ${monthStats.mealCount}টি</span>
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">জমা-খরচ ${monthStats.txCount}টি</span>
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট জমা ৳${monthStats.totalDeposits}</span>
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মোট কাটা/খরচ ৳${monthStats.totalCharges}</span>${monthStats.deductTotal > 0 ? `<span class="px-1.5 py-0.5 rounded-md" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412">মাইনাস ৳${monthStats.deductTotal}</span>` : ''}
                         </div>
-                        <button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition" style="background-image:linear-gradient(135deg,#fb7185 0%,#e11d48 55%,#be123c 100%);box-shadow:0 5px 14px rgba(225,29,72,.4)">
-                            ${ICONS.trash} শুধু এই মাসের হিস্ট্রি ডিলিট করুন
+                        <button data-fn-click="askDeleteMonthHistory" data-args-click="n:${state.selectedYear}|n:${state.selectedMonth}" class="w-full px-4 py-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#EA580C;color:#FFFFFF">
+                            <span class="delete-head-icon flex items-center">${ICONS.calendarX}</span> মাসের হিস্ট্রি ডিলিট
                         </button>
-                        <p class="text-[10px] text-rose-500 font-semibold leading-snug" style="color:#fda4af">সতর্কতা: ডিলিট হয়ে গেলে ওই মাসের হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+                        <p class="text-[11px] font-semibold leading-snug" style="color:#C2410C">সতর্কতা: ডিলিট হয়ে গেলে ওই মাসের হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
                         ` : `
-                        <p class="text-[11px] text-slate-400 font-semibold leading-snug" style="color:#fecdd3">এই মাসে কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে শুধু এই মাসের হিস্ট্রি ডিলিট করা যাবে।</p>
+                        <p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এই মাসে কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে শুধু এই মাসের হিস্ট্রি ডিলিট করা যাবে।</p>
                         `}
                     </div>
-                    <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
-                        <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
-                                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center" style="background-image:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.4)">${ICONS.trash}</span>
-                                সব হিস্ট্রি ডিলিট (সব মাস)
-                            </h3>
-                            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold" style="background-image:linear-gradient(135deg,#f43f5e 0%,#e11d48 55%,#fb7185 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">শুধুমাত্র মেইন অ্যাডমিন</span>
+                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FECACA">
+                        <div class="flex items-center gap-2.5">
+                            <span class="delete-head-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#DC2626;color:#FFFFFF">${ICONS.trash}</span>
+                            <h3 class="font-extrabold text-base" style="color:#0F172A">সব মাসের হিস্ট্রি ডিলিট</h3>
                         </div>
-                        <p class="text-[11px] text-slate-600 leading-snug" style="color:#f8fafc">
-                            চাইলে <strong>সব মাসের পুরো হিস্ট্রি</strong> একবারে ডিলিট করতে পারবেন — মিল অন/অফ ও গেস্ট হিসাব, বাজারের ডেট ও দৈনিক বাজার হিসাব, অন্যান্য খরচ, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয় হিসাব এবং সব জমা-খরচের রেকর্ড (মোট কত টাকা তোলা/জমা হয়েছে তাসহ)। ডিলিট হলে <strong>সবার ব্যালেন্স ৳0</strong> হয়ে হিসাব আবার নতুন করে শুরু হবে। মেম্বারদের অ্যাকাউন্ট, মেসের নাম-লোগো ও সাব-অ্যাডমিন অ্যাক্সেস থেকে যাবে। এই ক্ষমতা <strong>শুধু আপনার (মেইন অ্যাডমিন)</strong> — সাব-অ্যাডমিন বা কোনো মেম্বার এটি করতে পারবেন না।
-                        </p>
                         ${historyStats.totalEntries > 0 ? `
                         <div class="flex flex-wrap gap-1 text-[10px] font-bold">
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">${historyStats.monthCount} মাসের হিস্ট্রি</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(244,63,94,.20);border-color:rgba(251,113,133,.55);color:#fff">মোট ${historyStats.totalEntries}টি রেকর্ড</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(245,158,11,.20);border-color:rgba(251,191,36,.55);color:#fff">মিল ${historyStats.mealCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(99,102,241,.24);border-color:rgba(129,140,248,.60);color:#fff">জমা-খরচ ${historyStats.txCount}টি</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(244,63,94,.20);border-color:rgba(251,113,133,.55);color:#fff">মোট জমা ৳${historyStats.totalDeposits}</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">মোট কাটা/খরচ ৳${historyStats.totalCharges}</span>${historyStats.deductTotal > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-100" style="background:rgba(239,68,68,.20);border-color:rgba(248,113,113,.55);color:#fff">মাইনাস ৳${historyStats.deductTotal}</span>` : ''}
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">${historyStats.monthCount} মাসের হিস্ট্রি</span>
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট ${historyStats.totalEntries}টি রেকর্ড</span>
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মিল ${historyStats.mealCount}টি</span>
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">জমা-খরচ ${historyStats.txCount}টি</span>
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট জমা ৳${historyStats.totalDeposits}</span>
+                            <span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মোট কাটা/খরচ ৳${historyStats.totalCharges}</span>${historyStats.deductTotal > 0 ? `<span class="px-1.5 py-0.5 rounded-md" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">মাইনাস ৳${historyStats.deductTotal}</span>` : ''}
                         </div>
-                        <button data-fn-click="askDeleteAllHistory" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition" style="background-image:linear-gradient(135deg,#fb7185 0%,#e11d48 55%,#be123c 100%);box-shadow:0 5px 14px rgba(225,29,72,.4)">
-                            ${ICONS.trash} সব মাসের সব হিস্ট্রি ডিলিট করুন
+                        <button data-fn-click="askDeleteAllHistory" class="w-full px-4 py-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#DC2626;color:#FFFFFF">
+                            <span class="delete-head-icon flex items-center">${ICONS.trash}</span> সব মাসের হিস্ট্রি ডিলিট
                         </button>
-                        <p class="text-[10px] text-rose-500 font-semibold leading-snug" style="color:#fda4af">সতর্কতা: ডিলিট হয়ে গেলে হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+                        <p class="text-[11px] font-semibold leading-snug" style="color:#DC2626">সতর্কতা: ডিলিট হয়ে গেলে হিস্ট্রি আর ফেরত আনা যাবে না — তাই দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
                         ` : `
-                        <p class="text-[11px] text-slate-400 font-semibold leading-snug" style="color:#fecdd3">এখন কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে সব মাসের হিস্ট্রি একবারে ডিলিট করা যাবে।</p>
+                        <p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এখন কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে সব মাসের হিস্ট্রি একবারে ডিলিট করা যাবে।</p>
                         `}
                     </div>
-                    <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-3 space-y-2" style="background-image:linear-gradient(135deg,#4a1522 0%,#3a1226 48%,#241a33 100%);border-color:rgba(251,113,133,.55);box-shadow:0 6px 18px rgba(225,29,72,.25)">
-                        <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <h3 class="font-extrabold text-rose-700 text-xs flex items-center gap-1.5" style="color:#fff">
-                                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center" style="background-image:linear-gradient(135deg,#fb7185,#e11d48);color:#fff;box-shadow:0 3px 8px rgba(225,29,72,.4)">${ICONS.shield}</span>
-                                ডেমো ডেটা রিসেট (সব ডেটা মুছে শুরুর অবস্থা)
-                            </h3>
-                            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold" style="background-image:linear-gradient(135deg,#f43f5e 0%,#e11d48 55%,#fb7185 100%);box-shadow:0 3px 8px rgba(225,29,72,.4)">শুধুমাত্র মেইন অ্যাডমিন</span>
+                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FCA5A5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="delete-head-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#7F1D1D;color:#FFFFFF">${ICONS.reset}</span>
+                            <h3 class="font-extrabold text-base" style="color:#0F172A">ফ্যাক্টরি রিসেট</h3>
                         </div>
-                        <p class="text-[11px] text-slate-600 leading-snug" style="color:#f8fafc">
-                            এটি উপরের হিস্ট্রি ডিলিটের চেয়ে অনেক বড় কাজ — <strong>সবকিছু</strong> মুছে যাবে: মেম্বারদের অ্যাকাউন্ট, সব মাসের সব হিসাব, মেসের নাম-লোগো, সাব-অ্যাডমিন অ্যাক্সেস ও পাসওয়ার্ডসহ সবকিছু, আর অ্যাপটি আবার <strong>শুরুর ডেমো অবস্থায়</strong> ফিরে যাবে। নিরাপত্তার জন্য আগে <strong>অ্যাডমিন প্যানেলের পাসওয়ার্ড</strong> দিতে হবে, তারপর দুই ধাপে নিশ্চিতকরণ চাওয়া হবে। এই ক্ষমতা <strong>শুধু আপনার (মেইন অ্যাডমিন)</strong> — সাব-অ্যাডমিন বা কোনো মেম্বার এটি করতে পারবেন না।
-                        </p>
-                        ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" style="color:#fda4af">অ্যাডমিন প্যানেলের পাসওয়ার্ড এখনো সেট করা হয়নি — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর এখান থেকে রিসেট করা যাবে।</p>` : ''}
-                        <button data-fn-click="askResetDemoData" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow transition" style="background-image:linear-gradient(135deg,#fb7185 0%,#e11d48 55%,#be123c 100%);box-shadow:0 5px 14px rgba(225,29,72,.4)">
-                            ${ICONS.shield} ডেমো ডেটা রিসেট করুন
+                        ${!state.adminPasswordHash ? `<p class="text-[11px] font-bold leading-snug" style="color:#7F1D1D">অ্যাডমিন প্যানেলের পাসওয়ার্ড এখনো সেট করা হয়নি — আগে মিল এক্সেস পেজ থেকে পাসওয়ার্ড সেট করুন, তারপর এখান থেকে রিসেট করা যাবে।</p>` : ''}
+                        <button data-fn-click="askResetDemoData" class="w-full px-4 py-3 rounded-2xl text-sm font-extrabold flex items-center justify-center gap-2 shadow transition" style="background:#7F1D1D;color:#FFFFFF">
+                            <span class="delete-head-icon flex items-center">${ICONS.reset}</span> ফ্যাক্টরি রিসেট
                         </button>
-                        <p class="text-[10px] text-rose-500 font-semibold leading-snug" style="color:#fda4af">সতর্কতা: রিসেট হয়ে গেলে কোনো ডেটাই আর ফেরত আনা যাবে না — তাই পাসওয়ার্ড ও দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
+                        <p class="text-[11px] font-semibold leading-snug" style="color:#7F1D1D">সতর্কতা: রিসেট হয়ে গেলে কোনো ডেটাই আর ফেরত আনা যাবে না — তাই পাসওয়ার্ড ও দুই ধাপে নিশ্চিতকরণ চাওয়া হবে।</p>
                     </div>` : ''}
                         </div>
                 </div>
@@ -21985,7 +21931,7 @@ video {
         const contacts = Array.isArray(state.emergencyContacts) ? state.emergencyContacts : [];
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     ${viewerIsMain ? `
@@ -21995,7 +21941,7 @@ video {
                         </h3>
                         <p class="text-xs text-slate-500 leading-relaxed">এখানে নাম, পদবি ও মোবাইল নাম্বার দিলে মেম্বারদের হোম পেজের নিচে দেখাবে — মেম্বাররা সরাসরি কল করতে পারবে।</p>
                         <input id="ec-name" data-fn-input="setEmergencyContactDraft" data-args-input="s:name|tv" value="${escapeHtml(d.name || '')}" placeholder="নাম" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
-                        <input id="ec-title" data-fn-input="setEmergencyContactDraft" data-args-input="s:title|tv" value="${escapeHtml(d.title || '')}" placeholder="পদবি (যেমন: মেস ম্যানেজার)" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
+                        <input id="ec-title" data-fn-input="setEmergencyContactDraft" data-args-input="s:title|tv" value="${escapeHtml(d.title || '')}" placeholder="পদবি (যেমন: ছাত্রাবাস ম্যানেজার)" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
                         <input id="ec-mobile" data-fn-input="setEmergencyContactDraft" data-args-input="s:mobile|tv" value="${escapeHtml(d.mobile || '')}" placeholder="মোবাইল নাম্বার" inputmode="tel" class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
                         <div class="flex flex-wrap items-center gap-2">
                             <button data-fn-click="saveEmergencyContact" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">${editingId ? 'আপডেট করুন' : 'যোগ করুন'}</button>
@@ -22033,7 +21979,7 @@ video {
         const urgentDraft = state.urgentAnnouncementDraft !== undefined && state.urgentAnnouncementDraft !== null ? state.urgentAnnouncementDraft : (state.urgentAnnouncement || '');
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     ${viewerIsMain ? `
@@ -22081,7 +22027,7 @@ video {
         if (!viewerIsMain) {
             return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
@@ -22094,7 +22040,7 @@ video {
         const adminUnlockedHere = isAdminPanelUnlocked();
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
@@ -22754,7 +22700,7 @@ video {
         if (!viewerIsMain) {
             return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-sm text-slate-600">এই পেজটি শুধুমাত্র মেইন অ্যাডমিন দেখতে পারবেন।</div>
@@ -22763,7 +22709,7 @@ video {
         const result = nazardariResult;
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-4">
@@ -23054,12 +23000,12 @@ video {
                         </div>
 
                         <!-- Confirm Footer Bar -->
-                        <div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div id="meal-draft-summary" class="text-xs sm:text-sm font-bold leading-relaxed space-y-1">
+                        <div class="p-4 rounded-2xl text-white flex flex-col gap-3" style="background:#065F46">
+                            <div id="meal-draft-summary" class="w-full font-bold space-y-1.5" style="min-width:0">
                                 ${renderMealDraftSummaryHtml(summary)}
                             </div>
                             <button type="button" data-fn-click="confirmMealSession"
-                                class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow transition shrink-0">
+                                class="w-full px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow transition shrink-0">
                                 ${anyExisting ? 'আপডেট ও ব্যালেন্স সমন্বয়' : 'কনফার্ম ও টাকা কাটুন'}
                             </button>
                         </div>
@@ -23078,7 +23024,7 @@ video {
         const dueMembers = sortMembersBySerial(getApprovedMembers().filter(u => getDerivedBalance(u.id) < 0));
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
@@ -23117,7 +23063,7 @@ video {
         const members = sortMembersBySerial(getApprovedMembers());
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
@@ -23150,7 +23096,7 @@ video {
         // সিরিয়াল (2026-12-09): এই পেজে সবার সারিতে নীল সিরিয়াল
         // ব্যাজ দেখায় — অ্যাপের অন্য জায়গার সবুজ ব্যাজ বদলায় না।
         const serial = getMemberSerial(u);
-        const serialHtml = serial === null ? '' : `<span class="inline-flex items-center px-1.5 py-px rounded-md text-white text-[10px] font-extrabold shrink-0" style="background-color: #2563EB;">সিরিয়াল ${pad2(serial)}</span>`;
+        const serialHtml = serial === null ? '' : `<span class="inline-flex items-center px-1.5 rounded-md text-white font-extrabold shrink-0" style="background:linear-gradient(90deg,#93C5FD,#2563EB);height:16px;box-sizing:border-box"><span style="font-size:8px;line-height:1;align-self:flex-end;margin-bottom:2px">সিরিয়াল</span><span style="font-size:13px;line-height:1;margin-left:5px">${pad2(serial)}</span></span>`;
         return `
                                     <div class="cv cvm p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                                         <div class="flex items-start justify-between gap-3">
@@ -23257,7 +23203,7 @@ video {
         });
         return `
                 <div class="space-y-4 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="member-tab-title">
@@ -23279,7 +23225,7 @@ video {
     function renderAdminMemberInfo() {
         return `
                 <div class="space-y-4 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="member-tab-title">
@@ -23291,7 +23237,7 @@ video {
                 </div>`;
     }
 
-    // অ্যাডমিনের 'জমা-খরচ' পেজ (2026-12-09): মেসের সবার মিলিয়ে
+    // অ্যাডমিনের 'জমা-খরচ' পেজ (2026-12-09): ছাত্রাবাসের সবার মিলিয়ে
     // নির্বাচিত মাসের প্রতিদিনের জমা-খরচ — মেম্বার লেজারের মতোই
     // দিনভিত্তিক দলবদ্ধ সারি (মিল / গেস্ট অতিরিক্ত / জমা / বিল /
     // জরিমানা...) ও একই রঙিন আইকন; শুধু অঙ্কগুলো সব মেম্বারের যোগফল।
@@ -23600,7 +23546,7 @@ video {
         const visibleLedgerTxs = txs.filter(tx => !hiddenLedgerIds.has(tx.id));
         const ledgerRows = isLedgerHiddenAll(state.selectedYear, state.selectedMonth) ? [] : groupLedgerTxs(visibleLedgerTxs);            return `
                 <div class="space-y-4 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="member-tab-title">
@@ -23660,7 +23606,7 @@ video {
 
         return `
                 <div class="space-y-5 animate-fade-up">
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3.5">
@@ -23809,7 +23755,7 @@ video {
                                     <label class="block text-xs font-bold text-slate-700 mb-1.5">কে বাজার করেছেন</label>
                                     <button type="button" id="daily-bazar-who-btn" data-fn-click="openBazarMemberPicker" data-args-click="s:daily"
                                         class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold bg-white flex items-center gap-2.5 text-left">
-                                        ${bazarPickerButtonLabel(dDraft, 'মেস যৌথ বাজার', false)}
+                                        ${bazarPickerButtonLabel(dDraft, 'ছাত্রাবাস যৌথ বাজার', false)}
                                         <span class="text-slate-400 text-xs shrink-0">▼</span>
                                     </button>
                                 </div>
@@ -24310,7 +24256,7 @@ video {
                     <form data-fn-submit="confirmOtherExpense" data-args-submit="e" class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-5">
                         <div>
                             <h2 class="font-extrabold text-slate-900 text-base">অন্যান্য খরচ যোগ করুন</h2>
-                            <p class="text-xs text-slate-500">বাজার ও মিল ছাড়া মেসের যেকোনো খরচ এখানে লিখে রাখুন — সব মেম্বার দেখতে পাবেন, কিন্তু কারো ব্যালেন্স থেকে কোনো টাকা কাটা হবে না</p>
+                            <p class="text-xs text-slate-500">বাজার ও মিল ছাড়া ছাত্রাবাসের যেকোনো খরচ এখানে লিখে রাখুন — সব মেম্বার দেখতে পাবেন, কিন্তু কারো ব্যালেন্স থেকে কোনো টাকা কাটা হবে না</p>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -24384,7 +24330,7 @@ video {
         const viewerIsMain = isMainAdmin(viewer);
         const pending = getPendingMembers();
         const backBtn = `
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>`;
         if (!viewerIsMain) {
@@ -24537,7 +24483,7 @@ video {
                                         </div>
                                         ${viewerIsMain ? `
                                         <div class="flex flex-wrap gap-2">
-                                            <button data-fn-click="askToggleMemberBlock" data-args-click="s:${u.id}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">আনব্লক</button>
+                                            <button data-fn-click="askToggleMemberBlock" data-args-click="s:${u.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition" style="background:#EAB308;color:#111827">আনব্লক করুন</button>
                                             <button data-fn-click="deleteMember" data-args-click="s:${u.id}" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition">${ICONS.trash} স্থায়ীভাবে ডিলিট</button>
                                         </div>` : ''}
                                     </div>
@@ -24721,7 +24667,7 @@ video {
         const name = String((user && user.name) || '').trim();
         const initial = escapeHtml(Array.from(name)[0] || '?');
         const src = user && typeof user.avatar === 'string' ? user.avatar.trim() : '';
-        const circle = 'width:52px;height:52px;border-radius:9999px;background:#D1FAE5;color:#047857;';
+        const circle = 'width:52px;height:52px;border-radius:9999px;background:#D1FAE5;color:#047857;border:1.5px solid #059669;box-sizing:border-box;';
         if (src) {
             return `<div class="relative shrink-0" style="${circle}overflow:hidden"><img src="${escapeHtml(src)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async" class="w-full h-full object-cover" data-fn-error="avatarImgError"><span style="display:none;${circle}" class="w-full h-full items-center justify-center font-extrabold text-lg">${initial}</span></div>`;
         }
@@ -24730,7 +24676,7 @@ video {
 
     function renderAdminMemberOnline() {
         const backBtn = `
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>`;
         if (!isMainAdmin(getCurrentUser())) {
@@ -25299,7 +25245,7 @@ video {
                     </div>
 
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-base">পুরো মেসের বাজার সিডিউল (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</h3>
+                        <h3 class="font-bold text-slate-900 text-base">পুরো ছাত্রাবাসের বাজার সিডিউল (${MONTHS_BN[state.selectedMonth]} ${state.selectedYear})</h3>
                         <div class="space-y-2.5">
                             ${memberBazarDays.map(day => {
                             const entries = memberBazarEntriesByDay[day] || [];
@@ -25364,7 +25310,7 @@ video {
                 <div class="space-y-4 animate-fade-up">
                     <div class="grid grid-cols-2 gap-3">
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মেসের মোট অন্যান্য খরচ</div>
+                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট অন্যান্য খরচ</div>
                             <div class="text-xl font-extrabold text-rose-600 mt-1">৳${monthTotal}</div>
                             <div class="text-[11px] text-slate-500 mt-0.5">${monthExpenses.length}টি খরচের এন্ট্রি</div>
                         </div>
@@ -25377,7 +25323,7 @@ video {
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
                         <div>
                             <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — অন্যান্য খরচের তালিকা</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">বাজার ও মিল ছাড়া মেসে কী কী অন্যান্য খরচ হয়েছে তা এখানে দেখতে পারবেন — এই খরচ কারো ব্যালেন্স থেকে কাটা হয় না</p>
+                            <p class="text-xs text-slate-500 mt-0.5">বাজার ও মিল ছাড়া ছাত্রাবাসে কী কী অন্যান্য খরচ হয়েছে তা এখানে দেখতে পারবেন — এই খরচ কারো ব্যালেন্স থেকে কাটা হয় না</p>
                         </div>
                         ${monthExpenses.length === 0 ? `
                             <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো অন্যান্য খরচ এন্ট্রি করা হয়নি।</div>
@@ -25416,7 +25362,7 @@ video {
                             <div class="text-[11px] text-slate-500 mt-0.5">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মেসের মোট গ্যাস বিল</div>
+                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট গ্যাস বিল</div>
                             <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthTotal}</div>
                             <div class="text-[11px] text-slate-500 mt-0.5">${monthBills.length}টি বিলের এন্ট্রি</div>
                         </div>
@@ -25509,7 +25455,7 @@ video {
                             <div class="text-[11px] text-slate-500 mt-0.5">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মেসের মোট জরিমানা</div>
+                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট জরিমানা</div>
                             <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthFineTotal}</div>
                             <div class="text-[11px] text-slate-500 mt-0.5">${fineList.length}টি জরিমানার এন্ট্রি</div>
                         </div>
@@ -25535,7 +25481,7 @@ video {
                             <div class="text-[11px] text-slate-500 mt-0.5">আপনার ব্যালেন্স থেকে কাটা হয়েছে</div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
-                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} মেসের মোট অন্যান্য</div>
+                            <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট অন্যান্য</div>
                             <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthOtherTotal}</div>
                             <div class="text-[11px] text-slate-500 mt-0.5">${otherList.length}টি অন্যান্যর এন্ট্রি</div>
                         </div>
@@ -25986,7 +25932,7 @@ video {
                         <p class="text-xs opacity-90 mt-1.5">
                             ${heroIsSettled ? 'আপনার সব বকেয়া পরিশোধ হয়েছে।' : (isPositive
                             ? 'এই মাসে আপনার হিসাবে জমা আছে।'
-                            : 'এই মাসের বাকি টাকা অনুগ্রহ করে মেস অ্যাডমিনের কাছে জমা দিন।')}
+                            : 'এই মাসের বাকি টাকা অনুগ্রহ করে ছাত্রাবাসের অ্যাডমিনের কাছে জমা দিন।')}
                         </p>
                         <div class="grid grid-cols-2 gap-2 mt-2.5">
                             <div class="hero-total-box hero-total-box--added${!memberHomeAnimPlayed ? ' hero-total-box-anim' : ''} bg-white rounded-xl px-2.5 py-1.5 text-center whitespace-nowrap">
@@ -26001,7 +25947,7 @@ video {
 
                     ${isMemberHome ? '' : `
                     <!-- ট্যাব পেজে ফেরার বাটন — হোমে (মেনুতে) ফিরে যায় -->
-                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
+                    <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>`}
 
@@ -26276,7 +26222,7 @@ video {
                             <div class="flex items-center gap-2.5">
                                 <span class="w-9 h-9 rounded-xl bg-violet-600 subadmin-purple text-white flex items-center justify-center shrink-0">${ICONS.shield}</span>
                                 <div class="min-w-0">
-                                    <div class="font-extrabold text-violet-800 text-sm">আপনি এই মেসের একজন সদস্য</div>
+                                    <div class="font-extrabold text-violet-800 text-sm">আপনি এই ছাত্রাবাসের একজন সদস্য</div>
                                     ${user.joinedAt ? `<div class="text-[11px] text-violet-600 mt-0.5">রেজিস্ট্রেশন: ${formatDateBN(user.joinedAt)}</div>` : ''}
                                 </div>
                             </div>
@@ -26303,20 +26249,20 @@ video {
                         </div>` : ''}
                         <div class="mx-3 mt-3 border-t border-blue-100"></div>
                         <nav class="p-3 space-y-1">
-                            <button data-fn-click="menuOpenProfile" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-nav-icon text-blue-600">${ICONS.edit}</span> প্রোফাইল
+                            <button data-fn-click="menuOpenProfile" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
+                                <span class="drawer-circle-icon" style="background:#2563EB">${ICONS.edit}</span> প্রোফাইল
                             </button>
-                            <button data-fn-click="menuGoMemberInfo" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-nav-icon text-blue-600">${ICONS.users}</span> মেম্বার ইনফরমেশন
+                            <button data-fn-click="menuGoMemberInfo" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
+                                <span class="drawer-circle-icon" style="background:#7C3AED">${ICONS.users}</span> মেম্বার ইনফরমেশন
                             </button>
-                            <button data-fn-click="menuGoClaimBazar" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-nav-icon text-blue-600">${ICONS.calendar}</span> বাজার ডেট নিন
+                            <button data-fn-click="menuGoClaimBazar" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
+                                <span class="drawer-circle-icon" style="background:#059669">${ICONS.calendar}</span> বাজার ডেট নিন
                             </button>
-                            <button data-fn-click="menuGoEmergencyContacts" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-nav-icon text-blue-600">${ICONS.phone}</span> জরুরি যোগাযোগ
+                            <button data-fn-click="menuGoEmergencyContacts" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
+                                <span class="drawer-circle-icon" style="background:#DC2626">${ICONS.phone}</span> জরুরি যোগাযোগ
                             </button>
-                            <button data-fn-click="menuGoMonthlyIncome" class="w-full flex items-center gap-3 px-3 py-3 rounded-2xl hover:bg-blue-100 text-slate-800 text-sm font-bold transition">
-                                <span class="drawer-nav-icon text-blue-600">${ICONS.wallet}</span> পুরো মাসের আয় ব্যয়
+                            <button data-fn-click="menuGoMonthlyIncome" class="w-full flex items-center gap-3 px-3 py-2.5 text-slate-800 text-sm font-bold transition">
+                                <span class="drawer-circle-icon" style="background:#D97706">${ICONS.wallet}</span> পুরো মাসের আয় ব্যয়
                             </button>
                             <div class="drawer-logout-divider border-t border-blue-100"></div>
                             <button data-fn-click="menuLogout" class="w-full flex items-center justify-center gap-2 mt-2 px-3 py-1.5 rounded-full bg-white border border-rose-300 text-rose-600 text-xs font-bold shadow-sm hover:bg-rose-50 transition">
@@ -26587,7 +26533,7 @@ ${drawerShowMain ? `
                                 <div class="text-[11px] font-extrabold text-rose-700 mb-1">কারণ</div>
                                 <p class="text-sm text-rose-900 leading-relaxed">এই অ্যাকাউন্টের নির্ধারিত ব্যবহারের সময় শেষ হয়ে গেছে।</p>
                             </div>` : ''}
-                            <p class="text-xs text-slate-400 leading-relaxed">প্রয়োজনে মেসের দায়িত্বে থাকা ব্যক্তির সাথে যোগাযোগ করুন।</p>
+                            <p class="text-xs text-slate-400 leading-relaxed">প্রয়োজনে ছাত্রাবাসের দায়িত্বে থাকা ব্যক্তির সাথে যোগাযোগ করুন।</p>
                             ${!isAdminEntry() ? `
                             <button data-fn-click="logout" class="w-full px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition flex items-center justify-center gap-2">
                                 ${ICONS.logout} লগআউট

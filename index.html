@@ -7,8 +7,9 @@
     <title>আল-রশিদ ছাত্রাবাস — মালোপাড়া, রাজশাহী</title>
     <!-- Tailwind CSS utilities, pre-compiled (Play CDN runtime removed to shrink the file) -->
     <!-- Firebase (compat builds) — Firestore ক্লাউড ডাটাবেইজ: সব ফোনে একই শেয়ার করা ডেটা ও লাইভ আপডেটের জন্য -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <!-- Firebase SDK এখন পেজ আঁকার পর পেছনে লোড হয় (আইটেম ১৬) —
+         head-এ ব্লকিং স্ক্রিপ্ট থাকলে নেটওয়ার্ক ধীর হলেই অ্যাপ আটকে থাকত;
+         লোড হলেই initCloudSync ক্লাউড সিঙ্ক শুরু করে (loadFirebaseSdk) -->
     <!-- Google Fonts: Hind Siliguri (Bengali) & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3339,6 +3340,7 @@
         #app button.header-menu-pill svg { width: 14px !important; height: 14px !important; }
         /* নোটিফিকেশন / লেনদেন কার্ডের ছোট আইকন */
         #modal-root .ntf-icon-meal svg, #app .ntf-icon-meal svg { width: 14px !important; height: 14px !important; }
+        #modal-root span[class*="ntf-icon-"] svg { width: 14px !important; height: 14px !important; }
         /* ড্রয়ার উপরের মেনু হেডার (COIN HUB-এর মতো) — সবুজ মেনু লেখা ও গোল ক্রস */
         #app .drawer-menu-title { color: #059669 !important; }
         #app .drawer-menu-title svg { width: 16px !important; height: 16px !important; }
@@ -6580,6 +6582,7 @@ video {
         const ADMIN_UNLOCK_KEY = STORAGE_KEY + '_admin_unlock'; // অ্যাডমিন প্যানেলের আনলক (হ্যাশ) এই ডিভাইসে মনে রাখার চাবি
         const PANEL_MODE_KEY = 'mess_panelmode_v1';
         const SAVED_TAB_KEY = 'mess_tab_v1';
+        const SESSION_FLAG_KEY = 'mess_session_v1'; // ফ্রেশ লঞ্চ চেনার চিহ্ন (আইটেম ১৫): sessionStorage-এ থাকে — রিফ্রেশে থাকে, অ্যাপ/ট্যাব বন্ধ হলে মুছে যায়
         // Refresh remembers the page (2026-12-11): top-level tabs only.
         // historydetail / mealpdf are transient detail views (they need
         // historyEditDraft / mealPdfDate, which are never persisted), so
@@ -7443,7 +7446,7 @@ video {
             if (avatarSrc) {
                 return `
                     <div class="${sizeClass} rounded-2xl overflow-hidden bg-emerald-600 ring-2 ring-emerald-500 shadow-md shadow-emerald-600/30 shrink-0 flex items-center justify-center">
-                        <img src="${avatarSrc}" alt="${escapeHtml(user.name || 'প্রোফাইল')}"
+                        <img src="${avatarSrc}" alt="${escapeHtml(user.name || 'প্রোফাইল')}" loading="lazy" decoding="async"
                             class="w-full h-full object-cover"
                             data-fn-error="avatarImgError">
                         <span style="display:none" class="avatar-fallback w-full h-full items-center justify-center text-white">${AVATAR_SILHOUETTE}</span>
@@ -7726,6 +7729,7 @@ video {
             gasPurchases: [],
             transactions: [],
             foodQualityVotes: [],
+            correctionNotices: [], // সংশোধনে ফেরতের নোটিশ (fix5): { id, userId, year, month, date, kind, amount, reason? } — মাসভিত্তিক, kind: meal|fine|gas|other
             memberMealAccess: false, // মেম্বার মিল অন/অফ ফিচার চালু কিনা (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
             mealCarryForward: false, // মিল ক্যারি-ফরওয়ার্ড: আগের দিনের মিল কপি করে নতুন তারিখের খসড়া ভরানো (শেয়ার করা সেটিং, ডিফল্ট বন্ধ)
             mealSheetPasswordHash: '',
@@ -8240,7 +8244,7 @@ video {
         // শেয়ার করা (মাস-নিরপেক্ষ) ফিল্ড — messApp/main-এ থাকে
         const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
         // মাসভিত্তিক ফিল্ড — messApp/YYYY-MM ডকুমেন্টে থাকে
-        const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals'];
+        const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices'];
         // মেম্বার মিল অন/অফের পছন্দ (2026-12-10) — রেকর্ডের আকার:
         // { id, userId, year, month, date, slot, on, guests }
         // id = generateId('mmc'), slot = 'lunch' | 'dinner' | 'morning',
@@ -8272,6 +8276,13 @@ video {
         // updateTime বাদ দিয়ে তুলনা — একই ডেটা নতুন সময়ে আবার লিখলেও "বদলায়নি" ধরা হয়
         function stripUpdateTime(json) {
             if (!json) return json;
+            // আইটেম ১৬: পুরো পেলোড parse+stringify না করে শুধু
+            // টপ-লেভেল updateTime কাটা হয় (মাসের পেলোডে প্রথমে,
+            // শেয়ার্ড পেলোডে শেষে থাকে); মিল না হলে আগের পদ্ধতি।
+            const head = /^\{"updateTime":\d+,/.exec(json);
+            if (head) return '{' + json.slice(head[0].length);
+            const tail = /,\"updateTime\":\d+\}$/.exec(json);
+            if (tail) return json.slice(0, json.length - tail[0].length) + '}';
             try {
                 const p = JSON.parse(json);
                 if (p && typeof p === 'object') delete p.updateTime;
@@ -8515,6 +8526,7 @@ video {
         // সব হিস্ট্রি ডিলিট / ডেমো রিসেটে লাগে)। শেয়ার করা ডেটা শুধু বদলালেই
         // লেখা হয় — শুধু মাসের ডেটা বদলালে messApp/main ছোঁয়া হয় না।
         function saveData(options) {
+            bumpPerfDataVersion(); // আইটেম ১৬: লোকাল মিউটেশনের গেটওয়ে
             options = options || {};
             const wanted = new Set();
             wanted.add(monthKey(state.selectedYear, state.selectedMonth));
@@ -8532,8 +8544,23 @@ video {
             Object.keys(monthCache).forEach(k => wanted.add(k));
             const emptyMonths = new Set(options.emptyMonths || []);
 
+            const _explicitMonths = new Set();
+            (options.months || []).forEach(item => {
+                if (typeof item === 'string') _explicitMonths.add(item);
+                else if (Array.isArray(item) && item.length >= 2) _explicitMonths.add(monthKey(item[0], item[1]));
+            });
             wanted.forEach(key => {
                 const [y, m] = parseMonthKey(key);
+                // আইটেম ১৬: অপরিবর্তিত ক্যাশ-মাস আবার বানানো/লেখা নয় —
+                // ক্যাশ অবজেক্ট একই + রেকর্ড-সংখ্যা একই + state-এ ওই
+                // মাসের ছিটকে-পড়া রেকর্ড নেই + স্পষ্টভাবে চাওয়া হয়নি।
+                if (key !== monthKey(state.selectedYear, state.selectedMonth) && !emptyMonths.has(key) &&
+                    !_explicitMonths.has(key) && monthCache[key] && perfSavedMonthRef[key] &&
+                    perfSavedMonthRef[key].ref === monthCache[key] &&
+                    perfSavedMonthRef[key].fp === perfMonthCacheFingerprint(key) &&
+                    !MONTH_FIELDS.some(k => (state[k] || []).some(it => it && it.year === y && it.month === m))) {
+                    return;
+                }
                 let payload = null;
                 if (emptyMonths.has(key)) {
                     payload = { updateTime: Date.now() };
@@ -8544,11 +8571,16 @@ video {
                 }
                 if (!payload) return;
                 let json = null;
-                try {
-                    json = JSON.stringify(payload);
-                    localStorage.setItem(monthLocalKey(key), json);
-                } catch (e) { /* ignore */ }
+                try { json = JSON.stringify(payload); } catch (e) { /* ignore */ }
                 if (json === null) return;
+                const _stripped = stripUpdateTime(json);
+                const _unchanged = perfLastWrittenStripped[key] === _stripped;
+                if (!_unchanged) {
+                    try {
+                        localStorage.setItem(monthLocalKey(key), json);
+                        perfLastWrittenStripped[key] = _stripped;
+                    } catch (e) { /* ignore */ }
+                }
                 // খালি হয়ে যাওয়া মাস ইনডেক্স থেকে বাদ যায়, আর কন্টেন্ট
                 // থাকা নতুন মাস ইনডেক্সে ঢোকে
                 const idx = getMonthsIndex();
@@ -8559,9 +8591,13 @@ video {
                     if (ix !== -1) idx.splice(ix, 1);
                 }
                 // লেখা পেলোডই ক্যাশের নতুন সত্য — পরে ডিফে এটাই মিলবে
-                if (monthCache[key]) { monthCache[key] = monthPayloadArraysOnly(payload); if (payload.hiddenLedgerTxIdsByUser && typeof payload.hiddenLedgerTxIdsByUser === 'object') monthCache[key].hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(payload.hiddenLedgerTxIdsByUser); if (payload.ledgerHiddenAll === true) monthCache[key].ledgerHiddenAll = true; else delete monthCache[key].ledgerHiddenAll; }
-                updateMonthStatsCache(y, m, monthPayloadArraysOnly(payload));
-                if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && stripUpdateTime(json) !== stripUpdateTime(lastCloudJsonByDoc[key])) {
+                if (!_unchanged) {
+                    if (monthCache[key]) { monthCache[key] = monthPayloadArraysOnly(payload); if (payload.hiddenLedgerTxIdsByUser && typeof payload.hiddenLedgerTxIdsByUser === 'object') monthCache[key].hiddenLedgerTxIdsByUser = copyHiddenLedgerMap(payload.hiddenLedgerTxIdsByUser); if (payload.ledgerHiddenAll === true) monthCache[key].ledgerHiddenAll = true; else delete monthCache[key].ledgerHiddenAll; }
+                    updateMonthStatsCache(y, m, monthPayloadArraysOnly(payload));
+                }
+                if (monthCache[key]) perfSavedMonthRef[key] = { ref: monthCache[key], fp: perfMonthCacheFingerprint(key) };
+                else delete perfSavedMonthRef[key];
+                if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && _stripped !== stripUpdateTime(lastCloudJsonByDoc[key])) {
                     pendingCloudJsonByDoc[key] = json;
                     localDirtyByDoc[key] = true;
                 }
@@ -8574,11 +8610,15 @@ video {
 
             if (options.shared !== false) {
                 let sharedJson = null;
-                try {
-                    sharedJson = JSON.stringify(buildSharedPayload());
-                    localStorage.setItem(STORAGE_KEY, sharedJson);
-                } catch (e) { /* ignore */ }
-                if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && sharedJson !== null && stripUpdateTime(sharedJson) !== stripUpdateTime(lastCloudJsonByDoc['main'])) {
+                try { sharedJson = JSON.stringify(buildSharedPayload()); } catch (e) { /* ignore */ }
+                const _sharedStripped = sharedJson !== null ? stripUpdateTime(sharedJson) : null;
+                if (sharedJson !== null && perfLastWrittenStripped['main'] !== _sharedStripped) {
+                    try {
+                        localStorage.setItem(STORAGE_KEY, sharedJson);
+                        perfLastWrittenStripped['main'] = _sharedStripped;
+                    } catch (e) { /* ignore */ }
+                }
+                if (!isSheetEntry() && !(bootSeededFresh && !cloudReady) && sharedJson !== null && _sharedStripped !== stripUpdateTime(lastCloudJsonByDoc['main'])) {
                     pendingCloudJsonByDoc['main'] = sharedJson;
                     localDirtyByDoc['main'] = true;
                 }
@@ -8606,12 +8646,12 @@ video {
            অ্যাপ লোকাল ডেটা দিয়েই চলতে থাকে, সংযোগ ফিরলেই আবার সিঙ্ক হয়।
            ========================================================================= */
         const FIREBASE_CONFIG = {
-            apiKey: "AIzaSyAnkont0qQTbiotkumNWmSuMlP8Lfa6E20",
-            authDomain: "adarsh-chhatrabas-mess.firebaseapp.com",
-            projectId: "adarsh-chhatrabas-mess",
-            storageBucket: "adarsh-chhatrabas-mess.firebasestorage.app",
-            messagingSenderId: "172068085063",
-            appId: "1:172068085063:web:8bc2a0e2256812024b4062"
+            apiKey: "AIzaSyCuy89h7eVljEcO-WJXYBZX7beDEE8IKk0",
+            authDomain: "al-rashid-chhatrabas.firebaseapp.com",
+            projectId: "al-rashid-chhatrabas",
+            storageBucket: "al-rashid-chhatrabas.firebasestorage.app",
+            messagingSenderId: "443247777389",
+            appId: "1:443247777389:web:53bb3c21375c11a2999164"
         };
         const CLOUD_CLIENT_ID = generateId('dev'); // এই ডিভাইস/সেশনের নিজের লেখা চেনার জন্য
         let cloudDb = null;
@@ -8698,6 +8738,7 @@ video {
 
         // চলতি মাসের state অ্যারে ক্যাশে তুলে রাখা (মাস বদলের আগে)
         function stashCurrentMonthToCache() {
+            bumpPerfDataVersion();
             const key = monthKey(state.selectedYear, state.selectedMonth);
             const arrs = {};
             MONTH_FIELDS.forEach(k => {
@@ -8713,6 +8754,7 @@ video {
         // ক্যাশে থাকা মাস state-এ বসানো (চলতি মাস হলে) — state-এ ওই মাসের
         // কোনো রেকর্ড থাকলে (ছিটকে পড়া রেকর্ড) সেটাও থেকে যায়
         function applyMonthFromCache(year, month) {
+            bumpPerfDataVersion();
             const cached = monthCache[monthKey(year, month)];
             if (!cached) return false;
             if (year === state.selectedYear && month === state.selectedMonth) {
@@ -8720,7 +8762,8 @@ video {
                     const strays = (state[k] || []).filter(it => it && (it.year !== year || it.month !== month));
                     const ownInState = (state[k] || []).filter(it => it && it.year === year && it.month === month);
                     const merged = cleanupV3StripTombstoned((cached[k] || []).slice());
-                    ownInState.forEach(it => { if (cleanupV3IsTombstoned(it && it.id)) return; if (!merged.some(x => x && x.id === it.id)) merged.push(it); });
+                    const _mergedIds = new Set(merged.map(x => x && x.id));
+                    ownInState.forEach(it => { if (cleanupV3IsTombstoned(it && it.id)) return; if (!_mergedIds.has(it.id)) { _mergedIds.add(it.id); merged.push(it); } });
                     state[k] = merged.concat(strays);
                 });
                 // CHANGE 7 (সংশোধিত): ক্যাশে থাকা মাসের লুকানো ম্যাপ state-এর ম্যাপে ফেরে
@@ -8759,6 +8802,93 @@ video {
 
         // সব লোড করা মাসের রেকর্ড একসাথে (id ধরে ডুপ্লিকেট বাদ) — লাইফটাইম
         // হিসাব, সব মাসের পরিসংখ্যান ও নোটিফিকেশনে লাগে
+        // পারফরম্যান্স ক্যাশ (আইটেম ১৬): ডেটা বদলের প্রতিটি গেটওয়েতে
+        // (saveData, assign shared/month, মাস stash/apply/বদল,
+        // লগইন/লগআউট) সংস্করণ বাড়ে; ক্যাশ শুধু একই সংস্করণে চলে।
+        // ব্যালেন্স/নোটিফিকেশন প্রতি রেন্ডারে সব মাস স্ক্যান করত —
+        // অ্যাডমিন হোমে ৪৬ মেম্বারের জন্য ৯২ বার পুরো স্ক্যান হতো।
+        let perfDataVersion = 0;
+        function bumpPerfDataVersion() { perfDataVersion++; }
+        let perfCollectCache = { version: -1, fp: '', value: null };
+        function collectAllMonthRecordsCached() {
+            const fp = perfLengthsFingerprint() + '|' + perfBazarFingerprint();
+            if (perfCollectCache.version !== perfDataVersion || perfCollectCache.fp !== fp) {
+                perfCollectCache = { version: perfDataVersion, fp, value: collectAllMonthRecords() };
+            }
+            return perfCollectCache.value;
+        }
+        let perfBalanceCache = { version: -1, map: null };
+        let perfNotifCache = { key: '', value: null };
+        let perfSavedMonthRef = {};
+        function perfLengthsFingerprint() {
+            let fp = 0;
+            MONTH_FIELDS.forEach(k => { fp = fp * 31 + (Array.isArray(state[k]) ? state[k].length : 0); });
+            Object.keys(monthCache).forEach(key => {
+                const c = monthCache[key] || {};
+                MONTH_FIELDS.forEach(k => { fp = fp * 31 + (Array.isArray(c[k]) ? c[k].length : 0); });
+            });
+            return fp;
+        }
+        // গেটওয়ে (saveData/assign) ছাড়া সরাসরি বদলও ধরতে বাজার
+        // ডেটের id/তারিখ/মেম্বারের হ্যাশ (ছোট তালিকা, রেন্ডারে একবার)।
+        // লেনদেনের টাকা প্রতি রেন্ডারে স্ক্যান করা হয় না — মাপে দেখা
+        // গেছে তাতে বেল-ব্যাজ আবার ধীর হয়ে যায়; সরাসরি in-place
+        // টাকার এডিট গেটওয়ে ছাড়া ধরা পড়ে না (আসল হ্যান্ডলার সবাই
+        // saveData/assign দিয়ে যায়)।
+        function perfBazarFingerprint() {
+            let h = 5381;
+            const mix = (arr) => {
+                if (!Array.isArray(arr)) return;
+                for (let j = 0; j < arr.length; j++) {
+                    const b = arr[j];
+                    const t = b ? ((b.id || '') + '|' + (b.date || '') + '|' + (b.userId || '')) : '';
+                    for (let i = 0; i < t.length; i++) h = ((h * 31) + t.charCodeAt(i)) | 0;
+                }
+            };
+            mix(state.bazarSchedule);
+            Object.keys(monthCache).forEach(key => mix((monthCache[key] || {}).bazarSchedule));
+            return h;
+        }
+        // ক্যাশ-মাসের ফিঙ্গারপ্রিন্টে রেকর্ড-টাইপ প্রতি টাকার ফিল্ড
+        const perfMonthNumKey = { transactions: 'amount', correctionNotices: 'amount', fines: 'amount',
+            otherBills: 'amount', otherExpenses: 'amount', dailyBazarLogs: 'spent', gasPurchases: 'total',
+            meals: 'rate', foodQualityVotes: 'score', memberMealChoices: 'guests', extraMeals: 'guests' };
+        function perfMonthCacheFingerprint(key) {
+            const c = monthCache[key];
+            if (!c) return '';
+            let fp = '';
+            let h = 5381;
+            MONTH_FIELDS.forEach(k => {
+                const arr = Array.isArray(c[k]) ? c[k] : [];
+                fp += arr.length + ',';
+                // একই রেকর্ড-সংখ্যায় in-place টাকার এডিট হলে হ্যাশ
+                // বদলায় — নইলে plain saveData ক্যাশ-মাসটি
+                // অপরিবর্তিত ভেবে ছেড়ে দিত (আগের আচরণে ফেরত)
+                const nk = perfMonthNumKey[k];
+                if (nk) {
+                    for (let j = 0; j < arr.length; j++) {
+                        const v = arr[j] ? arr[j][nk] : 0;
+                        h = ((h * 31) + (typeof v === 'number' ? v * 100 : 0)) | 0;
+                    }
+                    const nk2 = k === 'dailyBazarLogs' ? 'budget' : (k === 'gasPurchases' ? 'gasPrice' : null);
+                    if (nk2) for (let j = 0; j < arr.length; j++) {
+                        const v = arr[j] ? arr[j][nk2] : 0;
+                        h = ((h * 31) + (typeof v === 'number' ? v * 100 : 0)) | 0;
+                    }
+                } else if (k === 'bazarSchedule') {
+                    for (let j = 0; j < arr.length; j++) {
+                        const r = arr[j];
+                        const t = r ? ((r.id || '') + '|' + (r.date || '') + '|' + (r.userId || '')) : '';
+                        for (let i = 0; i < t.length; i++) h = ((h * 31) + t.charCodeAt(i)) | 0;
+                    }
+                }
+            });
+            const hid = c.hiddenLedgerTxIdsByUser;
+            if (hid && typeof hid === 'object') Object.keys(hid).forEach(u => { fp += u + ':' + (Array.isArray(hid[u]) ? hid[u].length : 0) + ','; });
+            return fp + h + (c.ledgerHiddenAll === true ? 'H' : '');
+        }
+        let perfLastWrittenStripped = {};
+
         function collectAllMonthRecords() {
             const out = {};
             const seen = {};
@@ -8789,18 +8919,16 @@ video {
         // তাই একই লেনদেন দুবার গোনা হয় না।
         function getDerivedBalance(userId) {
             if (!userId) return 0;
-            const all = collectAllMonthRecords();
-            let sum = 0;
-            (all.transactions || []).forEach(tx => {
-                if (tx && tx.userId === userId) sum += Number(tx.amount) || 0;
-            });
-            // কোনো মাস এখনো লোড না হয়ে থাকলে পেছনে লোড করে আবার আঁকা
-            // হয় — আংশিক মাসের যোগফল চূড়ান্ত ব্যালেন্স হিসেবে চুপচাপ
-            // দেখানো হয় না (দেখুন triggerDerivedBalanceLoad)।
-            // হ্যান্ডশেকের পর সব মাস আগেই পেছনে লোড করা হয়, তাই
-            // সাধারণত এখানে কিছুই বাকি থাকে না।
+            // আইটেম ১৬: সব মেম্বারের ব্যালেন্স এক স্ক্যানে, সংস্করণ ধরে ক্যাশে
+            if (perfBalanceCache.version !== perfDataVersion || perfBalanceCache.fp !== perfLengthsFingerprint()) {
+                const map = {};
+                (collectAllMonthRecordsCached().transactions || []).forEach(tx => {
+                    if (tx && tx.userId) map[tx.userId] = (map[tx.userId] || 0) + (Number(tx.amount) || 0);
+                });
+                perfBalanceCache = { version: perfDataVersion, fp: perfLengthsFingerprint(), map };
+            }
             triggerDerivedBalanceLoad();
-            return sum;
+            return perfBalanceCache.map[userId] || 0;
         }
 
         // ইনডেক্সে (months[]) থাকলেও এখনো লোড হয়নি এমন মাসের চাবি —
@@ -8859,7 +8987,9 @@ video {
             try { return localStorage.getItem(cloudJsonKeyFor(docId)); } catch (e) { return null; }
         }
         function storeCloudJsonFor(docId, json) {
+            const _same = lastCloudJsonByDoc[docId] === json;
             lastCloudJsonByDoc[docId] = json;
+            if (_same) return; // আইটেম ১৬: একই বড় JSON আবার localStorage-এ নয়
             try {
                 if (json) localStorage.setItem(cloudJsonKeyFor(docId), json);
             } catch (e) { /* ignore */ }
@@ -8871,7 +9001,9 @@ video {
         }
 
         function setCloudStatus(next) {
+            if (cloudStatus === next && setCloudStatus._applied) return; // আইটেম ১৬
             cloudStatus = next;
+            setCloudStatus._applied = true;
             // অডিট ঠিক (2026-12-10, b8): id ডুপ্লিকেট ছিল (তিন লেআউটে) —
             // ক্লাস + querySelectorAll, একসঙ্গে সব কপি আপডেট হয়
             document.querySelectorAll('.cloud-status-text').forEach(function (el) { el.textContent = cloudStatusText(); });
@@ -9111,10 +9243,28 @@ video {
 
             cloudApplying = true;
             assignSharedToState(parsed);
-            if (subAdminMonthsMigrated || messNameMigrated) { subAdminMonthsMigrated = false; messNameMigrated = false; saveData(); } // মাইগ্রেশনে বদলে যাওয়া মাসের তালিকা ক্লাউডেও ওঠে
+            const _migratedShared = subAdminMonthsMigrated || messNameMigrated;
+            if (_migratedShared) { subAdminMonthsMigrated = false; messNameMigrated = false; saveData(); } // মাইগ্রেশনে বদলে যাওয়া মাসের তালিকা ক্লাউডেও ওঠে
             const _syncMe = getCurrentUser();
             if (_syncMe && isSubAdminActive(_syncMe) && state.panelMode === 'admin' && !isMonthAllocatedForUser(_syncMe, state.selectedYear, state.selectedMonth)) applySubAdminLandingMonth(_syncMe);
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload())); } catch (e) { /* ignore */ }
+            try {
+                // আইটেম ১৬: মাইগ্রেশন/হ্যাশ-গার্ডে লোকাল কপি আলাদা না হলে
+                // আসা পেলোডটাই লোকাল কপি — পুরো শেয়ার্ড পেলোড (ছবিসহ)
+                // আবার stringify করে লেখা হয় না।
+                const _hashGuardDiffers = (!parsed.mealSheetPasswordHash && knownMealSheetPasswordHash()) ||
+                    (!parsed['admin' + 'PasswordHash'] && knownAdminPasswordHash()) ||
+                    (!parsed.adminRecoveryCodeHash && knownAdminRecoveryCodeHash());
+                if (!_hashGuardDiffers && !_migratedShared) {
+                    const _strippedIncoming = stripUpdateTime(json);
+                    if (perfLastWrittenStripped['main'] !== _strippedIncoming) {
+                        localStorage.setItem(STORAGE_KEY, json);
+                        perfLastWrittenStripped['main'] = _strippedIncoming;
+                    }
+                } else {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSharedPayload()));
+                    delete perfLastWrittenStripped['main'];
+                }
+            } catch (e) { /* ignore */ }
             cloudApplying = false;
             // P4b: ক্লাউডের ডকে হ্যাশ খালি কিন্তু এই সেশনে জানা আছে (P4 তা
             // ধরে রেখেছে) — জানা হ্যাশটি ক্লাউডে ফিরিয়ে দেওয়া হয়, যাতে
@@ -9387,6 +9537,41 @@ video {
         // foodQualityVotes মাসের ডেটা (mergeMonthLocalChanges-এ), আর
         // emergencyContacts / dismissedNotifications / announcement /
         // urgentAnnouncement এখন শেয়ার মার্জে আছে (আগে ছিল না, T6)
+        // FCM টোকেন (fix5): ইউজার রেকর্ডের fcmTokens অ্যারে — শুধু
+        // অশূন্য স্ট্রিং, ডুপ্লিকেট বাদ, শেষ ৫টি থাকে
+        function normalizeFcmTokens(value) {
+            if (!Array.isArray(value)) return [];
+            const out = [];
+            value.forEach(t => {
+                if (typeof t === 'string' && t && out.indexOf(t) === -1) out.push(t);
+            });
+            return out.slice(-5);
+        }
+
+        // শেয়ার মার্জে fcmTokens-এর ইউনিয়ন: ইউজার রেকর্ড পুরোটা
+        // এক পক্ষেরটা নেওয়া হয় (mergeCollectionsInto), তাই অন্য
+        // ফোনে সেভ হওয়া টোকেন যেন না হারায় — ক্লাউড + লোকাল দুই
+        // পক্ষের টোকেনই মিশিয়ে রাখা হয় (ডুপ্লিকেট বাদ, শেষ ৫টি)
+        function mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudTokensById) {
+            let changed = false;
+            const byId = (arr) => {
+                const map = {};
+                (Array.isArray(arr) ? arr : []).forEach(u => { if (u && u.id) map[u.id] = u; });
+                return map;
+            };
+            const localById = byId(localPayload.users);
+            (Array.isArray(cloudPayload.users) ? cloudPayload.users : []).forEach(u => {
+                if (!u || !u.id) return;
+                const cloudTokens = normalizeFcmTokens(cloudTokensById && cloudTokensById[u.id]);
+                const localTokens = normalizeFcmTokens(localById[u.id] && localById[u.id].fcmTokens);
+                const merged = normalizeFcmTokens(cloudTokens.concat(localTokens));
+                if (merged.length === 0) return;
+                if (JSON.stringify(merged) !== JSON.stringify(normalizeFcmTokens(u.fcmTokens))) u.fcmTokens = merged;
+                if (JSON.stringify(merged) !== JSON.stringify(cloudTokens)) changed = true;
+            });
+            return changed;
+        }
+
         function mergeSharedLocalChanges(cloudJson, localJson, baseJson) {
             try {
                 const cloudPayload = JSON.parse(cloudJson);
@@ -9395,8 +9580,11 @@ video {
                 if (!localPayload || !Array.isArray(localPayload.users)) return null;
                 const basePayload = baseJson ? JSON.parse(baseJson) : null;
                 if (baseJson && (!basePayload || !Array.isArray(basePayload.users))) return null;
+                const cloudFcmTokensById = {};
+                (cloudPayload.users || []).forEach(u => { if (u && u.id) cloudFcmTokensById[u.id] = normalizeFcmTokens(u.fcmTokens); });
                 let changed = mergeCollectionsInto(cloudPayload, localPayload, basePayload,
                     ['users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'emergencyContacts', 'dismissedNotifications']);
+                if (mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudFcmTokensById)) changed = true;
                 // মেসের নাম/সাবটাইটেল/লোগো/ঘোষণা — লোকালে বদলে থাকলে লোকালটাই থাকবে
                 ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
                     // P2: শিট-পাসওয়ার্ড / অ্যাডমিন-পাসওয়ার্ড / রিকভারি-কোডের
@@ -12932,11 +13120,41 @@ video {
             });
         }
 
+        // Firebase SDK পেছনে লোড (আইটেম ১৬): প্রথম রেন্ডার লোকাল ডেটা
+        // দিয়ে সাথে সাথে হয়, SDK এলে ক্লাউড সিঙ্ক শুরু হয়। app-এর পর
+        // firestore — ক্রম ঠিক রাখতে একটার পর একটা লোড করা হয়।
+        let cloudSdkLoading = false;
+        function loadFirebaseSdk(done) {
+            if (cloudSdkLoading) return;
+            cloudSdkLoading = true;
+            const fail = () => { cloudSdkLoading = false; cloudInitStarted = false; setCloudStatus('offline'); };
+            try {
+                const s1 = document.createElement('script');
+                s1.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js';
+                s1.onload = () => {
+                    try {
+                        const s2 = document.createElement('script');
+                        s2.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js';
+                        // done() আবার initCloudSync-এ ঢোকে — তার গার্ডে
+                        // আটকে না যেতে ফ্ল্যাগ আগেই রিসেট (নইলে SDK এলেও
+                        // ক্লাউড সিঙ্ক কখনো শুরু হতো না)
+                        s2.onload = () => { cloudSdkLoading = false; cloudInitStarted = false; done(); };
+                        s2.onerror = fail;
+                        document.head.appendChild(s2);
+                    } catch (e) { fail(); }
+                };
+                s1.onerror = fail;
+                document.head.appendChild(s1);
+            } catch (e) { fail(); }
+        }
+
         function initCloudSync() {
             if (cloudInitStarted) return;
             cloudInitStarted = true;
             if (typeof firebase === 'undefined' || !firebase ||
                 typeof firebase.initializeApp !== 'function' || typeof firebase.firestore !== 'function') {
+                // SDK এখনো আসেনি — পেছনে লোড করে এলে আবার চেষ্টা (আইটেম ১৬)
+                if (typeof document !== 'undefined' && document.head) { loadFirebaseSdk(initCloudSync); return; }
                 // Firebase SDK লোড হয়নি (অফলাইন/ব্লক) — অ্যাপ লোকাল ডেটা দিয়েই চলবে
                 cloudInitStarted = false;
                 setCloudStatus('offline');
@@ -13034,6 +13252,7 @@ video {
         // পুরনো ফরম্যাটের মাইগ্রেশন প্রয়োজন হলে true ফেরত দেয়।
         // শেয়ার করা পেলোড state-এ বসানো (মাসের অ্যারে ছোঁয়া হয় না)
         function assignSharedToState(parsed) {
+            bumpPerfDataVersion();
             state.messName = parsed.messName || 'আল-রশিদ ছাত্রাবাস';
             state.messSubtitle = parsed.messSubtitle || 'মালোপাড়া, রাজশাহী';
             if (normaliseMessName()) messNameMigrated = true; // নাম সংশোধন (2026-12-11, file G): সংরক্ষিত নাম পুরনো ডিফল্টের হুবহু সমান হলে নতুন নামে বদলানো হয়
@@ -13043,7 +13262,7 @@ video {
             state.emergencyContacts = Array.isArray(parsed.emergencyContacts) ? parsed.emergencyContacts : [];
             state.dismissedNotifications = Array.isArray(parsed.dismissedNotifications) ? parsed.dismissedNotifications : [];
             state.users = Array.isArray(parsed.users) ? parsed.users : [];
-            state.users.forEach(u => { if (normaliseSubAdminMonths(u)) subAdminMonthsMigrated = true; }); // মাস-স্কোপ (2026-12-11): পুরনো তারিখ-মেয়াদ থাকলে মাসের তালিকায় বদলে নেওয়া হয়
+            state.users.forEach(u => { if (normaliseSubAdminMonths(u)) subAdminMonthsMigrated = true; if (u && u.fcmTokens !== undefined) { const _ft = normalizeFcmTokens(u.fcmTokens); if (_ft.length) u.fcmTokens = _ft; else delete u.fcmTokens; } }); // মাস-স্কোপ (2026-12-11): পুরনো তারিখ-মেয়াদ থাকলে মাসের তালিকায় বদলে নেওয়া হয়
             state.blockedUsers = Array.isArray(parsed.blockedUsers) ? parsed.blockedUsers : [];
             state.userLicenses = Array.isArray(parsed.userLicenses) ? parsed.userLicenses : [];
             state.ownerMessages = Array.isArray(parsed.ownerMessages) ? parsed.ownerMessages : [];
@@ -13087,6 +13306,7 @@ video {
         // লাগলে true ফেরত দেয় (তখন saveData দিয়ে মাসটি আবার লেখা হয়)।
         // মাসের পেলোডে users ফিল্ড থাকে না — খালি users গার্ড এখানে চলে না (T7)।
         function assignMonthToState(year, month, parsed) {
+            bumpPerfDataVersion();
             const key = monthKey(year, month);
             const arrs = {};
             MONTH_FIELDS.forEach(k => { arrs[k] = Array.isArray(parsed[k]) ? parsed[k].slice() : []; });
@@ -13121,10 +13341,12 @@ video {
             const ownInState = {};
             MONTH_FIELDS.forEach(k => {
                 ownInState[k] = (state[k] || []).filter(it => it && it.year === year && it.month === month);
+                const _arrIds = new Set(arrs[k].map(x => x && x.id));
                 ownInState[k].forEach(it => {
                     if (bootSeededFresh) return; // সিডের ডেমো রেকর্ড ক্লাউড পেলোডে মেশানো যাবে না (D1)
                     if (cleanupV3IsTombstoned(it && it.id)) return; // v3: মুছে-ফেলা রেকর্ড আর কখনো ফিরবে না (R4-এর মূল)
-                    if (!arrs[k].some(x => x && x.id === it.id)) {
+                    if (!_arrIds.has(it.id)) {
+                        _arrIds.add(it.id);
                         arrs[k].push(it);
                         assignMonthExtrasMerged = true;
                     }
@@ -13609,6 +13831,45 @@ video {
             render();
         }
 
+        /* ---------------------------------------------------------------------
+           FCM টোকেন (2026-12-11, fix5): অ্যান্ড্রয়েড অ্যাপের ব্রিজ
+           window.MessAppBridge.getFcmToken() থেকে টোকেন নিয়ে লগইন করা
+           ইউজারের রেকর্ডে fcmTokens অ্যারেতে (শেয়ার করা ডকুমেন্টে)
+           সেভ হয় — অ্যাপ বন্ধ থাকলেও পুশ পাঠাতে সার্ভার এই টোকেনই
+           ব্যবহার করবে। টোকেন বদলালে নেটিভ পক্ষ
+           window.onMessAppFcmToken(token) ডাকবে। সাধারণ ব্রাউজারে
+           ব্রিজ নেই — সবকিছু নীরবে বাদ যায়, লগইন/রেন্ডার কখনো ভাঙে না।
+           টোকেনের মান কোথাও লগ বা UI-তে দেখানো হয় না।
+           --------------------------------------------------------------------- */
+        let fcmTokenSaving = false;
+        function saveFcmTokenForCurrentUser(token) {
+            try {
+                const t = typeof token === 'string' ? token.trim() : '';
+                if (!t || fcmTokenSaving) return false;
+                const me = getCurrentUser();
+                if (!me || (me.status && me.status !== 'approved') || isAccessBlocked(me)) return false;
+                const cur = normalizeFcmTokens(me.fcmTokens);
+                if (cur.indexOf(t) !== -1) return false;
+                me.fcmTokens = cur.concat([t]).slice(-5);
+                fcmTokenSaving = true;
+                try { saveData(); } finally { fcmTokenSaving = false; }
+                return true;
+            } catch (e) { return false; }
+        }
+        function pollMessAppFcmToken() {
+            try {
+                const bridge = window.MessAppBridge;
+                if (!bridge || typeof bridge.getFcmToken !== 'function') return;
+                const result = bridge.getFcmToken();
+                if (result && typeof result.then === 'function') {
+                    result.then(t => saveFcmTokenForCurrentUser(t)).catch(() => {});
+                } else {
+                    saveFcmTokenForCurrentUser(result);
+                }
+            } catch (e) { /* ব্রিজ না থাকলে/ভুল হলে নীরবে বাদ */ }
+        }
+        window.onMessAppFcmToken = function (token) { saveFcmTokenForCurrentUser(token); };
+
         function handleLogin(event) {
             event.preventDefault();
             const mobile = (document.getElementById('login-mobile')?.value || '').trim();
@@ -13664,9 +13925,11 @@ video {
         function loginUser(user, options) {
             const opts = options || {};
             state.currentUserId = user.id;
+            bumpPerfDataVersion(); // আইটেম ১৬: ব্যবহারকারী বদলালে নোটিফিকেশন ক্যাশ বাতিল
             // ব্লক করা ব্যক্তি লগইন করলেও প্যানেল খুলবে না — render() ব্লক
             // স্ক্রিন দেখাবে; তাই স্বাগত/নোটিফিকেশন টোস্টগুলোও দেখানো হয় না
             const blockedNow = isAccessBlocked(user);
+            if (!blockedNow) pollMessAppFcmToken(); // অ্যাপের FCM টোকেন থাকলে ইউজার রেকর্ডে সেভ (fix5)
             // এই লিংকের জন্য লগইন সেভ রাখা হলো — পরের বার পেজ খুললেই
             // সরাসরি প্যানেলে ঢুকে যাবে, আবার লগইন করতে হবে না
             saveSession(user);
@@ -13703,10 +13966,22 @@ video {
             state.panelMode = isMemberEntry() ? 'member' : 'admin';
             // নীরব লগইন (সেশন রিস্টোর/রিলোড) হলে এই ফোনে আগে বেছে নেওয়া ভিউটাই
             // থাকবে; সরাসরি লগইনে লিংকের ভিউই প্রযোজ্য
-            if (opts.silent) restorePanelMode();
+            let freshLaunch = false;
+            if (opts.silent) {
+                freshLaunch = !isSheetEntry() && consumeFreshLaunch();
+                if (freshLaunch) {
+                    // ফ্রেশ লঞ্চ: সাব-অ্যাডমিন মেম্বার প্যানেলের হোমে নামবেন — অ্যাডমিন প্যানেলে যাওয়া প্রতিবার হাতে করে
+                    if (isSubAdminActive(user)) state.panelMode = 'member';
+                } else {
+                    restorePanelMode();
+                }
+            } else {
+                markSessionAlive();
+            }
             savePanelMode();
             state.activeTab = 'home'; // ঢোকার সময় হোম — মেম্বারের হোমে শুধু মেনু থাকে, মিল হিস্ট্রি আর নিজে থেকে খোলে না; অ্যাডমিনের হোমও 'home'
-            if (opts.silent) restoreSavedTab(user);
+            if (opts.silent && !freshLaunch) restoreSavedTab(user);
+            if (freshLaunch) saveSavedTab(); // হোমই সেভ থাকল — এরপর রিফ্রেশে পুরনো পেজ ফিরবে না
             syncMealDraftWithExisting();
             applySubAdminLandingMonth(user); // মাস-স্কোপ (2026-12-11): সাব-অ্যাডমিন ঢুকলেই তার বরাদ্দ মাসে নামে — বরাদ্দের বাইরের মাসে কখনো নামে না
             const approved = getApprovedMembers();
@@ -14248,6 +14523,7 @@ video {
         }
 
         function logout() {
+            bumpPerfDataVersion();
             state.currentUserId = null;
             clearSession(); // লগআউট করলেই শুধু সেভ করা লগইন মুছে যাবে
             clearSavedTab();
@@ -15063,6 +15339,8 @@ video {
             state.foodQualityVotes = state.foodQualityVotes.filter(v => !inMonth(v));
             state.memberMealChoices = state.memberMealChoices.filter(c => !inMonth(c));
             state.extraMeals = state.extraMeals.filter(r => !inMonth(r));
+            state.correctionNotices = (state.correctionNotices || []).filter(n => !inMonth(n));
+            if (monthCache[docId]) monthCache[docId].correctionNotices = (monthCache[docId].correctionNotices || []).filter(n => !inMonth(n));
             // ওই মাসের সব লেনদেন মুছে যায় (সেটেলমেন্ট ও পরিশোধসহ)
             state.transactions = state.transactions.filter(tx => !inMonth(tx));
             // অডিট ঠিক (2026-12-10, P-15.6): ওই মাসের মুছে ফেলা
@@ -15371,6 +15649,11 @@ video {
             } else {
                 return;
             }
+            const cnKinds = catKey === 'meal' ? ['meal'] : catKey === 'bill' ? ['other', 'gas'] : catKey === 'fine' ? ['fine'] : [];
+            if (cnKinds.length) {
+                state.correctionNotices = (state.correctionNotices || []).filter(n => !(inMonth(n) && cnKinds.includes(n.kind)));
+                if (monthCache[docId]) monthCache[docId].correctionNotices = (monthCache[docId].correctionNotices || []).filter(n => !(inMonth(n) && cnKinds.includes(n.kind)));
+            }
             state.historyEditDraft = null;                saveData({ months: [docId], shared: true }); // লোকাল বুককিপিং (localStorage/ক্যাশে/পরিসংখ্যান); গার্ড ক্লাউড পুশ আটকায়
                 let payload = buildMonthPayload(year, month);
                 if (!payload) {
@@ -15478,6 +15761,26 @@ video {
         }
 
         // সাব-অ্যাডমিন নিজের অ্যাডমিন ভিউ ও মেম্বার ভিউয়ের মধ্যে বদলাতে পারবেন
+        // ফ্রেশ লঞ্চ বনাম রিফ্রেশ (2026-12-11, আইটেম ১৫): অ্যাপ/ট্যাব
+        // বন্ধ করে আবার ঢুকলে হোম পেজে নামবে (সাব-অ্যাডমিন মেম্বার
+        // প্যানেলের হোমে), রিফ্রেশে আগের পেজেই থাকবে। চিহ্নটি
+        // sessionStorage-এ — রিফ্রেশে থাকে, ট্যাব/অ্যাপ প্রসেস বন্ধ
+        // হলে মুছে যায়; ব্যাকগ্রাউন্ডে থাকা অ্যাপে পেজ যেমন ছিল
+        // তেমনই থাকে। sessionStorage না পেলে/ভুল হলে আগের আচরণই
+        // (রিস্টোর) — বুট কখনো ভাঙবে না। প্রথম নীরব লগইনেই চিহ্ন
+        // বসে যায়, তাই একই সেশনে ক্লাউড সিঙ্কে আবার নীরব লগইন
+        // হলেও পেজ হোমে ফিরে যাবে না।
+        function consumeFreshLaunch() {
+            try {
+                if (sessionStorage.getItem(SESSION_FLAG_KEY)) return false;
+                sessionStorage.setItem(SESSION_FLAG_KEY, '1');
+                return true;
+            } catch (e) { return false; }
+        }
+        function markSessionAlive() {
+            try { sessionStorage.setItem(SESSION_FLAG_KEY, '1'); } catch (e) { /* ignore */ }
+        }
+
         function savePanelMode() {
             try { localStorage.setItem(PANEL_MODE_KEY, state.panelMode); } catch (e) {}
         }
@@ -16133,6 +16436,65 @@ video {
             if (idx >= 0) state.extraMeals[idx] = rec; else state.extraMeals.push(rec);
         }
 
+        /* ---------------------------------------------------------------------
+           সংশোধনে ফেরতের নোটিশ (2026-12-11, fix5): ভুল চার্জ সংশোধনে
+           কমলে/মুছলে টাকা মেম্বারের ব্যালেন্সে ফিরে আসে, কিন্তু
+           নো-রিফান্ড নিয়মে কোনো ফেরত লেনদেন বানানো হয় না — তাই
+           সংশোধনের জায়গাতেই correctionNotices-এ একটা রেকর্ড লেখা হয়
+           { id, userId, year, month, date, kind, amount, reason? }।
+           year/month = চার্জের মাস (ওই মাসের ডকুমেন্টেই থাকে, মাস/
+           ক্যাটাগরি ডিলিটে মুছে যায়), date = সংশোধনের দিন (আজ),
+           amount = ফেরত যাওয়া টাকা (ধনাত্মক), kind = meal|fine|gas|other,
+           মিলের ক্ষেত্রে reason = 'off' (শুধু বেলা অফ) বা 'correction'।
+           এক অ্যাকশনে এক মেম্বারের জন্য একটাই নোটিশ — ব্যাচে জমা হয়ে
+           শেষে একসাথে লেখা হয় (যেমন পপআপে দুই বেলা অফ = এক নোটিশে
+           মোট টাকা)। বাল্ক ডিলিট-হিস্ট্রিতে কোনো নোটিশ হয় না।
+           --------------------------------------------------------------------- */
+        let correctionNoticeBatch = null;
+        function beginCorrectionNoticeBatch(year, month, kind) {
+            const prev = correctionNoticeBatch;
+            correctionNoticeBatch = { year, month, kind, byUser: {} };
+            return prev;
+        }
+        function addCorrectionNotice(userId, amount, reason) {
+            const amt = Number(amount) || 0;
+            if (!userId || amt <= 0 || !correctionNoticeBatch) return;
+            const cur = correctionNoticeBatch.byUser[userId] || { amount: 0, slotOff: true };
+            cur.amount += amt;
+            if (reason !== 'off') cur.slotOff = false;
+            correctionNoticeBatch.byUser[userId] = cur;
+        }
+        function flushCorrectionNoticeBatch(prev) {
+            const batch = correctionNoticeBatch;
+            correctionNoticeBatch = prev || null;
+            if (!batch) return 0;
+            if (!Array.isArray(state.correctionNotices)) state.correctionNotices = [];
+            let written = 0;
+            Object.keys(batch.byUser).forEach(uid => {
+                const rec = batch.byUser[uid];
+                if (!(rec.amount > 0)) return;
+                const notice = { id: generateId('cn'), userId: uid, year: batch.year, month: batch.month, date: getTodayStr(), kind: batch.kind, amount: rec.amount };
+                if (batch.kind === 'meal') notice.reason = rec.slotOff ? 'off' : 'correction';
+                state.correctionNotices.unshift(notice);
+                written += 1;
+            });
+            return written;
+        }
+        // বিল/জরিমানা মোছার আগে: কোন মেম্বারের কত টাকা ফিরবে তা
+        // চার্জ tx (+ পুরনো ফেরত tx থাকলে তার উল্টো প্রভাব) থেকে
+        // হিসাব করে নোটিশ লেখা হয় — মোছার লুপের হিসাবেরই মতো
+        function queueCorrectionNoticesForDelete(year, month, kind, memberIds, findCharge, findRefund) {
+            const prev = beginCorrectionNoticeBatch(year, month, kind);
+            (memberIds || []).forEach(uid => {
+                if (!getUserById(uid)) return;
+                const charge = findCharge(uid);
+                if (!charge) return;
+                const refund = findRefund ? findRefund(uid) : null;
+                addCorrectionNotice(uid, -(Number(charge.amount) || 0) - (refund ? (Number(refund.amount) || 0) : 0));
+            });
+            flushCorrectionNoticeBatch(prev);
+        }
+
         function applyMealUpdate(dateStr, slot, rate, toggleMap, guestMap = {}, opts = {}) {
             if (!dateStr) {
                 showToast('অনুগ্রহ করে তারিখ নির্বাচন করুন।', 'error');
@@ -16195,7 +16557,10 @@ video {
                 oldFeeCountMap[u.id] = getUserGuestFeeCount(dateStr, u.id);
             });
 
+            let cnOwnBatch = false;
+            let cnPrevBatch = null;
             if (existing) {
+                if (!correctionNoticeBatch) { cnPrevBatch = beginCorrectionNoticeBatch(year, month, 'meal'); cnOwnBatch = true; }
                 const oldRate = existing.rate;
                 const oldRecords = existing.records || {};
                 const oldGuestRecords = existing.guestRecords || {};
@@ -16239,8 +16604,10 @@ video {
                         adjustedUsers += 1;
                     }
                     u.balance += mealRes.delta + feeRes.delta;
+                    if (mealRes.delta + feeRes.delta > 0) addCorrectionNotice(u.id, mealRes.delta + feeRes.delta, (wasOn && !isOn && oldG === newG && Number(oldRate) === numRate) ? 'off' : 'correction');
                     balanceDelta += mealRes.delta + feeRes.delta;                });
 
+                if (cnOwnBatch) flushCorrectionNoticeBatch(cnPrevBatch);
                 if (!opts.skipSave) saveData();
                 if (!opts.quiet) showToast(
                     adjustedUsers > 0
@@ -16347,6 +16714,8 @@ video {
             let totalGuests = 0;
             let totalDelta = 0; // সব বেলার নিট ব্যালেন্স পরিবর্তন (ঋণাত্মক = কাটা হয়েছে)
             let anyChanged = false;
+            const cnParts = String(date || '').split('-').map(Number);
+            const cnPrevBatch = beginCorrectionNoticeBatch(cnParts[0], cnParts[1] - 1, 'meal');
 
             for (const sk of order) {
                 const d = slots[sk];
@@ -16356,7 +16725,7 @@ video {
                 const guestMap = {};
                 approved.forEach(u => { guestMap[u.id] = sanitizeGuestCount(d.guests[u.id]); });
                 const res = applyMealUpdate(date, sk, d.rate, d.toggles, guestMap, { quiet: true, skipSave: true });
-                if (!res) return;
+                if (!res) { flushCorrectionNoticeBatch(cnPrevBatch); return; }
                 applied += 1;
                 totalOn += res.onCount;
                 totalGuests += res.totalGuestMeals;
@@ -16364,6 +16733,7 @@ video {
                 if (res.adjustedUsers > 0) anyChanged = true;
             }
 
+            flushCorrectionNoticeBatch(cnPrevBatch);
             consumeMemberMealChoices(date);
             saveExtraMealsForDate(date);
             saveData();
@@ -16400,6 +16770,7 @@ video {
             const approved = getApprovedMembers();
 
             state.meals.splice(idx, 1);
+            const cnPrevBatch = beginCorrectionNoticeBatch(meal.year, meal.month, 'meal');
 
             approved.forEach(u => {
                 const wasOn = Boolean(meal.records && meal.records[u.id]);
@@ -16415,7 +16786,9 @@ video {
                 const newFeeCount = getUserGuestFeeCount(dateStr, u.id);
                 const feeRes = adjustGuestFeeChargeTx(dateStr, u.id, newFeeCount, null, meal.year, meal.month, false);
                 u.balance += feeRes.delta;
+                if (mealRes.delta + feeRes.delta > 0) addCorrectionNotice(u.id, mealRes.delta + feeRes.delta, 'off');
             });
+            flushCorrectionNoticeBatch(cnPrevBatch);
             saveData();
             syncMealDraftWithExisting();
             showToast(`${formatDateBN(dateStr)}-এর ${MEAL_SLOTS[slot].label} মিল মুছে ফেলা হয়েছে — ওই বেলার চার্জ সরিয়ে সবার ব্যালেন্স ঠিক করা হয়েছে।`, 'info');
@@ -16760,6 +17133,8 @@ video {
             const d = state.historyMemberPopupDraft;
             if (!d) return;
             const order = ['lunch', 'dinner', 'morning'];
+            const cnParts = String(d.date || '').split('-').map(Number);
+            const cnPrevBatch = beginCorrectionNoticeBatch(cnParts[0], cnParts[1] - 1, 'meal');
             for (const sk of order) {
                 const sd = d.slots[sk];
                 const existing = state.meals.find(m => m.date === d.date && m.slot === sk);
@@ -16773,8 +17148,9 @@ video {
                 toggles[d.userId] = Boolean(sd.on);
                 guests[d.userId] = sanitizeGuestCount(sd.guests);
                 const res = applyMealUpdate(d.date, sk, rate, toggles, guests, { quiet: true, skipSave: true });
-                if (!res) return;
+                if (!res) { flushCorrectionNoticeBatch(cnPrevBatch); return; }
             }
+            flushCorrectionNoticeBatch(cnPrevBatch);
             saveData();
             syncMealDraftWithExisting();
             const returnDraft = d.returnDraft;
@@ -18301,6 +18677,7 @@ video {
             const parts = newDate.split('-').map(Number);
             const newYear = parts[0];
             const newMonth = parts[1] - 1;
+            const cnPrevBatch = beginCorrectionNoticeBatch(newYear, newMonth, isGasBillRecord(oldBill) ? 'gas' : 'other');
             const chargeFresh = (uid) => {
                 const u = getUserById(uid);
                 if (!u) return;
@@ -18323,6 +18700,7 @@ video {
                 if (tx) {
                     usedTxIds.add(tx.id);
                     u.balance += (oldAmt - newAmount);
+                    if (oldAmt > newAmount) addCorrectionNotice(uid, oldAmt - newAmount);
                     tx.amount = -newAmount;
                     tx.date = newDate; tx.year = newYear; tx.month = newMonth;
                     tx.description = 'অন্যান্য বিল: ' + newTitle;
@@ -18342,10 +18720,12 @@ video {
                 if (tx) {
                     usedTxIds.add(tx.id);
                     u.balance += oldAmt;
+                    addCorrectionNotice(uid, oldAmt);
                     state.transactions = state.transactions.filter(t => t.id !== tx.id);
                 }
                 // চার্জ-লেনদেন না থাকলে কিছু করার নেই — টাকা আগেই ফেরত গেছে
             });
+            flushCorrectionNoticeBatch(cnPrevBatch);
             oldBill.date = newDate; oldBill.year = newYear; oldBill.month = newMonth;
             oldBill.title = newTitle; oldBill.amount = newAmount; oldBill.memberIds = newMemberIds.slice();
             if (isGasBillRecord({ title: newTitle })) oldBill.kind = 'gas';
@@ -18495,6 +18875,9 @@ video {
             opts = opts || {};
             const bill = state.otherBills.find(b => b.id === billId);
             if (!bill) return { ok: false, reason: 'not-found' };
+            queueCorrectionNoticesForDelete(bill.year, bill.month, isGasBillRecord(bill) ? 'gas' : 'other', bill.memberIds,
+                uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill' && (tx.description || '') === `অন্যান্য বিল: ${bill.title}` && Math.abs(Number(tx.amount) || 0) === Number(bill.amount)),
+                uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && isOtherBillRefundTx(tx) && (tx.description || '') === `মুছে ফেলা অন্যান্য বিল ফেরত: ${bill.title}`));
             let removedAmount = 0;
             (bill.memberIds || []).forEach(uid => {
                 const u = getUserById(uid);
@@ -18542,6 +18925,9 @@ video {
             const fCharge = fineChargeTxInfo(fine);
             const fRefundDesc = fKind === 'other' ? `মুছে ফেলা অন্যান্য বিল ফেরত: ${fine.title}` : `মুছে ফেলা জরিমানা ফেরত: ${fine.title}`;
             const fDelTitle = fine.title === fLabel ? `"${fLabel}"` : `"${fine.title}" ${fLabel}`;
+            queueCorrectionNoticesForDelete(fine.year, fine.month, fKind === 'other' ? 'other' : 'fine', fine.memberIds,
+                uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type && (tx.description || '') === fCharge.desc && Math.abs(Number(tx.amount) || 0) === Number(fine.amount)),
+                uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && (fKind === 'other' ? isOtherBillRefundTx(tx) : isFineRefundTx(tx)) && (tx.description || '') === fRefundDesc));
             let removedAmount = 0;
             (fine.memberIds || []).forEach(uid => {
                 const u = getUserById(uid);
@@ -18621,6 +19007,7 @@ video {
             const meal = state.meals[idx];
             const approved = getApprovedMembers();
             state.meals.splice(idx, 1);
+            const cnPrevBatch = beginCorrectionNoticeBatch(meal.year, meal.month, 'meal');
             let delta = 0;
             approved.forEach(u => {
                 const on = keptEntry && keptEntry.records && keptEntry.records[u.id] ? 1 : 0;
@@ -18633,7 +19020,9 @@ video {
                 const feeRes = adjustGuestFeeChargeTx(meal.date, u.id, newFeeCount, null, meal.year, meal.month, true);
                 u.balance += feeRes.delta;
                 delta += feeRes.delta;
+                if (mealRes.delta + feeRes.delta > 0) addCorrectionNotice(u.id, mealRes.delta + feeRes.delta, 'correction');
             });
+            flushCorrectionNoticeBatch(cnPrevBatch);
             if (!opts.quiet) { saveData(); syncMealDraftWithExisting(); render(); }
             return { ok: true, delta };
         }
@@ -18649,6 +19038,9 @@ video {
                 () => {
                     // নো-রিফান্ড (2026-12-11): বিলের চার্জ tx-ই সরানো হয় —
                     // ফেরত tx নয়।
+                    queueCorrectionNoticesForDelete(bill.year, bill.month, isGasBillRecord(bill) ? 'gas' : 'other', bill.memberIds,
+                        uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && tx.type === 'other_bill' && (tx.description || '') === `অন্যান্য বিল: ${bill.title}` && Math.abs(Number(tx.amount) || 0) === Number(bill.amount)),
+                        uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === bill.date && isOtherBillRefundTx(tx) && (tx.description || '') === `মুছে ফেলা অন্যান্য বিল ফেরত: ${bill.title}`));
                     (bill.memberIds || []).forEach(uid => {
                         const u = getUserById(uid);
                         if (!u) return;
@@ -18918,6 +19310,9 @@ video {
                 () => {
                     // নো-রিফান্ড (2026-12-11): জরিমানার চার্জ tx-ই সরানো হয় —
                     // ফেরত tx নয়।
+                    queueCorrectionNoticesForDelete(fine.year, fine.month, fKind === 'other' ? 'other' : 'fine', fine.memberIds,
+                        uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && tx.type === fCharge.type && (tx.description || '') === fCharge.desc && Math.abs(Number(tx.amount) || 0) === Number(fine.amount)),
+                        uid => (state.transactions || []).find(tx => tx.userId === uid && tx.date === fine.date && (fKind === 'other' ? isOtherBillRefundTx(tx) : isFineRefundTx(tx)) && (tx.description || '') === fRefundDesc));
                     (fine.memberIds || []).forEach(uid => {
                         const u = getUserById(uid);
                         if (!u) return;
@@ -19851,6 +20246,9 @@ video {
                     }
                 }
             }
+            const cnKind = (kind === 'meal' || kind === 'guest_fee') ? 'meal' : kind === 'fine' ? 'fine' : kind === 'other_bill' ? (txs.some(tx => isGasDescription(tx.description)) ? 'gas' : 'other') : null;
+            const cnAmount = -(txs.concat(extraTxs).reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0));
+            if (cnKind && cnAmount > 0) { const cnPrevBatch = beginCorrectionNoticeBatch(rowYear, rowMonth, cnKind); addCorrectionNotice(userId, cnAmount, kind === 'meal' ? 'off' : 'correction'); flushCorrectionNoticeBatch(cnPrevBatch); }
             saveData({ months: [monthKey(rowYear, rowMonth)], shared: true });
             showToast('হিস্ট্রি মুছে ফেলা হয়েছে — ব্যালেন্স ও হিসাব আপডেট হয়েছে।', 'info');
             // কনফার্ম মোডালের closeModal() state.memberDetailModal মুছে দিয়েছে,
@@ -21061,18 +21459,51 @@ video {
             try { localStorage.setItem(NOTIF_SEEN_KEY, JSON.stringify(getNotifications().map(n => n.id))); } catch (e) {}
         }
 
-        // নোটিফিকেশন — লেনদেন (মিল খরচ/জমা) নয়, মিলের এন্ট্রি: লগইন করা
-        // মেম্বারের প্রতিটা দিনের মিল কোন কোন বেলা চলছে / কোন কোন বেলা অফ।
-        // একদিন = একটা নোটিফিকেশন (id 'ntf:mealstatus:<date>'); ডিলিট
-        // করলে ওই দিনের এন্ট্রিটা dismissedNotifications-এ যায়, ব্যাজের
+        // নোটিফিকেশন (2026-12-11, fix5) — মোট ১০ ধরন: মিলের অবস্থা,
+        // নিজের টাকা জমা, জরিমানা, গ্যাস বিল, অন্যান্য বিল, সংশোধনে
+        // ফেরত, আগামীকালের বাজার স্মরণ, মিল অন/অফের স্মরণ ও সময়-শেষ, ও জরুরি ঘোষণা। লেখাগুলো
+        // হুবহু পুশ নোটিফিকেশনেও যাবে — বদলালে দুই জায়গাতেই বদলাতে হবে।
+        // একদিনের মিল = একটা নোটিফিকেশন (id 'ntf:mealstatus:<date>');
+        // ডিলিট করলে এন্ট্রিটা dismissedNotifications-এ যায়, ব্যাজের
         // দেখা-চিহ্ন (mess_notif_seen_v1) আগের মতোই কাজ করে।
+        function notifDescSuffix(desc, generic) {
+            let text = typeof desc === 'string' ? desc.trim() : '';
+            if (!text || text === generic) return '';
+            if (text.indexOf(generic + ':') === 0) text = text.slice(generic.length + 1).trim();
+            if (!text || text === generic) return '';
+            return ' — ' + text;
+        }
+        function urgentNotifId(text) {
+            let h = 5381;
+            for (let i = 0; i < text.length; i++) {
+                h = (((h << 5) + h + text.charCodeAt(i)) >>> 0);
+            }
+            return 'ntf:urgent:' + h.toString(16) + '-' + text.length;
+        }
         function getNotifications() {
+            // আইটেম ১৬: হেডার ব্যাজ প্রতি রেন্ডারে পুরো তালিকা বানাত;
+            // একই ডেটা-সংস্করণ/ব্যবহারকারী/মিনিটে ক্যাশ থেকে আসে।
+            const _me = getCurrentUser();
+            const _now = new Date();
+            const _dismissed = state.dismissedNotifications || [];
+            const _key = perfDataVersion + '|' + perfLengthsFingerprint() + '|' + perfBazarFingerprint() + '|' + (_me ? _me.id : '') + '|' + getTodayStr() + '|' +
+                _now.getHours() + ':' + _now.getMinutes() + '|' + (state.memberMealAccess ? 1 : 0) + '|' +
+                _dismissed.length + '|' + (_dismissed[_dismissed.length - 1] || '') + '|' +
+                (typeof state.urgentAnnouncement === 'string' ? state.urgentAnnouncement : '');
+            if (perfNotifCache.key === _key) return perfNotifCache.value;
+            const _value = getNotificationsUncached();
+            perfNotifCache = { key: _key, value: _value };
+            return _value;
+        }
+
+        function getNotificationsUncached() {
             const items = [];
             const me = getCurrentUser();
             if (!me) return [];
             const userId = me.id;
             const order = ['lunch', 'dinner', 'morning'];
-            const allMeals = collectAllMonthRecords().meals;
+            const all = collectAllMonthRecordsCached();
+            const allMeals = all.meals;
             const dates = [...new Set(allMeals.filter(m => m.date).map(m => m.date))];
             dates.forEach(d => {
                 const dayMeals = allMeals.filter(m => m.date === d);
@@ -21098,9 +21529,71 @@ video {
                 }
                 items.push({ id: 'ntf:mealstatus:' + d, kind: 'meal', date: d, title: 'মিল', desc, descHtml });
             });
+            // নিজের লেনদেন: জমা, জরিমানা, গ্যাস বিল, অন্যান্য বিল —
+            // গ্যাস চেনা হয় isGasDescription দিয়ে (লেজারেরই নিয়ম),
+            // তাই একটা চার্জে গ্যাস/অন্যান্য যেকোনো একটাই নোটিফিকেশন হয়
+            (all.transactions || []).forEach(tx => {
+                if (!tx || tx.userId !== userId || !tx.date || !tx.id) return;
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'deposit') {
+                    items.push({ id: 'ntf:deposit:' + tx.id, kind: 'deposit', date: tx.date, title: 'টাকা জমা', desc: `আপনার অ্যাকাউন্টে ৳${amt} জমা হয়েছে` });
+                } else if (tx.type === 'fine') {
+                    items.push({ id: 'ntf:fine:' + tx.id, kind: 'fine', date: tx.date, title: 'জরিমানা', desc: `জরিমানা ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'জরিমানা') });
+                } else if (tx.type === 'other_bill' && amt < 0) {
+                    if (isGasDescription(tx.description)) {
+                        items.push({ id: 'ntf:gasbill:' + tx.id, kind: 'gasbill', date: tx.date, title: 'গ্যাস বিল', desc: `গ্যাস বিল ৳${Math.abs(amt)} কাটা হয়েছে` });
+                    } else {
+                        items.push({ id: 'ntf:otherbill:' + tx.id, kind: 'otherbill', date: tx.date, title: 'অন্যান্য বিল', desc: `অন্যান্য বিল ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'অন্যান্য বিল') });
+                    }
+                }
+            });
+            // সংশোধনে ফেরত — correctionNotices রেকর্ড থেকে
+            (all.correctionNotices || []).forEach(n => {
+                if (!n || n.userId !== userId || !n.date || !n.id) return;
+                const amt = Number(n.amount) || 0;
+                if (amt <= 0) return;
+                let desc = '';
+                if (n.kind === 'meal') desc = n.reason === 'off' ? `মিল অফ বাবদ ৳${amt} ফেরত এসেছে` : `মিল সংশোধনে ৳${amt} ফেরত এসেছে`;
+                else if (n.kind === 'fine') desc = `জরিমানার ভুল কাটা ৳${amt} ফেরত এসেছে`;
+                else if (n.kind === 'gas') desc = `গ্যাস বিলের ভুল কাটা ৳${amt} ফেরত এসেছে`;
+                else if (n.kind === 'other') desc = `অন্যান্য বিলের ভুল কাটা ৳${amt} ফেরত এসেছে`;
+                if (!desc) return;
+                items.push({ id: 'ntf:refund:' + n.id, kind: 'refund', date: n.date, title: 'টাকা ফেরত', desc });
+            });
+            const today = getTodayStr();
+            // আগামীকাল নিজের বাজার থাকলে স্মরণ — আগামীকাল পরের মাসে
+            // হলে সেই মাসের ডকুমেন্ট লোড থাকলেই শুধু দেখাবে
+            const todayParts = today.split('-').map(Number);
+            const tomorrowDate = new Date(todayParts[0], todayParts[1] - 1, todayParts[2] + 1);
+            const tomorrow = `${tomorrowDate.getFullYear()}-${pad2(tomorrowDate.getMonth() + 1)}-${pad2(tomorrowDate.getDate())}`;
+            if ((all.bazarSchedule || []).some(b => b && b.userId === userId && b.date === tomorrow)) {
+                items.push({ id: 'ntf:bazarreminder:' + tomorrow, kind: 'bazarreminder', date: today, title: 'বাজার', desc: `আগামীকাল ${digitsToBn(String(tomorrowDate.getDate()))} তারিখ আপনার বাজার` });
+            }
+            // মিল অন/অফের উইন্ডো (শুধু মিল এক্সেস চালু থাকলে, মেইন
+            // অ্যাডমিন বাদে): আগের দিন রাত ১০টায় স্মরণ, রাত ১১টায়
+            // সময় শেষ — সময়-শেষেরটা মিলের দিন রাত ১০টা পর্যন্ত থাকে,
+            // তখন পরের দিনের স্মরণ এসে তার জায়গা নেয় (একসাথে একটাই)
+            if (state.memberMealAccess && me.role !== 'admin') {
+                const hourNow = new Date().getHours();
+                if (hourNow === 22) {
+                    items.push({ id: 'ntf:mealreminder:' + tomorrow, kind: 'mealreminder', date: today, title: 'মিল অন/অফ', desc: 'আগামীকালের মিল অন অফ করতে চাইলে রাত ১১টার ভিতর করুন' });
+                } else if (hourNow === 23) {
+                    items.push({ id: 'ntf:mealtimeover:' + tomorrow, kind: 'mealtimeover', date: today, title: 'মিল অন/অফ', desc: `আপনার ${digitsToBn(String(tomorrowDate.getDate()))} তারিখের মিল অন অফের সময় শেষ` });
+                } else {
+                    items.push({ id: 'ntf:mealtimeover:' + today, kind: 'mealtimeover', date: today, title: 'মিল অন/অফ', desc: `আপনার ${digitsToBn(String(todayParts[2]))} তারিখের মিল অন অফের সময় শেষ` });
+                }
+            }
+            // জরুরি ঘোষণা — সবার জন্য; লেখা বদলালে id-ও বদলায়
+            const urgent = (state.urgentAnnouncement || '').trim();
+            if (urgent) {
+                items.push({ id: urgentNotifId(urgent), kind: 'urgent', date: today, title: 'জরুরি ঘোষণা', desc: urgent });
+            }
             const dismissed = new Set(state.dismissedNotifications || []);
             const visible = items.filter(i => !dismissed.has(i.id));
-            visible.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+            const prio = { urgent: 0, bazarreminder: 1, mealreminder: 1, mealtimeover: 1, deposit: 2, fine: 2, gasbill: 2, otherbill: 2, refund: 2, meal: 3 };
+            visible.sort((a, b) => a.date !== b.date
+                ? (a.date < b.date ? 1 : -1)
+                : ((prio[a.kind] ?? 2) - (prio[b.kind] ?? 2)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
             return visible.slice(0, 50);
         }
 
@@ -21112,8 +21605,9 @@ video {
             markNotifsSeen();
             render(); // ব্যাজ সাথে সাথে পরিষ্কার হয় — প্যানেল #modal-root-এ থাকে, রেন্ডারে মুছে না
             const items = getNotifications();
-            const iconFor = { meal: ICONS.utensils, deposit: ICONS.wallet };
-            const bgFor = { meal: 'bg-rose-500', deposit: 'bg-emerald-500' };
+            const iconFor = { meal: ICONS.utensils, deposit: ICONS.wallet, fine: ICONS.fine, gasbill: ICONS.flame, otherbill: ICONS.wallet, refund: ICONS.wallet, bazarreminder: ICONS.calendar, mealreminder: ICONS.utensils, mealtimeover: ICONS.utensils, urgent: ICONS.bell };
+            const bgFor = { meal: 'bg-rose-500' };
+            const bgHexFor = { deposit: '#059669', fine: '#7C3AED', gasbill: '#EA580C', otherbill: '#2563EB', refund: '#15803D', bazarreminder: '#2563EB', mealreminder: '#D97706', mealtimeover: '#DC2626', urgent: '#DC2626' };
             openSidePanel(`
                 <div class="flex items-center justify-between gap-3 px-4 py-4 border-b border-slate-200 shrink-0">
                     <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2"><span class="text-amber-500">${ICONS.bell}</span> নোটিফিকেশন</h3>
@@ -21122,7 +21616,7 @@ video {
                 <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2">
                     ${items.length ? items.map(n => `
                     <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-white border border-slate-200">
-                        <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || 'bg-slate-500'} w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0">${iconFor[n.kind] || ICONS.bell}</span>
+                        <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || ''} w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0"${bgHexFor[n.kind] ? ` style="background:${bgHexFor[n.kind]}"` : ''}>${iconFor[n.kind] || ICONS.bell}</span>
                         <div class="min-w-0">
                             <div class="font-bold text-slate-900 text-[11px] leading-tight">${n.descHtml || escapeHtml(n.desc)}</div>
                             <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(formatDateBN(n.date))}</div>

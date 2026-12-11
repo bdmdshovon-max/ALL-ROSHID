@@ -21,16 +21,26 @@
 #splName{margin-top:26px;color:#fff;font-size:30px;font-weight:800;transform:translateY(16px);animation-delay:.85s}
 #splSub{margin-top:6px;color:#F5C542;font-size:16px;font-weight:600;transform:translateY(12px);animation-delay:1.05s}
 @keyframes splFade{to{opacity:1;transform:translateY(0)}}
-#splPanel{margin-top:16px;color:#34D399;border:1.5px solid #34D399;background:transparent;border-radius:99px;padding:6px 22px;font-size:16px;font-weight:800;letter-spacing:1px;opacity:0;transform:translateY(12px);animation:splFade .7s ease 1.25s forwards;z-index:2}
+#splPanel{margin-top:16px;color:#fff;border:1.5px solid #059669;background:#059669;border-radius:99px;padding:6px 22px;font-size:16px;font-weight:800;letter-spacing:1px;opacity:0;transform:translateY(12px);animation:splFade .7s ease 1.25s forwards;z-index:2}
 #splVer{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:13px;font-weight:600;opacity:0;animation:splFade .6s ease 1.6s forwards;z-index:2}
 #spl.adm{background:radial-gradient(circle at 50% 34%,#2a2110 0%,#0a0805 55%,#000 100%)}
-#spl.adm #splPanel{color:#F5C542;border-color:#F5C542}
+#spl.adm #splPanel{color:#fff;border-color:#B45309;background:#B45309}
 #spl.adm #splWrap{box-shadow:0 22px 55px rgba(0,0,0,.7)}
+#spl.sub{background:radial-gradient(circle at 50% 34%,#c4b5fd 0%,#a78bfa 55%,#8b5cf6 100%)}
+#spl.sub #splPanel{color:#fff;border-color:#7C3AED;background:#7C3AED}
+#spl.sub #splWrap{width:min(34vw,160px);height:min(34vw,160px);background:linear-gradient(145deg,#7C3AED,#4c1d95);display:flex;align-items:center;justify-content:center}
+#spl.sub #splWrap svg{width:62%;height:62%}
 #splDots{margin-top:24px;display:flex;gap:8px;opacity:0;animation:splFade .5s ease 1.45s forwards}
 #splDots span{width:9px;height:9px;border-radius:50%;background:#fff;animation:splBounce 1s infinite}
 #splDots span:nth-child(2){animation-delay:.15s;background:#F5C542}
 #splDots span:nth-child(3){animation-delay:.3s}
 @keyframes splBounce{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-8px);opacity:1}}
+.presLoad{animation:presPulse 1.2s ease-in-out infinite;color:#94A3B8}
+@keyframes presPulse{0%,100%{opacity:.45}50%{opacity:1}}
+.presLoad i{font-style:normal;animation:presDot 1.2s infinite}
+.presLoad i:nth-child(2){animation-delay:.2s}.presLoad i:nth-child(3){animation-delay:.4s}
+@keyframes presDot{0%,100%{opacity:.2}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.presLoad,.presLoad i{animation:none}}
 .splOn #app *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){#spl,#spl *{animation-duration:.01s!important;animation-delay:0s!important}}
     
@@ -15673,6 +15683,43 @@ video {
         state.activeTab = saved.tab;
     }
 
+
+    function playSwitchSplash(variant) {
+        try {
+            var old = document.getElementById('splSwitch');
+            if (old) old.remove();
+            var s = document.createElement('div');
+            s.id = 'splSwitch';
+            s.setAttribute('style', 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:10vh;overflow:hidden;text-align:center');
+            s.style.background = variant === 'sub' ? 'radial-gradient(circle at 50% 34%,#c4b5fd 0%,#a78bfa 55%,#8b5cf6 100%)' : variant === 'adm' ? 'radial-gradient(circle at 50% 34%,#2a2110 0%,#0a0805 55%,#000 100%)' : 'radial-gradient(circle at 50% 34%,#0a5a68 0%,#014B56 55%,#01333c 100%)';
+            var shield = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:62%;height:62%"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4.5"/></svg>';
+            var logoHtml = variant === 'sub' ? shield : (state.messLogo ? '<img src="' + state.messLogo + '" alt="" style="width:100%;display:block">' : shield);
+            var wrapStyle = variant === 'sub'
+                ? 'position:relative;width:min(34vw,160px);height:min(34vw,160px);border-radius:30px;overflow:hidden;opacity:0;transform:translateY(70px);animation:splFade 1.05s cubic-bezier(.22,1.25,.36,1) .15s forwards;box-shadow:0 22px 55px rgba(0,0,0,.5);background:linear-gradient(145deg,#7C3AED,#4c1d95);display:flex;align-items:center;justify-content:center'
+                : 'position:relative;width:min(44vw,210px);border-radius:30px;overflow:hidden;opacity:0;transform:translateY(70px);animation:splFade 1.05s cubic-bezier(.22,1.25,.36,1) .15s forwards;box-shadow:0 22px 55px rgba(0,0,0,.5)';
+            var panelText = variant === 'sub' ? 'সাব-অ্যাডমিন প্যানেল' : variant === 'adm' ? 'অ্যাডমিন প্যানেল' : 'মেম্বার প্যানেল';
+            var panelBg = variant === 'sub' ? '#7C3AED' : variant === 'adm' ? '#B45309' : '#059669';
+            var ver = variant === 'adm' ? 'ভার্সন 1.0' : 'ভার্সন 1.3';
+            var sparks = [[12,68,.45],[22,76,.85],[84,72,.6],[74,82,1],[50,86,.75],[34,90,1.15],[66,92,.4],[90,58,1.05],[8,56,.95],[44,78,1.25]].map(function(a){return '<span class="spk" style="left:'+a[0]+'%;top:'+a[1]+'%;animation-delay:'+a[2]+'s"></span>'}).join('');
+            s.innerHTML = sparks
+                + '<div style="' + wrapStyle + '">' + logoHtml + '<div style="position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:splShine .9s ease 1.05s forwards"></div></div>'
+                + '<div style="margin-top:26px;color:#fff;font-size:30px;font-weight:800;opacity:0;transform:translateY(16px);animation:splFade .7s ease .85s forwards">' + (state.messName || 'আল-রশিদ ছাত্রাবাস') + '</div>'
+                + '<div style="margin-top:6px;color:#F5C542;font-size:16px;font-weight:600;opacity:0;transform:translateY(12px);animation:splFade .7s ease 1.05s forwards">' + (state.messSubtitle || 'মালোপাড়া, রাজশাহী') + '</div>'
+                + '<div style="margin-top:16px;color:#fff;background:' + panelBg + ';border-radius:99px;padding:7px 24px;font-size:16px;font-weight:800;letter-spacing:1px;opacity:0;transform:translateY(12px);animation:splFade .7s ease 1.25s forwards">' + panelText + '</div>'
+                + '<div id="splDots" style="margin-top:24px;display:flex;gap:8px;opacity:0;animation:splFade .5s ease 1.45s forwards"><span></span><span></span><span></span></div>'
+                + '<div style="position:absolute;bottom:26px;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:13px;font-weight:600;opacity:0;animation:splFade .6s ease 1.6s forwards">' + ver + '</div>';
+            document.body.appendChild(s);
+            var reduced = false;
+            try { reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+            setTimeout(function(){
+                s.style.transition = 'opacity .55s ease, transform .55s ease';
+                s.style.opacity = '0';
+                s.style.transform = 'scale(1.05)';
+                setTimeout(function(){ s.remove(); }, 560);
+            }, reduced ? 350 : 3200);
+        } catch (e) {}
+    }
+
     function togglePanelMode() {
         const user = getCurrentUser();
         if (!user || isMainAdmin(user) || !isSubAdminActive(user)) return;
@@ -15698,6 +15745,7 @@ video {
         if (state.panelMode === 'admin') applySubAdminLandingMonth(user); // মাস-স্কোপ (2026-12-11): অ্যাডমিন প্যানেলে গেলেই বরাদ্দ মাসে নামে
         saveSavedTab();
         render();
+        playSwitchSplash(state.panelMode === 'admin' ? 'sub' : 'member');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -24494,7 +24542,7 @@ video {
                         ${ICONS.users}
                         <span>মেম্বার অনলাইন অবস্থা</span>
                     </div>
-                    ${presenceLoadError ? `<div class="bg-white rounded-3xl border shadow-sm p-4 text-center text-xs font-bold" style="border-color:#FECACA;color:#DC2626">অনলাইন তথ্য আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>` : presenceMap === null ? `<div class="text-center text-xs text-slate-400">অনলাইন তথ্য লোড হচ্ছে…</div>` : ''}
+                    ${presenceLoadError ? `<div class="bg-white rounded-3xl border shadow-sm p-4 text-center text-xs font-bold" style="border-color:#FECACA;color:#DC2626">অনলাইন তথ্য আনা যায়নি — ইন্টারনেট সংযোগ দেখুন।</div>` : presenceMap === null ? `<div class="text-center text-xs presLoad">অনলাইন তথ্য লোড হচ্ছে<i>.</i><i>.</i><i>.</i></div>` : ''}
                     ${body}
                 </div>`;
     }

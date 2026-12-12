@@ -948,22 +948,6 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     
     /* — সার্চ বক্সসহ সব ইনপুটের প্লেসহোল্ডার → আরেকটু উজ্জ্বল — */
     
-    /* =====================================================================
-       ডার্ক রয়্যাল ইন্ডিগো + গোল্ড প্রিমিয়াম থিম (সর্বশেষ লেয়ার) —
-       ব্যাকগ্রাউন্ড গাঢ় নেভি #0F172A, কার্ড #1E293B, প্রাইমারি
-       ইন্ডিগো→ভায়োলেট গ্রেডিয়েন্ট #6366F1 → #8B5CF6, সোনালি
-       অ্যাকসেন্ট #F59E0B, লেখা সাদা #FFFFFF, হালকা লেখা #CBD5E1।
-       জমা সবুজ #10B981 ও বাকি লাল #EF4444 আলাদা রাখা হয়েছে।
-       পুরো অ্যাপ — মেইন অ্যাডমিন, সাব-অ্যাডমিন ও মেম্বার প্যানেল,
-       লগইন/লোডিং স্ক্রিন, মডাল, টোস্ট, হেডার, মেনু, বটম নেভিগেশন,
-       সব বাটন-কার্ড-ব্যাজ — একই থিমে। প্রিমিয়াম ছোঁয়া: প্রাইমারি
-       বাটনে নরম গ্রেডিয়েন্ট শাইন, হেডারের নিচে সোনালি হেয়ারলাইন,
-       কার্ডে হালকা ইন্ডিগো গ্লো। আগের ডার্ক অরেঞ্জ / ওশান টিল /
-       মিন্ট-আইভরির কোনো রঙ আর দেখা যাবে না। কনট্রাস্ট নিয়ম আগের
-       ফিক্সের মতোই: গাঢ় কার্ডে নাম, মোবাইল, রুম সাদা/হালকা;
-       সিরিয়াল/এডিট/জমা ব্যাজে গ্রেডিয়েন্টে সাদা লেখা। লেআউট,
-       হিসাবের নিয়ম বা কোনো ফিচার বদলায়নি — শুধু রঙ।
-       ===================================================================== */
     :root { color-scheme: light !important; }
     /* — পেজ ব্যাকগ্রাউন্ড: গাঢ় নেভি #0F172A + ইন্ডিগো/ভায়োলেট আভা — */
     body.bg-stone-100 { background-color: #0F172A !important; }
@@ -1873,22 +1857,6 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     
     /* — জমা ব্যাজ: কমলা → রোজ গ্রেডিয়েন্ট + সাদা লেখা + হালকা রোজ গ্লো — */
     
-    /* =====================================================================
-       থিম রিভার্ট — পরিষ্কার হালকা সাদা + এমারাল্ড সবুজ (চূড়ান্ত লেয়ার) —
-       ব্যবহারকারীর নির্দেশে ইন্ডিগো+গোল্ড ডার্ক থিম বাতিল: পুরো অ্যাপ
-       আবার আগের হালকা থিমে — ব্যাকগ্রাউন্ড খুব হালকা সাদা #F8FAF7,
-       সব কার্ড/প্যানেল/মডাল সাদা #FFFFFF হালকা বর্ডারসহ, সব লেখা গাঢ়
-       #1F2937। ব্যালেন্স/স্ট্যাট বাক্স সবুজ গ্রেডিয়েন্ট
-       (#10B981 → #059669) সাদা লেখাসহ; মাসের পিল ও মেনু বাক্স সাদা,
-       সিলেক্ট/অ্যাক্টিভ হলেই স্পষ্ট সবুজ; নিচের নেভ সাদা, সিলেক্ট
-       ট্যাব সবুজ। রংধনু/বহু-রঙের গ্রেডিয়েন্ট সব তুলে দেওয়া হয়েছে —
-       ইন্ডিগো, ভায়োলেট, পার্পল, অ্যাম্বার, কমলা, নীল কোথাও নেই;
-       শুধু সাদা + সবুজ, বাকি/বকেয়ার লাল, আর মেম্বার কার্ডের ডানদিকের
-       তিনটা ছোট বাটন (সিরিয়াল সোনালি, এডিট সবুজ, জমা কমলা-রোজ)
-       আগের মতোই আছে। লেআউট, সাইজ, ফাঁক, হিসাবের নিয়ম — কিছুই
-       বদলায়নি, শুধু রঙ বদলেছে। এই লেয়ারটি ফাইলের একদম শেষে থাকায়
-       আগের সব থিম লেয়ারকে !important দিয়ে ওভাররাইড করে।
-       ===================================================================== */
     /* — পেজ ব্যাকগ্রাউন্ড: খুব হালকা সাদা, কোনো রঙিন আভা নয় — */
     body, body.bg-stone-100, body:has(.member-panel-main) {
         background-color: #F8FAF7 !important;
@@ -2491,28 +2459,40 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
         box-shadow: none !important;
         text-shadow: none !important;
     }
-    #app .member-nav-btn:hover { background-color: #ECFDF5 !important; filter: none; }
+    /* — প্রতিটি মেনু বাটনের নিজের হালকা রঙ (আইকনের রঙের হালকা শেড) — */
+    #app .member-nav-btn--mealcollect { --nav-tint: #FEF2F2; --nav-border: #DC2626; }
+    #app .member-nav-btn--foodquality { --nav-tint: #FFF7ED; --nav-border: #EA580C; }
+    #app .member-nav-btn--meals { --nav-tint: #FDF2F8; --nav-border: #DB2777; }
+    #app .member-nav-btn--bazar, #app .member-nav-btn--fine { --nav-tint: #ECFDF5; --nav-border: #059669; }
+    #app .member-nav-btn--bazar_log { --nav-tint: #EFF6FF; --nav-border: #2563EB; }
+    #app .member-nav-btn--ledger { --nav-tint: #F5F3FF; --nav-border: #7C3AED; }
+    #app .member-nav-btn--gas { --nav-tint: #FFFBEB; --nav-border: #D97706; }
+    #app .member-nav-btn--other { --nav-tint: #ECFEFF; --nav-border: #0891B2; }
+    #app .member-nav-btn:hover { background-color: var(--nav-tint) !important; filter: none; }
     /* — সক্রিয় বাটনের রুলটি ইচ্ছে করে সবচেয়ে শক্তিশালী সিলেক্টরে লেখা:
        গ্লোবাল #app button.bg-slate-900… সাদা-করার রুল (specificity বেশি)
        যেন কোনোভাবেই এই টিন্টকে হারাতে না পারে — টিপ দেওয়া বাটনটি
        যতক্ষণ তার পেজ খোলা থাকে হালকা সবুজ টিন্টেই থাকে — */
     #app .member-nav-btn.is-active,
     #app .member-nav-grid button.member-nav-btn.is-active {
-        background-color: #D1FAE5 !important;
+        background-color: var(--nav-tint) !important;
         background-image: none !important;
-        color: #065F46 !important;
-        border-color: #10B981 !important;
-        box-shadow: 0 6px 14px -8px rgba(5, 150, 105, 0.35) !important;
+        color: #1F2937 !important;
+        border-color: var(--nav-border) !important;
+        box-shadow: 0 6px 14px -8px rgba(31, 41, 55, 0.25) !important;
         filter: none;
     }
-    #app .member-nav-grid button.member-nav-btn.is-active * { color: #065F46 !important; }
+    #app .member-nav-grid button.member-nav-btn.is-active * { color: #1F2937 !important; }
+    #app .member-nav-grid button.member-nav-btn.is-active > span.rounded-full,
+    #app .member-nav-grid button.member-nav-btn.is-active > span.rounded-full * { color: #FFFFFF !important; }
     /* — মেনু বাটনে টিপ দেওয়ার মুহূর্তের প্রেস-ফিডব্যাক — */
     #app .member-nav-btn:active { transform: scale(0.96); }
     /* — মেম্বার হোম মেনু গ্রিড: আইকন ছোট ও সব এক মাপ, বক্স ছোট (2026-12-09) —
        বৃত্ত 24px, ভেতরের চিহ্ন সব 14px — সব আইকন একদম সোজা/একরকম।
        বাটনের উপর-নিচের প্যাডিং কমানো — পুরনো গ্রেডিয়েন্ট নিয়মের
        0.8rem প্যাডিং ও 3rem ন্যূনতম উচ্চতা যাতে না ফেরে। */
-    #app .member-nav-btn > span.rounded-full svg { width: 14px !important; height: 14px !important; }
+    #app .member-nav-btn > span.rounded-full svg { width: 14px !important; height: 14px !important; display: block; }
+    #app .member-nav-btn--fine > span.rounded-full svg { width: 18px !important; height: 18px !important; }
     /* — ডিলিট পেজ (fix31): ক্যাটাগরি বৃত্ত 24px, ভেতরের চিহ্ন 14px;
        হেডিং চিপ ও বাটনের আইকন 20px — সব এক মাপ। — */
     #app .delete-cat-icon svg { width: 14px !important; height: 14px !important; }
@@ -3120,6 +3100,20 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     #app button.admin-menu-card--emergencycontacts div.flex > span.shrink-0 { color: #DC2626 !important; }
     #app button.admin-menu-card--deletehistory div.font-bold { color: #DC2626 !important; }
     #app button.admin-menu-card--deletehistory div.flex > span.shrink-0 { color: #DC2626 !important; }
+    #app .access-head { margin:-.75rem -.75rem .25rem; padding:.55rem .75rem; border-radius:1.2rem 1.2rem 0 0; display:flex; gap:.5rem; align-items:center; font-weight:800; font-size:13px; }
+    #app button.admin-menu-card.admin-menu-card div.flex > span.shrink-0 { width:28px; height:28px; border-radius:9999px; display:flex; align-items:center; justify-content:center; color:#FFFFFF !important; flex-shrink:0; }
+    #app button.admin-menu-card div.flex > span.shrink-0 svg { width:15px; height:15px; display:block; }
+    #app button.admin-menu-card--mealcollect div.flex > span.shrink-0 svg { transform: translateY(0.4px); }
+    #app button.admin-menu-card--mealcollect div.font-bold { color:#D97706 !important; }
+    #app button.admin-menu-card--mealsheetpdf div.font-bold { color:#059669 !important; }
+    #app button.admin-menu-card--mealcollect div.flex > span.shrink-0, #app button.admin-menu-card--announcement div.flex > span.shrink-0, #app button.admin-menu-card--foodquality div.flex > span.shrink-0 { background:#EA580C; }
+    #app button.admin-menu-card--mealcollect div.flex > span.shrink-0 { background:#F59E0B; }
+    #app button.admin-menu-card--mealsheetpdf div.flex > span.shrink-0, #app button.admin-menu-card--ledger div.flex > span.shrink-0, #app button.admin-menu-card--linkbranding div.flex > span.shrink-0, #app button.admin-menu-card--nazardari div.flex > span.shrink-0 { background:#059669; }
+    #app button.admin-menu-card--mealhistory div.flex > span.shrink-0, #app button.admin-menu-card--mealaccess div.flex > span.shrink-0 { background:#2563EB; }
+    #app button.admin-menu-card--duemembers div.flex > span.shrink-0, #app button.admin-menu-card--emergencycontacts div.flex > span.shrink-0, #app button.admin-menu-card--deletehistory div.flex > span.shrink-0 { background:#DC2626; }
+    #app button.admin-menu-card--memberinfo div.flex > span.shrink-0, #app button.admin-menu-card--subadmins div.flex > span.shrink-0 { background:#7C3AED; }
+    #app button.admin-menu-card--memberaccounts div.flex > span.shrink-0, #app button.admin-menu-card--memberserial div.flex > span.shrink-0 { background:#0D9488; }
+    #app button.admin-menu-card--memberonline div.flex > span.shrink-0 { background:#DB2777; }
 
     /* — মিল এন্ট্রি পেজের গেস্ট মিল +/− বাটন: সাদা বক্স, শুধু চিহ্ন রঙিন (2026-12-08) —
        মাইনাস বাটন: সাদা বক্স, শুধু "−" চিহ্ন লাল। প্লাস বাটন: সাদা বক্স,
@@ -3371,9 +3365,9 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
 
     /* মেম্বার মেনুর আইকন ও লেখা এক লাইনে — সব আইকন একই সাইজ, একই বক্স */
     #app .drawer-nav-icon { width: 24px !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
-    #app .drawer-nav-icon svg { width: 20px !important; height: 20px !important; }
+    #app .drawer-nav-icon svg { width: 20px !important; height: 20px !important; display: block; }
     #app .drawer-circle-icon { width: 32px !important; height: 32px !important; border-radius: 9999px !important; flex-shrink: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; color: #FFFFFF !important; }
-    #app .drawer-circle-icon svg { width: 16px !important; height: 16px !important; color: #FFFFFF !important; }
+    #app .drawer-circle-icon svg { width: 16px !important; height: 16px !important; color: #FFFFFF !important; display: block; }
 /* — অ্যাডমিন মেম্বার কার্ড: নাম উপরে উঠে কাটা পড়ত — বাংলা স্বরচিহ্ন যাতে
 truncate-এ কাটা না পড়ে নামের line-height বাড়ানো, কার্ডের প্যাডিং বাড়ানো — */
 #app .member-card { padding: 8px 10px !important; }
@@ -3421,6 +3415,8 @@ truncate-এ কাটা না পড়ে নামের line-height বা
     #app .member-meal-inline-editor .box-head-strip {
         margin: -0.75rem -0.75rem 0.5rem;
     }
+    #app .member-collect-box .box-head-strip { margin: -0.75rem -0.75rem 0.5rem; }
+    #app .member-stat-card .box-head-strip { margin: -0.5rem -0.5rem 0.5rem; }
     /* — মেম্বার মিল এডিটর বক্সের সবুজ বর্ডার (2026-12-10): শুধু
        border-color পিন করলে ফোনে বর্ডার দেখা যায়নি — চওড়া/স্টাইল
        Tailwind-এর .border আর থিম লেয়ারের হাতে ছিল। তাই চারদিকেই
@@ -7196,7 +7192,7 @@ video {
         home: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`,
         utensils: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2v0a5 5 0 00-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`,
         basket: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 9l4-6m6 6l-4-6M3 9h18l-1.5 9a2 2 0 01-2 1.7h-11A2 2 0 014.5 18L3 9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l2 2 4-4"/></svg>`,
-        cash: `<svg class="w-5 h-5" viewBox="0 0 24 24"><text x="12" y="17.5" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">৳</text></svg>`,
+        cash: `<svg class="w-5 h-5" viewBox="0 0 24 24"><text x="12" y="12" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="800" fill="currentColor">৳</text></svg>`,
         percent: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`, 
         bazar: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`,
         expense: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>`,
@@ -7205,6 +7201,7 @@ video {
         bell: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>`,
         logout: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>`,
         wallet: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>`,
+        clock: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>`,
         calendar: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
         check: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
         eye: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`,
@@ -15289,23 +15286,6 @@ video {
         }
     }
 
-    /* =========================================================================
-       5D2. এক মাসের হিস্ট্রি ডিলিট (শুধুমাত্র মেইন অ্যাডমিন)
-       নিয়ম: মেইন অ্যাডমিন চাইলে যেকোনো একটি মাসের হিস্ট্রিই (উপরের মাস
-       নির্বাচন থেকে যে মাসটি বাছা আছে, সেটি) স্থায়ীভাবে ডিলিট করতে
-       পারবেন — মিল (অন/অফ ও গেস্ট), বাজারের ডেট, দৈনিক বাজার হিসাব,
-       অন্যান্য খরচ, অন্যান্য বিল, জরিমানা, গ্যাস ক্রয় হিসাব এবং ওই
-       মাসের জমা-খরচ (ট্রান্স্যাকশন) রেকর্ড। ব্যালেন্সের নিয়ম: শুধু মিল
-       (+গেস্ট চার্জ), অন্যান্য বিল, জরিমানা ও জমাই ব্যালেন্সে হাত দেয়,
-       আর প্রতিটিরই স্বাক্ষরযুক্ত (জমা +, কাটা -) ট্রান্স্যাকশন ওই মাসের
-       year/month-সহ থাকে; তাই ওই মাসের ট্রান্স্যাকশনগুলোর নিট প্রভাব
-       উল্টে দিলেই (u.balance -= ওই মাসের tx-গুলোর যোগফল) ব্যালেন্স ঠিক
-       হয়ে যায় — অন্য মাসের হিসাব যেমন আছে তেমনই থাকে। বাজার/গ্যাস/
-       অন্যান্য খরচ ব্যালেন্সে হাত দেয় না, তাই সেগুলো শুধু মুছে ফেললেই
-       হয়। ভুল করে চাপ পড়া ঠেকাতে দুই ধাপে নিশ্চিতকরণ, আর ডিলিট
-       হয়ে গেলে তা আর ফেরানো যাবে না। অনুমতি delete-all-এরটাই
-       (canDeleteAllHistory = শুধু মেইন অ্যাডমিন)।
-       ========================================================================= */
     function getMonthHistoryStats(year, month) {
         const inMonth = (it) => it && it.year === year && it.month === month;
         const slice = monthArraysOrEmpty(year, month);
@@ -18563,8 +18543,8 @@ video {
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মোট বাজেট</div>
-                        <div class="text-2xl font-extrabold text-slate-900 mt-1">৳${stats.totalBudget}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">বাজার করার কথা ছিল (${stats.days} দিন)</div>
+                        <div class="text-2xl font-extrabold mt-1" style="color:#EA580C">৳${stats.totalBudget}</div>
+                        <div class="text-[11px] mt-0.5" style="color:#EA580C">বাজার করার কথা ছিল (${stats.days} দিন)</div>
                     </div>
                     <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm">
                         <div class="text-xs text-slate-500 font-medium">${MONTHS_BN[state.selectedMonth]} মোট বাজার খরচ</div>
@@ -21060,23 +21040,23 @@ video {
                         <button type="button" data-fn-click="menuGoAdminMealAccess" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm transition shrink-0">সেট করুন</button>
                     </div>` : ''}
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                        <div role="button" tabindex="0" data-fn-click="menuGoAdminMembers" class="admin-stat-card admin-stat-card--members bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md">
+                        <div role="button" tabindex="0" data-fn-click="menuGoAdminMembers" class="admin-stat-card admin-stat-card--members bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md overflow-hidden">
                             <div class="box-head-strip box-head-strip--admin" style="background-color:#4F46E5">মোট মেম্বার</div>
                             <div class="text-2xl font-extrabold text-slate-900 mt-1">${approved.length} জন</div>
                             <div class="text-[11px] text-emerald-600 font-bold mt-1">অনুমোদিত</div>
                         </div>
-                        <div role="button" tabindex="0" data-fn-click="menuGoAdminLedger" class="admin-stat-card admin-stat-card--balance bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md">
+                        <div role="button" tabindex="0" data-fn-click="menuGoAdminLedger" class="admin-stat-card admin-stat-card--balance bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md overflow-hidden">
                             <div class="box-head-strip box-head-strip--admin" style="background-color:#059669">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাস ব্যালেন্স</div>
                             <div class="text-2xl font-extrabold ${monthBalance.balance >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">৳${monthBalance.balance}</div>
                             <div class="text-[11px] text-slate-500 mt-1">এই মাসে জমা ৳${monthBalance.totalDeposits} • খরচ ৳${monthBalance.totalCharges}${monthBalance.deductTotal > 0 ? ` • মাইনাস ৳${monthBalance.deductTotal}` : ''}</div>
                             <div class="text-[11px] text-slate-400 mt-0.5">সব মাস মিলিয়ে মোট ব্যালেন্স: ৳${totalBalance}</div>
                         </div>
-                        <div role="button" tabindex="0" data-fn-click="menuGoAdminMealHistory" class="admin-stat-card admin-stat-card--meals bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md">
+                        <div role="button" tabindex="0" data-fn-click="menuGoAdminMealHistory" class="admin-stat-card admin-stat-card--meals bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md overflow-hidden">
                             <div class="box-head-strip box-head-strip--admin" style="background-color:#D97706">${MONTHS_BN[state.selectedMonth]} মিল এন্ট্রি</div>
                             <div class="text-2xl font-extrabold text-indigo-700 mt-1">${monthMeals.length} বেলা</div>
                             <div class="text-[11px] text-slate-500 mt-1">সকাল/দুপুর/রাত</div>
                         </div>
-                        <div role="button" tabindex="0" data-fn-click="menuGoAdminDueMembers" class="admin-stat-card admin-stat-card--due bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md">
+                        <div role="button" tabindex="0" data-fn-click="menuGoAdminDueMembers" class="admin-stat-card admin-stat-card--due bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm cursor-pointer text-center transition hover:shadow-md overflow-hidden">
                             <div class="box-head-strip box-head-strip--admin" style="background-color:#E11D48">বকেয়া আছে</div>
                             <div class="text-2xl font-extrabold text-rose-600 mt-1">${dueMembers.length} জন</div>
                             <div class="text-[11px] text-rose-500 font-bold mt-1">টাকা বাকি</div>
@@ -22084,11 +22064,9 @@ video {
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3" style="border:1.5px solid #059669">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                            <span class="text-emerald-600">${ICONS.shield}</span> Access
-                        </h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।</p>
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #A7F3D0">
+                        <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.shield} Access</div>
+                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা।</p>
                         <div class="flex items-center justify-between gap-2 pt-1">
                             <span class="text-xs font-bold ${on ? 'text-emerald-700' : 'text-rose-600'}">${on ? 'চালু আছে' : 'বন্ধ আছে'}</span>
                             <button type="button" role="switch" aria-checked="${on}" aria-label="মিল এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleMemberMealAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${on ? 'bg-emerald-600' : 'bg-rose-500'}">
@@ -22097,11 +22075,9 @@ video {
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${on ? 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।' : 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।'}</p>
                     </div>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3" style="border:1.5px solid #F59E0B">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                            <span style="color:#D97706">${ICONS.utensils}</span> মিল সংগ্রহ এক্সেস
-                        </h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল সংগ্রহ করতে পারবে কিনা — এখান থেকে চালু বা বন্ধ করুন।</p>
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #FDE68A">
+                        <div class="access-head" style="background:#FEF3C7;color:#B45309">${ICONS.basket} মিল সংগ্রহ এক্সেস</div>
+                        <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল সংগ্রহ করতে পারবে কিনা।</p>
                         <div class="flex items-center justify-between gap-2 pt-1">
                             <span class="text-xs font-bold ${collectOn ? 'text-emerald-700' : 'text-rose-600'}">${collectOn ? 'চালু আছে' : 'বন্ধ আছে'}</span>
                             <button type="button" role="switch" aria-checked="${collectOn}" aria-label="মিল সংগ্রহ এক্সেস চালু বা বন্ধ করুন" data-fn-click="toggleMealCollectAccess" class="w-11 h-6 rounded-full p-0.5 transition-colors ${collectOn ? 'bg-emerald-600' : 'bg-rose-500'}">
@@ -22110,11 +22086,9 @@ video {
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${collectOn ? 'মেম্বাররা মিল সংগ্রহ ফিচারটি ব্যবহার করতে পারবে।' : 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।'}</p>
                     </div>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3" style="border:1.5px solid #2563EB">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                            <span class="text-emerald-600">${ICONS.utensils}</span> মিল ক্যারি-ফরওয়ার্ড
-                        </h3>
-                        <p class="text-xs text-slate-500 leading-relaxed">নতুন তারিখ খুললে আগের দিনের মিল অটোমেটিক ভরা থাকবে — এখান থেকে চালু বা বন্ধ করুন।</p>
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #BFDBFE">
+                        <div class="access-head" style="background:#DBEAFE;color:#1D4ED8">${ICONS.utensils} মিল ক্যারি-ফরওয়ার্ড</div>
+                        <p class="text-xs text-slate-500 leading-relaxed">নতুন তারিখ খুললে আগের দিনের মিল অটোমেটিক ভরা থাকবে।</p>
                         <div class="flex items-center justify-between gap-2 pt-1">
                             <span class="text-xs font-bold ${carryOn ? 'text-emerald-700' : 'text-rose-600'}">${carryOn ? 'চালু আছে' : 'বন্ধ আছে'}</span>
                             <button type="button" role="switch" aria-checked="${carryOn}" aria-label="মিল ক্যারি-ফরওয়ার্ড চালু বা বন্ধ করুন" data-fn-click="toggleMealCarryForward" class="w-11 h-6 rounded-full p-0.5 transition-colors ${carryOn ? 'bg-emerald-600' : 'bg-rose-500'}">
@@ -22122,10 +22096,8 @@ video {
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${carryOn ? 'নতুন তারিখে আগের দিনের মিল ভরা থাকবে।' : 'নতুন তারিখ খালি (সব অফ) থেকে শুরু হবে।'}</p>                    </div>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3" style="border:1.5px solid #7C3AED">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                            <span class="text-violet-600">${ICONS.shield}</span> মিলশীট প্রিন্ট / মিল সংগ্রহের পাসওয়ার্ড
-                        </h3>
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #DDD6FE">
+                        <div class="access-head" style="background:#EDE9FE;color:#6D28D9">${ICONS.shield} মিলশীট প্রিন্ট / মিল সংগ্রহের পাসওয়ার্ড</div>
                         <p class="text-xs text-slate-500 leading-relaxed">মিলশীট প্রিন্ট / মিল সংগ্রহের লিংকে এই পাসওয়ার্ডটি লাগবে।</p>
                         <form data-fn-submit="saveMealSheetPassword" data-args-submit="e" class="flex items-center gap-2">
                             <div class="relative flex-1 min-w-0">
@@ -22151,12 +22123,10 @@ video {
                         </div>` : ''}
                         <p class="text-xs font-bold ${hasSheetPw ? 'text-emerald-700' : 'text-rose-600'}">${hasSheetPw ? 'পাসওয়ার্ড সেট করা আছে' : 'পাসওয়ার্ড সেট করা নেই'}</p>
                     </div>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3" style="border:1.5px solid #DC2626">
-                        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                            <span class="text-violet-600">${ICONS.shield}</span> অ্যাডমিন প্যানেলের পাসওয়ার্ড
-                        </h3>
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #FECACA">
+                        <div class="access-head" style="background:#FEE2E2;color:#B91C1C">${ICONS.shield} অ্যাডমিন প্যানেলের পাসওয়ার্ড</div>
                         ${hasAdminPw ? `
-                        <p class="text-xs text-slate-500 leading-relaxed">অ্যাডমিন লিংক খুলতে এই পাসওয়ার্ড লাগবে — নতুন ডিভাইসে লিংক খুললেই আগে পাসওয়ার্ড চাওয়া হবে। এখান থেকে যেকোনো সময় বদলানো যায়; বদলালেই পুরনো পাসওয়ার্ড আর চলবে না, আর অন্য ডিভাইসের মনে রাখা আনলকও আবার লক হয়।</p>
+                        <p class="text-xs text-slate-500 leading-relaxed">অ্যাডমিন লিংকে ঢুকতে পাসওয়ার্ড লাগবে।</p>
                         ${adminUnlockedHere ? `<p class="text-xs font-bold text-emerald-700">এই ডিভাইসে আনলক মনে রাখা আছে — বর্তমান পাসওয়ার্ড ছাড়াই বদলানো যাবে।</p>` : `<p class="text-xs font-bold text-amber-700">এই ডিভাইসে আনলক মনে রাখা নেই — বদলাতে বর্তমান পাসওয়ার্ড লাগবে।</p>`}
                         <form data-fn-submit="changeAdminPassword" data-args-submit="e" class="space-y-2">
                             <div class="relative">
@@ -22895,8 +22865,8 @@ video {
                         <!-- Date Input -->
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
-                            <input type="date" value="${date}" data-fn-change="setMealDraftDate" data-args-change="tv"
-                                class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
+                            <div class="flex gap-2"><input type="date" value="${date}" data-fn-change="setMealDraftDate" data-args-change="tv"
+                                class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(date,'g')}</div>
                         </div>
 
                         <!-- Rate Inputs: one per slot -->
@@ -23897,7 +23867,7 @@ video {
                                                 <div class="flex items-center gap-3 min-w-0">
                                                     <span class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 font-extrabold text-sm">${digitsToBn(String(day))}</span>
                                                     <div class="min-w-0">
-                                                        <div class="font-bold text-slate-900 text-sm">${formatDateBN(dateStr)}</div>
+                                                        <div class="font-bold text-sm" style="color:#DC2626">${formatDateBN(dateStr)}</div>
                                                         <div class="text-xs text-slate-500 mt-0.5">${isPast ? 'পার হয়ে গেছে' : 'ফাঁকা — এখনো কেউ বাজার নেননি'}</div>
                                                     </div>
                                                 </div>
@@ -24987,13 +24957,13 @@ video {
         const disCls = (locked || off || showPending) ? ' opacity-50' : '';
         const disDate = (off || showPending) ? 'disabled' : '';
         return `
-                <div class="member-meal-inline-editor bg-white rounded-3xl border shadow-sm p-5 space-y-3">
+                <div class="member-meal-inline-editor bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden">
                     <div class="box-head-strip" style="background-color:#059669">আমার মিল অন/অফ করুন</div>
                     ${off ? `<div class="flex justify-end"><div class="px-3 py-2 rounded-xl text-xs font-bold" style="background-color:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;">এই ফিচারটি এখন বন্ধ আছে।</div></div>` : ''}
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
-                        <input type="date" value="${draft.date}" data-fn-change="setMemberMealEditorDate" data-args-change="tv" ${disDate}
-                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800${(off || showPending) ? ' opacity-50' : ''}">
+                        <div class="flex gap-2"><input type="date" value="${draft.date}" data-fn-change="setMemberMealEditorDate" data-args-change="tv" ${disDate}
+                            class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800${(off || showPending) ? ' opacity-50' : ''}">${weekdayBox(draft.date,'g')}</div>
                     </div>
                     <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2">
                         <span class="mt-0.5 text-amber-600 shrink-0">${ICONS.guest}</span>
@@ -25231,8 +25201,9 @@ video {
             if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
         }, 250);
     }
+    function weekdayBox(d, c) { const p = String(d).split('-').map(Number); const w = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || ''; const g = c === 'g'; return `<span class="flex items-center justify-center rounded-2xl text-sm font-extrabold shrink-0" style="width:96px;background:${g ? '#ECFDF5' : '#FFFBEB'};border:1.5px solid ${g ? '#6EE7B7' : '#FCD34D'};color:${g ? '#047857' : '#B45309'}">${w}</span>`; }
     function renderCollectSearch() {
-        return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল / মোবাইল দিয়ে খুঁজুন" class="w-full px-4 py-2.5 rounded-full border outline-none text-sm" style="border-color:#FCD34D">`;
+        return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল / মোবাইল দিয়ে খুঁজুন" class="w-full px-4 py-2 rounded-full border outline-none text-sm" style="border-color:#D1D5DB">`;
     }
     // মেম্বারের নিজের সংগ্রহ — একবার সংগৃহীত হলে মেম্বার ফেরাতে পারবে না
     function memberCollectMeal(slot) {
@@ -25240,6 +25211,7 @@ video {
         if (!user) return;
         if (!state.mealCollectAccess) { showToast('এই ফিচারটি এখন বন্ধ আছে।', 'error'); return; }
         const dateStr = state.memberCollectDate || getTodayStr();
+        if (dateStr < getTodayStr()) return;
         if (mealCollectStatus(dateStr, slot, user.id) !== 'pending') return;
         setMealCollected(user.id, dateStr, slot, true, function (ok) {
             if (ok) showToast('মিল সংগ্রহ হয়েছে।', 'success');
@@ -25270,6 +25242,7 @@ video {
             return;
         }
         const dateStr = state.adminCollectDate || getTodayStr();
+        if (dateStr < getTodayStr() && !isMainAdmin(viewer)) return;
         const slot = COLLECT_SLOTS.includes(state.adminCollectSlot) ? state.adminCollectSlot : 'lunch';
         const parts = dateStr.split('-').map(Number);
         if (isSubAdminActive(viewer) && !isMonthAllocatedForUser(viewer, parts[0], parts[1] - 1)) {
@@ -25298,7 +25271,7 @@ video {
     function renderCollectSlotTabs(activeSlot, color) {
         return `<div class="grid grid-cols-3 gap-2">${COLLECT_SLOTS.map(sk => {
             const sel = sk === activeSlot;
-            return `<button type="button" data-fn-click="setAdminCollectSlot" data-args-click="s:${sk}" class="px-3 py-2.5 rounded-full text-sm font-extrabold transition" style="background:${sel ? color : '#FFFFFF'};color:${sel ? '#FFFFFF' : '#1F2937'};border:1.5px solid ${sel ? color : '#FCD34D'}">${MEAL_SLOTS[sk].label}</button>`;
+            return `<button type="button" data-fn-click="setAdminCollectSlot" data-args-click="s:${sk}" class="px-3 py-2 rounded-full text-xs font-extrabold transition" style="background:${sel ? '#059669' : '#FFFFFF'};color:${sel ? '#FFFFFF' : '#1F2937'};border:1.5px solid ${sel ? '#059669' : '#D1D5DB'}">${MEAL_SLOTS[sk].label}</button>`;
         }).join('')}</div>`;
     }
     // ছবির কোণায় ছোট গোল সিরিয়াল ব্যাজ (শুধু নম্বর)
@@ -25307,9 +25280,9 @@ video {
         return `<span class="relative shrink-0 inline-flex">${renderAvatar(user, 'w-11 h-11')}${serial !== null ? `<span class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center" style="background:#059669;border:1.5px solid #FFFFFF">${pad2(serial)}</span>` : ''}</span>`;
     }
     function collectStatusPillHtml(status) {
-        if (status === 'collected') return `<span class="inline-flex items-center justify-center px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap" style="background:#FACC15;color:#713F12">সংগৃহীত ✓</span>`;
-        if (status === 'pending') return `<span class="inline-flex items-center justify-center px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:#DC2626">সংগ্রহ বাকি</span>`;
-        return `<span class="inline-flex items-center justify-center px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:#9CA3AF">মিল অফ</span>`;
+        const c = status === 'collected' ? '#059669' : status === 'pending' ? '#DC2626' : '#9CA3AF';
+        const t = status === 'collected' ? 'সংগৃহীত ✓' : status === 'pending' ? 'সংগ্রহ বাকি' : 'মিল অফ';
+        return `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap" style="background:#FFFFFF;border:1.5px solid ${c};color:${c}">${t}</span>`;
     }
     // সিরিয়াল ক্রমে মেম্বার সারি — editable হলে এডিট বোতামও (মিল অফে নয়)
     function renderCollectRows(dateStr, slot, editable) {
@@ -25326,6 +25299,7 @@ video {
                 || (qd.length >= 3 && digitsToEn(u.mobile || '').replace(/\D/g, '').includes(qd));
         });
         if (!members.length) return `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">${q ? 'কাউকে পাওয়া যায়নি।' : 'এখনো কোনো মেম্বার নেই।'}</div>`;
+        const pastLocked = dateStr < getTodayStr() && editable !== 'main';
         return `<div class="space-y-2.5">${members.map(u => {
             const status = mealCollectStatus(dateStr, slot, u.id);
             return `<div class="cv flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
@@ -25334,9 +25308,9 @@ video {
                             <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(u.name)}</div>
                             <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(u.room || '')}</div>
                         </div>
-                        <div class="flex flex-col items-end gap-1.5 shrink-0">
+                        <div class="flex flex-col items-end gap-1 shrink-0" style="margin-top:-4px">
                             ${collectStatusPillHtml(status)}
-                            ${editable && status !== 'off' ? `<button type="button" data-fn-click="askAdminCollectEdit" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:#2563EB">${status === 'collected' ? 'ফিরিয়ে আনুন' : 'সংগৃহীত করুন'}</button>` : ''}
+                            ${pastLocked ? `<button type="button" disabled class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280">ডেট পার হয়ে গেছে</button>` : editable && status !== 'off' ? `<button type="button" data-fn-click="askAdminCollectEdit" data-args-click="s:${u.id}" class="px-3 py-1.5 rounded-full text-xs font-extrabold text-white whitespace-nowrap" style="background:${status === 'collected' ? '#F59E0B' : '#2563EB'}">${status === 'collected' ? 'ফিরিয়ে আনুন' : 'সংগৃহীত করুন'}</button>` : ''}
                         </div>
                     </div>`;
         }).join('')}</div>`;
@@ -25344,20 +25318,23 @@ video {
     // মেম্বারের হলুদ সংগ্রহ বক্স (অন/অফ বক্সের নিচে, আলাদা বক্স)
     function renderMemberCollectBox(user) {
         const dateStr = state.memberCollectDate || getTodayStr();
+        const past = dateStr < getTodayStr();
         const off = !state.mealCollectAccess;
         return `
-                <div class="rounded-3xl shadow-sm p-5 space-y-3" style="background:#FFFBEB;border:1.5px solid #F59E0B">
+                <div class="member-collect-box rounded-3xl shadow-sm p-5 space-y-3 overflow-hidden" style="background:#FFFBEB;border:1.5px solid #F59E0B">
                     <div class="box-head-strip" style="background-color:#F59E0B">মিল সংগ্রহ করুন</div>
                     ${off ? `<div class="flex justify-end"><div class="px-3 py-2 rounded-xl text-xs font-bold" style="background-color:#FEE2E2;color:#B91C1C;border:1px solid #FCA5A5;">এই ফিচারটি এখন বন্ধ আছে।</div></div>` : ''}
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
-                        <input type="date" value="${dateStr}" data-fn-change="setMemberCollectDate" data-args-change="tv" ${off ? 'disabled' : ''}
-                            class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800${off ? ' opacity-50' : ''}">
+                        <div class="flex gap-2"><input type="date" value="${dateStr}" data-fn-change="setMemberCollectDate" data-args-change="tv" ${off ? 'disabled' : ''}
+                            class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800${off ? ' opacity-50' : ''}">${weekdayBox(dateStr,'y')}</div>
                     </div>
                     <div class="space-y-2">
                         ${COLLECT_SLOTS.map(sk => {
                             const status = mealCollectStatus(dateStr, sk, user.id);
-                            const btn = status === 'collected'
+                            const btn = past && status !== 'collected'
+                                ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#E5E7EB;color:#6B7280;min-width:128px">ডেট পার হয়ে গেছে</button>`
+                                : status === 'collected'
                                 ? `<button type="button" disabled class="px-4 py-2 rounded-full text-sm font-extrabold whitespace-nowrap" style="background:#FACC15;color:#713F12;min-width:128px">সংগৃহীত ✓</button>`
                                 : status === 'pending'
                                 ? `<button type="button" ${off ? 'disabled' : ''} data-fn-click="memberCollectMeal" data-args-click="s:${sk}" class="px-4 py-2 rounded-full text-sm font-extrabold text-white whitespace-nowrap${off ? ' opacity-50' : ''}" style="background:#059669;min-width:128px">সংগ্রহ করুন</button>`
@@ -25372,9 +25349,9 @@ video {
     }
     // মিল অন অফ / মিল সংগ্রহ পেজ — অন/অফ বক্স অপরিবর্তিত, নিচে সংগ্রহ বক্স
     function renderMemberMealCollectPage(user) {
-        const head = (color, icon, title) => `<div class="flex items-center gap-2"><span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${color}">${icon}</span><span class="text-lg font-extrabold text-slate-900">${title}</span></div>`;
+        const head = (color, icon, title) => `<div class="flex items-center justify-between gap-2"><span class="flex items-center gap-2"><span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${color}">${icon}</span><span class="text-lg font-extrabold text-slate-900">${title}</span></span><span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span></div>`;
         return `
-                <div class="space-y-4 animate-fade-up">
+                <div class="animate-fade-up" style="display:flex;flex-direction:column;gap:36px">
                     <div class="space-y-2">
                         ${head('#DC2626', ICONS.utensils, 'মিল অন অফ')}
                         ${buildMemberMealEditorHtml()}
@@ -25422,16 +25399,16 @@ video {
                         <span>মিল সংগ্রহ</span>
                         <span class="member-tab-title-month">${formatDateBN(dateStr)}</span>
                     </div>
-                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 space-y-3">
+                    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 space-y-2.5">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
-                            <input type="date" value="${dateStr}" data-fn-change="setAdminCollectDate" data-args-change="tv"
-                                class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">
+                            <div class="flex gap-2"><input type="date" value="${dateStr}" data-fn-change="setAdminCollectDate" data-args-change="tv"
+                                class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(dateStr,'y')}</div>
                         </div>
-                        ${renderCollectSearch()}
                         ${renderCollectSlotTabs(slot, '#059669')}
                     </div>
-                    ${subBlocked ? `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-600">এই মাসে আপনার অ্যাক্সেস নেই</div>` : renderCollectRows(dateStr, slot, true)}
+                    ${renderCollectSearch()}
+                    ${subBlocked ? `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-600">এই মাসে আপনার অ্যাক্সেস নেই</div>` : renderCollectRows(dateStr, slot, isMainAdmin(viewer) ? 'main' : 'sub')}
                 </div>`;
     }
     // মিল সংগ্রহের পাবলিক লিংক (?collect=1) — পাসওয়ার্ড মিলশীটেরটাই,
@@ -25465,15 +25442,15 @@ video {
                             <p class="text-xs text-slate-500">${escapeHtml(state.messSubtitle)}</p>
                             <h2 class="font-extrabold text-slate-900 text-base pt-1">মিল সংগ্রহ</h2>
                         </div>
-                        <div class="bg-white rounded-3xl border shadow-sm p-4 space-y-3" style="border-color:#FCD34D">
+                        <div class="bg-white rounded-3xl border shadow-sm p-4 space-y-2.5" style="border-color:#FCD34D">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
-                                <input type="date" value="${dateStr}" data-fn-change="setAdminCollectDate" data-args-change="tv"
-                                    class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800">
+                                <div class="flex gap-2"><input type="date" value="${dateStr}" data-fn-change="setAdminCollectDate" data-args-change="tv"
+                                    class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(dateStr,'y')}</div>
                             </div>
-                            ${renderCollectSearch()}
                             ${renderCollectSlotTabs(slot, '#F59E0B')}
                         </div>
+                        ${renderCollectSearch()}
                         ${renderCollectRows(dateStr, slot, false)}
                     </div>
                     ${renderPoweredByFooter()}
@@ -25526,7 +25503,7 @@ video {
         return `
                 <div class="space-y-4 animate-fade-up">
                     <div class="member-stats-grid">
-                        <div class="member-stat-card member-stat-card--meal bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
+                        <div class="member-stat-card member-stat-card--meal bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center overflow-hidden">
                             <div class="box-head-strip" style="background-color:#059669">মিল হিস্ট্রি</div>
                             <div class="mt-1.5 grid grid-cols-3 gap-1.5">
                                 <div>
@@ -25660,7 +25637,7 @@ video {
                                 return `
                                         <div class="cv flex items-center justify-between gap-3 p-3.5 rounded-2xl ${isPast ? 'border border-slate-200/80 bg-slate-50 opacity-70' : 'border border-dashed border-slate-300 bg-slate-50'}">
                                             <div>
-                                                <div class="font-bold text-slate-900 text-sm">${formatDateBN(dateStr)}</div>
+                                                <div class="font-bold text-sm" style="color:#DC2626">${formatDateBN(dateStr)}</div>
                                                 <div class="text-xs text-slate-500 mt-0.5">${isPast ? 'পার হয়ে গেছে' : 'ফাঁকা — এখনো কেউ বাজার নেননি'}</div>
                                             </div>
                                             ${isPast ? '' : `
@@ -25754,12 +25731,13 @@ video {
         const monthBills = state.otherBills
             .filter(b => b.year === state.selectedYear && b.month === state.selectedMonth)
             .sort((a, b) => a.date.localeCompare(b.date));
-        const myTotal = monthBills
-            .filter(b => (b.memberIds || []).includes(user.id))
-            .reduce((s, b) => s + (Number(b.amount) || 0), 0);
+        const myBills = monthBills.filter(b => (b.memberIds || []).includes(user.id));
+        const myTotal = myBills.reduce((s, b) => s + (Number(b.amount) || 0), 0);
         const monthTotal = monthBills.reduce((s, b) => s + (Number(b.amount) || 0) * (b.memberIds || []).length, 0);
+        const memberCount = new Set(monthBills.flatMap(b => b.memberIds || [])).size;
         return `
                 <div class="space-y-4 animate-fade-up">
+                    <h3 class="font-extrabold text-slate-900 text-base">গ্যাস বিল</h3>
                     <div class="grid grid-cols-2 gap-3">
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
                             <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} আপনার গ্যাস বিল</div>
@@ -25768,8 +25746,8 @@ video {
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
                             <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট গ্যাস বিল</div>
-                            <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${monthBills.length}টি বিলের এন্ট্রি</div>
+                            <div class="text-xl font-extrabold mt-1" style="color:#EA580C">৳${monthTotal}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${memberCount} জন • ${monthBills.length}টি এন্ট্রি</div>
                         </div>
                     </div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
@@ -25777,23 +25755,19 @@ video {
                             <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — গ্যাস বিলের তালিকা</h3>
                             <p class="text-xs text-slate-500 mt-0.5">প্রতি মাসের নির্দিষ্ট বিল — অ্যাডমিন যাদের অন করে দেন, শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি কাটা হয়</p>
                         </div>
-                        ${monthBills.length === 0 ? `
+                        ${myBills.length === 0 ? `
                             <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো গ্যাস বিল এন্ট্রি করা হয়নি।</div>
                         ` : `
                             <div class="space-y-2.5">
-                                ${monthBills.map(bill => {
-                                const included = (bill.memberIds || []).includes(user.id);
-                                return `
-                                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border ${included ? 'bg-indigo-50/50 border-indigo-200' : 'bg-slate-50 border-slate-200/80'}">
+                                ${myBills.map(bill => `
+                                        <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border bg-indigo-50/50 border-indigo-200">
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm">${escapeHtml(bill.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(bill.date)} • ${(bill.memberIds || []).length} জন অন করা মেম্বার থেকে কাটা হয়েছে • জনপ্রতি ৳${bill.amount}</div>
-                                                ${included ? `<div class="text-[11px] font-bold text-indigo-700 mt-1">আপনার থেকে কাটা হয়েছে: ৳${bill.amount}</div>` : `<div class="text-[11px] text-slate-400 mt-1">এই বিলে আপনি অন ছিলেন না — আপনার থেকে কাটা হয়নি</div>`}
+                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(bill.date)}</div>
                                             </div>
-                                            <span class="font-extrabold text-rose-600 text-sm shrink-0">৳${bill.amount * (bill.memberIds || []).length}</span>
+                                            <span class="font-extrabold text-rose-600 text-sm shrink-0">-৳${Number(bill.amount) || 0}</span>
                                         </div>
-                                    `;
-                            }).join('')}
+                                    `).join('')}
                             </div>
                         `}
                     </div>
@@ -25818,9 +25792,9 @@ video {
         // আসে না — তবু বিবরণে 'গ্যাস' থাকা রেকর্ড অন্যান্য থেকে বাদ।
         const fineList = monthFines.filter(f => fineRecordKind(f) === 'fine');
         const otherList = monthFines.filter(f => fineRecordKind(f) === 'other' && !isGasDescription(f.title));
-        const sumMine = list => list
-            .filter(f => (f.memberIds || []).includes(user.id))
-            .reduce((s, f) => s + (Number(f.amount) || 0), 0);
+        const mine = list => list.filter(f => (f.memberIds || []).includes(user.id));
+        const sumMine = list => mine(list).reduce((s, f) => s + (Number(f.amount) || 0), 0);
+        const memberCount = list => new Set(list.flatMap(f => f.memberIds || [])).size;
         const sumMess = list => list.reduce((s, f) => s + (Number(f.amount) || 0) * (f.memberIds || []).length, 0);
         const myFineTotal = sumMine(fineList);
         const monthFineTotal = sumMess(fineList);
@@ -25829,24 +25803,18 @@ video {
         // একটা সারির HTML — kind অনুযায়ী লেখা; অন্যান্যর নীল রং পিন
         // করা hex (নীল Tailwind ক্লাসগুলো CSS-এ নেই)।
         const fineRowHtml = (fine, kind) => {
-            const included = (fine.memberIds || []).includes(user.id);
             const isOtherKind = kind === 'other';
-            const rowStyle = included && isOtherKind ? ' style="background-color:#EFF6FF;border-color:#BFDBFE"' : '';
-            const rowCls = included
-                ? (isOtherKind ? '' : 'bg-rose-50/50 border-rose-200')
-                : 'bg-slate-50 border-slate-200/80';
-            const noteStyle = included && isOtherKind ? ' style="color:#2563EB"' : '';
-            const noteCls = included && !isOtherKind ? 'text-rose-700' : '';
+            const rowStyle = isOtherKind ? ' style="background-color:#EFF6FF;border-color:#BFDBFE"' : '';
+            const rowCls = isOtherKind ? '' : 'bg-rose-50/50 border-rose-200';
             const amtStyle = isOtherKind ? ' style="color:#2563EB"' : '';
             const amtCls = isOtherKind ? '' : 'text-rose-600';
             return `
                                         <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border ${rowCls}"${rowStyle}>
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm">${escapeHtml(fine.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)} • ${(fine.memberIds || []).length} জন মেম্বারকে ${isOtherKind ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
-                                                ${included ? `<div class="text-[11px] font-bold ${noteCls} mt-1"${noteStyle}>আপনার থেকে কাটা হয়েছে: ৳${fine.amount}</div>` : `<div class="text-[11px] text-slate-400 mt-1">${isOtherKind ? 'এই অন্যান্য বিলে আপনি ছিলেন না — আপনার থেকে কাটা হয়নি' : 'এই জরিমানায় আপনি ছিলেন না — আপনার থেকে কাটা হয়নি'}</div>`}
+                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)}</div>
                                             </div>
-                                            <span class="font-extrabold ${amtCls} text-sm shrink-0"${amtStyle}>৳${fine.amount * (fine.memberIds || []).length}</span>
+                                            <span class="font-extrabold ${amtCls} text-sm shrink-0"${amtStyle}>-৳${Number(fine.amount) || 0}</span>
                                         </div>
                                     `;
         };
@@ -25860,8 +25828,8 @@ video {
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
                             <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট জরিমানা</div>
-                            <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthFineTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${fineList.length}টি জরিমানার এন্ট্রি</div>
+                            <div class="text-xl font-extrabold mt-1" style="color:#DC2626">৳${monthFineTotal}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${memberCount(fineList)} জন • ${fineList.length}টি এন্ট্রি</div>
                         </div>
                     </div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
@@ -25869,11 +25837,11 @@ video {
                             <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — জরিমানার তালিকা</h3>
                             <p class="text-xs text-slate-500 mt-0.5">অ্যাডমিন যাদের জরিমানা করেন, শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি কাটা হয়</p>
                         </div>
-                        ${fineList.length === 0 ? `
+                        ${mine(fineList).length === 0 ? `
                             <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো জরিমানা এন্ট্রি করা হয়নি।</div>
                         ` : `
                             <div class="space-y-2.5">
-                                ${fineList.map(f => fineRowHtml(f, 'fine')).join('')}
+                                ${mine(fineList).map(f => fineRowHtml(f, 'fine')).join('')}
                             </div>
                         `}
                     </div>
@@ -25888,8 +25856,8 @@ video {
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
                             <div class="text-xs text-slate-500">${MONTHS_BN[state.selectedMonth]} ছাত্রাবাসের মোট অন্যান্য</div>
-                            <div class="text-xl font-extrabold text-slate-900 mt-1">৳${monthOtherTotal}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${otherList.length}টি অন্যান্যর এন্ট্রি</div>
+                            <div class="text-xl font-extrabold mt-1" style="color:#2563EB">৳${monthOtherTotal}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${memberCount(otherList)} জন • ${otherList.length}টি এন্ট্রি</div>
                         </div>
                     </div>
                     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 space-y-3">
@@ -25897,11 +25865,11 @@ video {
                             <h3 class="font-bold text-slate-900 text-base">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear} — অন্যান্যর তালিকা</h3>
                             <p class="text-xs text-slate-500 mt-0.5">অ্যাডমিন যাদের অন্যান্য বিল করেন, শুধুমাত্র তাদের ব্যালেন্স থেকে জনপ্রতি কাটা হয়</p>
                         </div>
-                        ${otherList.length === 0 ? `
+                        ${mine(otherList).length === 0 ? `
                             <div class="text-center py-8 bg-slate-50 rounded-2xl text-sm text-slate-500">এই মাসে কোনো অন্যান্য এন্ট্রি করা হয়নি।</div>
                         ` : `
                             <div class="space-y-2.5">
-                                ${otherList.map(f => fineRowHtml(f, 'other')).join('')}
+                                ${mine(otherList).map(f => fineRowHtml(f, 'other')).join('')}
                             </div>
                         `}
                     </div>
@@ -26023,7 +25991,7 @@ video {
                         </div>
                     </div>
 
-                    <div class="member-stat-card member-stat-card--cost bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center">
+                    <div class="member-stat-card member-stat-card--cost bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center overflow-hidden">
                         <div class="box-head-strip" style="background-color:#4F46E5">খরচের হিসাব</div>
                         <div class="mt-1.5 space-y-1 text-[11px] font-bold text-left text-white">
                             ${statLine(ICONS.utensils, 'মিল বাবদ', 'w-16', `৳${summary.mealBaseCost}`)}
@@ -26240,13 +26208,13 @@ video {
         const navItems = [
             { id: 'mealcollect', label: 'মিল অন অফ / মিল সংগ্রহ', icon: ICONS.utensils, color: '#DC2626' },
             { id: 'foodquality', label: 'খাবারের মান', icon: ICONS.percent, color: '#EA580C' },
-            { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.utensils, color: '#DC2626' },
+            { id: 'meals', label: 'মিল হিস্ট্রি', icon: ICONS.clock, color: '#DB2777' },
             { id: 'bazar', label: 'বাজারের ডেট', icon: ICONS.calendar, color: '#059669' },
             { id: 'bazar_log', label: 'বাজার হিসাব', icon: ICONS.bazar, color: '#2563EB' },
-            { id: 'ledger', label: 'জমা-খরচ', icon: ICONS.wallet, color: '#7C3AED' },
+            { id: 'ledger', label: 'আমার জমা-খরচ', icon: ICONS.wallet, color: '#7C3AED' },
             { id: 'gas', label: 'গ্যাস ক্রয় হিসাব', icon: ICONS.flame, color: '#D97706' },
             { id: 'other', label: 'অন্যান্য খরচ', icon: ICONS.expense, color: '#0891B2' },
-            { id: 'fine', label: 'বিল সমূহ', icon: ICONS.cash, color: '#059669' },
+            { id: 'fine', label: 'আমার অন্যান্য বিল', icon: ICONS.cash, color: '#059669' },
             { id: 'memberinfo', label: 'মেম্বার ইনফরমেশন', icon: ICONS.users },
             { id: 'emergencycontacts', label: 'জরুরি যোগাযোগ', icon: ICONS.phone },
             { id: 'monthlyincome', label: 'পুরো মাসের আয় ব্যয়', icon: ICONS.wallet }
@@ -26370,7 +26338,7 @@ video {
                                 class="member-nav-btn member-nav-btn--${item.id}${!memberHomeAnimPlayed ? ' member-menu-anim' : ''} py-2.5 px-2 rounded-xl text-xs font-bold flex items-center ${item.id === 'mealcollect' ? 'justify-center col-span-2 sm:col-span-3' : 'justify-start'} gap-1.5 transition ${
                                 activeMemberTab === item.id ? 'is-active' : 'text-slate-600 hover:bg-slate-100'
                             }">
-                                <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.id === 'fine' ? 'অন্যান্য বিল' : item.label}</span>
+                                <span class="w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0" style="background:${item.color}">${item.icon}</span> <span>${item.label}</span>
                             </button>
                         `).join('')}
                     </div>
@@ -26381,11 +26349,11 @@ video {
                          এই পেজ খোলে — হোমে (মেনুতে) নিচে আর দেখায় না;
                          বড় শিরোনামে কোন হিস্ট্রি খোলা বোঝা যায় -->
                     <section id="member-tab-content" class="member-tab-content${activeMemberTab === 'meals' ? ' member-tab-content--meals' : ''}" tabindex="-1">
-                        <div class="member-tab-title">
+                        ${activeMemberTab === 'mealcollect' ? '' : `<div class="member-tab-title">
                             ${activeNavItem.icon}
                             <span>${activeNavItem.label}</span>
                             <span class="member-tab-title-month">${MONTHS_BN[state.selectedMonth]} ${state.selectedYear}</span>
-                        </div>
+                        </div>`}
                         ${content}
                     </section>`}
                 </main>
@@ -26742,13 +26710,13 @@ video {
                             <div class="border-t border-blue-100 my-5"></div>` : ''}
                     
                             ${viewerIsMain && !drawerIsRoot ? `
-                            <button data-fn-click="setAdminDrawerFilter" data-args-click="s:none" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-sm transition">← মেনুতে ফিরুন</button>` : ''}
+                            <button data-fn-click="setAdminDrawerFilter" data-args-click="s:none" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">← মেনুতে ফিরুন</button>` : ''}
 ${!viewerIsMain || drawerShowSub ? `
 <!-- Quick Action Shortcuts — মেনুতে ছোট কার্ড (দুই লাইন, ক্লিক করলেই পেজ খুলবে) -->
                     <div class="grid grid-cols-1 gap-2">
 <button data-fn-click="menuGoAdminMealCollect" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealcollect">
                             <div class="flex items-center gap-2.5">
-                                <span class="shrink-0">${ICONS.utensils}</span>
+                                <span class="shrink-0">${ICONS.basket}</span>
                                 <div class="min-w-0">
                                     <div class="font-bold text-sm">মিল সংগ্রহ</div>
                                     <div class="text-[11px] opacity-85 mt-0.5">কে কোন বেলার মিল সংগ্রহ করেছেন দেখুন ও এডিট করুন</div>
@@ -26826,7 +26794,7 @@ ${drawerShowMain ? `
                     <div class="grid grid-cols-1 gap-2">
                         <button data-fn-click="menuGoAdminMealCollect" class="w-full p-3 rounded-2xl bg-white border border-slate-200 text-left shadow-sm transition admin-menu-card admin-menu-card--mealcollect">
                             <div class="flex items-center gap-2.5">
-                                <span class="shrink-0">${ICONS.utensils}</span>
+                                <span class="shrink-0">${ICONS.basket}</span>
                                 <div class="min-w-0">
                                     <div class="font-bold text-sm">মিল সংগ্রহ</div>
                                     <div class="text-[11px] opacity-85 mt-0.5">কে কোন বেলার মিল সংগ্রহ করেছেন দেখুন ও এডিট করুন</div>
@@ -27474,9 +27442,9 @@ ${drawerShowMain ? `
 
     document.addEventListener('click', function (ev) { if (ledgerRowClickAfterLongPress(ev)) return; dispatchDelegated('click', ev); });
     // মেম্বার মেনু বাটনে আঙুল ছোঁয়ার সাথে সাথেই (ক্লিক/রেন্ডারের আগেই)
-    // ওই বাটনটা সবুজ হয়ে যায় — কোন বাটনে টিপ দেওয়া হয়েছে তা
+    // ওই বাটনটা নিজের আইকনের হালকা রঙ হয়ে যায় — কোন বাটনে টিপ দেওয়া হয়েছে তা
     // তাৎক্ষণিক বোঝা যায়; রেন্ডারের পরও শেষ টিপ দেওয়া বাটনটাই
-    // সবুজ থাকে, যতক্ষণ না অন্য বাটনে টিপ দেওয়া হয়
+    // ওই রঙেই থাকে, যতক্ষণ না অন্য বাটনে টিপ দেওয়া হয়
     document.addEventListener('pointerdown', function (ev) {
         let node = ev.target;
         while (node && node !== document) {

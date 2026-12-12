@@ -7028,7 +7028,7 @@ video {
         messLogo: '', // মেইন অ্যাডমিনের আপলোড করা ছাত্রাবাসের লোগো (data URL); খালি থাকলে ডিফল্ট বিল্ডিং আইকন দেখাবে
         announcement: '', // মেইন অ্যাডমিনের লেখা চলমান ঘোষণা — মেম্বার পেজের উপরে স্ক্রল করে দেখায়
         announcementDraft: '', // ঘোষণা এডিট পেজের খসড়া
-        urgentAnnouncement: '', // মেইন অ্যাডমিনের লেখা জরুরি ঘোষণা — মেম্বার হোম পেজের উপরে লাল বক্সে দেখায়
+        urgentAnnouncement: '', urgentAnnouncementAt: 0, // মেইন অ্যাডমিনের লেখা জরুরি ঘোষণা — মেম্বার হোম পেজের উপরে লাল বক্সে দেখায়
         urgentAnnouncementDraft: '', // জরুরি ঘোষণা এডিটের খসড়া
         emergencyContacts: [], // জরুরি যোগাযোগের তালিকা — নাম, পদবি, মোবাইল (মেইন অ্যাডমিন যোগ করে)
         dismissedNotifications: [], // মুছে ফেলা নোটিফিকেশনের id — ক্লিয়ার করা আইটেম আর দেখাবে না
@@ -7559,7 +7559,7 @@ video {
     let lastSetAdminPassword = '';
 
 
-    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
+    const SHARED_FIELDS = ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'urgentAnnouncementAt', 'emergencyContacts', 'dismissedNotifications', 'users', 'blockedUsers', 'userLicenses', 'ownerMessages', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash', 'adminFcmTokens', 'linkCodes', 'dataCleanupV1', 'dataCleanupV2', 'dataCleanupV3', 'dataCleanupV3b', 'dataCleanupV3c', 'dataCleanupV3d']; // শেষের ছয়টি: একবারের ডেটা-ক্লিনআপের চিহ্ন (v1, v2, v3, v3b, v3c ও v3d — v3b ডাবল গ্যাস ক্রয় + ডাবল ফেরতের মেরামত, v3c সুবিরের বাড়তি মিল চার্জের মেরামত, v3d অনাথ রেকর্ডের পরিষ্কার, 2026-12-11)
     const MONTH_FIELDS = ['meals', 'bazarSchedule', 'dailyBazarLogs', 'otherExpenses', 'otherBills', 'fines', 'gasPurchases', 'transactions', 'foodQualityVotes', 'memberMealChoices', 'extraMeals', 'correctionNotices', 'mealCollections'];
     const MONTH_STATS_KEY = STORAGE_KEY + '_monthstats';
 
@@ -8641,7 +8641,7 @@ video {
             if (mergeFcmTokensIntoUsers(cloudPayload, localPayload, cloudFcmTokensById)) changed = true;
             const _aft = normalizeFcmTokens((cloudPayload.adminFcmTokens || []).concat(localPayload.adminFcmTokens || [])); // fix8: adminFcmTokens ইউনিয়ন মার্জ
             if (JSON.stringify(_aft) !== JSON.stringify(normalizeFcmTokens(cloudPayload.adminFcmTokens))) { cloudPayload.adminFcmTokens = _aft; changed = true; }
-            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
+            ['messName', 'messSubtitle', 'messLogo', 'announcement', 'urgentAnnouncement', 'urgentAnnouncementAt', 'memberMealAccess', 'mealCollectAccess', 'mealCarryForward', 'mealSheetPasswordHash', 'adminPasswordHash', 'adminRecoveryCodeHash'].forEach(key => {
                 if ((key === 'mealSheetPasswordHash' || key === 'adminPasswordHash' || key === 'adminRecoveryCodeHash') && !localPayload[key] && cloudPayload[key]) return;
                 const baseVal = basePayload ? basePayload[key] : undefined;
                 if (localPayload[key] !== baseVal && localPayload[key] !== cloudPayload[key]) {
@@ -11859,7 +11859,7 @@ video {
         if (normaliseMessName()) messNameMigrated = true; // নাম সংশোধন (2026-12-11, file G): সংরক্ষিত নাম পুরনো ডিফল্টের হুবহু সমান হলে নতুন নামে বদলানো হয়
         state.messLogo = typeof parsed.messLogo === 'string' ? parsed.messLogo : '';
         state.announcement = typeof parsed.announcement === 'string' ? parsed.announcement : '';
-        state.urgentAnnouncement = typeof parsed.urgentAnnouncement === 'string' ? parsed.urgentAnnouncement : '';
+        state.urgentAnnouncement = typeof parsed.urgentAnnouncement === 'string' ? parsed.urgentAnnouncement : ''; state.urgentAnnouncementAt = Number(parsed.urgentAnnouncementAt) || 0;
         state.emergencyContacts = Array.isArray(parsed.emergencyContacts) ? parsed.emergencyContacts : [];
         state.dismissedNotifications = Array.isArray(parsed.dismissedNotifications) ? parsed.dismissedNotifications : [];
         state.users = Array.isArray(parsed.users) ? parsed.users : [];
@@ -19305,7 +19305,7 @@ video {
         }
         const draft = state.urgentAnnouncementDraft;
         const text = ((draft !== undefined && draft !== null ? draft : '') || (document.getElementById('urgent-announcement-input')?.value || '')).trim();
-        state.urgentAnnouncement = text;
+        state.urgentAnnouncement = text; state.urgentAnnouncementAt = text ? Date.now() : 0;
         state.urgentAnnouncementDraft = text;
         saveData();
         showToast(text ? 'জরুরি ঘোষণা সেভ হয়েছে — মেম্বারদের হোম পেজে লাল বক্সে দেখাবে।' : 'জরুরি ঘোষণা মুছে ফেলা হয়েছে।', 'success');
@@ -19318,7 +19318,7 @@ video {
             showToast('দুঃখিত, জরুরি ঘোষণা লেখার অনুমতি আপনার নেই।', 'error');
             return;
         }
-        state.urgentAnnouncement = '';
+        state.urgentAnnouncement = ''; state.urgentAnnouncementAt = 0;
         state.urgentAnnouncementDraft = '';
         saveData();
         showToast('জরুরি ঘোষণা মুছে ফেলা হয়েছে।', 'info');
@@ -19469,7 +19469,7 @@ video {
         }
         const urgent = (state.urgentAnnouncement || '').trim();
         if (urgent) {
-            items.push({ id: urgentNotifId(urgent), kind: 'urgent', date: today, title: 'জরুরি ঘোষণা', desc: urgent });
+            items.push({ id: urgentNotifId(urgent), kind: 'urgent', date: today, ts: state.urgentAnnouncementAt || Date.now(), title: 'জরুরি ঘোষণা', desc: urgent });
         }
         const dismissed = new Set(state.dismissedNotifications || []);
         const visible = items.filter(i => !dismissed.has(i.id));

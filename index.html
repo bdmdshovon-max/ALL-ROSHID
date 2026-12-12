@@ -3100,7 +3100,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
     #app button.admin-menu-card--emergencycontacts div.flex > span.shrink-0 { color: #DC2626 !important; }
     #app button.admin-menu-card--deletehistory div.font-bold { color: #DC2626 !important; }
     #app button.admin-menu-card--deletehistory div.flex > span.shrink-0 { color: #DC2626 !important; }
-    #app .access-head { margin:-.75rem -.75rem .25rem; padding:.55rem .75rem; border-radius:1.2rem 1.2rem 0 0; display:flex; gap:.5rem; align-items:center; font-weight:800; font-size:13px; }
+    #app .access-head { margin:-.75rem -.75rem .25rem; padding:.55rem .75rem; border-radius:1.4rem 1.4rem 0 0; display:flex; gap:.5rem; align-items:center; font-weight:800; font-size:13px; }
     #app button.admin-menu-card.admin-menu-card div.flex > span.shrink-0 { width:28px; height:28px; border-radius:9999px; display:flex; align-items:center; justify-content:center; color:#FFFFFF !important; flex-shrink:0; }
     #app button.admin-menu-card div.flex > span.shrink-0 svg { width:15px; height:15px; display:block; }
     #app button.admin-menu-card--mealcollect div.flex > span.shrink-0 svg { transform: translateY(0.4px); }
@@ -3244,16 +3244,7 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
        লেখা, ছোট প্যাডিং)। .member-list-actions > span লেয়ার বড়
        সাইজ দিত বলে নিজস্ব ক্লাসে সরাসরি সাইজ ও রঙ বসানো হলো।
        জমা/বাকি ব্যাজ যেমন ছিল তেমনই আছে, শুধু সিরিয়াল ব্যাজ বদলেছে। */
-    #app .member-card .member-list-actions > span.ml-serial-badge-green {
-        background: linear-gradient(90deg,#5EEAD4,#0D9488) !important;
-        color: #FFFFFF !important;
-        border: none !important;
-        padding: 1px 6px !important;
-        font-size: 10px !important;
-        line-height: 1.4 !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-    }
+    #app .member-card .member-list-actions > span.ml-serial-badge-green { background: none !important; border: none !important; padding: 0 !important; box-shadow: none !important; text-shadow: none !important; }
 
     /* — powered by ফুটার: প্রত্যেক পেজের একদম নিচে (2026-12-08) —
        #app-কে flex কলাম (min-height 100dvh) করা হলো, যাতে ছোট পেজেও
@@ -3384,7 +3375,7 @@ truncate-এ কাটা না পড়ে নামের line-height বা
 #app .member-accounts-spent .ma-spent-label { color: #1D4ED8 !important; }
 #app .member-accounts-spent .ma-spent-amount { color: #2563EB !important; }
 /* — মিল কার্ডের সিরিয়াল ব্যাজ: নীল — জমা ব্যাজের সবুজ থেকে আলাদা (শুধু মিল কার্ডে; অন্য জায়গার সিরিয়াল ব্যাজ আগের মতোই; warm গ্রেডিয়েন্ট থিমে সবুজ হয়ে যায় বলে পিন করা) — */
-#app .meal-serial-badge.meal-serial-badge { background: linear-gradient(90deg,#93C5FD,#2563EB) !important; box-shadow: none !important; }
+#app .meal-serial-badge.meal-serial-badge { background: none !important; box-shadow: none !important; }
     /* — বক্সের হেডলাইন স্ট্রিপ (2026-12-10) — রেফারেন্স কার্ডের মতো:
        বক্সের উপরে পুরো চওড়া রঙিন বার, সাদা মোটা লেখা মাঝখানে;
        বক্সের হালকা রং ও ভেতরের ডিজাইন আগের মতোই, শুধু হেডলাইন
@@ -7258,6 +7249,27 @@ video {
         return `${parts[2]} ${MONTHS_BN[parts[1] - 1]}, ${parts[0]}`;
     }
 
+    function recTs(rec) {
+        if (!rec) return 0;
+        if (typeof rec === 'number') return rec;
+        const direct = Number(rec.createdAt || rec.ts || rec.collectedAt || rec.sentAt) || 0;
+        if (direct > 1000000000000) return direct;
+        const m = String(rec.id || '').match(/_(\d{12,})_/);
+        return m ? Number(m[1]) : 0;
+    }
+    function timeBN(ms) {
+        const d = new Date(Number(ms) || 0); if (!d.getTime()) return '';
+        const h24 = d.getHours();
+        const part = h24 < 5 ? 'রাত' : h24 < 12 ? 'সকাল' : h24 < 16 ? 'দুপুর' : h24 < 18 ? 'বিকাল' : h24 < 20 ? 'সন্ধ্যা' : 'রাত';
+        let h = h24 % 12; if (!h) h = 12;
+        return part + ' ' + digitsToBn(h + ':' + pad2(d.getMinutes()));
+    }
+    function dateTimeLabel(dateStr, rec) {
+        const t = recTs(rec);
+        return formatDateBN(dateStr) + (t ? ' \u2022 ' + timeBN(t) : '');
+    }
+    function slotsTs(slots) { return Math.max(0, ...Object.values(slots || {}).map(recTs)); }
+
     function getWeekdayBN(dateStr) {
         if (!dateStr) return '';
         const parts = dateStr.split('-').map(Number);
@@ -7518,7 +7530,7 @@ video {
         reader.onload = function (ev) {
             const img = new Image();
             img.onload = function () {
-                const size = 180;
+                const size = 256;
                 const canvas = document.createElement('canvas');
                 canvas.width = size;
                 canvas.height = size;
@@ -7527,7 +7539,7 @@ video {
                 const sx = (img.width - minSide) / 2;
                 const sy = (img.height - minSide) / 2;
                 ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-                const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                const compressed = canvas.toDataURL('image/jpeg', 0.8);
                 callback(compressed);
             };
             img.onerror = function () {
@@ -7551,7 +7563,7 @@ video {
         reader.onload = function (ev) {
             const img = new Image();
             img.onload = function () {
-                const maxSize = 240;
+                const maxSize = 512;
                 const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
                 const w = Math.max(1, Math.round(img.width * scale));
                 const h = Math.max(1, Math.round(img.height * scale));
@@ -7560,7 +7572,14 @@ video {
                 canvas.height = maxSize;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, (maxSize - w) / 2, (maxSize - h) / 2, w, h);
-                callback(canvas.toDataURL('image/png'));
+                let out = canvas.toDataURL('image/png');
+                try {
+                    const px = ctx.getImageData(0, 0, maxSize, maxSize).data;
+                    let alpha = false;
+                    for (let i = 3; i < px.length; i += 16) if (px[i] < 250) { alpha = true; break; }
+                    if (!alpha) { const jpg = canvas.toDataURL('image/jpeg', 0.85); if (jpg.length < out.length) out = jpg; }
+                } catch (e) {}
+                callback(out);
             };
             img.onerror = function () {
                 showToast('লোগো ছবিটি পড়া যায়নি। অন্য একটি ছবি চেষ্টা করুন।', 'error');
@@ -7568,6 +7587,54 @@ video {
             img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
+    }
+
+    let photoCompressScheduled = false;
+    function recompressDataUrl(src, maxSize, isLogo, cb) {
+        try {
+            const img = new Image();
+            img.onload = function () {
+                try {
+                    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                    const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+                    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    if (!isLogo) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+                    ctx.drawImage(img, 0, 0, w, h);
+                    let out = isLogo ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.8);
+                    if (isLogo) {
+                        const px = ctx.getImageData(0, 0, w, h).data; let alpha = false;
+                        for (let i = 3; i < px.length; i += 16) if (px[i] < 250) { alpha = true; break; }
+                        if (!alpha) { const jpg = canvas.toDataURL('image/jpeg', 0.85); if (jpg.length < out.length) out = jpg; }
+                    }
+                    cb(out && out.length < src.length ? out : '');
+                } catch (e) { cb(''); }
+            };
+            img.onerror = function () { cb(''); };
+            img.src = src;
+        } catch (e) { cb(''); }
+    }
+    function schedulePhotoCompress() {
+        if (photoCompressScheduled) return;
+        const me = getCurrentUser();
+        if (!isMainAdmin(me)) return;
+        const jobs = [];
+        (state.users || []).forEach(u => { if (u && typeof u.avatar === 'string' && u.avatar.length > 24000) jobs.push({ u, src: u.avatar, max: 256, logo: false }); });
+        if (typeof state.messLogo === 'string' && state.messLogo.length > 30000) jobs.push({ u: null, src: state.messLogo, max: 512, logo: true });
+        if (!jobs.length) return;
+        photoCompressScheduled = true;
+        setTimeout(() => {
+            let pending = jobs.length, changed = false;
+            jobs.forEach(job => recompressDataUrl(job.src, job.max, job.logo, out => {
+                try {
+                    if (out) {
+                        if (job.logo) { if (state.messLogo === job.src) { state.messLogo = out; changed = true; } }
+                        else if (job.u.avatar === job.src) { job.u.avatar = out; changed = true; }
+                    }
+                } catch (e) {}
+                if (--pending === 0 && changed) { try { saveData(); render(); } catch (e) {} }
+            }));
+        }, 6000);
     }
 
     // ছাত্রাবাসের লোগো টাইল: লোগো আপলোড করা থাকলে ছবি, না থাকলে ডিফল্ট বিল্ডিং আইকন।
@@ -7858,14 +7925,16 @@ video {
     // মিল অন/অফ তালিকা, মেম্বার তালিকা, হিস্ট্রি, বিল/জরিমানার তালিকা, ডিটেইল পপআপ ও প্রোফাইল কার্ডে
     // সিরিয়াল ব্যাজ আগের মতোই দেখা যাবে — সিরিয়াল দেখা নিয়ে কোনো বদল নেই। শুধু সিরিয়াল বদলানো/
     // মোছার কন্ট্রোল ("মেম্বার সিরিয়াল" পেজ) শুধুমাত্র মেইন অ্যাডমিনের।
-    function renderSerialBadge(user, extraClass = '', warm = false) {
-        if (user && isSubAdminActive(user)) return '';
+    function renderSerialBadge(user, extraClass = '', warm = false, oldStyle = false, force = false) {
+        if (!force && user && isSubAdminActive(user)) return '';
         const serial = getMemberSerial(user);
         if (serial === null) return '';
         const bg = warm
             ? 'linear-gradient(90deg,#93C5FD,#2563EB)'
             : 'linear-gradient(90deg,#5EEAD4,#0D9488)';
-        return `<span class="inline-flex items-center px-1.5 rounded-md text-white font-extrabold shrink-0 ${extraClass}" style="background:${bg};height:16px;box-sizing:border-box"><span style="font-size:8px;line-height:1;align-self:flex-end;margin-bottom:2px">সিরিয়াল</span><span style="font-size:13px;line-height:1;margin-left:5px">${pad2(serial)}</span></span>`;
+        if (oldStyle) return `<span class="inline-flex items-center px-1.5 rounded-md text-white font-extrabold shrink-0 ${extraClass}" style="background:${bg};height:16px;box-sizing:border-box"><span style="font-size:8px;line-height:1;align-self:flex-end;margin-bottom:2px">সিরিয়াল</span><span style="font-size:13px;line-height:1;margin-left:5px">${pad2(serial)}</span></span>`;
+        const dark = warm ? '#2563EB' : '#0D9488';
+        return `<span class="relative inline-flex items-center shrink-0 ${extraClass}" style="height:24px;width:64px"><span class="inline-flex items-center justify-center text-white font-extrabold" style="background:${bg};height:16px;width:58px;border-radius:999px;box-sizing:border-box;padding-right:18px"><span style="font-size:8px;line-height:1;transform:translateY(-0.5px)">সিরিয়াল</span></span><span class="absolute inline-flex items-center justify-center text-white font-extrabold" style="right:0;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:${dark};border:2px solid #FFFFFF;box-sizing:border-box;font-size:13px;line-height:1">${pad2(serial)}</span></span>`;
     }
 
     // সিরিয়াল অনুযায়ী সাজানো (ছোট সিরিয়াল আগে); সিরিয়াল না থাকলে শেষে — সেখানে রুম নম্বরের ক্রমই থাকে
@@ -8158,10 +8227,7 @@ video {
         if (!t) return '';
         const d = new Date(t);
         const dateStr = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-        let h = d.getHours();
-        const ampm = h >= 12 ? 'PM' : 'AM';
-        h = h % 12; if (h === 0) h = 12;
-        return `${formatDateBN(dateStr)} • ${digitsToBn(h + ':' + pad2(d.getMinutes()))} ${ampm}`;
+        return `${formatDateBN(dateStr)} \u2022 ${timeBN(t)}`;
     }
 
 
@@ -18597,7 +18663,7 @@ video {
                                                 : `<div class="w-9 h-9 rounded-2xl bg-slate-800 text-white flex items-center justify-center shrink-0">${ICONS.bazar}</div>`
                                             }
                                                 <div class="min-w-0">
-                                                    <div class="bazar-log-date font-extrabold text-slate-900 text-sm">${formatDateBN(item.date)}</div>
+                                                    <div class="bazar-log-date font-extrabold text-slate-900 text-sm">${dateTimeLabel(item.date, item)}</div>
                                                     <div class="bazar-log-by text-xs text-slate-500 truncate">
                                                         বাজারকারী: <strong class="text-slate-700">${escapeHtml(member ? `${member.name} (${member.room})` : 'ছাত্রাবাস যৌথ বাজার')}</strong>
                                                     </div>
@@ -19591,7 +19657,7 @@ video {
                                             <div class="flex items-center gap-2.5 min-w-0">
                                                 <div class="gas-flame-icon w-10 h-10 rounded-2xl bg-orange-600 text-white flex items-center justify-center shrink-0">${ICONS.flame}</div>
                                                 <div class="min-w-0">
-                                                    <div class="font-extrabold text-slate-900 text-sm">${formatDateBN(item.date)}</div>
+                                                    <div class="font-extrabold text-slate-900 text-sm">${dateTimeLabel(item.date, item)}</div>
                                                     <div class="text-xs text-slate-500 truncate">${escapeHtml(item.note || 'গ্যাস ক্রয়')}</div>
                                                 </div>
                                             </div>
@@ -20427,7 +20493,7 @@ video {
                                     ${ledgerRowIconHtml(row.kind)}
                                     <div class="min-w-0">
                                         <div class="text-xs font-bold text-slate-800">${escapeHtml(row.title)}</div>
-                                        <div class="text-[10px] text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
+                                        <div class="text-[10px] text-slate-500 mt-0.5">${dateTimeLabel(row.date, row.ts)}</div>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
@@ -21402,7 +21468,7 @@ video {
                         <p class="text-[11px] font-semibold leading-snug" style="color:#64748B">এই মাসে কোনো হিস্ট্রি নেই — ডিলিট করার মতো কিছু নেই। নতুন হিসাব যোগ হলেই এখান থেকে শুধু এই মাসের হিস্ট্রি ডিলিট করা যাবে।</p>
                         `}
                     </div>
-                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FECACA">
+                    <div class="rounded-2xl shadow-sm p-3.5 space-y-3" style="background:#FFFFFF;border:1.5px solid #FEE2E2">
                         <div class="flex items-center gap-2.5">
                             <span class="delete-head-icon w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:#DC2626;color:#FFFFFF">${ICONS.trash}</span>
                             <h3 class="font-extrabold text-base" style="color:#0F172A">সব মাসের হিস্ট্রি ডিলিট</h3>
@@ -21626,7 +21692,7 @@ video {
                 desc = `${digitsToBn(onSlots.length)} বেলা মিল চলছে: ${onSlots.join(', ')} • ${offSlots.join(', ')} মিল অফ`;
                 descHtml = `${digitsToBn(onSlots.length)} বেলা মিল <span style="color:#059669">চলছে</span>: ${onSlots.join(', ')} • ${offSlots.join(', ')} মিল <span style="color:#DC2626">অফ</span>`;
             }
-            items.push({ id: 'ntf:mealstatus:' + d, kind: 'meal', date: d, title: 'মিল', desc, descHtml });
+            items.push({ id: 'ntf:mealstatus:' + d, kind: 'meal', date: d, ts: Math.max(0, ...dayMeals.map(recTs)), title: 'মিল', desc, descHtml });
         });
         // নিজের লেনদেন: জমা, জরিমানা, গ্যাস বিল, অন্যান্য বিল —
         // গ্যাস চেনা হয় isGasDescription দিয়ে (লেজারেরই নিয়ম),
@@ -21635,14 +21701,14 @@ video {
             if (!tx || tx.userId !== userId || !tx.date || !tx.id) return;
             const amt = Number(tx.amount) || 0;
             if (tx.type === 'deposit') {
-                items.push({ id: 'ntf:deposit:' + tx.id, kind: 'deposit', date: tx.date, title: 'টাকা জমা', desc: `আপনার অ্যাকাউন্টে ৳${amt} জমা হয়েছে` });
+                items.push({ id: 'ntf:deposit:' + tx.id, kind: 'deposit', date: tx.date, ts: recTs(tx), title: 'টাকা জমা', desc: `আপনার অ্যাকাউন্টে ৳${amt} জমা হয়েছে` });
             } else if (tx.type === 'fine') {
-                items.push({ id: 'ntf:fine:' + tx.id, kind: 'fine', date: tx.date, title: 'জরিমানা', desc: `জরিমানা ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'জরিমানা') });
+                items.push({ id: 'ntf:fine:' + tx.id, kind: 'fine', date: tx.date, ts: recTs(tx), title: 'জরিমানা', desc: `জরিমানা ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'জরিমানা') });
             } else if (tx.type === 'other_bill' && amt < 0) {
                 if (isGasDescription(tx.description)) {
-                    items.push({ id: 'ntf:gasbill:' + tx.id, kind: 'gasbill', date: tx.date, title: 'গ্যাস বিল', desc: `গ্যাস বিল ৳${Math.abs(amt)} কাটা হয়েছে` });
+                    items.push({ id: 'ntf:gasbill:' + tx.id, kind: 'gasbill', date: tx.date, ts: recTs(tx), title: 'গ্যাস বিল', desc: `গ্যাস বিল ৳${Math.abs(amt)} কাটা হয়েছে` });
                 } else {
-                    items.push({ id: 'ntf:otherbill:' + tx.id, kind: 'otherbill', date: tx.date, title: 'অন্যান্য বিল', desc: `অন্যান্য বিল ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'অন্যান্য বিল') });
+                    items.push({ id: 'ntf:otherbill:' + tx.id, kind: 'otherbill', date: tx.date, ts: recTs(tx), title: 'অন্যান্য বিল', desc: `অন্যান্য বিল ৳${Math.abs(amt)} কাটা হয়েছে` + notifDescSuffix(tx.description, 'অন্যান্য বিল') });
                 }
             }
         });
@@ -21657,7 +21723,7 @@ video {
             else if (n.kind === 'gas') desc = `গ্যাস বিলের ভুল কাটা ৳${amt} ফেরত এসেছে`;
             else if (n.kind === 'other') desc = `অন্যান্য বিলের ভুল কাটা ৳${amt} ফেরত এসেছে`;
             if (!desc) return;
-            items.push({ id: 'ntf:refund:' + n.id, kind: 'refund', date: n.date, title: 'টাকা ফেরত', desc });
+            items.push({ id: 'ntf:refund:' + n.id, kind: 'refund', date: n.date, ts: recTs(n), title: 'টাকা ফেরত', desc });
         });
         // মিল সংগ্রহ (fix33): প্রতি বেলায় আলাদা নোটিফিকেশন — নিজে বা
         // অ্যাডমিন সংগৃহীত করলেই; ফিরিয়ে আনলে আসে না (রেকর্ডে
@@ -21665,7 +21731,7 @@ video {
         // সংগ্রহ করলে নতুন নোটিফিকেশনই আসে। লেখা পুশেও হুবহু যাবে।
         (all.mealCollections || []).forEach(r => {
             if (!r || r.userId !== userId || r.collected !== true || !r.date || !r.id || !MEAL_SLOTS[r.slot]) return;
-            items.push({ id: 'ntf:mealcollect:' + r.id + ':' + (Number(r.collectedAt) || 0), kind: 'mealcollect', date: r.date, title: 'মিল সংগ্রহ', desc: `${MEAL_SLOTS[r.slot].label}ের মিল সংগ্রহ হয়েছে — ${formatDateBN(r.date)}` });
+            items.push({ id: 'ntf:mealcollect:' + r.id + ':' + (Number(r.collectedAt) || 0), kind: 'mealcollect', date: r.date, ts: recTs(r), title: 'মিল সংগ্রহ', desc: `${MEAL_SLOTS[r.slot].label}ের মিল সংগ্রহ হয়েছে — ${formatDateBN(r.date)}` });
         });
         const today = getTodayStr();
         // আগামীকাল নিজের বাজার থাকলে স্মরণ — আগামীকাল পরের মাসে
@@ -21730,7 +21796,7 @@ video {
                         <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || ''} w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0"${bgHexFor[n.kind] ? ` style="background:${bgHexFor[n.kind]}"` : ''}>${iconFor[n.kind] || ICONS.bell}</span>
                         <div class="min-w-0">
                             <div class="font-bold text-slate-900 text-[11px] leading-tight">${n.descHtml || escapeHtml(n.desc)}</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(formatDateBN(n.date))}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(dateTimeLabel(n.date, n.ts))}</div>
                         </div>
                     </div>`).join('') : `<div class="py-10 text-center text-slate-500 text-sm font-bold">কোনো নোটিফিকেশন নেই।</div>`}
                 </div>
@@ -21807,7 +21873,7 @@ video {
                             <div class="space-y-2">
                                 ${myBazar.map((b, idx) => `
                                     <div class="my-bazar-date-row${!memberHomeAnimPlayed ? ' my-bazar-date-anim' : ''} flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white border border-emerald-200"${!memberHomeAnimPlayed ? ' style="animation-delay: ' + (idx * 80) + 'ms"' : ''}>
-                                        <div class="font-bold text-sm text-emerald-900">${formatDateBN(b.date)}</div>
+                                        <div class="font-bold text-sm text-emerald-900">${dateTimeLabel(b.date, b)}</div>
                                         <div class="text-xs text-emerald-700">${b.note ? escapeHtml(b.note) : `<span>মাসিক বাজার |</span> <span style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</span>`}</div>
                                     </div>
                                 `).join('')}
@@ -22064,7 +22130,7 @@ video {
                     <button data-fn-click="setActiveTab" data-args-click="s:home" class="member-back-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-900 border border-slate-600 text-white text-xs font-extrabold shadow-sm transition">
                         ← হোমে ফিরুন
                     </button>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #A7F3D0">
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #D1FAE5">
                         <div class="access-head" style="background:#D1FAE5;color:#047857">${ICONS.shield} Access</div>
                         <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল অন/অফ করতে পারবে কিনা।</p>
                         <div class="flex items-center justify-between gap-2 pt-1">
@@ -22075,7 +22141,7 @@ video {
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${on ? 'মেম্বাররা মিল অন/অফ ফিচারটি ব্যবহার করতে পারবে (রাত ১২টা থেকে রাত ১১টার নিয়মসহ)।' : 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।'}</p>
                     </div>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #FDE68A">
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #FEF3C7">
                         <div class="access-head" style="background:#FEF3C7;color:#B45309">${ICONS.basket} মিল সংগ্রহ এক্সেস</div>
                         <p class="text-xs text-slate-500 leading-relaxed">মেম্বাররা নিজের মিল সংগ্রহ করতে পারবে কিনা।</p>
                         <div class="flex items-center justify-between gap-2 pt-1">
@@ -22086,7 +22152,7 @@ video {
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${collectOn ? 'মেম্বাররা মিল সংগ্রহ ফিচারটি ব্যবহার করতে পারবে।' : 'মেম্বাররা ফিচারটি দেখতে পাবে, কিন্তু ব্যবহার করতে পারবে না।'}</p>
                     </div>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #BFDBFE">
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #DBEAFE">
                         <div class="access-head" style="background:#DBEAFE;color:#1D4ED8">${ICONS.utensils} মিল ক্যারি-ফরওয়ার্ড</div>
                         <p class="text-xs text-slate-500 leading-relaxed">নতুন তারিখ খুললে আগের দিনের মিল অটোমেটিক ভরা থাকবে।</p>
                         <div class="flex items-center justify-between gap-2 pt-1">
@@ -22096,7 +22162,7 @@ video {
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 leading-relaxed">${carryOn ? 'নতুন তারিখে আগের দিনের মিল ভরা থাকবে।' : 'নতুন তারিখ খালি (সব অফ) থেকে শুরু হবে।'}</p>                    </div>
-                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #DDD6FE">
+                    <div class="bg-white rounded-3xl border shadow-sm p-5 space-y-3 overflow-hidden" style="border:1.5px solid #EDE9FE">
                         <div class="access-head" style="background:#EDE9FE;color:#6D28D9">${ICONS.shield} মিলশীট প্রিন্ট / মিল সংগ্রহের পাসওয়ার্ড</div>
                         <p class="text-xs text-slate-500 leading-relaxed">মিলশীট প্রিন্ট / মিল সংগ্রহের লিংকে এই পাসওয়ার্ডটি লাগবে।</p>
                         <form data-fn-submit="saveMealSheetPassword" data-args-submit="e" class="flex items-center gap-2">
@@ -22866,7 +22932,7 @@ video {
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
                             <div class="flex gap-2"><input type="date" value="${date}" data-fn-change="setMealDraftDate" data-args-change="tv"
-                                class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(date,'g')}</div>
+                                class="flex-1 min-w-0 px-4 py-1.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(date,'g')}</div>
                         </div>
 
                         <!-- Rate Inputs: one per slot -->
@@ -23119,8 +23185,7 @@ video {
                     : { label: 'জমা', text: '৳০', box: 'bg-slate-50 border-slate-200', val: 'text-slate-600' };
         // সিরিয়াল (2026-12-09): এই পেজে সবার সারিতে নীল সিরিয়াল
         // ব্যাজ দেখায় — অ্যাপের অন্য জায়গার সবুজ ব্যাজ বদলায় না।
-        const serial = getMemberSerial(u);
-        const serialHtml = serial === null ? '' : `<span class="inline-flex items-center px-1.5 rounded-md text-white font-extrabold shrink-0" style="background:linear-gradient(90deg,#93C5FD,#2563EB);height:16px;box-sizing:border-box"><span style="font-size:8px;line-height:1;align-self:flex-end;margin-bottom:2px">সিরিয়াল</span><span style="font-size:13px;line-height:1;margin-left:5px">${pad2(serial)}</span></span>`;
+        const serialHtml = renderSerialBadge(u, '', true, false, true);
         return `
                                     <div class="cv cvm p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-sm">
                                         <div class="flex items-start justify-between gap-3">
@@ -23469,7 +23534,7 @@ video {
                                 ${ledgerRowIconHtml(row.kind)}
                                 <div class="min-w-0">
                                     <div class="font-bold text-slate-900 text-sm">${escapeHtml(row.title)}</div>
-                                    <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(row.date)}</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(row.date, row.ts)}</div>
                                 </div>
                             </div>
                             <span class="shrink-0 font-extrabold text-sm ${row.amount >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
@@ -23660,7 +23725,7 @@ video {
                                         <div role="button" tabindex="0" data-fn-click="openMealHistoryDetail" data-args-click="s:${dateKey}|s:${firstSlot}|b:false"
                                             class="cv cvm cursor-pointer group p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/30 transition space-y-3">
                                             <div class="flex items-center justify-between gap-2">
-                                                <span class="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700 shrink-0">${formatDateBN(dateKey)}</span>
+                                                <span class="font-extrabold text-slate-900 text-sm group-hover:text-emerald-700 shrink-0">${dateTimeLabel(dateKey, slotsTs(slots))}</span>
                                                 ${dayTotalFeeCount > 0 ? `
                                                     <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold">
                                                         গেস্ট: ${dayTotalFeeCount} জন
@@ -24096,7 +24161,7 @@ video {
                                     <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                                         <div>
                                             <div class="font-bold text-slate-900 text-sm">${escapeHtml(bill.title)}</div>
-                                            <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(bill.date)} • ${(bill.memberIds || []).length} জন অন করা মেম্বার থেকে কাটা হয়েছে • জনপ্রতি ৳${bill.amount}</div>
+                                            <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(bill.date, bill)} • ${(bill.memberIds || []).length} জন অন করা মেম্বার থেকে কাটা হয়েছে • জনপ্রতি ৳${bill.amount}</div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
                                             <span class="font-extrabold text-rose-600 text-sm">৳${bill.amount * (bill.memberIds || []).length}</span>
@@ -24248,7 +24313,7 @@ video {
                                     <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                                         <div>
                                             <div class="font-bold text-slate-900 text-sm">${escapeHtml(fine.title)}</div>
-                                            <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)} • ${(fine.memberIds || []).length} জন মেম্বারকে ${fine.kind === 'other' ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
+                                            <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(fine.date, fine)} • ${(fine.memberIds || []).length} জন মেম্বারকে ${fine.kind === 'other' ? 'অন্যান্য বিল করা হয়েছে' : 'জরিমানা করা হয়েছে'} • জনপ্রতি ৳${fine.amount}</div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
                                             <span class="font-extrabold text-sm" style="color:${fine.kind === 'other' ? '#2563EB' : '#DC2626'}">৳${fine.amount * (fine.memberIds || []).length}</span>
@@ -24328,7 +24393,7 @@ video {
                                     <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                                         <div>
                                             <div class="font-bold text-slate-900 text-sm">${escapeHtml(exp.title)}</div>
-                                            <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(exp.date)}</div>
+                                            <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(exp.date, exp)}</div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
                                             <span class="font-extrabold text-rose-600 text-sm">৳${exp.amount}</span>
@@ -24963,7 +25028,7 @@ video {
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
                         <div class="flex gap-2"><input type="date" value="${draft.date}" data-fn-change="setMemberMealEditorDate" data-args-change="tv" ${disDate}
-                            class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800${(off || showPending) ? ' opacity-50' : ''}">${weekdayBox(draft.date,'g')}</div>
+                            class="flex-1 min-w-0 px-4 py-1.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800${(off || showPending) ? ' opacity-50' : ''}">${weekdayBox(draft.date,'g')}</div>
                     </div>
                     <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/90 text-xs text-amber-900 flex items-start gap-2">
                         <span class="mt-0.5 text-amber-600 shrink-0">${ICONS.guest}</span>
@@ -25201,7 +25266,7 @@ video {
             if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
         }, 250);
     }
-    function weekdayBox(d, c) { const p = String(d).split('-').map(Number); const w = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || ''; const g = c === 'g'; return `<span class="flex items-center justify-center rounded-2xl text-sm font-extrabold shrink-0" style="width:96px;background:${g ? '#ECFDF5' : '#FFFBEB'};border:1.5px solid ${g ? '#6EE7B7' : '#FCD34D'};color:${g ? '#047857' : '#B45309'}">${w}</span>`; }
+    function weekdayBox(d, c) { const p = String(d).split('-').map(Number); const w = DAYS_BN[new Date(p[0], p[1] - 1, p[2]).getDay()] || ''; return `<span class="flex items-center justify-center rounded-2xl text-sm font-extrabold shrink-0" style="width:96px;background:#FFFFFF;border:1px solid #D1D5DB;color:#1F2937">${w}</span>`; }
     function renderCollectSearch() {
         return `<input id="collect-search" type="text" value="${escapeHtml(state.collectSearch || '')}" data-fn-input="onCollectSearchInput" data-args-input="tv" placeholder="নাম / রুম / সিরিয়াল / মোবাইল দিয়ে খুঁজুন" class="w-full px-4 py-2 rounded-full border outline-none text-sm" style="border-color:#D1D5DB">`;
     }
@@ -25291,11 +25356,11 @@ video {
         let members = sortMembersBySerial(getApprovedMembers());
         if (q) members = members.filter(u => {
             const serial = getMemberSerial(u);
+            const roomD = digitsToEn(u.room || '').replace(/\D/g, '');
             return (u.name || '').toLowerCase().includes(q)
-                || (u.room || '').toLowerCase().includes(q)
-                || (qd && digitsToEn(u.room || '').replace(/\D/g, '').includes(qd))
-                || (qd && serial !== null && (String(serial).includes(qd) || pad2(serial).includes(qd)))
-                || (u.mobile || '').includes(q)
+                || (qd && roomD && (roomD === qd || roomD.startsWith(qd)))
+                || (!qd && (u.room || '').toLowerCase().startsWith(q))
+                || (qd && serial !== null && (String(serial) === qd || pad2(serial) === qd))
                 || (qd.length >= 3 && digitsToEn(u.mobile || '').replace(/\D/g, '').includes(qd));
         });
         if (!members.length) return `<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 text-center text-sm text-slate-500">${q ? 'কাউকে পাওয়া যায়নি।' : 'এখনো কোনো মেম্বার নেই।'}</div>`;
@@ -25327,7 +25392,7 @@ video {
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
                         <div class="flex gap-2"><input type="date" value="${dateStr}" data-fn-change="setMemberCollectDate" data-args-change="tv" ${off ? 'disabled' : ''}
-                            class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800${off ? ' opacity-50' : ''}">${weekdayBox(dateStr,'y')}</div>
+                            class="flex-1 min-w-0 px-4 py-1.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800${off ? ' opacity-50' : ''}">${weekdayBox(dateStr,'y')}</div>
                     </div>
                     <div class="space-y-2">
                         ${COLLECT_SLOTS.map(sk => {
@@ -25403,7 +25468,7 @@ video {
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
                             <div class="flex gap-2"><input type="date" value="${dateStr}" data-fn-change="setAdminCollectDate" data-args-change="tv"
-                                class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(dateStr,'y')}</div>
+                                class="flex-1 min-w-0 px-4 py-1.5 rounded-2xl border border-slate-300 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(dateStr,'y')}</div>
                         </div>
                         ${renderCollectSlotTabs(slot, '#059669')}
                     </div>
@@ -25446,7 +25511,7 @@ video {
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1.5">তারিখ নির্বাচন করুন</label>
                                 <div class="flex gap-2"><input type="date" value="${dateStr}" data-fn-change="setAdminCollectDate" data-args-change="tv"
-                                    class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(dateStr,'y')}</div>
+                                    class="flex-1 min-w-0 px-4 py-1.5 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold text-slate-800">${weekdayBox(dateStr,'y')}</div>
                             </div>
                             ${renderCollectSlotTabs(slot, '#F59E0B')}
                         </div>
@@ -25534,7 +25599,7 @@ video {
                                 return `
                                         <div class="cv cvm p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 space-y-2.5">
                                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                                <div class="font-bold text-slate-900 text-sm">${formatDateBN(dateKey)}</div>
+                                                <div class="font-bold text-slate-900 text-sm">${dateTimeLabel(dateKey, slotsTs(slots))}</div>
                                                 ${dayFeeCount > 0 ? `
                                                     <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold">
                                                         দৈনিক গেস্ট চার্জ: ৳${dayFeeCount * GUEST_MEAL_EXTRA_FEE} (প্রতি গেস্ট প্রতিদিন একবার • ${dayFeeCount} জন)
@@ -25618,7 +25683,7 @@ video {
                             <div class="space-y-2">
                                 ${myBazar.map(b => `
                                     <div class="p-3 rounded-2xl bg-white border border-emerald-200 flex items-center justify-between gap-2" style="background-color:#FFFFFF;border-color:#A7F3D0">
-                                        <div class="font-bold text-sm" style="color:#047857">${formatDateBN(b.date)}</div>
+                                        <div class="font-bold text-sm" style="color:#047857">${dateTimeLabel(b.date, b)}</div>
                                         <div class="text-xs" style="color:#047857">${b.note ? escapeHtml(b.note) : `<span>মাসিক বাজার |</span> <span style="color:#DC2626">বাজার না করলে ২০০ টাকা জরিমানা</span>`}</div>
                                     </div>
                                 `).join('')}
@@ -25715,7 +25780,7 @@ video {
                                     <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                                         <div class="min-w-0">
                                             <div class="font-bold text-slate-900 text-sm">${escapeHtml(exp.title)}</div>
-                                            <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(exp.date)}</div>
+                                            <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(exp.date, exp)}</div>
                                         </div>
                                         <span class="font-extrabold text-rose-600 text-sm shrink-0">৳${exp.amount}</span>
                                     </div>
@@ -25763,7 +25828,7 @@ video {
                                         <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border bg-indigo-50/50 border-indigo-200">
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm">${escapeHtml(bill.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(bill.date)}</div>
+                                                <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(bill.date, bill)}</div>
                                             </div>
                                             <span class="font-extrabold text-rose-600 text-sm shrink-0">-৳${Number(bill.amount) || 0}</span>
                                         </div>
@@ -25812,7 +25877,7 @@ video {
                                         <div class="flex items-center justify-between gap-3 p-4 rounded-2xl border ${rowCls}"${rowStyle}>
                                             <div class="min-w-0">
                                                 <div class="font-bold text-slate-900 text-sm">${escapeHtml(fine.title)}</div>
-                                                <div class="text-xs text-slate-500 mt-0.5">${formatDateBN(fine.date)}</div>
+                                                <div class="text-xs text-slate-500 mt-0.5">${dateTimeLabel(fine.date, fine)}</div>
                                             </div>
                                             <span class="font-extrabold ${amtCls} text-sm shrink-0"${amtStyle}>-৳${Number(fine.amount) || 0}</span>
                                         </div>
@@ -25915,17 +25980,17 @@ video {
             const mealSum = mealTxs.reduce((sum, tx) => sum + tx.amount, 0);
             // অডিট ঠিক (2026-12-10, F8): শূন্য যোগফলের দিনের সারিও
             // দেখাবে — শুধু খালি দিন বাদ, যোগফল শূন্য হলেও সারি থাকবে
-            if (mealTxs.length > 0) rows.push({ title: 'মিল', date, amount: mealSum, kind: 'meal', txIds: mealTxs.map(tx => tx.id) });
+            if (mealTxs.length > 0) rows.push({ title: 'মিল', date, ts: Math.max(0, ...mealTxs.map(recTs)), amount: mealSum, kind: 'meal', txIds: mealTxs.map(tx => tx.id) });
             const feeTxs = dayTxs.filter(tx => tx.type === 'guest_fee');
             const feeSum = feeTxs.reduce((sum, tx) => sum + tx.amount, 0);
-            if (feeTxs.length > 0) rows.push({ title: 'গেস্ট মিল অতিরিক্ত চার্জ', date, amount: feeSum, kind: 'guest_fee', txIds: feeTxs.map(tx => tx.id) });
+            if (feeTxs.length > 0) rows.push({ title: 'গেস্ট মিল অতিরিক্ত চার্জ', date, ts: Math.max(0, ...feeTxs.map(recTs)), amount: feeSum, kind: 'guest_fee', txIds: feeTxs.map(tx => tx.id) });
             const depTxs = dayTxs.filter(tx => tx.type === 'deposit' && !settleIds.has(tx.id));
             const depSum = depTxs.reduce((sum, tx) => sum + tx.amount, 0);
-            if (depTxs.length > 0) rows.push({ title: 'জমা', date, amount: depSum, kind: 'deposit', txIds: depTxs.map(tx => tx.id) });
-            for (const tx of settleTxs) rows.push({ title: 'পরিশোধ', date, amount: tx.amount, kind: 'settle', txIds: [tx.id] });
+            if (depTxs.length > 0) rows.push({ title: 'জমা', date, ts: Math.max(0, ...depTxs.map(recTs)), amount: depSum, kind: 'deposit', txIds: depTxs.map(tx => tx.id) });
+            for (const tx of settleTxs) rows.push({ title: 'পরিশোধ', date, ts: recTs(tx), amount: tx.amount, kind: 'settle', txIds: [tx.id] });
             for (const tx of dayTxs) {
                 if (tx.type === 'meal' || tx.type === 'guest_fee' || tx.type === 'deposit' || settleIds.has(tx.id)) continue;
-                rows.push({ title: ledgerChargeTitle(tx), date, amount: tx.amount, kind: tx.type, txIds: [tx.id] });
+                rows.push({ title: ledgerChargeTitle(tx), date, ts: recTs(tx), amount: tx.amount, kind: tx.type, txIds: [tx.id] });
             }
         }
         return rows;
@@ -26582,7 +26647,7 @@ video {
                         <div class="member-profile-banner relative px-4 pt-6 pb-4 border-b border-blue-100">
                             <div class="flex items-start justify-between gap-3">
                                 ${renderAvatar(user, 'w-14 h-14', 'text-lg')}
-                                ${getMemberSerial(user) !== null ? `<div class="absolute top-2 right-4 shrink-0">${renderSerialBadge(user)}</div>` : ''}
+                                ${getMemberSerial(user) !== null ? `<div class="absolute top-2 right-4 shrink-0">${renderSerialBadge(user, '', false, true)}</div>` : ''}
                             </div>
                             <div class="mt-2.5 min-w-0">
                                 <div class="font-extrabold text-white text-base truncate">${escapeHtml(user.name)}</div>
@@ -26672,7 +26737,7 @@ video {
                         <div class="member-profile-banner relative px-4 pt-6 pb-4 border-b border-blue-100">
                             <div class="flex items-start justify-between gap-3">
                                 ${renderAvatar(user, 'w-14 h-14', 'text-lg')}
-                                ${getMemberSerial(user) !== null ? `<div class="absolute top-2 right-4 shrink-0">${renderSerialBadge(user)}</div>` : ''}
+                                ${getMemberSerial(user) !== null ? `<div class="absolute top-2 right-4 shrink-0">${renderSerialBadge(user, '', false, true)}</div>` : ''}
                             </div>
                             <div class="mt-2.5 flex items-end justify-between gap-3">
                                 <div class="min-w-0 flex-1">
@@ -27137,6 +27202,7 @@ ${drawerShowMain ? `
                 applyDailyBazarAutoWho();
             }
             render();
+            try { schedulePhotoCompress(); } catch (e) {}
             // লোকাল ডেটা দিয়ে অ্যাপ চালু হওয়ার পর ক্লাউড (Firestore) সিঙ্ক
             // শুরু হয় — প্রথমবার এই ডিভাইসের লোকাল ডেটা ক্লাউডে উঠবে,
             // পরে ক্লাউডের ডেটাই সব ডিভাইসে লাইভ চলবে

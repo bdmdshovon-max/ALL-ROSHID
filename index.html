@@ -6604,7 +6604,7 @@ video {
     }
     function timeBN(ms) {
         const d = new Date(Number(ms) || 0); if (!d.getTime()) return '';
-        const h24 = d.getHours();
+        const h24 = d.getHours(); let h = h24 % 12; if (!h) h = 12;
         return h + ':' + pad2(d.getMinutes()) + ' ' + (h24 < 12 ? 'AM' : 'PM');
     }
     function dateTimeLabel(dateStr, rec) {

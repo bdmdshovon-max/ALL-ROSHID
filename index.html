@@ -6611,7 +6611,7 @@ video {
     }
     function dateTimeLabel(dateStr, rec) {
         const t = recTs(rec);
-        return formatDateBN(dateStr) + (t ? ' \u2022 ' + timeBN(t) : '');
+        return formatDateBN(dateStr) + (t ? ' <span style="font-size:10px;font-weight:600;color:#94A3B8">\u2022 ' + timeBN(t) + '</span>' : '');
     }
     function slotsTs(slots) { return Math.max(0, ...Object.values(slots || {}).map(recTs)); }
 
@@ -19502,7 +19502,7 @@ video {
                         <span class="ntf-icon-${n.kind} ${bgFor[n.kind] || ''} w-6 h-6 rounded-full text-white flex items-center justify-center shrink-0"${bgHexFor[n.kind] ? ` style="background:${bgHexFor[n.kind]}"` : ''}>${iconFor[n.kind] || ICONS.bell}</span>
                         <div class="min-w-0">
                             <div class="font-bold text-slate-900 text-[11px] leading-tight">${n.descHtml || escapeHtml(n.desc)}</div>
-                            <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(dateTimeLabel(n.date, n.ts))}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${dateTimeLabel(n.date, n.ts)}</div>
                         </div>
                     </div>`).join('') : `<div class="py-10 text-center text-slate-500 text-sm font-bold">কোনো নোটিফিকেশন নেই।</div>`}
                 </div>

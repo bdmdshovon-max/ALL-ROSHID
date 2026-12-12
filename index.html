@@ -97,12 +97,13 @@ body{margin:0;background:#f5f5f4;font-family:"Hind Siliguri","Inter",sans-serif}
         0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
         30% { transform: translateY(-6px); opacity: 1; }
     }
-    .hist-pending-strip{position:absolute;left:0;top:0;bottom:0;width:18px;background:#FDE68A;display:flex;align-items:center;justify-content:center}
-    .hist-pending-strip span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;font-weight:800;color:#92400E;white-space:nowrap;display:flex;align-items:center;gap:1px}
-    .hist-dot{width:4px;height:4px;border-radius:9999px;background:#92400E;opacity:0;animation:histDotSeq 2.4s infinite}
+    .hist-pending-strip{position:absolute;left:0;top:0;bottom:0;width:20px;background:#FDE68A;display:flex;align-items:center;justify-content:center}
+    .hist-pending-strip span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;line-height:1;font-weight:800;color:#92400E;white-space:nowrap}
+    .hist-dot{display:inline-block;width:3px;height:3px;margin-top:2px;vertical-align:middle;border-radius:9999px;background:#92400E;opacity:0;animation:histDotSeq 2.4s infinite}
     @keyframes histDotSeq{0%{opacity:0}12%{opacity:.35}25%{opacity:1}82%{opacity:1}92%,100%{opacity:0}}
     .collect-tick-corner{position:absolute;top:0;right:0;width:34px;height:34px;background:#EAB308;clip-path:polygon(100% 0,0 0,100% 100%);color:#fff;font-size:11px;font-weight:900}
     .collect-tick-corner b{position:absolute;top:1px;right:3px}
+    .meal-history-head{margin:-0.875rem -0.875rem 0.5rem !important;border-radius:1rem 1rem 0 0 !important;text-align:center !important}
     .pending-dot {
         animation: pendingDot 1.2s ease-in-out infinite;
     }
@@ -23018,7 +23019,7 @@ video {
                 <div class="space-y-4 animate-fade-up">
                     <div class="member-stats-grid">
                         <div class="member-stat-card member-stat-card--meal bg-white p-3.5 rounded-2xl border border-slate-200/80 text-center overflow-hidden">
-                            <div class="box-head-strip" style="background-color:#059669">মিল হিস্ট্রি</div>
+                            <div class="box-head-strip meal-history-head" style="background-color:#059669">মিল হিস্ট্রি</div>
                             <div class="mt-1.5 grid grid-cols-3 gap-1.5">
                                 <div>
                                     <div class="text-center text-[12px] font-extrabold text-emerald-700 mb-1">মিল অন</div>
